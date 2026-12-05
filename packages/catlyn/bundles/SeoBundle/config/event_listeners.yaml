@@ -1,0 +1,11 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Catlyn\Bundle\SeoBundle\EventListener\ResponseExceptionListener: ~
+    Catlyn\Bundle\SeoBundle\EventListener\UrlSlugUpdateListener: ~
+    Catlyn\Bundle\SeoBundle\EventListener\DocumentListener: ~
+    # Sitemap listener delegating work to configured generators
+    Catlyn\Bundle\SeoBundle\EventListener\SitemapGeneratorListener: ~
+    Catlyn\Bundle\SeoBundle\EventListener\RoutingListener: ~

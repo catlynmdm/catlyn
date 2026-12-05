@@ -1,0 +1,14 @@
+{
+  "entrypoints": {
+    "admin": {
+      "js": [
+        "/bundles/catlynadmin/build/admin/runtime.js",
+        "/bundles/catlynadmin/build/admin/213.js",
+        "/bundles/catlynadmin/build/admin/admin.js"
+      ],
+      "css": [
+        "/bundles/catlynadmin/build/admin/admin.css"
+      ]
+    }
+  }
+}

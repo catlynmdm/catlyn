@@ -1,0 +1,19 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    #
+    # INSTALLER
+    #
+
+    Catlyn\Bundle\UuidBundle\Installer:
+        public: true
+        arguments:
+            $bundle: "@=service('kernel').getBundle('CatlynUuidBundle')"
+
+    #
+    # EVENT LISTENER
+    #
+
+    Catlyn\Bundle\UuidBundle\EventListener\UUIDListener: ~

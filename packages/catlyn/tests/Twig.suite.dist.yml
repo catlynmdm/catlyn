@@ -1,0 +1,6 @@
+actor: TwigTester
+modules:
+    enabled:
+        - \Catlyn\Tests\Support\Helper\Catlyn:
+              connect_db: true
+        - \Catlyn\Tests\Support\Helper\Unit

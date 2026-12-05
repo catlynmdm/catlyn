@@ -1,0 +1,55 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Catlyn\DataObject\ClassBuilder\ClassBuilderInterface:
+        class: Catlyn\DataObject\ClassBuilder\ClassBuilder
+
+    Catlyn\DataObject\ClassBuilder\FieldCollectionClassBuilderInterface:
+        class: Catlyn\DataObject\ClassBuilder\FieldCollectionClassBuilder
+
+    Catlyn\DataObject\ClassBuilder\FieldDefinitionBuilderInterface:
+        class: Catlyn\DataObject\ClassBuilder\FieldDefinitionBuilder
+
+    Catlyn\DataObject\ClassBuilder\FieldDefinitionDocBlockBuilderInterface:
+        class: Catlyn\DataObject\ClassBuilder\FieldDefinitionDocBlockBuilder
+        public: true
+
+    Catlyn\DataObject\ClassBuilder\FieldDefinitionPropertiesBuilderInterface:
+        class: Catlyn\DataObject\ClassBuilder\FieldDefinitionPropertiesBuilder
+
+    Catlyn\DataObject\ClassBuilder\ListingClassBuilderInterface:
+        class: Catlyn\DataObject\ClassBuilder\ListingClassBuilder
+
+    Catlyn\DataObject\ClassBuilder\ListingClassFieldDefinitionBuilderInterface:
+        class: Catlyn\DataObject\ClassBuilder\ListingClassFieldDefinitionBuilder
+
+    Catlyn\DataObject\ClassBuilder\ObjectBrickClassBuilderInterface:
+        class: Catlyn\DataObject\ClassBuilder\ObjectBrickClassBuilder
+
+    Catlyn\DataObject\ClassBuilder\ObjectBrickContainerClassBuilderInterface:
+        class: Catlyn\DataObject\ClassBuilder\ObjectBrickContainerClassBuilder
+
+    Catlyn\DataObject\ClassBuilder\PHPClassDumperInterface:
+        class: Catlyn\DataObject\ClassBuilder\PHPClassDumper
+        public: true
+
+    Catlyn\DataObject\ClassBuilder\PHPFieldCollectionClassDumperInterface:
+        class: Catlyn\DataObject\ClassBuilder\PHPFieldCollectionClassDumper
+        public: true
+
+    Catlyn\DataObject\ClassBuilder\PHPObjectBrickClassDumperInterface:
+        class: Catlyn\DataObject\ClassBuilder\PHPObjectBrickClassDumper
+        public: true
+
+    Catlyn\DataObject\ClassBuilder\PHPObjectBrickContainerClassDumperInterface:
+        class: Catlyn\DataObject\ClassBuilder\PHPObjectBrickContainerClassDumper
+        public: true
+
+    Catlyn\DataObject\ClassBuilder\PHPSelectOptionsEnumDumperInterface:
+        class: 'Catlyn\DataObject\ClassBuilder\PHPSelectOptionsEnumDumper'
+        public: true
+
+    Catlyn\DataObject\ClassBuilder\SelectOptionsEnumBuilderInterface:
+        class: 'Catlyn\DataObject\ClassBuilder\SelectOptionsEnumBuilder'

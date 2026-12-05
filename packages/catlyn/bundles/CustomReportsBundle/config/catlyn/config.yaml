@@ -1,0 +1,4 @@
+catlyn_custom_reports:
+    adapters:
+        sql: catlyn.custom_report.adapter.factory.sql
+

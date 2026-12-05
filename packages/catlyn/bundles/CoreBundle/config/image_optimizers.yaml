@@ -1,0 +1,7 @@
+services:
+    Catlyn\Image\Optimizer:
+        public: true
+
+    Catlyn\Image\Optimizer\SpatieImageOptimizer:
+        tags:
+            - { name: catlyn.image.optimizer }

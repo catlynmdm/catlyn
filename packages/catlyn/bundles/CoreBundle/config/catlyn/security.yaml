@@ -1,0 +1,23 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    #
+    # SECURITY
+    #
+
+    # the password hasher factory builds a dedicated hasher per user
+    # as we need the user instance to hash passwords.
+    # we don't specifiy this as fully qualified class name as there can be multiple factories (one for each user type)
+    catlyn.security.user_password_hasher_factory:
+        class: Catlyn\Security\Hasher\Factory\UserAwarePasswordHasherFactory
+        arguments:
+            - Catlyn\Security\Hasher\CatlynUserPasswordHasher
+
+# Catlyn
+catlyn:
+    security:
+        factory_type: password_hasher
+        password_hasher_factories:
+            Catlyn\Security\User\User: catlyn.security.user_password_hasher_factory

@@ -1,0 +1,4 @@
+{
+  "AdminBundle/build/imageEditor.js": "/bundles/catlynadmin/build/imageEditor/imageEditor.js",
+  "AdminBundle/build/runtime.js": "/bundles/catlynadmin/build/imageEditor/runtime.js"
+}

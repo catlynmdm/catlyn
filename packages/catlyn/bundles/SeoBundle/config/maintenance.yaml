@@ -1,0 +1,21 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    #
+    # Maintenance
+    #
+    # Configure all maintenance tasks
+
+    Catlyn\Bundle\SeoBundle\Maintenance\RedirectCleanupTask:
+        arguments:
+            - '@logger'
+        tags:
+            - { name: catlyn.maintenance.task, type: redirectcleanup }
+
+    Catlyn\Bundle\SeoBundle\Maintenance\LogErrorCleanupTask:
+        arguments:
+            - '@doctrine.dbal.default_connection'
+        tags:
+            - { name: catlyn.maintenance.task, type: httperrorlog }

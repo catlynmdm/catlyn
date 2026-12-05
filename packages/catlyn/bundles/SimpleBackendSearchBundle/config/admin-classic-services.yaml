@@ -1,0 +1,18 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+
+  #
+  # Data Provider
+  #
+
+  Catlyn\Bundle\AdminBundle\GDPR\DataProvider\Assets:
+    class: Catlyn\Bundle\SimpleBackendSearchBundle\DataProvider\GDPR\Assets
+    arguments:
+      $config: '%catlyn.gdpr-data-extrator.assets%'
+
+  Catlyn\Bundle\AdminBundle\GDPR\DataProvider\DataObjects:
+    class: Catlyn\Bundle\SimpleBackendSearchBundle\DataProvider\GDPR\DataObjects
+    arguments:
+      $config: '%catlyn.gdpr-data-extrator.dataobjects%'

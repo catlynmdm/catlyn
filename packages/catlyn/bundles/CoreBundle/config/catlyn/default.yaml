@@ -1,0 +1,349 @@
+parameters:
+    locale: en
+
+framework:
+    translator:
+      fallbacks: ["%locale%"]
+    secret: "%secret%"
+    serializer:
+        enabled: true
+    router:
+        strict_requirements: ~
+        utf8: true
+    csrf_protection: ~
+    validation: { enable_annotations: true }
+    default_locale:  "%locale%"
+    session:
+        # http://symfony.com/doc/current/reference/configuration/framework.html#handler-id
+        # use the native PHP session mechanism
+        handler_id:  null
+        cookie_samesite: 'strict'
+        storage_factory_id: session.storage.factory.native
+        cookie_secure: auto
+    php_errors:
+        log: true
+    assets: ~
+    http_method_override: false
+    mailer:
+        enabled: true
+        transports:
+            main: native://default
+    messenger:
+        transports:
+            catlyn_core: "doctrine://default?queue_name=catlyn_core"
+            catlyn_maintenance: "doctrine://default?queue_name=catlyn_maintenance"
+            catlyn_scheduled_tasks: "doctrine://default?queue_name=catlyn_scheduled_tasks"
+            catlyn_image_optimize: "doctrine://default?queue_name=catlyn_image_optimize"
+            catlyn_asset_update: "doctrine://default?queue_name=catlyn_asset_update"
+            #Dependency resolving is synchronous by default, use the following commented lines below (transports/routing) to make it async
+            #catlyn_dependencies: "doctrine://default?queue_name=catlyn_dependencies"
+        routing:
+            'Catlyn\Messenger\VideoConvertMessage': catlyn_core
+            'Catlyn\Messenger\CleanupThumbnailsMessage': catlyn_core
+            'Catlyn\Messenger\SanityCheckMessage': catlyn_core
+            'Catlyn\Messenger\AssetUpdateTasksMessage': catlyn_asset_update
+            'Catlyn\Messenger\AssetPreviewImageMessage': catlyn_core
+            'Catlyn\Messenger\GeneratePagePreviewMessage': catlyn_core
+            'Catlyn\Messenger\VersionDeleteMessage': catlyn_core
+            'Catlyn\Messenger\OptimizeImageMessage': catlyn_image_optimize
+            'Catlyn\Messenger\MaintenanceTaskMessage': catlyn_maintenance
+            'Catlyn\Messenger\ScheduledTaskMessage': catlyn_scheduled_tasks
+            #'Catlyn\Messenger\ElementDependenciesMessage': catlyn_dependencies
+        default_bus: messenger.bus.catlyn-core
+        buses:
+            messenger.bus.catlyn-core:
+    rate_limiter:
+        reset_password:
+            policy: 'fixed_window'
+            limit: 5
+            interval: '5 minutes'
+    html_sanitizer:
+        sanitizers:
+            catlyn.wysiwyg_sanitizer:
+                max_input_length: -1
+                allow_attributes:
+                    catlyn_type: '*'
+                    catlyn_id: '*'
+                allow_relative_links: true
+                allow_relative_medias: true
+                allow_elements:
+                    span: [ 'class', 'style', 'id' ]
+                    div: [ 'class', 'style', 'id' ]
+                    p: [ 'class', 'style', 'id', 'dir', 'data-cell' ]
+                    strong: 'class'
+                    em: 'class'
+                    h1: [ 'class', 'id' ]
+                    h2: [ 'class', 'id' ]
+                    h3: [ 'class', 'id' ]
+                    h4: [ 'class', 'id' ]
+                    h5: [ 'class', 'id' ]
+                    h6: [ 'class', 'id' ]
+                    a: [ 'class', 'id', 'href', 'target', 'title', 'rel', 'style' ]
+                    table: [ 'class', 'style', 'cellspacing', 'cellpadding', 'border', 'width', 'height', 'id' ]
+                    colgroup: 'class'
+                    col: [ 'class', 'style', 'id' ]
+                    thead: [ 'class', 'id', 'style' ]
+                    tbody: [ 'class', 'id', 'style' ]
+                    tr: [ 'class', 'id', 'style', 'colspan', 'rowspan' ]
+                    td: [ 'class', 'id', 'style', 'colspan', 'rowspan', 'data-row', 'width', 'height' ]
+                    th: [ 'class', 'id', 'scope', 'style', 'colspan', 'rowspan', 'width', 'height' ]
+                    ul: [ 'class', 'style', 'id' ]
+                    li: [ 'class', 'style', 'id' ]
+                    ol: [ 'class', 'style', 'id' ]
+                    u: [ 'class', 'id' ]
+                    i: [ 'class', 'id' ]
+                    b: [ 'class', 'id' ]
+                    caption: [ 'class', 'id' ]
+                    sub: [ 'class', 'id' ]
+                    sup: [ 'class', 'id' ]
+                    blockquote: [ 'class', 'id' ]
+                    s: [ 'class', 'id' ]
+                    iframe: [ 'frameborder', 'height', 'longdesc', 'name', 'sandbox', 'scrolling', 'src', 'title', 'width' ]
+                    br: ''
+                    img: [ 'class', 'id', 'alt', 'style', 'src' ]
+                    hr: ''
+            catlyn.translation_sanitizer:
+                allow_attributes:
+                    catlyn_type: '*'
+                    catlyn_id: '*'
+                allow_relative_links: true
+                allow_elements:
+                    span: [ 'class', 'style', 'id' ]
+                    p: [ 'class', 'style', 'id' ]
+                    strong: 'class'
+                    em: 'class'
+                    h1: [ 'class', 'id' ]
+                    h2: [ 'class', 'id' ]
+                    h3: [ 'class', 'id' ]
+                    h4: [ 'class', 'id' ]
+                    h5: [ 'class', 'id' ]
+                    h6: [ 'class', 'id' ]
+                    a: [ 'class', 'id', 'href', 'target', 'title', 'rel' ]
+                    br: ''
+
+# Twig Configuration
+twig:
+    debug:            "%kernel.debug%"
+    strict_variables: "%kernel.debug%"
+    globals:
+        # avoid fetching and using services from templates if possible
+        # this is only here for compatibility/dev reasons and may be removed later
+        container: '@service_container'
+        document: ~
+        editmode: false
+    paths:
+        '%kernel.project_dir%/templates': App
+
+# Doctrine Configuration
+doctrine:
+    dbal:
+        default_connection: default
+        connections:
+            default:
+                driver: pdo_mysql
+                charset: UTF8MB4
+                logging: false
+                profiling: false
+                options:
+                  !php/const PDO::MYSQL_ATTR_INIT_COMMAND: "SET sql_mode = '';"
+                default_table_options:
+                    charset: UTF8MB4
+                    engine: InnoDB
+                    collate: utf8mb4_general_ci
+
+# Monolog Configuration
+monolog:
+    channels: ['catlyn', 'catlyn_api', 'session']
+    handlers:
+        redirect:
+            type: stream
+            path:  "%kernel.logs_dir%/redirect.log"
+            level: debug
+            channels: ['redirect']
+
+# CMF routing
+cmf_routing:
+    chain:
+        routers_by_id:
+            router.default:             300
+            cmf_routing.dynamic_router: 200
+    dynamic:
+        route_provider_service_id: Catlyn\Routing\DynamicRouteProvider
+
+# Catlyn
+catlyn:
+    bundles:
+        search_paths:
+            - src
+            - vendor/catlyn/catlyn/bundles
+
+    assets:
+        metadata:
+            class_definitions:
+                data:
+                    map:
+                        asset: \Catlyn\Model\Asset\MetaData\ClassDefinition\Data\Asset
+                        checkbox: \Catlyn\Model\Asset\MetaData\ClassDefinition\Data\Checkbox
+                        date: \Catlyn\Model\Asset\MetaData\ClassDefinition\Data\Date
+                        document: \Catlyn\Model\Asset\MetaData\ClassDefinition\Data\Document
+                        input: \Catlyn\Model\Asset\MetaData\ClassDefinition\Data\Input
+                        object: \Catlyn\Model\Asset\MetaData\ClassDefinition\Data\DataObject
+                        select: \Catlyn\Model\Asset\MetaData\ClassDefinition\Data\Select
+                        textarea: \Catlyn\Model\Asset\MetaData\ClassDefinition\Data\Textarea
+        type_definitions:
+            map:
+                unknown:
+                    class: \Catlyn\Model\Asset\Unknown
+                    matching: [ "/\\.dwg$/", "/\\.stp$/" ]
+                image:
+                    class: \Catlyn\Model\Asset\Image
+                    matching: ['/image/', "/\\.eps$/", "/\\.ai$/", "/\\.psd$/", "/\\.svgz$/", "/\\.pcx$/", "/\\.iff$/", "/\\.pct$/", "/\\.wmf$/", '/photoshop/']
+                archive:
+                    class: \Catlyn\Model\Asset\Archive
+                    matching: ['/zip/', '/tar/']
+                audio:
+                    class: \Catlyn\Model\Asset\Audio
+                    matching: ['/audio/']
+                document:
+                    class: \Catlyn\Model\Asset\Document
+                    matching: ['/msword/', '/pdf/', '/powerpoint/', '/office/', '/excel/', '/opendocument/']
+                folder:
+                    class: \Catlyn\Model\Asset\Folder
+                text:
+                   class: \Catlyn\Model\Asset\Text
+                   matching: [ "/text\\//", "/xml$/", "/\\.json$/" ]
+                video:
+                   class: \Catlyn\Model\Asset\Video
+                   matching: [ "/video/" ]
+
+    objects:
+        class_definitions:
+            data:
+                map:
+                    block: \Catlyn\Model\DataObject\ClassDefinition\Data\Block
+                    calculatedValue: \Catlyn\Model\DataObject\ClassDefinition\Data\CalculatedValue
+                    checkbox: \Catlyn\Model\DataObject\ClassDefinition\Data\Checkbox
+                    classificationstore: \Catlyn\Model\DataObject\ClassDefinition\Data\Classificationstore
+                    consent: \Catlyn\Model\DataObject\ClassDefinition\Data\Consent
+                    country: \Catlyn\Model\DataObject\ClassDefinition\Data\Country
+                    countrymultiselect: \Catlyn\Model\DataObject\ClassDefinition\Data\Countrymultiselect
+                    date: \Catlyn\Model\DataObject\ClassDefinition\Data\Date
+                    datetime: \Catlyn\Model\DataObject\ClassDefinition\Data\Datetime
+                    email: \Catlyn\Model\DataObject\ClassDefinition\Data\Email
+                    encryptedField: \Catlyn\Model\DataObject\ClassDefinition\Data\EncryptedField
+                    externalImage: \Catlyn\Model\DataObject\ClassDefinition\Data\ExternalImage
+                    fieldcollections: \Catlyn\Model\DataObject\ClassDefinition\Data\Fieldcollections
+                    firstname: \Catlyn\Model\DataObject\ClassDefinition\Data\Firstname
+                    gender: \Catlyn\Model\DataObject\ClassDefinition\Data\Gender
+                    geobounds: \Catlyn\Model\DataObject\ClassDefinition\Data\Geobounds
+                    geopoint: \Catlyn\Model\DataObject\ClassDefinition\Data\Geopoint
+                    geopolygon: \Catlyn\Model\DataObject\ClassDefinition\Data\Geopolygon
+                    geopolyline: \Catlyn\Model\DataObject\ClassDefinition\Data\Geopolyline
+                    hotspotimage: \Catlyn\Model\DataObject\ClassDefinition\Data\Hotspotimage
+                    manyToOneRelation: \Catlyn\Model\DataObject\ClassDefinition\Data\ManyToOneRelation
+                    image: \Catlyn\Model\DataObject\ClassDefinition\Data\Image
+                    imageGallery: \Catlyn\Model\DataObject\ClassDefinition\Data\ImageGallery
+                    input: \Catlyn\Model\DataObject\ClassDefinition\Data\Input
+                    language: \Catlyn\Model\DataObject\ClassDefinition\Data\Language
+                    languagemultiselect: \Catlyn\Model\DataObject\ClassDefinition\Data\Languagemultiselect
+                    lastname: \Catlyn\Model\DataObject\ClassDefinition\Data\Lastname
+                    link: \Catlyn\Model\DataObject\ClassDefinition\Data\Link
+                    localizedfields: \Catlyn\Model\DataObject\ClassDefinition\Data\Localizedfields
+                    manyToManyRelation: \Catlyn\Model\DataObject\ClassDefinition\Data\ManyToManyRelation
+                    advancedManyToManyRelation: \Catlyn\Model\DataObject\ClassDefinition\Data\AdvancedManyToManyRelation
+                    multiselect: \Catlyn\Model\DataObject\ClassDefinition\Data\Multiselect
+                    reverseObjectRelation: \Catlyn\Model\DataObject\ClassDefinition\Data\ReverseObjectRelation
+                    urlSlug: \Catlyn\Model\DataObject\ClassDefinition\Data\UrlSlug
+                    numeric: \Catlyn\Model\DataObject\ClassDefinition\Data\Numeric
+                    numericRange: \Catlyn\Model\DataObject\ClassDefinition\Data\NumericRange
+                    objectbricks: \Catlyn\Model\DataObject\ClassDefinition\Data\Objectbricks
+                    manyToManyObjectRelation: \Catlyn\Model\DataObject\ClassDefinition\Data\ManyToManyObjectRelation
+                    advancedManyToManyObjectRelation: \Catlyn\Model\DataObject\ClassDefinition\Data\AdvancedManyToManyObjectRelation
+                    password: \Catlyn\Model\DataObject\ClassDefinition\Data\Password
+                    rgbaColor: \Catlyn\Model\DataObject\ClassDefinition\Data\RgbaColor
+                    quantityValue: \Catlyn\Model\DataObject\ClassDefinition\Data\QuantityValue
+                    quantityValueRange: \Catlyn\Model\DataObject\ClassDefinition\Data\QuantityValueRange
+                    inputQuantityValue: \Catlyn\Model\DataObject\ClassDefinition\Data\InputQuantityValue
+                    select: \Catlyn\Model\DataObject\ClassDefinition\Data\Select
+                    slider: \Catlyn\Model\DataObject\ClassDefinition\Data\Slider
+                    structuredTable: \Catlyn\Model\DataObject\ClassDefinition\Data\StructuredTable
+                    table: \Catlyn\Model\DataObject\ClassDefinition\Data\Table
+                    textarea: \Catlyn\Model\DataObject\ClassDefinition\Data\Textarea
+                    time: \Catlyn\Model\DataObject\ClassDefinition\Data\Time
+                    user: \Catlyn\Model\DataObject\ClassDefinition\Data\User
+                    video: \Catlyn\Model\DataObject\ClassDefinition\Data\Video
+                    wysiwyg: \Catlyn\Model\DataObject\ClassDefinition\Data\Wysiwyg
+
+                prefixes:
+                    - \Catlyn\Model\DataObject\ClassDefinition\Data\
+                    - \Object_Class_Data_
+
+            layout:
+                prefixes:
+                    - \Catlyn\Model\DataObject\ClassDefinition\Layout\
+                    - \Object_Class_Layout_
+
+    documents:
+        type_definitions:
+            map:
+                folder:
+                    class: \Catlyn\Model\Document\Folder
+                    translatable: false
+                    translatable_inheritance: true
+                page:
+                    class: \Catlyn\Model\Document\Page
+                    valid_table: 'page'
+                    direct_route: true
+                    predefined_document_types: true
+                snippet:
+                    class: \Catlyn\Model\Document\Snippet
+                    valid_table: 'snippet'
+                    children_supported: false
+                    direct_route: true
+                    predefined_document_types: true
+                link:
+                    class: \Catlyn\Model\Document\Link
+                    translatable: false
+                    valid_table: 'link'
+                hardlink:
+                    class: \Catlyn\Model\Document\Hardlink
+                    translatable: false
+                    valid_table: 'hardlink'
+                email:
+                    class: \Catlyn\Model\Document\Email
+                    valid_table: 'email'
+                    translatable_inheritance: false
+                    children_supported: false
+                    direct_route: true
+                    predefined_document_types: true
+        editables:
+            prefixes:
+                - \Catlyn\Model\Document\Editable\
+
+    # the routes below are used to determine the request context in CatlynContextGuesser
+    context:
+        profiler:
+            routes:
+                - { path: ^/_(profiler|wdt)(/.*)?$ }
+    translations:
+        domains:
+            - messages
+            - admin
+
+    templating_engine:
+        twig:
+            sandbox_security_policy:
+                tags: ['set']
+                filters: ['escape', 'trans', 'default']
+                functions: ['path', 'asset']
+
+    gotenberg:
+        base_url: 'http://gotenberg:3000'
+
+    config_location:
+        select_options:
+            read_target:
+                type: 'symfony-config'
+
+    dependency:
+        enabled: true

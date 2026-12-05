@@ -1,0 +1,6 @@
+_catlyn_bundle_seo_backend:
+    resource: "../../src/Controller/"
+    type:     annotation
+    prefix:   /admin/bundle/seo
+    options:
+        expose: true

@@ -1,0 +1,106 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Catlyn\Bundle\AdminBundle\Installer:
+        public: true
+        arguments:
+            $bundle: "@=service('kernel').getBundle('CatlynAdminBundle')"
+
+    #
+    # CONTROLLERS
+    #
+
+    # auto-register all controllers as services
+    Catlyn\Bundle\AdminBundle\Controller\:
+        resource: '../src/Controller'
+        public: true
+        tags: ['controller.service_arguments']
+
+    Catlyn\Bundle\AdminBundle\Controller\Admin\IndexController:
+        public: true
+        arguments:
+            $httpClient: '@catlyn.http_client'
+        tags: [ 'controller.service_arguments' ]
+
+    #
+    # COMMANDS
+    #
+
+    # auto-register all commands as services
+    Catlyn\Bundle\AdminBundle\Command\:
+        resource: '../src/Command'
+        tags: [ 'console.command' ]
+
+    #
+    # TRANSLATIONS
+    #
+
+    Catlyn\Bundle\AdminBundle\Translation\AdminUserTranslator: ~
+
+    #
+    # GDPR Services
+    #
+
+    # Tagged data providers will be injected from compiler pass
+    Catlyn\Bundle\AdminBundle\GDPR\DataProvider\Manager: ~
+
+    # Providers implementing DataProviderInterface will be auto-tagged via autoconfiguration
+    Catlyn\Bundle\AdminBundle\GDPR\DataProvider\DataObjects:
+        arguments:
+            $config: '%catlyn.gdpr-data-extrator.dataobjects%'
+
+    Catlyn\Bundle\AdminBundle\GDPR\DataProvider\Assets:
+        arguments:
+            $config: '%catlyn.gdpr-data-extrator.assets%'
+
+    Catlyn\Bundle\AdminBundle\GDPR\DataProvider\SentMail: ~
+    Catlyn\Bundle\AdminBundle\GDPR\DataProvider\CatlynUsers:
+        arguments:
+            $logsDir: '%kernel.logs_dir%'
+
+
+    #
+    # Grid Helper Service
+    #
+
+    Catlyn\Bundle\AdminBundle\Helper\GridHelperService: ~
+
+    #
+    # User Helper Service
+    #
+
+    Catlyn\Bundle\AdminBundle\Helper\User: ~
+
+    #
+    # Default Preview Generator
+    #
+
+    Catlyn\Model\DataObject\ClassDefinition\PreviewGeneratorInterface:
+        class: Catlyn\Bundle\AdminBundle\Service\PreviewGenerator
+
+    #
+    # Twig Extensions
+    #
+
+    Catlyn\Twig\Extension\AdminExtension: ~
+    
+    Catlyn\Bundle\AdminBundle\Twig\Extension\AdminExtension: ~
+
+    #
+    # Workflows
+    #
+    
+    Catlyn\Bundle\AdminBundle\Service\Workflow\ActionsButtonService: ~
+
+    #
+    # Admin Config Services
+    #
+    Catlyn\Bundle\AdminBundle\System\AdminConfig: ~
+
+    #
+    # Element Services
+    #
+    Catlyn\Bundle\AdminBundle\Service\ElementServiceInterface:
+        class: Catlyn\Bundle\AdminBundle\Service\ElementService

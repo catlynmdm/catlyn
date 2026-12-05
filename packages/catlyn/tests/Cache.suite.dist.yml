@@ -1,0 +1,5 @@
+actor: CacheTester
+modules:
+    enabled:
+        - \Catlyn\Tests\Support\Helper\Catlyn:
+            connect_db: true

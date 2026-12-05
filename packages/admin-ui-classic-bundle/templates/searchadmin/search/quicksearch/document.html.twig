@@ -1,0 +1,18 @@
+{# @var $element \Catlyn\Model\Document\Page #}
+{% set previewImage = null %}
+{% if element is instanceof('\\Catlyn\\Model\\Document\\Page') and config['documents']['generate_preview'] == true %}
+    {% set thumbnailFile = element.getPreviewImageFilesystemPath() %}
+    {% if catlyn_file_exists(thumbnailFile) %}
+        {% set previewImage = path('catlyn_admin_page_display_preview_image', {'id': element.id }) %}
+    {% endif %}
+{% endif %}
+
+{% if previewImage != null %}
+    <div class="full-preview">
+        <img src="{{ previewImage }}" onload="this.parentNode.className += ' complete';">
+        {% include '@CatlynAdmin/searchadmin/search/quicksearch/info_table.html.twig' with {'element': element} %}
+    </div>
+{% else %}
+    <div class="mega-icon {{ iconCls }}"></div>
+    {% include '@CatlynAdmin/searchadmin/search/quicksearch/info_table.html.twig' with {'element': element} %}
+{% endif %}

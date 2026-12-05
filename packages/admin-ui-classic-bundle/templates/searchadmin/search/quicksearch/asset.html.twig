@@ -1,0 +1,22 @@
+{# @var $element \Catlyn\Model\Asset\Image|\Catlyn\Model\Asset\Document|\Catlyn\Model\Asset\Video #}
+{% set previewImage = null %}
+{% set params = { 'id': element.id, 'treepreview': true } %}
+
+{% if element is instanceof('\\Catlyn\\Model\\Asset\\Image') %}
+    {% set previewImage = path('catlyn_admin_asset_getimagethumbnail', params) %}
+{% elseif element is instanceof('\\Catlyn\\Model\\Asset\\Video') and catlyn_video_is_available() %}
+    {% set previewImage = path('catlyn_admin_asset_getvideothumbnail', params) %}
+{% elseif element is instanceof('\\Catlyn\\Model\\Asset\\Document') and catlyn_document_is_available() %}
+    {% set previewImage = path('catlyn_admin_asset_getdocumentthumbnail', params) %}
+{% endif %}
+
+{% if previewImage is defined %}
+    <div class="full-preview">
+        <img src="{{ previewImage }}" onload="this.parentNode.className += ' complete';">
+        {% include '@CatlynAdmin/searchadmin/search/quicksearch/info_table.html.twig' with {'element': element} %}
+    </div>
+{% else %}
+    <div class="mega-icon {{ iconCls }}"></div>
+    {% include '@CatlynAdmin/searchadmin/search/quicksearch/info_table.html.twig' with {'element': element} %}
+{% endif %}
+

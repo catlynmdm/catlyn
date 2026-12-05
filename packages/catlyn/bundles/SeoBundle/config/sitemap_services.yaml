@@ -1,0 +1,41 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    # Generic URL generator accepting a path
+    Catlyn\Bundle\SeoBundle\Sitemap\UrlGeneratorInterface: '@Catlyn\Bundle\SeoBundle\Sitemap\UrlGenerator'
+    Catlyn\Bundle\SeoBundle\Sitemap\UrlGenerator: ~
+
+    # Filters
+    Catlyn\Bundle\SeoBundle\Sitemap\Element\Filter\PublishedFilter: ~
+    Catlyn\Bundle\SeoBundle\Sitemap\Element\Filter\PropertiesFilter: ~
+
+    # Processors
+    Catlyn\Bundle\SeoBundle\Sitemap\Element\Processor\ModificationDateProcessor: ~
+    Catlyn\Bundle\SeoBundle\Sitemap\Element\Processor\PropertiesProcessor: ~
+
+    #
+    # DOCUMENTS
+    #
+    # Services valid for documents
+
+    # Default filters for DocumentTreeGenerator
+    Catlyn\Bundle\SeoBundle\Sitemap\Document\Filter\DocumentTypeFilter: ~
+    Catlyn\Bundle\SeoBundle\Sitemap\Document\Filter\SiteRootFilter: ~
+
+    # Default document URL generator
+    Catlyn\Bundle\SeoBundle\Sitemap\Document\DocumentUrlGeneratorInterface: '@Catlyn\Bundle\SeoBundle\Sitemap\Document\DocumentUrlGenerator'
+    Catlyn\Bundle\SeoBundle\Sitemap\Document\DocumentUrlGenerator: ~
+
+    # Default document tree generator
+    Catlyn\Bundle\SeoBundle\Sitemap\Document\DocumentTreeGenerator:
+        arguments:
+            $filters:
+                - '@Catlyn\Bundle\SeoBundle\Sitemap\Element\Filter\PublishedFilter'
+                - '@Catlyn\Bundle\SeoBundle\Sitemap\Element\Filter\PropertiesFilter'
+                - '@Catlyn\Bundle\SeoBundle\Sitemap\Document\Filter\DocumentTypeFilter'
+                - '@Catlyn\Bundle\SeoBundle\Sitemap\Document\Filter\SiteRootFilter'
+            $processors:
+                - '@Catlyn\Bundle\SeoBundle\Sitemap\Element\Processor\ModificationDateProcessor'
+                - '@Catlyn\Bundle\SeoBundle\Sitemap\Element\Processor\PropertiesProcessor'

@@ -1,0 +1,45 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    #
+    # IMPLEMENTATION FACTORIES
+    #
+    # Class maps and prefixes will be set from the extension as they are loaded from config
+    #
+
+    # document editable loader
+    Catlyn\Model\Document\Editable\Loader\EditableLoader:
+        public: true
+
+    # object data loader
+    catlyn.implementation_loader.object.data:
+        class: Catlyn\Model\DataObject\ClassDefinition\Loader\DataLoader
+        public: true
+
+    # asset metadata data loader
+    catlyn.implementation_loader.asset.metadata.data:
+        class: Catlyn\Model\Asset\Metadata\Loader\DataLoader
+        public: true
+
+    # object layout loader
+    catlyn.implementation_loader.object.layout:
+        class: Catlyn\Model\DataObject\ClassDefinition\Loader\LayoutLoader
+        public: true
+
+    # model factory
+    Catlyn\Model\FactoryInterface: '@Catlyn\Model\Factory'
+
+    Catlyn\Model\Factory:
+        calls:
+            - [addLoader, ['@Catlyn\Model\Factory\FallbackBuilder']]
+
+    # public alias which is used throughout code base
+    # TODO replace with FQCN reference in wherever this is used
+    catlyn.model.factory:
+        alias: Catlyn\Model\Factory
+        public: true
+
+    # fallback model builder for catlyn model factory
+    Catlyn\Model\Factory\FallbackBuilder: ~

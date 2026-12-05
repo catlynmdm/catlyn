@@ -1,0 +1,11 @@
+{
+  "entrypoints": {
+    "tinymce": {
+      "js": [
+        "/bundles/catlyntinymce/build/tinymce/runtime.js",
+        "/bundles/catlyntinymce/build/tinymce/548.js",
+        "/bundles/catlyntinymce/build/tinymce/tinymce.js"
+      ]
+    }
+  }
+}

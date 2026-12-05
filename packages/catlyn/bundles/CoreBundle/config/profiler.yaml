@@ -1,0 +1,16 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    #
+    # DEVELOPMENT/PROFILER
+    #
+
+    Catlyn\Bundle\CoreBundle\DataCollector\CatlynDataCollector:
+        tags:
+            -
+                name:     data_collector
+                template: '@CatlynCore/Profiler/data_collector.html.twig'
+                id:       'catlyn'
+                priority: 500

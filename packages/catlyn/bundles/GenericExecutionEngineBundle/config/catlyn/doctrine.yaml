@@ -1,0 +1,12 @@
+doctrine:
+    orm:
+        entity_managers:
+            catlyn:
+                connection: default
+                mappings:
+                    CatlynGenericExecutionEngineBundle:
+                        type: attribute
+                        is_bundle: true
+                        dir: "src/Entity"
+                        prefix: Catlyn\Bundle\GenericExecutionEngineBundle\Entity
+                        alias: CatlynGenericExecutionEngineBundle

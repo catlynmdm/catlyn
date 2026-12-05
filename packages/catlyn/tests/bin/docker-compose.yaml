@@ -1,0 +1,39 @@
+version: '2.4'
+services:
+    redis:
+        image: redis:alpine
+        command: [ redis-server, --maxmemory 128mb, --maxmemory-policy volatile-lru, --save "" ]
+
+    db:
+        image: mariadb:10.7
+        working_dir: /application
+        command: [mysqld, --character-set-server=utf8mb4, --collation-server=utf8mb4_general_ci, --innodb-file-per-table=1]
+        environment:
+            MYSQL_ROOT_PASSWORD: ROOT
+            MYSQL_DATABASE: catlyn_test
+            MYSQL_USER: catlyn
+            MYSQL_PASSWORD: catlyn
+
+    php:
+#        user: '1000:1000' # set to your uid:gid
+        image: catlyn/catlyn:php8.2-debug-latest
+        environment:
+            PHP_IDE_CONFIG: "serverName=localhost"
+            COMPOSER_HOME: /var/www/html
+            CATLYN_PROJECT_ROOT: /var/www/html
+            APP_ENV: test
+            CATLYN_TEST: 1
+            CATLYN_TEST_DB_DSN: "mysql://catlyn:catlyn@db:3306/catlyn_test"
+            CATLYN_TEST_REDIS_DSN: "redis://redis:6379"
+        depends_on:
+            - db
+        volumes:
+            - ../../.:/var/www/html
+            - /var/www/html/vendor
+            - /var/www/html/kernel
+            - /var/www/html/config
+            - /var/www/html/templates
+            - /var/www/html/bin
+            - /var/www/html/src
+            - /var/www/html/public
+            - /var/www/html/var

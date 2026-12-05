@@ -1,0 +1,7 @@
+actor: ServiceTester
+modules:
+    enabled:
+        - \Catlyn\Tests\Support\Helper\Catlyn:
+            connect_db: true
+        - \Catlyn\Tests\Support\Helper\ClassManager
+        - \Catlyn\Tests\Support\Helper\Model

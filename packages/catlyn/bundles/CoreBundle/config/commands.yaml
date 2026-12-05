@@ -1,0 +1,58 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    #
+    # COMMANDS
+    #
+
+    # auto-register all commands as services
+    Catlyn\Bundle\CoreBundle\Command\:
+        resource: '../src/Command'
+        exclude: '../src/Command/Bundle/Helper'
+        tags: ['console.command']
+
+    Catlyn\Bundle\CoreBundle\Command\Bundle\Helper\PostStateChange:
+        arguments:
+            - '@Catlyn\Cache\Symfony\CacheClearer'
+            - '@Catlyn\Tool\AssetsInstaller'
+            - '@Symfony\Component\EventDispatcher\EventDispatcherInterface'
+
+    Catlyn\Bundle\CoreBundle\Command\OptimizeImageThumbnailsCommand:
+        arguments:
+            - '@Catlyn\Image\Optimizer'
+        tags:
+            - { name: console.command, command: 'catlyn:thumbnails:optimize-images' }
+
+    Catlyn\Bundle\CoreBundle\Command\MaintenanceCommand:
+        arguments:
+            - '@Catlyn\Maintenance\Executor'
+            - '@logger'
+        tags:
+            - { name: console.command, command: 'catlyn:maintenance' }
+            - { name: console.command, command: 'maintenance' }
+
+    Catlyn\Bundle\CoreBundle\Command\Bundle\InstallCommand:
+        arguments:
+            - '@Catlyn\Extension\Bundle\CatlynBundleManager'
+            - '@Catlyn\Bundle\CoreBundle\Command\Bundle\Helper\PostStateChange'
+        tags:
+            - { name: console.command, command: 'catlyn:bundle:install' }
+
+    Catlyn\Bundle\CoreBundle\Command\Bundle\UninstallCommand:
+        arguments:
+            - '@Catlyn\Extension\Bundle\CatlynBundleManager'
+            - '@Catlyn\Bundle\CoreBundle\Command\Bundle\Helper\PostStateChange'
+        tags:
+            - { name: console.command, command: 'catlyn:bundle:uninstall' }
+
+    Catlyn\Bundle\CoreBundle\Command\ClassesRebuildCommand:
+        calls:
+            - [setClassDefinitionManager, ['@Catlyn\Model\DataObject\ClassDefinition\ClassDefinitionManager']]
+        tags:
+            - { name: console.command, command: 'catlyn:deployment:classes-rebuild' }
+
+    Catlyn\Bundle\CoreBundle\Command\Migrate\StorageCommand:
+        arguments:
+            $locator: !tagged_locator { tag: flysystem.storage }

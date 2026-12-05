@@ -1,0 +1,132 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    #
+    # REQUEST + ROUTING
+    #
+
+    Catlyn\Bundle\CoreBundle\EventListener\Frontend\RoutingListener:
+        calls:
+            - [ setLogger, [ '@logger' ] ]
+        tags:
+            - { name: monolog.logger, channel: redirect }
+
+    Catlyn\Bundle\CoreBundle\EventListener\CatlynContextListener:
+        calls:
+            - [setLogger, ['@logger']]
+
+    Catlyn\Bundle\CoreBundle\EventListener\Frontend\DocumentFallbackListener: ~
+
+    Catlyn\Bundle\CoreBundle\EventListener\CatlynHeaderListener: ~
+
+    #
+    # TRANSLATIONS/LOCALE
+    #
+
+    Catlyn\Bundle\CoreBundle\EventListener\Frontend\LocaleListener: ~
+
+    Catlyn\Bundle\CoreBundle\EventListener\TranslationDebugListener: ~
+
+    Catlyn\Bundle\CoreBundle\EventListener\DumpTranslationEntriesListener: ~
+
+    #
+    # CATLYN OBJECTS/PARAMS LOGIC
+    #
+
+    Catlyn\Bundle\CoreBundle\EventListener\Frontend\ElementListener:
+        calls:
+            - [setLogger, ['@logger']]
+        tags:
+            - { name: monolog.logger, channel: init }
+
+    Catlyn\Bundle\CoreBundle\EventListener\Frontend\GlobalTemplateVariablesListener: ~
+
+    Catlyn\Bundle\CoreBundle\EventListener\Frontend\HardlinkCanonicalListener:
+        tags:
+            - { name: kernel.event_subscriber }
+
+    #
+    # STATE HANDLING/INITIALIZING
+    #
+
+    # handles block state (current block, current index) for sub-requests
+    Catlyn\Bundle\CoreBundle\EventListener\Frontend\BlockStateListener:
+        calls:
+            - [setLogger, ['@logger']]
+
+    Catlyn\Bundle\CoreBundle\EventListener\Frontend\DocumentRendererListener: ~
+
+    Catlyn\Bundle\CoreBundle\EventListener\Frontend\StaticPageGeneratorListener: ~
+
+    #
+    # CONTROLLER HANDLING
+    #
+
+    Catlyn\Bundle\CoreBundle\EventListener\Frontend\ContentTemplateListener: ~
+
+    Catlyn\Bundle\CoreBundle\EventListener\EventedControllerListener: ~
+
+    #
+    # VARIOUS MODEL SPECIFIC LISTENERS
+    #
+
+    Catlyn\Bundle\CoreBundle\EventListener\WorkflowManagementListener:
+        public: true # can be disabled
+
+    Catlyn\Bundle\CoreBundle\EventListener\ElementTagsListener: ~
+
+    #
+    # EXCEPTION HANDLING
+    #
+
+    Catlyn\Bundle\CoreBundle\EventListener\ResponseExceptionListener:
+        calls:
+            - [setLogger, ['@logger']]
+
+
+    #
+    # RESPONSE TRANSFORMING
+    #
+
+    Catlyn\Bundle\CoreBundle\EventListener\ResponseHeaderListener: ~
+
+    Catlyn\Bundle\CoreBundle\EventListener\Frontend\EditmodeListener:
+        calls:
+            - [setLogger, ['@logger']]
+
+    Catlyn\Bundle\CoreBundle\EventListener\ResponseStackListener:
+        arguments:
+            $responseStack: '@Catlyn\Http\ResponseStack'
+
+
+    #
+    # FRONTEND LISTENERS
+    #
+
+    Catlyn\Bundle\CoreBundle\EventListener\Frontend\InternalWysiwygHtmlAttributeFilterListener: ~
+
+    Catlyn\Cache\FullPage\SessionStatus:
+        arguments:
+            $symfonyMetadataStorageKey: '%session.metadata.storage_key%'
+
+    Catlyn\Bundle\CoreBundle\EventListener\Frontend\FullPageCacheListener:
+        public: true
+        tags:
+            - { name: kernel.event_listener, event: kernel.request, method: onKernelRequest, priority: 120 }
+            - { name: kernel.event_listener, event: kernel.response, method: onKernelResponse, priority: -120 }
+            - { name: kernel.event_listener, event: kernel.response, method: stopPropagationCheck, priority: 100 }
+
+    Catlyn\Bundle\CoreBundle\EventListener\MaintenancePageListener:
+        calls:
+            - [loadTemplateFromResource, ['@@CatlynCoreBundle/public/misc/maintenance.html']]
+
+    Catlyn\Bundle\CoreBundle\EventListener\Frontend\OutputTimestampListener: ~
+
+    Catlyn\Bundle\CoreBundle\EventListener\WebDebugToolbarListener:
+        arguments:
+            $excludeRoutes: '%catlyn.web_profiler.toolbar.excluded_routes%'
+            $debugToolbarListener: '@?web_profiler.debug_toolbar'
+
+    Catlyn\Bundle\CoreBundle\EventListener\MessengerClearRuntimeCacheListener: ~

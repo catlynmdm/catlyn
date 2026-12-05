@@ -1,0 +1,86 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: true
+
+    # block
+    Catlyn\DataObject\BlockDataMarshaller\Consent:
+        tags:
+            - { name: catlyn.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_block_consent, key: 'block_consent' }
+
+    Catlyn\DataObject\BlockDataMarshaller\Date:
+        tags:
+            - { name: catlyn.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_block_date, key: 'block_date' }
+            - { name: catlyn.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_block_datetime, key: 'block_datetime' }
+
+    Catlyn\DataObject\BlockDataMarshaller\EncryptedField:
+        tags:
+            - { name: catlyn.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_block_encryptedField, key: 'block_encryptedField' }
+
+    Catlyn\DataObject\BlockDataMarshaller\ExternalImage:
+        tags:
+            - { name: catlyn.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_block_externalImage,key: 'block_externalImage' }
+
+    Catlyn\DataObject\BlockDataMarshaller\Geopoint:
+        tags:
+            - { name: catlyn.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_block_geopoint, key: 'block_geopoint' }
+
+    Catlyn\DataObject\BlockDataMarshaller\Geobounds:
+        tags:
+            - { name: catlyn.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_block_geobounds, key: 'block_geobounds' }
+
+    Catlyn\DataObject\BlockDataMarshaller\Geopolygon:
+        tags:
+            - { name: catlyn.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_block_geopolygon, key: 'block_geopolygon' }
+            - { name: catlyn.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_block_geopolyline, key: 'block_geopolyline' }
+
+    Catlyn\DataObject\BlockDataMarshaller\Localizedfields:
+        tags:
+            - { name: catlyn.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_block_localizedfields, key: 'block_localizedfields' }
+
+    Catlyn\DataObject\BlockDataMarshaller\RgbaColor:
+        tags:
+            - { name: catlyn.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_block_rgbaColor, key: 'block_rgbaColor' }
+
+    Catlyn\DataObject\BlockDataMarshaller\StructuredTable:
+        tags:
+            - { name: catlyn.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_block_structuredTable, key: 'block_structuredTable' }
+
+    # classification store
+
+    Catlyn\DataObject\ClassificationstoreDataMarshaller\BooleanSelect:
+        tags:
+            - { name: catlyn.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_classificationstore_booleanSelect, key: 'classificationstore_booleanSelect' }
+
+    Catlyn\DataObject\ClassificationstoreDataMarshaller\EncryptedField:
+        tags:
+            - { name: catlyn.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_classificationstore_encryptedField, key: 'classificationstore_encryptedField' }
+
+    Catlyn\DataObject\ClassificationstoreDataMarshaller\Multiselect:
+        tags:
+            - { name: catlyn.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_classificationstore_multiselect, key: 'classificationstore_multiselect' }
+            - { name: catlyn.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_classificationstore_countrymultiselect, key: 'classificationstore_countrymultiselect' }
+            - { name: catlyn.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_classificationstore_languagesmultiselect, key: 'classificationstore_languagemultiselect' }
+
+    Catlyn\DataObject\ClassificationstoreDataMarshaller\RgbaColor:
+        tags:
+            - { name: catlyn.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_classificationstore_rgbaColor, key: 'classificationstore_rgbaColor' }
+
+    Catlyn\DataObject\ClassificationstoreDataMarshaller\Table:
+        tags:
+            - { name: catlyn.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_classificationstore_table, key: 'classificationstore_table' }
+
+    Catlyn\DataObject\ClassificationstoreDataMarshaller\QuantityValue:
+        tags:
+            - { name: catlyn.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_classificationstore_quantityValue, key: 'classificationstore_quantityValue' }
+            - { name: catlyn.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_classificationstore_inputQuantityValue, key: 'classificationstore_inputQuantityValue' }
+
+    Catlyn\DataObject\ClassificationstoreDataMarshaller\QuantityValueRange:
+        tags:
+            - { name: catlyn.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_classificationstore_quantityValueRange, key: 'classificationstore_quantityValueRange' }
+            - { name: catlyn.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_classificationstore_inputQuantityValueRange, key: 'classificationstore_inputQuantityValueRange' }
+
+    # service
+    Catlyn\Element\MarshallerService:
+        arguments: [!tagged_locator { tag: 'catlyn.dataobject.fielddefinition.marshaller', index_by: 'key' }]

@@ -1,0 +1,56 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    #
+    # CONTROLLERS
+    # (auto-register all controllers as services)
+    #
+
+    Catlyn\Bundle\SimpleBackendSearchBundle\Controller\:
+        resource: '../src/Controller'
+        public: true
+        tags: ['controller.service_arguments']
+
+
+    #
+    # Commands
+    # (auto-register all commands as services)
+    #
+
+    Catlyn\Bundle\SimpleBackendSearchBundle\Command\:
+        resource: '../src/Command'
+        tags: ['console.command']
+
+
+    #
+    # INSTALLER
+    #
+
+    Catlyn\Bundle\SimpleBackendSearchBundle\Installer:
+        public: true
+        arguments:
+            $bundle: "@=service('kernel').getBundle('CatlynSimpleBackendSearchBundle')"
+
+    #
+    # EventListener
+    #
+    Catlyn\Bundle\SimpleBackendSearchBundle\EventListener\SearchBackendListener: ~
+
+    #
+    # Message Handler
+    #
+
+    Catlyn\Bundle\SimpleBackendSearchBundle\MessageHandler\SearchBackendHandler:
+        tags:
+            - { name: messenger.message_handler }
+
+
+    #
+    # Maintenance Tasks
+    #
+
+    Catlyn\Bundle\SimpleBackendSearchBundle\Task\Maintenance\FullTextIndexOptimizeTask:
+        tags:
+            - { name: catlyn.maintenance.task, type: optimize_fulltext_indexes }

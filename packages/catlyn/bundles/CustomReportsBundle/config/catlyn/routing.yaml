@@ -1,0 +1,6 @@
+_catlyn_reports:
+    resource: "@CatlynCustomReportsBundle/src/Controller/"
+    type: annotation
+    prefix: /admin/bundle/customreports
+    options:
+        expose: true

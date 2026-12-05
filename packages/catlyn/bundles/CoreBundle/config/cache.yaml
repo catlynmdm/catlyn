@@ -1,0 +1,62 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    #
+    # RUNTIME CACHE
+    #
+
+    catlyn.cache.adapter.null:
+        class: Symfony\Component\Cache\Adapter\NullAdapter
+
+    catlyn.cache.adapter.null_tag_aware:
+        public: true
+        class: Symfony\Component\Cache\Adapter\TagAwareAdapter
+        arguments: ['@catlyn.cache.adapter.null', null]
+
+    catlyn.cache.adapter.doctrine_dbal:
+        class: Symfony\Component\Cache\Adapter\DoctrineDbalAdapter
+        arguments:
+            - '@doctrine.dbal.default_connection'
+            - ''
+            - 31536000  # 1 year
+
+    catlyn.cache.adapter.doctrine_dbal_tag_aware:
+        class: Symfony\Component\Cache\Adapter\TagAwareAdapter
+        arguments: [ '@catlyn.cache.adapter.doctrine_dbal', null ]
+
+    catlyn.cache.adapter.redis_tag_aware: '@cache.adapter.redis_tag_aware'
+
+    catlyn.cache.pool.app:
+        class: Symfony\Component\Cache\Adapter\ProxyAdapter
+        arguments:
+            - '@catlyn.cache.pool'
+            - 'app'
+
+    #
+    # CATLYN CACHE
+    #
+
+    # the actual core handler which is used from Catlyn\Cache
+    # the catlyn.cache.core.pool service is defined by config
+    # and set in CatlynExtension
+
+    Catlyn\Cache\Core\CoreCacheHandler:
+        public: true
+        arguments:
+            - '@catlyn.cache.pool'
+            - '@Catlyn\Cache\Core\WriteLock'
+            - '@event_dispatcher'
+        calls:
+            - [setLogger, ['@logger']]
+        tags:
+            - { name: monolog.logger, channel: cache }
+
+    # write lock handles locking between processes
+    Catlyn\Cache\Core\WriteLock:
+        arguments: ['@catlyn.cache.pool']
+        calls:
+            - [setLogger, ['@logger']]
+        tags:
+            - { name: monolog.logger, channel: cache }

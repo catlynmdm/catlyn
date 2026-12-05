@@ -1,0 +1,47 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: true
+
+    Catlyn\Http\RequestHelper: ~
+
+    Catlyn\Http\ResponseHelper: ~
+
+    Catlyn\Http\RequestMatcherFactory:
+        public: false
+
+    Catlyn\Http\Context\CatlynContextGuesser:
+        public: false
+
+    Catlyn\Http\ResponseStack:
+        public: false
+
+    Catlyn\Http\Response\CodeInjector:
+        public: false
+
+    #
+    # REQUEST RESOLVERS
+    #
+    # Read/write/normalize defined request attributes (e.g. document)
+    #
+
+    Catlyn\Http\Request\Resolver\CatlynContextResolver: ~
+
+    Catlyn\Http\Request\Resolver\StaticPageResolver: ~
+
+    Catlyn\Http\Request\Resolver\OutputTimestampResolver: ~
+
+    Catlyn\Http\Request\Resolver\SiteResolver: ~
+
+    Catlyn\Http\Request\Resolver\EditmodeResolver:
+        calls:
+            - [setLogger, ['@logger']]
+        tags:
+            - { name: monolog.logger, channel: init }
+
+    Catlyn\Http\Request\Resolver\DocumentResolver: ~
+
+    Catlyn\Http\Request\Resolver\TemplateResolver: ~
+
+    Catlyn\Http\Request\Resolver\ResponseHeaderResolver: ~

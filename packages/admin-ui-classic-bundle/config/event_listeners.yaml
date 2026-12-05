@@ -1,0 +1,68 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    #
+    # System Settings
+    #
+
+    Catlyn\Bundle\AdminBundle\EventListener\AdminConfigListener: ~
+
+    #
+    # SECURITY
+    #
+
+    Catlyn\Bundle\AdminBundle\EventListener\AdminSecurityListener: ~
+
+    Catlyn\Bundle\AdminBundle\EventListener\CsrfProtectionListener: ~
+
+    #
+    # EXCEPTION HANDLING
+    #
+
+    Catlyn\Bundle\AdminBundle\EventListener\AdminExceptionListener: ~
+
+    #
+    # GRID CONFIG CLEANUP
+    #
+
+    Catlyn\Bundle\AdminBundle\EventListener\GridConfigListener: ~
+
+    #
+    # IMPORT CONFIG CLEANUP
+    #
+
+    Catlyn\Bundle\AdminBundle\EventListener\ImportConfigListener: ~
+
+    #
+    # MISC
+    #
+
+    Catlyn\Bundle\AdminBundle\EventListener\AdminSessionBagListener: ~
+
+    Catlyn\Bundle\AdminBundle\EventListener\HttpCacheListener: ~
+
+    Catlyn\Bundle\AdminBundle\EventListener\CustomAdminEntryPointCheckListener:
+        arguments: ['%catlyn_admin.custom_admin_path_identifier%']
+
+    Catlyn\Bundle\AdminBundle\EventListener\UserPerspectiveListener:
+        calls:
+            - [setLogger, ['@logger']]
+        tags:
+            - { name: monolog.logger, channel: admin }
+
+    Catlyn\Bundle\AdminBundle\EventListener\UsageStatisticsListener:
+        calls:
+            - [setLogger, [ '@logger' ]]
+        tags:
+            - { name: monolog.logger, channel: admin_statistics }
+
+    Catlyn\Bundle\AdminBundle\EventListener\EnablePreviewTimeSliderListener: ~
+
+    #
+    # Workflows
+    #
+
+    Catlyn\Bundle\AdminBundle\EventListener\WorkflowManagementListener:
+        public: true # can be disabled

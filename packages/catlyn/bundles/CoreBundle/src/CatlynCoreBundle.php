@@ -1,0 +1,76 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Catlyn
+ *
+ * This source file is available under two different licenses:
+ * - GNU General Public License version 3 (GPLv3)
+ * - Pimcore Commercial License (PCL)
+ * Full copyright and license information is available in
+ * LICENSE.md which is distributed with this source code.
+ *
+ *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
+ *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ */
+
+namespace Catlyn\Bundle\CoreBundle;
+
+use Catlyn\Bundle\CoreBundle\DependencyInjection\Compiler\AreabrickPass;
+use Catlyn\Bundle\CoreBundle\DependencyInjection\Compiler\CacheFallbackPass;
+use Catlyn\Bundle\CoreBundle\DependencyInjection\Compiler\HtmlSanitizerPass;
+use Catlyn\Bundle\CoreBundle\DependencyInjection\Compiler\ImageAdapterAliasPass;
+use Catlyn\Bundle\CoreBundle\DependencyInjection\Compiler\LongRunningHelperPass;
+use Catlyn\Bundle\CoreBundle\DependencyInjection\Compiler\MessageBusPublicPass;
+use Catlyn\Bundle\CoreBundle\DependencyInjection\Compiler\MonologPsrLogMessageProcessorPass;
+use Catlyn\Bundle\CoreBundle\DependencyInjection\Compiler\MonologPublicLoggerPass;
+use Catlyn\Bundle\CoreBundle\DependencyInjection\Compiler\NavigationRendererPass;
+use Catlyn\Bundle\CoreBundle\DependencyInjection\Compiler\ProfilerAliasPass;
+use Catlyn\Bundle\CoreBundle\DependencyInjection\Compiler\RegisterImageOptimizersPass;
+use Catlyn\Bundle\CoreBundle\DependencyInjection\Compiler\RegisterMaintenanceTaskPass;
+use Catlyn\Bundle\CoreBundle\DependencyInjection\Compiler\RoutingLoaderPass;
+use Catlyn\Bundle\CoreBundle\DependencyInjection\Compiler\SerializerPass;
+use Catlyn\Bundle\CoreBundle\DependencyInjection\Compiler\ServiceControllersPass;
+use Catlyn\Bundle\CoreBundle\DependencyInjection\Compiler\TranslationSanitizerPass;
+use Catlyn\Bundle\CoreBundle\DependencyInjection\Compiler\WorkflowPass;
+use Catlyn\Bundle\CoreBundle\DependencyInjection\CatlynCoreExtension;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
+use Symfony\Component\HttpKernel\Bundle\Bundle;
+
+/**
+ * @internal
+ */
+class CatlynCoreBundle extends Bundle
+{
+    public function getContainerExtension(): ExtensionInterface
+    {
+        return new CatlynCoreExtension();
+    }
+
+    public function build(ContainerBuilder $container): void
+    {
+        $container->addCompilerPass(new AreabrickPass());
+        $container->addCompilerPass(new NavigationRendererPass());
+        $container->addCompilerPass(new ServiceControllersPass());
+        $container->addCompilerPass(new MonologPublicLoggerPass());
+        $container->addCompilerPass(new MonologPsrLogMessageProcessorPass());
+        $container->addCompilerPass(new LongRunningHelperPass());
+        $container->addCompilerPass(new WorkflowPass());
+        $container->addCompilerPass(new RegisterImageOptimizersPass());
+        $container->addCompilerPass(new RegisterMaintenanceTaskPass());
+        $container->addCompilerPass(new RoutingLoaderPass());
+        $container->addCompilerPass(new ProfilerAliasPass());
+        $container->addCompilerPass(new CacheFallbackPass());
+        $container->addCompilerPass(new MessageBusPublicPass());
+        $container->addCompilerPass(new HtmlSanitizerPass());
+        $container->addCompilerPass(new TranslationSanitizerPass());
+        $container->addCompilerPass(new SerializerPass());
+        $container->addCompilerPass(new ImageAdapterAliasPass());
+    }
+
+    public function getPath(): string
+    {
+        return dirname(__DIR__);
+    }
+}

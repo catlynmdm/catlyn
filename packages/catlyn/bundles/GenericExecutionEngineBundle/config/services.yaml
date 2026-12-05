@@ -1,0 +1,89 @@
+services:
+    # default configuration for services in *this* file
+    _defaults:
+        # automatically injects dependencies in your services
+        autowire: true
+        # automatically registers your services as commands, event subscribers, etc.
+        autoconfigure: true
+        # this means you cannot fetch services directly from the container via $container->get()
+        # if you need to do this, you can override this setting on individual services
+        public: false
+
+    _instanceof:
+        # all services implementing the GenericExecutionEngineMessageInterface
+        # will be registered on the bus
+        Catlyn\Bundle\GenericExecutionEngineBundle\Messenger\Messages\GenericExecutionEngineMessageInterface:
+            tags:
+                - { name: messenger.message_handler, bus: generic.execution.engine.bus }
+
+    # ---------------------
+    # INSTALLER
+    # ---------------------
+    Catlyn\Bundle\GenericExecutionEngineBundle\Installer:
+        public: true
+        arguments:
+            $bundle: "@=service('kernel').getBundle('CatlynGenericExecutionEngineBundle')"
+
+
+    # ---------------------
+    # Job Execution Engine
+    # ---------------------
+    Catlyn\Bundle\GenericExecutionEngineBundle\Agent\JobExecutionAgentInterface:
+        class: Catlyn\Bundle\GenericExecutionEngineBundle\Agent\JobExecutionAgent
+        arguments:
+            $environment: '%kernel.environment%'
+            $executionEngineBus: '@generic.execution.engine.bus'
+
+    Catlyn\Bundle\GenericExecutionEngineBundle\Repository\JobRunRepositoryInterface:
+        class: Catlyn\Bundle\GenericExecutionEngineBundle\Repository\JobRunRepository
+        arguments:
+            $catlynEntityManager: "@doctrine.orm.catlyn_entity_manager"
+
+    Catlyn\Bundle\GenericExecutionEngineBundle\Repository\JobRunErrorLogRepositoryInterface:
+        class: Catlyn\Bundle\GenericExecutionEngineBundle\Repository\JobRunErrorLogRepository
+        arguments:
+            $catlynEntityManager: "@doctrine.orm.catlyn_entity_manager"
+
+    Catlyn\Bundle\GenericExecutionEngineBundle\Grid\JobRunGridInterface:
+        class: Catlyn\Bundle\GenericExecutionEngineBundle\Grid\JobRunGrid
+
+    Catlyn\Bundle\GenericExecutionEngineBundle\CurrentMessage\CurrentMessageProviderInterface:
+        class: Catlyn\Bundle\GenericExecutionEngineBundle\CurrentMessage\CurrentMessageProvider
+
+    Catlyn\Bundle\GenericExecutionEngineBundle\EventSubscriber\JobExecutionSubscriber: ~
+
+    Catlyn\Bundle\GenericExecutionEngineBundle\EventSubscriber\JobRunStatusChangeSubscriber:
+        tags:
+            -
+                name: 'doctrine.event_listener'
+                event: 'preUpdate'
+                priority: 500
+                connection: 'default'
+
+    Catlyn\Bundle\GenericExecutionEngineBundle\Extractor\JobRunExtractorInterface:
+        class: Catlyn\Bundle\GenericExecutionEngineBundle\Extractor\JobRunExtractor
+
+    # ---------------------
+    # Security Services
+    # ---------------------
+    Catlyn\Bundle\GenericExecutionEngineBundle\Security\PermissionServiceInterface:
+        class: Catlyn\Bundle\GenericExecutionEngineBundle\Security\PermissionService
+
+    # ---------------------
+    # Configuration
+    # ---------------------
+    Catlyn\Bundle\GenericExecutionEngineBundle\Configuration\ExecutionContextInterface:
+        class: Catlyn\Bundle\GenericExecutionEngineBundle\Configuration\ExecutionContext
+
+
+    # ---------------------
+    # Middleware
+    # ---------------------
+
+    Catlyn\Messenger\Middleware\CollectGarbageMiddleware:
+        tags:
+            - { name: "messenger.middleware" }
+
+    Catlyn\Bundle\GenericExecutionEngineBundle\Messenger\Middleware\StepConditionMiddleware:
+        tags:
+            - { name: "messenger.middleware" }

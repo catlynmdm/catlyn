@@ -1,0 +1,12 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        tags:
+            - { name: controller.argument_value_resolver }
+
+    Catlyn\Controller\ArgumentValueResolver\DocumentValueResolver: ~
+
+    Catlyn\Controller\ArgumentValueResolver\EditmodeValueResolver: ~
+
+    Catlyn\Controller\ArgumentValueResolver\WebsiteConfigValueResolver: ~

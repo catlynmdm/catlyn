@@ -1,0 +1,74 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Catlyn\Workflow\Manager:
+        public: true
+
+    Catlyn\Workflow\Place\StatusInfo:
+        public: true
+
+    Catlyn\Workflow\Notification\NotificationEmailService:
+        public: true
+
+    Catlyn\Workflow\Notification\CatlynNotificationService: ~
+
+    workflow.marking_store.state_table:
+        class: Catlyn\Workflow\MarkingStore\StateTableMarkingStore
+        abstract: true
+
+    workflow.marking_store.multiple_state:
+        class: Symfony\Component\Workflow\MarkingStore\MethodMarkingStore
+        abstract: true
+
+    workflow.marking_store.single_state:
+        class: Symfony\Component\Workflow\MarkingStore\MethodMarkingStore
+        abstract: true
+
+    workflow.marking_store.data_object_splitted_state:
+        class: Catlyn\Workflow\MarkingStore\DataObjectSplittedStateMarkingStore
+        abstract: true
+
+    workflow.marking_store.data_object_multiple_state:
+        class: Catlyn\Workflow\MarkingStore\DataObjectMultipleStateMarkingStore
+        abstract: true
+
+    workflow.support_strategy.expression:
+        class: Catlyn\Workflow\SupportStrategy\ExpressionSupportStrategy
+        arguments:
+            - '@Catlyn\Workflow\ExpressionService'
+        abstract: true
+
+    workflow.support_strategy.authorization_checker:
+        class: Symfony\Component\Security\Core\Authorization\AuthorizationChecker
+        arguments:
+            $tokenStorage: '@security.token_storage'
+            $accessDecisionManager: '@security.access.decision_manager'
+            $exceptionOnNoToken: false
+
+    Catlyn\Workflow\ExpressionService:
+        class: Catlyn\Workflow\ExpressionService
+        arguments:
+            - '@workflow.security.expression_language'
+            - '@security.token_storage'
+            - '@workflow.support_strategy.authorization_checker'
+            - '@security.authentication.trust_resolver'
+            - '@security.role_hierarchy'
+            - '@validator'
+        public: true
+
+    Catlyn\Workflow\EventSubscriber\NotificationSubscriber: ~
+
+    Catlyn\Workflow\EventSubscriber\NotesSubscriber: ~
+
+    Catlyn\Workflow\EventSubscriber\ChangePublishedStateSubscriber: ~
+    catlyn.workflow.place-options-provider:
+        class: Catlyn\Workflow\Place\OptionsProvider
+        public: true
+
+    Catlyn\Workflow\Dumper\GraphvizDumper:
+        public: true
+
+    Catlyn\Workflow\Dumper\StateMachineGraphvizDumper:
+        public: true

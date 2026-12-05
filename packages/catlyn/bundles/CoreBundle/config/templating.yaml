@@ -1,0 +1,47 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    # RENDERERS
+
+    Catlyn\Templating\Renderer\ActionRenderer:
+        arguments:
+            $httpKernelRuntime: '@twig.runtime.httpkernel'
+
+    Catlyn\Templating\Renderer\IncludeRenderer: ~
+
+    Catlyn\Templating\Renderer\EditableRenderer:
+        public: true
+        arguments:
+            $editableLoader: '@Catlyn\Model\Document\Editable\Loader\EditableLoader'
+        calls:
+            - [setLogger, ['@logger']]
+
+    # NAVIGATION
+
+    # renderer locator collecting all registered renderers
+    catlyn.templating.navigation.renderer_locator:
+        class: Symfony\Component\DependencyInjection\ServiceLocator
+        tags: ['container.service_locator']
+        arguments: [[]]
+
+    Catlyn\Navigation\Builder: ~
+
+    Catlyn\Navigation\Renderer\Menu:
+        arguments:
+            $templatingEngine: '@catlyn.templating.engine.delegating'
+        tags:
+            - { name: catlyn.navigation.renderer, alias: menu }
+
+    Catlyn\Navigation\Renderer\Breadcrumbs:
+        arguments:
+            $templatingEngine: '@catlyn.templating.engine.delegating'
+        tags:
+            - { name: catlyn.navigation.renderer, alias: breadcrumbs }
+
+    Symfony\Component\Templating\EngineInterface: '@catlyn.templating.engine.delegating'
+
+    catlyn.templating.engine.delegating:
+        public: true
+        class: Catlyn\Templating\TwigDefaultDelegatingEngine

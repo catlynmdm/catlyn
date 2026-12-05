@@ -1,0 +1,19 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    # Class resolver for all types
+    Catlyn\Resolver\ClassResolver: ~
+
+    catlyn.class.resolver.document:
+        public: true
+        class: Catlyn\Resolver\ClassResolver
+        arguments:
+            $map: '%catlyn.documents.classes.map%'
+
+    catlyn.class.resolver.asset:
+        public: true
+        class: Catlyn\Resolver\ClassResolver
+        arguments:
+            $map: '%catlyn.assets.classes.map%'

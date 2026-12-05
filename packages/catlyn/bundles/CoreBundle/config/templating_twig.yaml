@@ -1,0 +1,85 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Catlyn\Twig\TwigEnvironmentConfigurator:
+        decorates: 'twig.configurator.environment'
+        arguments: ['@.inner']
+
+    Catlyn\Twig\Extension\HelpersExtension: ~
+
+    Catlyn\Twig\Extension\DocumentEditableExtension: ~
+
+    Catlyn\Twig\Extension\SubrequestExtension:
+        lazy: true
+
+    Catlyn\Twig\Extension\CatlynObjectExtension: ~
+
+    Catlyn\Twig\Extension\CatlynToolExtension: ~
+
+    Catlyn\Twig\Extension\NavigationExtension: ~
+
+    Catlyn\Twig\Extension\HeaderExtension: ~
+
+    Catlyn\Twig\Extension\AssetCompressExtension: ~
+
+    Catlyn\Twig\Extension\WebsiteConfigExtension: ~
+
+    Catlyn\Twig\Extension\DumpExtension: ~
+
+    Catlyn\Twig\Extension\CacheExtension: ~
+    Catlyn\Twig\Extension\CacheTagExtension: ~
+
+    Catlyn\Twig\Extension\Templating\CatlynUrl:
+        arguments:
+            $generator: '@router'
+
+    Catlyn\Twig\Extension\Templating\HeadLink: ~
+
+    Catlyn\Twig\Extension\Templating\HeadMeta: ~
+
+    Catlyn\Twig\Extension\Templating\HeadScript: ~
+
+    Catlyn\Twig\Extension\Templating\HeadStyle: ~
+
+    Catlyn\Twig\Extension\Templating\HeadTitle: ~
+
+    Catlyn\Twig\Extension\Templating\Inc: ~
+
+    Catlyn\Twig\Extension\Templating\InlineScript: ~
+
+    Catlyn\Twig\Extension\Templating\Navigation:
+        lazy: true
+        arguments:
+            $rendererLocator: '@catlyn.templating.navigation.renderer_locator'
+
+    Catlyn\Twig\Extension\Templating\Placeholder: ~
+
+    Catlyn\Twig\Extension\Templating\Placeholder\AbstractExtension: ~
+
+    Catlyn\Twig\Extension\Templating\Placeholder\ContainerService: ~
+
+    Catlyn\Twig\Extension\Templating\Placeholder\Container: ~
+
+    Catlyn\Twig\Extension\Templating\Placeholder\CacheBusterAware: ~
+
+    Catlyn\Twig\Extension\AssetHelperExtensions: ~
+
+    Catlyn\Twig\Extension\DataObjectHelperExtensions: ~
+
+    Catlyn\Twig\Extension\DocumentHelperExtensions: ~
+
+    Catlyn\Twig\Extension\ImageThumbnailExtension: ~
+
+    Catlyn\Twig\Sandbox\SecurityPolicy:
+        arguments:
+            $allowedTags: '%catlyn.templating.twig.sandbox_security_policy.tags%'
+            $allowedFilters: '%catlyn.templating.twig.sandbox_security_policy.filters%'
+            $allowedFunctions: '%catlyn.templating.twig.sandbox_security_policy.functions%'
+
+    Twig\Extension\SandboxExtension:
+        arguments:
+            $policy: '@Catlyn\Twig\Sandbox\SecurityPolicy'
+
+    Catlyn\Twig\Extension\AdminExtension: ~

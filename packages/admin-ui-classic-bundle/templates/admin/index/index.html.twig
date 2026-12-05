@@ -1,0 +1,675 @@
+{% set language = app.request.locale %}
+{# @var \Catlyn\Security\User\User #}
+{% set userProxy = app.user %}
+{% set user = userProxy.user %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex, nofollow"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <meta name="apple-mobile-web-app-capable" content="yes"/>
+
+    <link rel="icon" type="image/png" href="/bundles/catlynadmin/img/favicon/favicon-32x32.png"/>
+    <meta name="google" value="notranslate">
+
+    <style type="text/css">
+        body {
+            margin: 0;
+            padding: 0;
+            background: #fff;
+        }
+
+        #catlyn_loading {
+            margin: 0 auto;
+            width: 300px;
+            padding: 300px 0 0 0;
+            text-align: center;
+        }
+
+        .spinner {
+            margin: 100px auto 0;
+            width: 70px;
+            text-align: center;
+        }
+
+        .spinner > div {
+            width: 18px;
+            height: 18px;
+            background-color: #3d3d3d;
+
+            border-radius: 100%;
+            display: inline-block;
+            -webkit-animation: sk-bouncedelay 1.4s infinite ease-in-out both;
+            animation: sk-bouncedelay 1.4s infinite ease-in-out both;
+        }
+
+        .spinner .bounce1 {
+            -webkit-animation-delay: -0.32s;
+            animation-delay: -0.32s;
+        }
+
+        .spinner .bounce2 {
+            -webkit-animation-delay: -0.16s;
+            animation-delay: -0.16s;
+        }
+
+        @-webkit-keyframes sk-bouncedelay {
+            0%, 80%, 100% {
+                -webkit-transform: scale(0)
+            }
+            40% {
+                -webkit-transform: scale(1.0)
+            }
+        }
+
+        @keyframes sk-bouncedelay {
+            0%, 80%, 100% {
+                -webkit-transform: scale(0);
+                transform: scale(0);
+            }
+            40% {
+                -webkit-transform: scale(1.0);
+                transform: scale(1.0);
+            }
+        }
+
+        #catlyn_panel_tabs-body {
+            background-image: url({{ path('catlyn_settings_display_custom_logo') }});
+            {% if adminSettings['branding']['color_admin_interface_background']|default(null) is not null %}
+                background-color: {{ adminSettings['branding']['color_admin_interface_background'] }};
+            {% endif %}
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-size: 500px auto;
+        }
+    </style>
+
+    <title>{{ settings.hostname }} :: Catlyn</title>
+
+    <script {{ catlyn_csp.getNonceHtmlAttribute()|raw }}>
+        var catlyn = {}; // namespace
+
+        // hide symfony toolbar by default
+        var symfonyToolbarKey = 'symfony/profiler/toolbar/displayState';
+        if(!window.localStorage.getItem(symfonyToolbarKey)) {
+            window.localStorage.setItem(symfonyToolbarKey, 'none');
+        }
+    </script>
+
+    <script src="{{ asset('bundles/fosjsrouting/js/router.js') }}" {{ catlyn_csp.getNonceHtmlAttribute()|raw }}></script>
+    <script src="{{ path('fos_js_routing_js', {'callback' : 'fos.Router.setData'}) }}" {{ catlyn_csp.getNonceHtmlAttribute()|raw }}></script>
+
+    {{ encore_entry_script_tags('admin', null, 'catlynAdmin') }}
+    {{ encore_entry_link_tags('admin', null, 'catlynAdmin') }}
+</head>
+
+<body class="catlyn_version_11" data-app-env="{{ app.environment }}">
+
+<div id="catlyn_loading">
+    <div class="spinner">
+        <div class="bounce1"></div>
+        <div class="bounce2"></div>
+        <div class="bounce3"></div>
+    </div>
+</div>
+{% set runtimePerspective = perspectiveConfig.getRuntimePerspective(user) %}
+
+<div id="catlyn_sidebar">
+    <div id="catlyn_navigation" style="display:none;">
+        <ul id="catlyn_navigation_ul"></ul>
+    </div>
+
+    <div id="catlyn_status"></div>
+
+    {% block notification %}
+        <div id="catlyn_notification" data-menu-tooltip="{{ "notifications"|trans([],'admin') }}" class="catlyn_icon_comments">
+            <img src="/bundles/catlynadmin/img/material-icons/outline-sms-24px.svg">
+            <span id="notification_value" style="display:none;"></span>
+        </div>
+    {% endblock %}
+
+
+    {% block avatar %}
+        <div id="catlyn_avatar" style="display:none;">
+            <img src="{{ path('catlyn_admin_user_getimage') }}" data-menu-tooltip="{{ user.name }} | {{ 'my_profile'|trans([],'admin') }}"/>
+        </div>
+    {% endblock %}
+
+    {% block logout %}
+        <form id="catlyn_logout_form" method="post" action="{{ path('catlyn_admin_logout') }}">
+            <input type="hidden" name="csrfToken" value="{{ catlyn_csrf.getCsrfToken(app.request.session) }}">
+
+            <a id="catlyn_logout" data-menu-tooltip="{{ "logout"|trans([],'admin') }}" href="#" style="display: none">
+                <img src="/bundles/catlynadmin/img/material-icons/outline-logout-24px.svg">
+            </a>
+        </form>
+    {% endblock %}
+
+    <div id="catlyn_signet" data-menu-tooltip="{{ settings.platform_version ? 'Catlyn Platform ' ~ settings.platform_version : 'Catlyn Core Version ' ~ settings.version }}" style="text-indent: -10000px">
+        BE RESPECTFUL AND HONOR OUR WORK FOR FREE & OPEN SOURCE SOFTWARE BY NOT REMOVING OUR LOGO.
+        WE OFFER YOU THE POSSIBILITY TO ADDITIONALLY ADD YOUR OWN LOGO IN CATLYN'S SYSTEM SETTINGS. THANK YOU!
+    </div>
+</div>
+
+<div id="catlyn_tooltip" style="display: none;"></div>
+<div id="catlyn_quicksearch"></div>
+
+{# define stylesheets #}
+
+{% block stylesheets %}
+
+    {% set styles = [
+        path('catlyn_admin_misc_admincss'),
+        "/bundles/catlynadmin/css/icons.css",
+        "/bundles/catlynadmin/extjs/css/CatlynApp-all_1.css",
+        "/bundles/catlynadmin/extjs/css/CatlynApp-all_2.css",
+        "/bundles/catlynadmin/css/admin.css"
+    ] %}
+
+    <!-- stylesheets -->
+    <style type="text/css">
+        {#
+         # use @import here, because if IE9 CSS file limitations (31 files)
+         # see also: http://blogs.telerik.com/blogs/posts/10-05-03/internet-explorer-css-limits.aspx
+         # @import bypasses this problem in an elegant way
+        #}
+        {% for style in styles %}
+            @import url("{{ style }}?_dc={{ settings.build }}");
+        {% endfor %}
+    </style>
+
+{% endblock %}
+
+{# define scripts #}
+
+{% set debugSuffix = '' %}
+{% if settings.disableMinifyJs %}
+    {% set debugSuffix = "-debug" %}
+{% endif %}
+
+{# SCRIPT LIBRARIES #}
+
+{% set scriptLibs = [
+    "lib/class.js",
+    "../extjs/js/ext-all" ~ debugSuffix ~ ".js",
+    "lib/ext-plugins/portlet/PortalDropZone.js",
+    "lib/ext-plugins/portlet/Portlet.js",
+    "lib/ext-plugins/portlet/PortalColumn.js",
+    "lib/ext-plugins/portlet/PortalPanel.js",
+    "lib/ext-plugins/DragDropTag.js",
+    "../build/admin/ace-builds/src-min-noconflict/ace.js",
+    "../build/admin/ace-builds/src-min-noconflict/ext-modelist.js"
+] %}
+{% if catlyn_file_exists(constant('CATLYN_WEB_ROOT') ~ '/bundles/catlynadmin/js/lib/ext-locale/locale-' ~ language ~ '.js') %}
+    {% set scriptLibs = scriptLibs|merge(['lib/ext-locale/locale-' ~ language ~ '.js']) %}
+{% endif %}
+
+{# CATLYN SCRIPTS #}
+
+{% set scripts = [
+
+
+    "catlyn/functions.js",
+    "catlyn/common.js",
+    "catlyn/elementservice.js",
+    "catlyn/helpers.js",
+    "catlyn/error.js",
+    "catlyn/events.js",
+    "catlyn/iconlibrary.js",
+    "catlyn/treenodelocator.js",
+    "catlyn/helpers/generic-grid.js",
+    "catlyn/helpers/quantityValue.js",
+    "catlyn/overrides.js",
+
+    "catlyn/perspective.js",
+    "catlyn/user.js",
+    "catlyn/localeDateTime.js",
+
+    "catlyn/tool/paralleljobs.js",
+    "catlyn/tool/genericiframewindow.js",
+
+
+    "catlyn/settings/user/panels/abstract.js",
+    "catlyn/settings/user/panel.js",
+
+    "catlyn/settings/user/usertab.js",
+    "catlyn/settings/user/editorSettings.js",
+    "catlyn/settings/user/websiteTranslationSettings.js",
+    "catlyn/settings/user/role/panel.js",
+    "catlyn/settings/user/role/tab.js",
+    "catlyn/settings/user/user/objectrelations.js",
+    "catlyn/settings/user/user/settings.js",
+    "catlyn/settings/user/user/keyBindings.js",
+    "catlyn/settings/user/workspaces.js",
+    "catlyn/settings/user/workspace/asset.js",
+    "catlyn/settings/user/workspace/document.js",
+    "catlyn/settings/user/workspace/object.js",
+    "catlyn/settings/user/workspace/customlayouts.js",
+    "catlyn/settings/user/workspace/language.js",
+    "catlyn/settings/user/workspace/special.js",
+    "catlyn/settings/user/role/settings.js",
+    "catlyn/settings/profile/panel.js",
+    "catlyn/settings/profile/twoFactorSettings.js",
+    "catlyn/settings/thumbnail/item.js",
+    "catlyn/settings/thumbnail/panel.js",
+    "catlyn/settings/videothumbnail/item.js",
+    "catlyn/settings/videothumbnail/panel.js",
+    "catlyn/settings/translation.js",
+    "catlyn/settings/translationEditor.js",
+    "catlyn/settings/translation/translationmerger.js",
+    "catlyn/settings/translation/translationSettingsTab.js",
+    "catlyn/settings/metadata/predefined.js",
+    "catlyn/settings/properties/predefined.js",
+    "catlyn/settings/docTypes.js",
+    "catlyn/settings/system.js",
+    "catlyn/settings/systemAppearance.js",
+    "catlyn/settings/website.js",
+
+    "catlyn/settings/recyclebin.js",
+    "catlyn/settings/maintenance.js",
+    "catlyn/settings/email/log.js",
+    "catlyn/settings/email/blocklist.js",
+
+    "catlyn/settings/gdpr/gdprPanel.js",
+    "catlyn/settings/gdpr/dataproviders/assets.js",
+    "catlyn/settings/gdpr/dataproviders/dataObjects.js",
+    "catlyn/settings/gdpr/dataproviders/sentMail.js",
+    "catlyn/settings/gdpr/dataproviders/catlynUsers.js",
+
+    "catlyn/element/applicationLoggerPanelFacade.js",
+    "catlyn/element/customReportsPanelFacade.js",
+    "catlyn/element/selector/searchFacade.js",
+
+    "catlyn/element/abstract.js",
+    "catlyn/element/abstractPreview.js",
+    "catlyn/element/properties.js",
+    "catlyn/element/scheduler.js",
+    "catlyn/element/dependencies.js",
+    "catlyn/element/metainfo.js",
+    "catlyn/element/history.js",
+    "catlyn/element/notes.js",
+    "catlyn/element/note_details.js",
+    "catlyn/element/workflows.js",
+    "catlyn/element/tag/imagecropper.js",
+    "catlyn/element/tag/imagehotspotmarkereditor.js",
+    "catlyn/element/replace_assignments.js",
+    "catlyn/element/permissionchecker.js",
+    "catlyn/element/gridexport/abstract.js",
+    "catlyn/element/helpers/gridColumnConfig.js",
+    "catlyn/element/helpers/gridConfigDialog.js",
+    "catlyn/element/helpers/gridCellEditor.js",
+    "catlyn/element/helpers/gridTabAbstract.js",
+    "catlyn/object/helpers/grid.js",
+    "catlyn/object/helpers/gridConfigDialog.js",
+    "catlyn/object/helpers/classTree.js",
+    "catlyn/object/helpers/gridTabAbstract.js",
+    "catlyn/object/helpers/metadataMultiselectEditor.js",
+    "catlyn/object/helpers/customLayoutEditor.js",
+    "catlyn/object/helpers/optionEditor.js",
+    "catlyn/object/helpers/imageGalleryDropZone.js",
+    "catlyn/object/helpers/imageGalleryPanel.js",
+    "catlyn/object/helpers/selectField.js",
+    "catlyn/object/helpers/reservedWords.js",
+    "catlyn/element/tag/configuration.js",
+    "catlyn/element/tag/assignment.js",
+    "catlyn/element/tag/tree.js",
+    "catlyn/asset/helpers/metadataTree.js",
+    "catlyn/asset/helpers/gridConfigDialog.js",
+    "catlyn/asset/helpers/gridTabAbstract.js",
+    "catlyn/asset/helpers/grid.js",
+
+
+    "catlyn/document/properties.js",
+    "catlyn/document/document.js",
+    "catlyn/document/page_snippet.js",
+    "catlyn/document/edit.js",
+    "catlyn/document/versions.js",
+    "catlyn/document/settings_abstract.js",
+    "catlyn/document/pages/settings.js",
+    "catlyn/document/pages/preview.js",
+    "catlyn/document/snippets/settings.js",
+    "catlyn/document/emails/settings.js",
+    "catlyn/document/link.js",
+    "catlyn/document/hardlink.js",
+    "catlyn/document/folder.js",
+    "catlyn/document/tree.js",
+    "catlyn/document/snippet.js",
+    "catlyn/document/email.js",
+    "catlyn/document/page.js",
+    "catlyn/document/document_language_overview.js",
+    "catlyn/document/customviews/tree.js",
+
+    "catlyn/asset/metadata/data/data.js",
+    "catlyn/asset/metadata/data/input.js",
+    "catlyn/asset/metadata/data/textarea.js",
+    "catlyn/asset/metadata/data/asset.js",
+    "catlyn/asset/metadata/data/document.js",
+    "catlyn/asset/metadata/data/object.js",
+    "catlyn/asset/metadata/data/date.js",
+    "catlyn/asset/metadata/data/checkbox.js",
+    "catlyn/asset/metadata/data/select.js",
+
+    "catlyn/asset/metadata/tags/abstract.js",
+    "catlyn/asset/metadata/tags/checkbox.js",
+    "catlyn/asset/metadata/tags/date.js",
+    "catlyn/asset/metadata/tags/input.js",
+    "catlyn/asset/metadata/tags/manyToOneRelation.js",
+    "catlyn/asset/metadata/tags/asset.js",
+    "catlyn/asset/metadata/tags/document.js",
+    "catlyn/asset/metadata/tags/object.js",
+    "catlyn/asset/metadata/tags/select.js",
+    "catlyn/asset/metadata/tags/textarea.js",
+    "catlyn/asset/asset.js",
+    "catlyn/asset/unknown.js",
+    "catlyn/asset/embedded_meta_data.js",
+    "catlyn/asset/image.js",
+    "catlyn/asset/document.js",
+    "catlyn/asset/archive.js",
+    "catlyn/asset/video.js",
+    "catlyn/asset/audio.js",
+    "catlyn/asset/text.js",
+    "catlyn/asset/folder.js",
+    "catlyn/asset/listfolder.js",
+    "catlyn/asset/versions.js",
+    "catlyn/asset/metadata/dataProvider.js",
+    "catlyn/asset/metadata/grid.js",
+    "catlyn/asset/metadata/editor.js",
+    "catlyn/asset/tree.js",
+    "catlyn/asset/customviews/tree.js",
+    "catlyn/asset/gridexport/csv.js",
+    "catlyn/asset/gridexport/xlsx.js",
+
+    "catlyn/object/helpers/edit.js",
+    "catlyn/object/helpers/layout.js",
+    "catlyn/object/classes/class.js",
+    "catlyn/object/class.js",
+    "catlyn/object/bulk-base.js",
+    "catlyn/object/bulk-export.js",
+    "catlyn/object/bulk-import.js",
+    "catlyn/object/classes/data/data.js",
+    "catlyn/object/classes/data/block.js",
+    "catlyn/object/classes/data/classificationstore.js",
+    "catlyn/object/classes/data/rgbaColor.js",
+    "catlyn/object/classes/data/date.js",
+    "catlyn/object/classes/data/datetime.js",
+    "catlyn/object/classes/data/dateRange.js",
+    "catlyn/object/classes/data/encryptedField.js",
+    "catlyn/object/classes/data/time.js",
+    "catlyn/object/classes/data/manyToOneRelation.js",
+    "catlyn/object/classes/data/image.js",
+    "catlyn/object/classes/data/externalImage.js",
+    "catlyn/object/classes/data/hotspotimage.js",
+    "catlyn/object/classes/data/imagegallery.js",
+    "catlyn/object/classes/data/video.js",
+    "catlyn/object/classes/data/input.js",
+    "catlyn/object/classes/data/numeric.js",
+    "catlyn/object/classes/data/numericRange.js",
+    "catlyn/object/classes/data/manyToManyObjectRelation.js",
+    "catlyn/object/classes/data/advancedManyToManyRelation.js",
+    "catlyn/object/classes/data/advancedManyToManyObjectRelation.js",
+    "catlyn/object/classes/data/reverseObjectRelation.js",
+    "catlyn/object/classes/data/booleanSelect.js",
+    "catlyn/object/classes/data/select.js",
+    "catlyn/object/classes/data/urlSlug.js",
+    "catlyn/object/classes/data/user.js",
+    "catlyn/object/classes/data/textarea.js",
+    "catlyn/object/classes/data/wysiwyg.js",
+    "catlyn/object/classes/data/checkbox.js",
+    "catlyn/object/classes/data/consent.js",
+    "catlyn/object/classes/data/slider.js",
+    "catlyn/object/classes/data/manyToManyRelation.js",
+    "catlyn/object/classes/data/table.js",
+    "catlyn/object/classes/data/structuredTable.js",
+    "catlyn/object/classes/data/country.js",
+    "catlyn/object/classes/data/geo/abstract.js",
+    "catlyn/object/classes/data/geopoint.js",
+    "catlyn/object/classes/data/geobounds.js",
+    "catlyn/object/classes/data/geopolygon.js",
+    "catlyn/object/classes/data/geopolyline.js",
+    "catlyn/object/classes/data/language.js",
+    "catlyn/object/classes/data/password.js",
+    "catlyn/object/classes/data/multiselect.js",
+    "catlyn/object/classes/data/link.js",
+    "catlyn/object/classes/data/fieldcollections.js",
+    "catlyn/object/classes/data/objectbricks.js",
+    "catlyn/object/classes/data/localizedfields.js",
+    "catlyn/object/classes/data/countrymultiselect.js",
+    "catlyn/object/classes/data/languagemultiselect.js",
+    "catlyn/object/classes/data/firstname.js",
+    "catlyn/object/classes/data/lastname.js",
+    "catlyn/object/classes/data/email.js",
+    "catlyn/object/classes/data/gender.js",
+    "catlyn/object/classes/data/quantityValue.js",
+    "catlyn/object/classes/data/inputQuantityValue.js",
+    "catlyn/object/classes/data/quantityValueRange.js",
+    "catlyn/object/classes/data/calculatedValue.js",
+    "catlyn/object/classes/layout/layout.js",
+    "catlyn/object/classes/layout/accordion.js",
+    "catlyn/object/classes/layout/fieldset.js",
+    "catlyn/object/classes/layout/fieldcontainer.js",
+    "catlyn/object/classes/layout/panel.js",
+    "catlyn/object/classes/layout/region.js",
+    "catlyn/object/classes/layout/tabpanel.js",
+    "catlyn/object/classes/layout/iframe.js",
+    "catlyn/object/fieldlookup/filterdialog.js",
+    "catlyn/object/fieldlookup/helper.js",
+    "catlyn/object/classes/layout/text.js",
+    "catlyn/object/fieldcollection.js",
+    "catlyn/object/fieldcollections/field.js",
+    "catlyn/object/gridcolumn/Abstract.js",
+    "catlyn/object/gridcolumn/operator/IsEqual.js",
+    "catlyn/object/gridcolumn/operator/Text.js",
+    "catlyn/object/gridcolumn/operator/Anonymizer.js",
+    "catlyn/object/gridcolumn/operator/AnyGetter.js",
+    "catlyn/object/gridcolumn/operator/AssetMetadataGetter.js",
+    "catlyn/object/gridcolumn/operator/Arithmetic.js",
+    "catlyn/object/gridcolumn/operator/Boolean.js",
+    "catlyn/object/gridcolumn/operator/BooleanFormatter.js",
+    "catlyn/object/gridcolumn/operator/CaseConverter.js",
+    "catlyn/object/gridcolumn/operator/CharCounter.js",
+    "catlyn/object/gridcolumn/operator/Concatenator.js",
+    "catlyn/object/gridcolumn/operator/DateFormatter.js",
+    "catlyn/object/gridcolumn/operator/ElementCounter.js",
+    "catlyn/object/gridcolumn/operator/Iterator.js",
+    "catlyn/object/gridcolumn/operator/JSON.js",
+    "catlyn/object/gridcolumn/operator/LocaleSwitcher.js",
+    "catlyn/object/gridcolumn/operator/Merge.js",
+    "catlyn/object/gridcolumn/operator/ObjectFieldGetter.js",
+    "catlyn/object/gridcolumn/operator/PHP.js",
+    "catlyn/object/gridcolumn/operator/PHPCode.js",
+    "catlyn/object/gridcolumn/operator/Base64.js",
+    "catlyn/object/gridcolumn/operator/TranslateValue.js",
+    "catlyn/object/gridcolumn/operator/PropertyGetter.js",
+    "catlyn/object/gridcolumn/operator/RequiredBy.js",
+    "catlyn/object/gridcolumn/operator/StringContains.js",
+    "catlyn/object/gridcolumn/operator/StringReplace.js",
+    "catlyn/object/gridcolumn/operator/Substring.js",
+    "catlyn/object/gridcolumn/operator/LFExpander.js",
+    "catlyn/object/gridcolumn/operator/Trimmer.js",
+    "catlyn/object/gridcolumn/operator/Alias.js",
+    "catlyn/object/gridcolumn/operator/WorkflowState.js",
+    "catlyn/object/gridcolumn/value/DefaultValue.js",
+    "catlyn/object/gridcolumn/operator/GeopointRenderer.js",
+    "catlyn/object/gridcolumn/operator/ImageRenderer.js",
+    "catlyn/object/gridcolumn/operator/HotspotimageRenderer.js",
+    "catlyn/object/importcolumn/Abstract.js",
+    "catlyn/object/importcolumn/operator/Base64.js",
+    "catlyn/object/importcolumn/operator/Ignore.js",
+    "catlyn/object/importcolumn/operator/Iterator.js",
+    "catlyn/object/importcolumn/operator/LocaleSwitcher.js",
+    "catlyn/object/importcolumn/operator/ObjectBrickSetter.js",
+    "catlyn/object/importcolumn/operator/PHPCode.js",
+    "catlyn/object/importcolumn/operator/Published.js",
+    "catlyn/object/importcolumn/operator/Splitter.js",
+    "catlyn/object/importcolumn/operator/Unserialize.js",
+    "catlyn/object/importcolumn/value/DefaultValue.js",
+    "catlyn/object/objectbrick.js",
+    "catlyn/object/objectbricks/field.js",
+    "catlyn/object/selectoptions.js",
+    "catlyn/object/selectoptionsitems/definition.js",
+    "catlyn/object/tags/abstract.js",
+    "catlyn/object/tags/abstractRelations.js",
+    "catlyn/object/tags/block.js",
+    "catlyn/object/tags/rgbaColor.js",
+    "catlyn/object/tags/date.js",
+    "catlyn/object/tags/datetime.js",
+    "catlyn/object/tags/dateRange.js",
+    "catlyn/object/tags/time.js",
+    "catlyn/object/tags/manyToOneRelation.js",
+    "catlyn/object/tags/image.js",
+    "catlyn/object/tags/encryptedField.js",
+    "catlyn/object/tags/externalImage.js",
+    "catlyn/object/tags/hotspotimage.js",
+    "catlyn/object/tags/imagegallery.js",
+    "catlyn/object/tags/video.js",
+    "catlyn/object/tags/input.js",
+    "catlyn/object/tags/classificationstore.js",
+    "catlyn/object/tags/numeric.js",
+    "catlyn/object/tags/numericRange.js",
+    "catlyn/object/tags/manyToManyObjectRelation.js",
+    "catlyn/object/tags/advancedManyToManyRelation.js",
+    "catlyn/object/gridcolumn/operator/FieldCollectionGetter.js",
+    "catlyn/object/tags/advancedManyToManyObjectRelation.js",
+    "catlyn/object/tags/reverseObjectRelation.js",
+    "catlyn/object/tags/urlSlug.js",
+    "catlyn/object/tags/booleanSelect.js",
+    "catlyn/object/tags/select.js",
+    "catlyn/object/tags/user.js",
+    "catlyn/object/tags/checkbox.js",
+    "catlyn/object/tags/consent.js",
+    "catlyn/object/tags/textarea.js",
+    "catlyn/object/tags/wysiwyg.js",
+    "catlyn/object/tags/slider.js",
+    "catlyn/object/tags/manyToManyRelation.js",
+    "catlyn/object/tags/table.js",
+    "catlyn/object/tags/structuredTable.js",
+    "catlyn/object/tags/country.js",
+    "catlyn/object/tags/geo/abstract.js",
+    "catlyn/object/tags/geobounds.js",
+    "catlyn/object/tags/geopoint.js",
+    "catlyn/object/tags/geopolygon.js",
+    "catlyn/object/tags/geopolyline.js",
+    "catlyn/object/tags/language.js",
+    "catlyn/object/tags/password.js",
+    "catlyn/object/tags/multiselect.js",
+    "catlyn/object/tags/link.js",
+    "catlyn/object/tags/fieldcollections.js",
+    "catlyn/object/tags/localizedfields.js",
+    "catlyn/object/tags/countrymultiselect.js",
+    "catlyn/object/tags/languagemultiselect.js",
+    "catlyn/object/tags/objectbricks.js",
+    "catlyn/object/tags/firstname.js",
+    "catlyn/object/tags/lastname.js",
+    "catlyn/object/tags/email.js",
+    "catlyn/object/tags/gender.js",
+    "catlyn/object/tags/quantityValue.js",
+    "catlyn/object/tags/quantityValueRange.js",
+    "catlyn/object/tags/inputQuantityValue.js",
+    "catlyn/object/tags/calculatedValue.js",
+    "catlyn/object/preview.js",
+    "catlyn/object/versions.js",
+    "catlyn/object/variantsTab.js",
+    "catlyn/object/folder/search.js",
+    "catlyn/object/edit.js",
+    "catlyn/object/abstract.js",
+    "catlyn/object/object.js",
+    "catlyn/object/folder.js",
+    "catlyn/object/variant.js",
+    "catlyn/object/tree.js",
+    "catlyn/object/layout/iframe.js",
+    "catlyn/object/customviews/tree.js",
+    "catlyn/object/quantityvalue/unitsettings.js",
+    "catlyn/object/gridexport/csv.js",
+    "catlyn/object/gridexport/xlsx.js",
+
+    "catlyn/layout/portal.js",
+    "catlyn/layout/portlets/abstract.js",
+    "catlyn/layout/portlets/modifiedDocuments.js",
+    "catlyn/layout/portlets/modifiedObjects.js",
+    "catlyn/layout/portlets/modifiedAssets.js",
+    "catlyn/layout/portlets/modificationStatistic.js",
+
+    "catlyn/layout/menu.js",
+    "catlyn/layout/toolbar.js",
+    "catlyn/layout/treepanelmanager.js",
+    "catlyn/document/seemode.js",
+
+    "catlyn/object/classificationstore/groupsPanel.js",
+    "catlyn/object/classificationstore/propertiesPanel.js",
+    "catlyn/object/classificationstore/collectionsPanel.js",
+    "catlyn/object/classificationstore/keyDefinitionWindow.js",
+    "catlyn/object/classificationstore/keySelectionWindow.js",
+    "catlyn/object/classificationstore/relationSelectionWindow.js",
+    "catlyn/object/classificationstore/storeConfiguration.js",
+    "catlyn/object/classificationstore/storeTree.js",
+    "catlyn/object/classificationstore/columnConfigDialog.js",
+
+
+    "catlyn/workflow/transitionPanel.js",
+    "catlyn/workflow/transitions.js",
+    "catlyn/workflow/transitions.js",
+
+
+    "catlyn/colorpicker-overrides.js",
+
+
+    "catlyn/notification/helper.js",
+    "catlyn/notification/panel.js",
+    "catlyn/notification/modal.js",
+]
+%}
+
+<!-- some javascript -->
+{# catlyn constants #}
+<script {{ catlyn_csp.getNonceHtmlAttribute()|raw }}>
+    catlyn.settings = {{(settings|json_encode(constant('JSON_PRETTY_PRINT'))|raw)}};
+</script>
+
+<script src="{{ path('catlyn_admin_misc_jsontranslationssystem', {'language': language, '_dc': settings.build }) }}" {{ catlyn_csp.getNonceHtmlAttribute()|raw }}></script>
+<script src="{{ path('catlyn_admin_user_getcurrentuser', {'_dc': settings.build }) }}" {{ catlyn_csp.getNonceHtmlAttribute()|raw }}></script>
+<script src="{{ path('catlyn_admin_misc_availablelanguages', {'_dc': settings.build }) }}" {{ catlyn_csp.getNonceHtmlAttribute()|raw }}></script>
+
+<!-- library scripts -->
+{% for scriptUrl in scriptLibs %}
+    <script src="/bundles/catlynadmin/js/{{ scriptUrl }}?_dc={{ settings.build }}" {{ catlyn_csp.getNonceHtmlAttribute()|raw }}></script>
+{% endfor %}
+
+<!-- internal scripts -->
+{% if settings.disableMinifyJs %}
+    {% for scriptUrl in scripts %}
+        <script src="/bundles/catlynadmin/js/{{ scriptUrl }}?_dc={{ settings.build }}"></script>
+    {% endfor %}
+{% else %}
+    {{ catlyn_minimize_scripts(scripts)|raw }}
+{% endif %}
+
+{# load plugin scripts #}
+
+{# // only add the timestamp if the devmode is not activated, otherwise it is very hard to develop and debug plugins,
+ # // because the filename changes on every reload and therefore breakpoints, ... are resetted on every reload
+#}
+
+{% set pluginDcValue = "now"|date('U') %}
+{% if settings.disableMinifyJs %}
+    {% set pluginDcValue = 1 %}
+{% endif %}
+
+<!-- bundle scripts -->
+{% if settings.disableMinifyJs %}
+    {% for pluginJsPath in pluginJsPaths %}
+        <script src="{{ pluginJsPath }}?_dc={{ pluginDcValue }}" {{ catlyn_csp.getNonceHtmlAttribute()|raw }}></script>
+    {% endfor %}
+{% else %}
+    {{ catlyn_minimize_scripts(pluginJsPaths)|raw }}
+{% endif %}
+
+{% for pluginCssPath in pluginCssPaths %}
+    <link rel="stylesheet" type="text/css" href="{{ pluginCssPath }}?_dc={{ pluginDcValue }}"/>
+{% endfor %}
+
+{#  MUST BE THE LAST LINE  #}
+<script src="/bundles/catlynadmin/js/catlyn/startup.js?_dc={{ settings.build }}" {{ catlyn_csp.getNonceHtmlAttribute()|raw }}></script>
+</body>
+</html>

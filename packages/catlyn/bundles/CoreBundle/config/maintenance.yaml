@@ -1,0 +1,106 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Catlyn\Maintenance\Executor:
+        arguments:
+            - 'maintenance.pid'
+            - '@logger'
+            - '@messenger.bus.catlyn-core'
+
+    Catlyn\Maintenance\Tasks\ScheduledTasksTask:
+        arguments:
+            - '@logger'
+        tags:
+            - { name: catlyn.maintenance.task, type: scheduledtasks, messengerMessageClass: '\Catlyn\Messenger\ScheduledTaskMessage' }
+
+    Catlyn\Maintenance\Tasks\LogCleanupTask:
+        tags:
+            - { name: catlyn.maintenance.task, type: cleanuplogfiles }
+
+    Catlyn\Maintenance\Tasks\DataObject\DataObjectTaskHelper:
+        arguments:
+            - '@logger'
+            - '@doctrine.dbal.default_connection'
+
+    Catlyn\Maintenance\Tasks\DataObject\CleanupBrickTablesTaskHelper:
+        arguments:
+            - '@logger'
+            - '@Catlyn\Maintenance\Tasks\DataObject\DataObjectTaskHelper'
+            - '@doctrine.dbal.default_connection'
+
+
+    Catlyn\Maintenance\Tasks\CleanupBrickTablesTask:
+        arguments:
+            - '@Catlyn\Maintenance\Tasks\DataObject\CleanupBrickTablesTaskHelper'
+        tags:
+            - { name: catlyn.maintenance.task, type: cleanupBrickTables }
+
+    Catlyn\Maintenance\Tasks\CleanupClassificationstoreTablesTask:
+        arguments:
+            - '@logger'
+        tags:
+            - { name: catlyn.maintenance.task, type: cleanupClassificationstoreTables }
+
+    Catlyn\Maintenance\Tasks\DataObject\CleanupFieldcollectionTablesTaskHelper:
+        arguments:
+            - '@logger'
+            - '@Catlyn\Maintenance\Tasks\DataObject\DataObjectTaskHelper'
+            - '@doctrine.dbal.default_connection'
+
+    Catlyn\Maintenance\Tasks\CleanupFieldcollectionTablesTask:
+        arguments:
+            - '@Catlyn\Maintenance\Tasks\DataObject\CleanupFieldcollectionTablesTaskHelper'
+        tags:
+            - { name: catlyn.maintenance.task, type: cleanupFieldcollectionTables }
+
+    Catlyn\Maintenance\Tasks\VersionsCleanupTask:
+        arguments:
+            - '@logger'
+        tags:
+            - { name: catlyn.maintenance.task, type: versioncleanup }
+
+    Catlyn\Maintenance\Tasks\VersionsCleanupStackTraceDbTask:
+        arguments:
+            - '@logger'
+        tags:
+            - { name: catlyn.maintenance.task, type: VersionsCleanupStackTraceDb }
+
+    Catlyn\Maintenance\Tasks\DbCleanupBrokenViewsTask:
+        arguments:
+            - '@doctrine.dbal.default_connection'
+            - '@logger'
+        tags:
+            - { name: catlyn.maintenance.task, type: cleanupbrokenviews }
+
+    Catlyn\Maintenance\Tasks\TmpStoreCleanupTask:
+        arguments:
+            - '@doctrine.dbal.default_connection'
+        tags:
+            - { name: catlyn.maintenance.task, type: tmpstorecleanup }
+
+
+    Catlyn\Maintenance\Tasks\HousekeepingTask:
+        arguments:
+            - '%catlyn.maintenance.housekeeping.cleanup_tmp_files_atime_older_than%'
+            - '%catlyn.maintenance.housekeeping.cleanup_profiler_files_atime_older_than%'
+        tags:
+            - { name: catlyn.maintenance.task, type: housekeeping }
+
+    Catlyn\Maintenance\Tasks\LowQualityImagePreviewTask:
+        arguments:
+            - '@logger'
+        tags:
+            - { name: catlyn.maintenance.task, type: low_quality_image_preview }
+
+    Catlyn\Maintenance\Tasks\PruningCacheItemsTask:
+        tags:
+            - { name: catlyn.maintenance.task, type: pruning_cache_items }
+
+    Catlyn\Maintenance\Tasks\StaticPagesGenerationTask:
+        arguments:
+            - '@Catlyn\Document\StaticPageGenerator'
+            - '@logger'
+        tags:
+            - { name: catlyn.maintenance.task, type: documents_static_page_generate }

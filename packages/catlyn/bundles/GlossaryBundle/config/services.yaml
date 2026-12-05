@@ -1,0 +1,34 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    #
+    # INSTALLER
+    #
+    Catlyn\Bundle\GlossaryBundle\Installer:
+        public: true
+        arguments:
+            $bundle: "@=service('kernel').getBundle('CatlynGlossaryBundle')"
+
+    #
+    # CONTROLLERS
+    #
+
+    # auto-register all controllers as services
+    Catlyn\Bundle\GlossaryBundle\Controller\:
+        resource: '../src/Controller'
+        public: true
+        tags: ['controller.service_arguments']
+
+
+
+    # TEMPLATING
+
+    Catlyn\Bundle\GlossaryBundle\Tool\Processor:
+        arguments:
+            $blockedTags: '%catlyn_glossary.blocked_tags%'
+
+
+    # TWIG TEMPLATING
+    Catlyn\Bundle\GlossaryBundle\Twig\Extension\GlossaryExtension: ~

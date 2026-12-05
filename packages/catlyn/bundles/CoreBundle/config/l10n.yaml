@@ -1,0 +1,27 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    #
+    # TRANSLATOR
+    #
+
+    Catlyn\Translation\Translator:
+        decorates: translator
+        arguments:
+            - '@Catlyn\Translation\Translator.inner'
+        calls:
+            - [setKernel, ['@kernel']]
+
+    #
+    # LOCALE
+    #
+
+    Catlyn\Localization\LocaleServiceInterface:
+        public: true
+        class: Catlyn\Localization\LocaleService
+
+    # formatting service for dates, times and numbers
+    Catlyn\Localization\IntlFormatter:
+        public: true

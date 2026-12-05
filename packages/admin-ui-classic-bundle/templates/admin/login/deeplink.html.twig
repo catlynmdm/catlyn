@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <script src="/bundles/catlynadmin/js/catlyn/common.js"></script>
+        <script src="/bundles/catlynadmin/js/catlyn/functions.js"></script>
+        <script src="/bundles/catlynadmin/js/catlyn/helpers.js"></script>
+        <script {{ catlyn_csp.getNonceHtmlAttribute()|raw }}>
+            {% if tab %}
+                catlyn.helpers.clearOpenTab();
+                catlyn.helpers.rememberOpenTab("{{ tab }}", true);
+            {% endif %}
+            window.location.href = "{{ redirect | raw }}";
+        </script>
+    </head>
+    <body>
+    </body>
+</html>

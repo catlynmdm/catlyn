@@ -1,0 +1,4 @@
+security:
+  providers:
+    catlyn_admin:
+      id: Catlyn\Security\User\UserProvider

@@ -1,0 +1,50 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    #
+    # INSTALLER
+    #
+    Catlyn\Bundle\XliffBundle\Installer:
+        public: true
+        arguments:
+            $bundle: "@=service('kernel').getBundle('CatlynXliffBundle')"
+
+    # auto-register all controllers as services
+    Catlyn\Bundle\XliffBundle\Controller\:
+        resource: '../src/Controller'
+        public: true
+        tags: ['controller.service_arguments']
+
+    Catlyn\Bundle\XliffBundle\ExportDataExtractorService\ExportDataExtractorServiceInterface:
+        class:  Catlyn\Bundle\XliffBundle\ExportDataExtractorService\ExportDataExtractorService
+
+    Catlyn\Bundle\XliffBundle\ExportService\ExportServiceInterface:
+        class:  Catlyn\Bundle\XliffBundle\ExportService\ExportService
+
+    Catlyn\Bundle\XliffBundle\ExportDataExtractorService\DataExtractor\DataObjectDataExtractor:
+        tags: [{name: catlyn.translation.data-extractor, type: object}]
+
+    Catlyn\Bundle\XliffBundle\ExportDataExtractorService\DataExtractor\DocumentDataExtractor:
+        tags: [{name: catlyn.translation.data-extractor, type: document}]
+
+    Catlyn\Bundle\XliffBundle\ExportService\Exporter\ExporterInterface:
+        class: Catlyn\Bundle\XliffBundle\ExportService\Exporter\Xliff12Exporter
+
+    Catlyn\Bundle\XliffBundle\ImporterService\ImporterServiceInterface:
+        class: Catlyn\Bundle\XliffBundle\ImporterService\ImporterService
+
+    Catlyn\Bundle\XliffBundle\ImporterService\Importer\DataObjectImporter:
+        tags: [{name: catlyn.translation.importer, type: object}]
+
+    Catlyn\Bundle\XliffBundle\ImporterService\Importer\DocumentImporter:
+        tags: [{name: catlyn.translation.importer, type: document}]
+
+    Catlyn\Bundle\XliffBundle\ImportDataExtractor\ImportDataExtractorInterface:
+        class: Catlyn\Bundle\XliffBundle\ImportDataExtractor\Xliff12DataExtractor
+
+    Catlyn\Bundle\XliffBundle\ImportDataExtractor\TranslationItemResolver\TranslationItemResolverInterface:
+        class: Catlyn\Bundle\XliffBundle\ImportDataExtractor\TranslationItemResolver\TranslationItemResolver
+
+    Catlyn\Bundle\XliffBundle\Escaper\Xliff12Escaper: ~

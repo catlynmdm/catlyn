@@ -1,0 +1,56 @@
+{
+  "name": "catlyn/quill-bundle",
+  "version": "1.0.0",
+  "description": "Catlyn Quill WYSIWYG editor bundle (fork of the Pimcore Quill Bundle 1.0)",
+  "license": "GPL-3.0-or-later",
+  "homepage": "https://github.com/catlynmdm/catlyn",
+  "authors": [
+    {
+      "name": "Catlyn contributors",
+      "homepage": "https://github.com/catlynmdm/catlyn"
+    },
+    {
+      "name": "Pimcore GmbH (original Pimcore code)",
+      "homepage": "https://pimcore.com"
+    }
+  ],
+  "support": {
+    "issues": "https://github.com/catlynmdm/catlyn/issues",
+    "source": "https://github.com/catlynmdm/catlyn"
+  },
+  "type": "catlyn-bundle",
+  "config": {
+    "discard-changes": true,
+    "sort-packages": true,
+    "preferred-install": {
+      "*": "dist"
+    },
+    "allow-plugins": {
+      "php-http/discovery": false
+    }
+  },
+  "prefer-stable": true,
+  "require": {
+    "php": "~8.1.0 || ~8.2.0 || ~8.3.0",
+    "catlyn/catlyn": "^1.0"
+  },
+  "require-dev": {
+    "roave/security-advisories": "dev-latest",
+    "phpstan/phpstan": "^1.10.5",
+    "phpstan/phpstan-symfony": "^1.2.20",
+    "phpunit/phpunit": "10.2.7",
+    "nyholm/psr7": "^1"
+  },
+  "autoload": {
+    "psr-4": {
+      "Catlyn\\Bundle\\QuillBundle\\": "src/"
+    }
+  },
+  "extra": {
+    "catlyn": {
+      "bundles": [
+        "Catlyn\\Bundle\\QuillBundle\\CatlynQuillBundle"
+      ]
+    }
+  }
+}

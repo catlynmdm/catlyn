@@ -1,0 +1,25 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Catlyn\Bundle\CustomReportsBundle\Installer:
+        public: true
+        arguments:
+            $bundle: "@=service('kernel').getBundle('CatlynCustomReportsBundle')"
+
+    Catlyn\Bundle\CustomReportsBundle\Controller\:
+        resource: '../src/Controller'
+        public: true
+        tags: ['controller.service_arguments']
+
+
+    catlyn.custom_report.adapter.factory.sql:
+        class: Catlyn\Bundle\CustomReportsBundle\Tool\Adapter\DefaultCustomReportAdapterFactory
+        arguments:
+            - 'Catlyn\Bundle\CustomReportsBundle\Tool\Adapter\Sql'
+
+    catlyn.custom_report.adapter.factories:
+        class: Symfony\Component\DependencyInjection\ServiceLocator
+        public: true
+        tags: [ 'container.service_locator' ]

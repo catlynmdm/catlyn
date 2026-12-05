@@ -1,0 +1,6 @@
+framework:
+    messenger:
+        transports:
+            catlyn_search_backend_message: "doctrine://default?queue_name=catlyn_search_backend_message"
+        routing:
+            Catlyn\Bundle\SimpleBackendSearchBundle\Message\SearchBackendMessage: catlyn_search_backend_message

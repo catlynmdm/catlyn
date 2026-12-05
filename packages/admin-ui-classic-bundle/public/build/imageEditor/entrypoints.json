@@ -1,0 +1,10 @@
+{
+  "entrypoints": {
+    "imageEditor": {
+      "js": [
+        "/bundles/catlynadmin/build/imageEditor/runtime.js",
+        "/bundles/catlynadmin/build/imageEditor/imageEditor.js"
+      ]
+    }
+  }
+}

@@ -1,0 +1,65 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    #
+    # DOCUMENT TAG HANDLING (EDITABLES)
+    #
+
+    Catlyn\Document\Editable\Block\BlockStateStack:
+        public: true
+
+    Catlyn\Document\Editable\EditableHandler:
+        public: true
+        arguments:
+            $templating: '@catlyn.templating.engine.delegating'
+            $responseStack: '@Catlyn\Http\ResponseStack'
+            $httpKernelRuntime: '@twig.runtime.httpkernel'
+        calls:
+            - [setLogger, ['@logger']]
+        tags:
+            - { name: monolog.logger, channel: catlyn }
+
+    Catlyn\Document\Editable\EditmodeEditableDefinitionCollector: ~
+
+    #
+    # AREABRICKS
+    #
+
+    # scoped container containing only the registered area bricks
+    # will be configured in areabrick pass
+    catlyn.document.areabrick.brick_locator:
+        class: Symfony\Component\DependencyInjection\ServiceLocator
+        tags: ['container.service_locator']
+
+    Catlyn\Extension\Document\Areabrick\AreabrickManager:
+        arguments:
+            $container: '@catlyn.document.areabrick.brick_locator'
+
+    Catlyn\Extension\Document\Areabrick\AreabrickManagerInterface:
+        alias: Catlyn\Extension\Document\Areabrick\AreabrickManager
+        public: true
+
+    #
+    # DOCUMENT RELATED SERVICES
+    #
+
+    # TODO inject user?
+    Catlyn\Model\Document\Service:
+        public: true
+
+    Symfony\Component\HttpKernel\Fragment\FragmentRendererInterface: '@fragment.renderer.inline'
+
+    Catlyn\Document\Renderer\DocumentRendererInterface:
+        class: Catlyn\Document\Renderer\DocumentRenderer
+        public: true
+
+    Catlyn\Document\Editable\EditableUsageResolver:
+        public: true
+
+    Catlyn\Document\StaticPageGenerator:
+        public: true
+        arguments:
+            - '@Catlyn\Document\Renderer\DocumentRendererInterface'
+            - '@Symfony\Component\Lock\LockFactory'

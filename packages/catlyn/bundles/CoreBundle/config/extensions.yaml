@@ -1,0 +1,40 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    #
+    # CATLYN BUNDLES
+    #
+
+    Catlyn\Extension\Bundle\CatlynBundleLocator:
+        arguments:
+            $paths: '%catlyn.extensions.bundles.search_paths%'
+            $handleComposer: '%catlyn.extensions.bundles.handle_composer%'
+
+    Catlyn\Extension\Bundle\CatlynBundleManager:
+        public: true
+
+
+    #
+    # MISC EXTENSION RELATED SERVICES
+    #
+
+    Catlyn\HttpKernel\BundleLocator\BundleLocatorInterface: '@Catlyn\HttpKernel\BundleLocator\BundleLocator'
+
+    Catlyn\HttpKernel\BundleLocator\BundleLocator: ~
+
+    Catlyn\HttpKernel\WebPathResolver: ~
+
+    Catlyn\Composer\PackageInfo: ~
+
+    Catlyn\Config\BundleConfigLocator: ~
+
+    Catlyn\Bundle\CoreBundle\Command\Bundle\Helper\PostStateChange: ~
+
+    Catlyn\Tool\AssetsInstaller:
+        public: true
+
+    Catlyn\Tool\MaintenanceModeHelperInterface:
+        class: Catlyn\Tool\MaintenanceModeHelper
+        public: true

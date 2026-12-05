@@ -1,0 +1,268 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    # resolvers and operator/value factories will be injected from compiler pass
+    # TODO refactor how the service is used and change to private. Currently it is
+    # used in a static method fetching the service from the container.
+    Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Service:
+        public: true
+
+    #TODO: BC Layer, remove with Catlyn 12
+    Catlyn\DataObject\GridColumnConfig\Service: '@Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Service'
+
+    #
+    # OPERATOR FACTORIES
+    #
+
+    catlyn.data_object.grid_column_config.operator.factory.anonymizer:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Anonymizer
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: Anonymizer }
+
+    catlyn.data_object.grid_column_config.operator.factory.any_getter:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\AnyGetter
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: AnyGetter }
+
+    catlyn.data_object.grid_column_config.operator.factory.arithmetic:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Arithmetic
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: Arithmetic }
+
+    catlyn.data_object.grid_column_config.operator.factory.asset_metadata_getter:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\AssetMetadataGetter
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: AssetMetadataGetter }
+
+    catlyn.data_object.grid_column_config.operator.factory.base64:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Base64
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: Base64 }
+
+    catlyn.data_object.grid_column_config.operator.factory.boolean:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Boolean
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: Boolean }
+
+    catlyn.data_object.grid_column_config.operator.factory.boolean_formatter:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\BooleanFormatter
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: BooleanFormatter }
+
+    catlyn.data_object.grid_column_config.operator.factory.case_converter:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\CaseConverter
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: CaseConverter }
+
+    catlyn.data_object.grid_column_config.operator.factory.char_counter:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\CharCounter
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: CharCounter }
+
+    catlyn.data_object.grid_column_config.operator.factory.concatenator:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Concatenator
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: Concatenator }
+
+    catlyn.data_object.grid_column_config.operator.factory.date_formatter:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\DateFormatter
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: DateFormatter }
+
+    catlyn.data_object.grid_column_config.operator.factory.element_counter:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\ElementCounter
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: ElementCounter }
+
+    catlyn.data_object.grid_column_config.operator.factory.field_collection_getter:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\FieldCollectionGetter
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: FieldCollectionGetter }
+
+    catlyn.data_object.grid_column_config.operator.factory.is_equal:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\IsEqual
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: IsEqual }
+
+    catlyn.data_object.grid_column_config.operator.factory.iterator:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Iterator
+        tags:
+        - { name: catlyn.data_object.grid_column_config.operator_factory, id: Iterator }
+
+    catlyn.data_object.grid_column_config.operator.factory.geopoint_renderer:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\GeopointRenderer
+        tags:
+        - { name: catlyn.data_object.grid_column_config.operator_factory, id: GeopointRenderer }
+
+    catlyn.data_object.grid_column_config.operator.factory.image_renderer:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\ImageRenderer
+        tags:
+        - { name: catlyn.data_object.grid_column_config.operator_factory, id: ImageRenderer }
+
+    catlyn.data_object.grid_column_config.operator.factory.hotspotimage_renderer:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\HotspotimageRenderer
+        tags:
+        - { name: catlyn.data_object.grid_column_config.operator_factory, id: HotspotimageRenderer }
+
+    catlyn.data_object.grid_column_config.operator.factory.json:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\JSON
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: JSON }
+
+    catlyn.data_object.grid_column_config.operator.factory.lf_expander:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\LFExpanderFactory
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: LFExpander }
+
+    catlyn.data_object.grid_column_config.operator.factory.locale_switcher:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\LocaleSwitcherFactory
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: LocaleSwitcher }
+
+    catlyn.data_object.grid_column_config.operator.factory.merge:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Merge
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: Merge }
+
+    catlyn.data_object.grid_column_config.operator.factory.object_field_getter:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\ObjectFieldGetter
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: ObjectFieldGetter }
+
+    catlyn.data_object.grid_column_config.operator.factory.php:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\PHP
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: PHP }
+
+    catlyn.data_object.grid_column_config.operator.factory.php_code:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\PHPCode
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: PHPCode }
+
+    catlyn.data_object.grid_column_config.operator.factory.property_getter:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\PropertyGetter
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: PropertyGetter }
+
+    catlyn.data_object.grid_column_config.operator.factory.required_by:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\RequiredBy
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: RequiredBy }
+
+    catlyn.data_object.grid_column_config.operator.factory.string_contains:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\StringContains
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: StringContains }
+
+    catlyn.data_object.grid_column_config.operator.factory.string_replace:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\StringReplace
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: StringReplace }
+
+    catlyn.data_object.grid_column_config.operator.factory.substring:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Substring
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: Substring }
+
+    catlyn.data_object.grid_column_config.operator.factory.text:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Text
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: Text }
+
+    catlyn.data_object.grid_column_config.operator.factory.translate_value:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\TranslateValueFactory
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: TranslateValue }
+
+    catlyn.data_object.grid_column_config.operator.factory.trimmer:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Trimmer
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: Trimmer }
+
+    catlyn.data_object.grid_column_config.operator.factory.alias:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\DefaultOperatorFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Alias
+        tags:
+            - { name: catlyn.data_object.grid_column_config.operator_factory, id: Alias }
+
+    catlyn.data_object.grid_column_config.operator.factory.workflowstate:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\Factory\WorkflowStateFactory
+        tags:
+        - { name: catlyn.data_object.grid_column_config.operator_factory, id: WorkflowState }
+
+
+
+    #
+    # VALUE FACTORIES
+    #
+
+    catlyn.data_object.grid_column_config.value.factory.default:
+        class: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Value\Factory\DefaultValueFactory
+        arguments:
+            $className: Catlyn\Bundle\AdminBundle\DataObject\GridColumnConfig\Value\DefaultValue
+        tags:
+            - { name: catlyn.data_object.grid_column_config.value_factory, id: DefaultValue }
+
