@@ -56,6 +56,15 @@ class HistoryController extends AbstractApiController
         return $this->ok(['workflows' => $this->workflows->describe($object, true)]);
     }
 
+    #[Route('/classes/{class}/workflows', name: 'vezo_pim_api_class_workflows', methods: ['GET'])]
+    public function classWorkflows(string $class, Request $request): JsonResponse
+    {
+        $this->guard($request);
+        $schema = $this->schemaFor($class);
+
+        return $this->ok(['workflows' => $this->workflows->forClass($schema['class']['name'])]);
+    }
+
     #[Route('/objects/{id}/versions', name: 'vezo_pim_api_versions', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function versions(int $id, Request $request): JsonResponse
     {

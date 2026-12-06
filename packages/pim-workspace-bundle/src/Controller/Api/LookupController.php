@@ -12,9 +12,14 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Annotation\Route;
 use Vezo\PimWorkspaceBundle\Query\FilterContext;
 use Vezo\PimWorkspaceBundle\Query\ObjectLabelResolver;
+use Vezo\PimWorkspaceBundle\Detail\ObjectPresenter;
+use Vezo\PimWorkspaceBundle\FieldType\Container\ClassificationstoreType;
+use Vezo\PimWorkspaceBundle\Schema\SchemaPath;
+use Catlyn\Model\DataObject\ClassDefinition;
 
 /**
- * Small lists the filter widgets and dialogs need: roles, users and relation targets.
+ * Small lists the filter widgets and dialogs need: roles, users, relation targets and
+ * the keys of a classification store group added in the editor.
  */
 class LookupController extends AbstractApiController
 {
@@ -60,7 +65,7 @@ class LookupController extends AbstractApiController
     {
         $this->guard($request);
         $schema = $this->schemaFor($class);
-        $field = $schema['fields'][(string) $request->query->get('field')] ?? null;
+        $field = SchemaPath::find($schema, (string) $request->query->get('field'));
         if (!$field || !isset($field['relation'])) {
             throw new NotFoundHttpException('Not a relation field.');
         }
@@ -114,5 +119,19 @@ class LookupController extends AbstractApiController
             'path' => $o['path'],
             'depth' => max(0, substr_count(rtrim($o['path'], '/'), '/') - 1),
         ], $resolved);
+    }
+
+    #[Route('/classes/{class}/classificationstore/{field}/groups/{group}', name: 'vezo_pim_api_cs_group', requirements: ['group' => '\d+'], methods: ['GET'])]
+    public function classificationGroup(string $class, string $field, int $group, Request $request, ObjectPresenter $presenter, ClassificationstoreType $type): JsonResponse
+    {
+        $this->guard($request);
+        $schema = $this->schemaFor($class);
+        $definition = $presenter->definition(ClassDefinition::getById($schema['class']['id']), $field);
+        if (($schema['fields'][$field]['type'] ?? null) !== 'classificationstore' || !$definition) {
+            throw new NotFoundHttpException('Not a classification store field.');
+        }
+
+        return $this->ok(['group' => $type->describeGroup($definition, $group, $request->query->get('locale'))
+            ?? throw new NotFoundHttpException('Unknown group.')]);
     }
 }

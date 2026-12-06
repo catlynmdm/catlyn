@@ -3,6 +3,7 @@ import { bootstrap } from './bootstrap';
 import { registerFieldType, registerRenderer, getFieldTypeUi } from './fields/registry';
 import { registerFilterWidget } from './filters/registry';
 import { registerDetailExtension } from './detail/extensions';
+import { registerDashboardWidget } from './dashboard/registry';
 import { useI18n } from './i18n';
 import { api } from './api/client';
 
@@ -11,7 +12,7 @@ import { api } from './api/client';
  * runs before the app renders and reads everything from window.VezoPimWorkspace, so it
  * shares this React copy instead of bundling its own.
  */
-const publicApi = { React, api, useI18n, registerFieldType, getFieldTypeUi, registerRenderer, registerFilterWidget, registerDetailExtension };
+const publicApi = { React, api, useI18n, registerFieldType, getFieldTypeUi, registerRenderer, registerFilterWidget, registerDetailExtension, registerDashboardWidget };
 
 declare global {
   interface Window {

@@ -15,4 +15,11 @@ interface ProductSearchInterface
      * @return array{total: int, page: int, pageSize: int, locale: string, fields: string[], items: list<array>}
      */
     public function search(array $schema, array $config, ListingRequest $request): array;
+
+    /**
+     * Ids of every object matching the filters and search of the request, in its sort order.
+     *
+     * @return list<int>
+     */
+    public function ids(array $schema, array $config, ListingRequest $request, int $limit): array;
 }

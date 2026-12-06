@@ -12,6 +12,8 @@ export interface FieldCapabilities {
   filterable: boolean;
   editable: boolean;
   searchable?: boolean;
+  /** False for container fields, whose values are not edited in bulk. */
+  bulkEditable?: boolean;
 }
 
 export type FilterWidget = 'text' | 'range' | 'select' | 'multiselect' | 'boolean' | 'daterange' | 'relation' | 'presence' | 'user';
@@ -312,4 +314,62 @@ export interface VersionChange {
   locale: string | null;
   from: unknown;
   to: unknown;
+}
+
+export type JobStatus = 'queued' | 'running' | 'done' | 'failed' | 'cancelled';
+
+export interface Job {
+  id: number;
+  type: string;
+  label: string;
+  status: JobStatus;
+  total: number;
+  processed: number;
+  failed: number;
+  payload: { className: string; options: Record<string, unknown> };
+  errors: { id: number; message: string }[];
+  file: string | null;
+  message: string | null;
+  created: number;
+  finished: number | null;
+}
+
+/** Chosen rows, or everything matching the list state. */
+export type JobSelection =
+  | { ids: number[] }
+  | { all: true; filters?: FilterState; q?: string; locale: string; channel?: string; sort?: string };
+
+export interface ClassWorkflow {
+  name: string;
+  label: string;
+  transitions: { name: string; label: string; commentRequired: boolean }[];
+}
+
+export type DashboardRange = 'today' | '7d' | '30d' | '90d' | 'all' | 'custom';
+
+/** One widget on a user's dashboard. */
+export interface DashboardWidget {
+  id: string;
+  type: string;
+  title: string | null;
+  class: string | null;
+  range: DashboardRange;
+  from: string | null;
+  to: string | null;
+  size: 1 | 2 | 3;
+  options: Record<string, unknown>;
+}
+
+/** A widget type the backend can serve. */
+export interface DashboardWidgetType {
+  type: string;
+  size: number;
+  class: boolean;
+  options: Record<string, unknown>;
+}
+
+export interface DashboardLayout {
+  types: DashboardWidgetType[];
+  widgets: DashboardWidget[];
+  custom: boolean;
 }

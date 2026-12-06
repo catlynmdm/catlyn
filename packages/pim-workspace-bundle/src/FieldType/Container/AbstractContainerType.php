@@ -1,0 +1,122 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Vezo\PimWorkspaceBundle\FieldType\Container;
+
+use Catlyn\Model\DataObject\ClassDefinition\Data;
+use Catlyn\Model\DataObject\Concrete;
+use Vezo\PimWorkspaceBundle\FieldType\AbstractFieldType;
+use Vezo\PimWorkspaceBundle\FieldType\ContainerFieldTypeInterface;
+use Vezo\PimWorkspaceBundle\FieldType\FieldTypeRegistry;
+use Vezo\PimWorkspaceBundle\FieldType\ReferenceMap;
+use Vezo\PimWorkspaceBundle\FieldType\RegistryAwareInterface;
+
+/**
+ * Shared code for fields that hold other fields. Inner values are read and written by the
+ * inner fields' own types, pointed at the item via AbstractFieldType::within().
+ * Values look like {items: [{type?, index?, values: {field: value}}]}.
+ */
+abstract class AbstractContainerType extends AbstractFieldType implements ContainerFieldTypeInterface, RegistryAwareInterface
+{
+    protected FieldTypeRegistry $registry;
+
+    public function setRegistry(FieldTypeRegistry $registry): void
+    {
+        $this->registry = $registry;
+    }
+
+    public function getCapabilities(Data $definition): array
+    {
+        // whole-value bulk edits would drop items, groups and other languages
+        return ['grid' => false, 'sortable' => false, 'filterable' => false, 'editable' => true, 'bulkEditable' => false];
+    }
+
+    public function getQueryColumns(Data $definition): array
+    {
+        return [];
+    }
+
+    public function toGridValue(array $row, Data $definition): mixed
+    {
+        return null;
+    }
+
+    public function getFilterWidgets(Data $definition): array
+    {
+        return [];
+    }
+
+    /** Inner definitions of one item type, as FieldDescriber::definitions() returns them. */
+    abstract protected function definitionsFor(Data $definition, ?string $type): array;
+
+    public function getReferences(mixed $value, Data $definition): array
+    {
+        $refs = [];
+        foreach ($value['items'] ?? [] as $item) {
+            foreach ($this->definitionsFor($definition, $item['type'] ?? null) as $name => [$fd]) {
+                if (!array_key_exists($name, $item['values'] ?? [])) {
+                    continue;
+                }
+                foreach ($this->registry->get($fd)->getReferences($item['values'][$name], $fd) as $kind => $ids) {
+                    $refs[$kind] = array_merge($refs[$kind] ?? [], $ids);
+                }
+            }
+        }
+
+        return $refs;
+    }
+
+    public function resolveReferences(mixed $value, Data $definition, ReferenceMap $references): mixed
+    {
+        foreach ($value['items'] ?? [] as $i => $item) {
+            foreach ($this->definitionsFor($definition, $item['type'] ?? null) as $name => [$fd]) {
+                if (array_key_exists($name, $item['values'] ?? [])) {
+                    $value['items'][$i]['values'][$name] = $this->registry->get($fd)->resolveReferences($item['values'][$name], $fd, $references);
+                }
+            }
+        }
+
+        return $value;
+    }
+
+    protected function readValues(Concrete $object, object $holder, array $definitions, ?string $locale): array
+    {
+        return self::within($holder, function () use ($object, $definitions, $locale) {
+            $values = [];
+            foreach ($definitions as $name => [$fd]) {
+                if ($this->registry->isSupported($fd) && !$fd->getInvisible()) {
+                    $values[$name] = $this->registry->get($fd)->getDetailValue($object, $fd, $locale);
+                }
+            }
+
+            return $values;
+        });
+    }
+
+    /** Only known, supported and editable inner fields are written; the rest is ignored. */
+    protected function writeValues(Concrete $object, object $holder, array $definitions, mixed $values, ?string $locale): void
+    {
+        if (!is_array($values)) {
+            return;
+        }
+        self::within($holder, function () use ($object, $definitions, $values, $locale) {
+            foreach ($values as $name => $value) {
+                [$fd] = $definitions[$name] ?? [null];
+                if (!$fd || !$this->registry->isSupported($fd) || $fd->getNoteditable() || $fd->getInvisible()) {
+                    continue;
+                }
+                $type = $this->registry->get($fd);
+                if (!empty($type->getCapabilities($fd)['editable'])) {
+                    $type->setDetailValue($object, $fd, $value, $locale);
+                }
+            }
+        });
+    }
+
+    /** Submitted items, keeping only arrays. */
+    protected function items(mixed $value): array
+    {
+        return array_values(array_filter(is_array($value) ? (array) ($value['items'] ?? []) : [], 'is_array'));
+    }
+}

@@ -84,4 +84,42 @@ class WorkflowService
             NotesSubscriber::ADDITIONAL_DATA_NOTES_COMMENT => $note,
         ], true);
     }
+
+    /** Workflows of a class with all their transitions, for bulk actions on the list. */
+    public function forClass(string $className): array
+    {
+        $fqcn = 'Catlyn\\Model\\DataObject\\' . ucfirst($className);
+        if (!class_exists($fqcn)) {
+            return [];
+        }
+        $out = [];
+        foreach ($this->manager->getAllWorkflowsForSubject(new $fqcn()) as $workflow) {
+            $transitions = [];
+            foreach ($workflow->getDefinition()->getTransitions() as $transition) {
+                $transitions[$transition->getName()] ??= [
+                    'name' => $transition->getName(),
+                    'label' => $transition instanceof Transition ? $transition->getLabel() : $transition->getName(),
+                    'commentRequired' => $transition instanceof Transition && $transition->getNotesCommentRequired(),
+                ];
+            }
+            $configs = [];
+            foreach ($this->manager->getPlaceConfigsByWorkflowName($workflow->getName()) as $config) {
+                $configs[$config->getPlace()] = $config;
+            }
+            $places = [];
+            foreach ($workflow->getDefinition()->getPlaces() as $place) {
+                $config = $configs[$place] ?? null;
+                $places[] = ['place' => $place, 'label' => $config?->getLabel() ?: $place, 'color' => $config?->getColor() ?: null];
+            }
+            $out[] = [
+                'name' => $workflow->getName(),
+                'label' => $this->manager->getWorkflowConfig($workflow->getName())->getLabel() ?: $workflow->getName(),
+                'places' => $places,
+                'initial' => array_values($workflow->getDefinition()->getInitialPlaces()),
+                'transitions' => array_values($transitions),
+            ];
+        }
+
+        return $out;
+    }
 }

@@ -5,6 +5,7 @@ import { useChannels, useClasses } from '../api/hooks';
 import { useI18n } from '../i18n';
 import { useChannelParam, useDataLocale } from '../useDataLocale';
 import { CommandPalette } from '../components/CommandPalette';
+import { JobsMenu } from '../jobs/JobsMenu';
 import logo from '../design/logo-dark.svg';
 
 export function AppShell() {
@@ -69,6 +70,7 @@ export function AppShell() {
             <kbd>{navigator.platform.includes('Mac') ? '⌘K' : 'Ctrl K'}</kbd>
           </button>
           <div className="topbar-actions">
+            <JobsMenu />
             {(channels.data?.length ?? 0) > 1 && (
               <label className="locale">
                 <span>{t('app.channel')}</span>

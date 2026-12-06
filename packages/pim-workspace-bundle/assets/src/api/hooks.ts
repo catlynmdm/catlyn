@@ -2,6 +2,11 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { api } from './client';
 import type {
   Channel,
+  DashboardLayout,
+  DashboardWidget,
+  ClassWorkflow,
+  Job,
+  JobSelection,
   CompletenessRule,
   ObjectCompleteness,
   VersionChange,
@@ -344,5 +349,75 @@ export function useVersionDiff(id: number, from: number | null, to: number | nul
       api<{ changes: VersionChange[] }>(`/objects/${id}/versions/diff`, { query: { from: from!, to: to ?? undefined, locale } }).then((r) => r.changes),
     enabled: !!from,
     staleTime: Infinity,
+  });
+}
+
+/* background jobs: polled while one is running */
+
+export function useJobs() {
+  return useQuery({
+    queryKey: ['jobs'],
+    queryFn: () => api<{ jobs: Job[] }>('/jobs').then((r) => r.jobs),
+    refetchInterval: (q) => (q.state.data?.some((j) => j.status === 'queued' || j.status === 'running') ? 1500 : 30_000),
+  });
+}
+
+export function useStartJob(className: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { type: string; selection: JobSelection; options: Record<string, unknown> }) =>
+      api<{ job: Job }>(`/classes/${enc(className)}/jobs`, { method: 'POST', body: JSON.stringify(input) }).then((r) => r.job),
+    onSuccess: (job) => qc.setQueryData<Job[]>(['jobs'], (jobs) => [job, ...(jobs ?? []).filter((j) => j.id !== job.id)]),
+  });
+}
+
+export function useCancelJob() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => api<{ job: Job }>(`/jobs/${id}/cancel`, { method: 'POST' }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['jobs'] }),
+  });
+}
+
+export function useClassWorkflows(className: string | undefined) {
+  return useQuery({
+    queryKey: ['class-workflows', className],
+    queryFn: () => api<{ workflows: ClassWorkflow[] }>(`/classes/${enc(className!)}/workflows`).then((r) => r.workflows),
+    enabled: !!className,
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useDashboard() {
+  return useQuery({ queryKey: ['dashboard'], queryFn: () => api<DashboardLayout>('/dashboard'), staleTime: 5 * 60_000 });
+}
+
+export function useSaveDashboard() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (widgets: DashboardWidget[] | null) =>
+      widgets
+        ? api<Omit<DashboardLayout, 'types'>>('/dashboard', { method: 'PUT', body: JSON.stringify({ widgets }) })
+        : api<Omit<DashboardLayout, 'types'>>('/dashboard', { method: 'DELETE' }),
+    onSuccess: (layout) => qc.setQueryData<DashboardLayout>(['dashboard'], (old) => (old ? { ...old, ...layout } : old)),
+  });
+}
+
+/** Data for one widget; the key holds everything that changes the answer. */
+export function useWidgetData<T>(widget: DashboardWidget, locale: string, channel: string | null) {
+  const query = {
+    class: widget.class,
+    range: widget.range,
+    from: widget.from,
+    to: widget.to,
+    locale,
+    channel,
+    options: JSON.stringify(widget.options ?? {}),
+  };
+  return useQuery({
+    queryKey: ['dashboard-widget', widget.type, query],
+    queryFn: () => api<T>(`/dashboard/widgets/${enc(widget.type)}`, { query }),
+    staleTime: 30_000,
+    placeholderData: keepPreviousData,
   });
 }

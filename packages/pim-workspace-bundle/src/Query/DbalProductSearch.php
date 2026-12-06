@@ -35,20 +35,7 @@ class DbalProductSearch implements ProductSearchInterface
         $class = ClassDefinition::getById($schema['class']['id']);
         $locale = $this->locale($request->locale);
         $fieldNames = $this->fieldNames($schema, $config, $request);
-
-        $qb = $this->db->createQueryBuilder()
-            ->from($this->db->quoteIdentifier($this->view($schema, $locale)), 'o')
-            ->where("o.type IN ('object', 'variant')");
-
-        // the primary key makes this join at most one row per object
-        $channel = $this->channels->resolve($request->channel);
-        $qb->leftJoin('o', CompletenessStore::TABLE, 'c', 'c.object_id = o.id AND c.channel = :c_channel AND c.locale = :c_locale')
-            ->setParameter('c_channel', $channel['code'] ?? '')
-            ->setParameter('c_locale', $locale);
-
-        $ctx = new FilterContext($qb, $this->db);
-        $this->applyFilters($ctx, $schema, $config, $request->filters, $class);
-        $this->applySearch($ctx, $config, $request->query, $class);
+        [$qb, $channel] = $this->baseQuery($schema, $config, $request, $class, $locale);
 
         $total = (int) (clone $qb)->select('COUNT(*)')->executeQuery()->fetchOne();
 
@@ -74,6 +61,40 @@ class DbalProductSearch implements ProductSearchInterface
             'fields' => $fieldNames,
             'items' => $this->hydrate($rows, $fieldNames, $class, $locale),
         ];
+    }
+
+    public function ids(array $schema, array $config, ListingRequest $request, int $limit): array
+    {
+        $class = ClassDefinition::getById($schema['class']['id']);
+        [$qb] = $this->baseQuery($schema, $config, $request, $class, $this->locale($request->locale));
+        $qb->select('o.id');
+        $this->applySort($qb, $schema, $config, $request, $class);
+        $qb->setMaxResults($limit);
+
+        return array_map('intval', $qb->executeQuery()->fetchFirstColumn());
+    }
+
+    /** Query view, completeness join, filters, search and an optional id list. */
+    private function baseQuery(array $schema, array $config, ListingRequest $request, ClassDefinition $class, string $locale): array
+    {
+        $qb = $this->db->createQueryBuilder()
+            ->from($this->db->quoteIdentifier($this->view($schema, $locale)), 'o')
+            ->where("o.type IN ('object', 'variant')");
+
+        // the primary key makes this join at most one row per object
+        $channel = $this->channels->resolve($request->channel);
+        $qb->leftJoin('o', CompletenessStore::TABLE, 'c', 'c.object_id = o.id AND c.channel = :c_channel AND c.locale = :c_locale')
+            ->setParameter('c_channel', $channel['code'] ?? '')
+            ->setParameter('c_locale', $locale);
+
+        $ctx = new FilterContext($qb, $this->db);
+        $this->applyFilters($ctx, $schema, $config, $request->filters, $class);
+        $this->applySearch($ctx, $config, $request->query, $class);
+        if ($request->ids !== null) {
+            $ctx->where($request->ids ? 'o.id IN (' . $ctx->listParam(array_map('intval', $request->ids), true) . ')' : '1 = 0');
+        }
+
+        return [$qb, $channel];
     }
 
     /** Requested columns (a saved view may pick any grid field), else the configured ones. */

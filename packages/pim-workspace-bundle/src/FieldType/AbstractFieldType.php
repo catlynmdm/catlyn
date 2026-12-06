@@ -10,6 +10,23 @@ use Vezo\PimWorkspaceBundle\Query\FilterContext;
 
 abstract class AbstractFieldType implements FieldTypeInterface
 {
+    /** Holders that reads and writes currently go to instead of the object (see within()). */
+    private static array $holders = [];
+
+    /**
+     * Runs $fn with read()/write() pointed at $holder: a brick, a field collection item,
+     * a block row or a classification store key. Anything with get()/set() like an object works.
+     */
+    public static function within(object $holder, callable $fn): mixed
+    {
+        self::$holders[] = $holder;
+        try {
+            return $fn();
+        } finally {
+            array_pop(self::$holders);
+        }
+    }
+
     public function describe(Data $definition): array
     {
         return [];
@@ -71,11 +88,11 @@ abstract class AbstractFieldType implements FieldTypeInterface
 
     protected function read(Concrete $object, Data $definition, ?string $locale): mixed
     {
-        return $object->get($definition->getName(), $locale);
+        return (end(self::$holders) ?: $object)->get($definition->getName(), $locale);
     }
 
     protected function write(Concrete $object, Data $definition, mixed $data, ?string $locale): void
     {
-        $object->set($definition->getName(), $data, $locale);
+        (end(self::$holders) ?: $object)->set($definition->getName(), $data, $locale);
     }
 }

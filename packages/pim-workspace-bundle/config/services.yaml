@@ -10,6 +10,8 @@ services:
             $uploadFolder: '%vezo_pim_workspace.upload_folder%'
             $maxUploadMb: '%vezo_pim_workspace.max_upload_mb%'
             $frontendExtensions: '%vezo_pim_workspace.frontend_extensions%'
+            $exportDir: '%vezo_pim_workspace.export_dir%'
+            $dashboardDefault: '%vezo_pim_workspace.dashboard%'
 
     Vezo\PimWorkspaceBundle\:
         resource: '../src/'
@@ -25,6 +27,9 @@ services:
             - '../src/Query/SystemFields.php'
             - '../src/View/ViewState.php'
             - '../src/FieldType/AssetPresenter.php'
+            - '../src/Job/JobContext.php'
+            - '../src/Job/RunJobMessage.php'
+            - '../src/Dashboard/WidgetContext.php'
 
     Vezo\PimWorkspaceBundle\Controller\:
         resource: '../src/Controller/'

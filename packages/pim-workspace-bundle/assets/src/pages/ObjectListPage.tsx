@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { Link, useParams } from 'react-router-dom';
 import type { SortingState } from '@tanstack/react-table';
 import * as Tooltip from '@radix-ui/react-tooltip';
@@ -15,6 +16,10 @@ import { useI18n } from '../i18n';
 import { useChannelParam, useDataLocale } from '../useDataLocale';
 import { cleanFilters, toViewState, useListState } from '../listState';
 import { EmptyState, ErrorState } from '../components/States';
+import { BulkBar } from '../bulk/BulkBar';
+import { canBulkEdit, canExport } from '../bulk/permissions';
+import { useStartJob } from '../api/hooks';
+import type { JobSelection } from '../api/types';
 
 const PAGE_SIZES = [25, 50, 100, 200];
 const OTHER_GROUP = '_other';
@@ -96,6 +101,21 @@ export function ObjectListPage() {
     [t],
   );
 
+  // selection: picked ids, or "everything matching" once the user asks for it
+  const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [allMatching, setAllMatching] = useState(false);
+  const selectionKey = JSON.stringify([className, filters, state.q, locale, channel]);
+  useEffect(() => {
+    setSelected(new Set());
+    setAllMatching(false);
+  }, [selectionKey]);
+  const onSelectedChange = useCallback((next: Set<number> | ((prev: Set<number>) => Set<number>)) => {
+    setSelected(next);
+    setAllMatching(false);
+  }, []);
+  const matching: JobSelection = { all: true, filters, q: state.q || undefined, locale, channel: channel ?? undefined, sort: sortParam ?? undefined };
+  const startExport = useStartJob(className ?? '');
+
   const rowHref = useCallback(
     (item: ListingItem) => `/classes/${className}/${item.id}?locale=${locale}${channel ? `&channel=${channel}` : ''}`,
     [className, locale, channel],
@@ -172,6 +192,27 @@ export function ObjectListPage() {
               onApply={(v) => applyView(v)}
             />
             <div className="toolbar-spacer" />
+            {canExport() && (
+              <Dropdown.Root>
+                <Dropdown.Trigger className="btn" disabled={startExport.isPending}>
+                  {t('export.title')} ▾
+                </Dropdown.Trigger>
+                <Dropdown.Portal>
+                  <Dropdown.Content className="menu" align="end" sideOffset={6}>
+                    <div className="menu-head">{t('export.currentView', { count: number(total) })}</div>
+                    {(['csv', 'xlsx'] as const).map((f) => (
+                      <Dropdown.Item
+                        key={f}
+                        className="menu-item"
+                        onSelect={() => startExport.mutate({ type: 'export', selection: matching, options: { format: f, fields: columnFields } })}
+                      >
+                        {t(`export.${f}`)}
+                      </Dropdown.Item>
+                    ))}
+                  </Dropdown.Content>
+                </Dropdown.Portal>
+              </Dropdown.Root>
+            )}
             <ColumnsMenu
               schema={schema}
               config={config}
@@ -190,6 +231,24 @@ export function ObjectListPage() {
             onChange={setFilter}
             onClear={() => update({ filters: {} })}
             ctx={{ className: schema.class.name, locale }}
+          />
+        )}
+
+        {startExport.isError && <div className="banner banner-error">{startExport.error.message}</div>}
+        {schema && (selected.size > 0 || allMatching) && (
+          <BulkBar
+            schema={schema}
+            count={allMatching ? total : selected.size}
+            selection={allMatching ? matching : { ids: [...selected] }}
+            locale={locale}
+            exportFields={columnFields}
+            selectAll={
+              !allMatching && data && total > data.items.length && data.items.every((i) => selected.has(i.id))
+                ? { total, onSelect: () => setAllMatching(true) }
+                : null
+            }
+            onClear={() => onSelectedChange(new Set())}
+            onStarted={() => onSelectedChange(new Set())}
           />
         )}
 
@@ -225,6 +284,7 @@ export function ObjectListPage() {
               }}
               rowActions={rowActions}
               rowHref={rowHref}
+              {...(canBulkEdit() || canExport() ? { selected, onSelectedChange } : {})}
               busy={listing.isFetching}
             />
           )}

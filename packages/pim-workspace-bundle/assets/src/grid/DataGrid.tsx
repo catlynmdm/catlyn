@@ -17,6 +17,10 @@ interface Props {
   rowActions?: (item: ListingItem) => React.ReactNode;
   /** Link target of the title cell. */
   rowHref?: (item: ListingItem) => string;
+  /** Enables the checkbox column. */
+  selected?: Set<number>;
+  /** Gets an updater so quick successive clicks don't drop each other. */
+  onSelectedChange?: (update: (prev: Set<number>) => Set<number>) => void;
   busy?: boolean;
 }
 
@@ -29,6 +33,7 @@ interface ColumnMeta {
 }
 
 const ACTIONS_WIDTH = 56;
+const SELECT_WIDTH = 44;
 
 function defaultWidth(field: FieldSchema): number {
   if (field.type.startsWith('system.')) return 140;
@@ -43,9 +48,13 @@ function pinOrder(columns: GridColumnConfig[]): GridColumnConfig[] {
   return [...columns].sort((a, b) => rank(a) - rank(b));
 }
 
-export function DataGrid({ schema, columns: configured, groups, titleField, items, sort, onSortChange, rowActions, rowHref, busy }: Props) {
+export function DataGrid({ schema, columns: configured, groups, titleField, items, sort, onSortChange, rowActions, rowHref, selected, onSelectedChange, busy }: Props) {
   const i18n = useI18n();
   const scrollRef = useRef<HTMLDivElement>(null);
+  // read at render time, so column defs stay stable and checkboxes keep focus when toggled
+  const selection = useRef({ selected, onSelectedChange, items });
+  selection.current = { selected, onSelectedChange, items };
+  const selectable = !!(selected && onSelectedChange);
 
   const columns = useMemo<ColumnDef<ListingItem>[]>(() => {
     // consecutive columns of the same group share one band cell
@@ -92,6 +101,64 @@ export function DataGrid({ schema, columns: configured, groups, titleField, item
       columns: b.cols,
     }));
 
+    if (selectable) {
+      const update = (fn: (prev: Set<number>) => Set<number>) => selection.current.onSelectedChange?.(fn);
+      const pageState = () => {
+        const { selected: sel = new Set<number>(), items: rows } = selection.current;
+        const ids = rows.map((i) => i.id);
+        const all = ids.length > 0 && ids.every((id) => sel.has(id));
+        return { ids, all, some: !all && ids.some((id) => sel.has(id)) };
+      };
+      grouped.unshift({
+        id: 'group:select',
+        header: '',
+        columns: [
+          {
+            id: '@select',
+            header: () => {
+              const { ids, all, some } = pageState();
+              return (
+                <input
+                  type="checkbox"
+                  aria-label={i18n.t('bulk.selectPage')}
+                  checked={all}
+                  ref={(el) => {
+                    if (el) el.indeterminate = some;
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                  onChange={() =>
+                    update((prev) => {
+                      const next = new Set(prev);
+                      ids.forEach((id) => (all ? next.delete(id) : next.add(id)));
+                      return next;
+                    })
+                  }
+                />
+              );
+            },
+            enableSorting: false,
+            meta: { width: SELECT_WIDTH, align: 'center', sortable: false, pinned: 'left' } satisfies ColumnMeta,
+            cell: (ctx) => (
+              <input
+                type="checkbox"
+                aria-label={i18n.t('bulk.selectRow', { name: ctx.row.original.key })}
+                checked={!!selection.current.selected?.has(ctx.row.original.id)}
+                onChange={() =>
+                  update((prev) => {
+                    const next = new Set(prev);
+                    const id = ctx.row.original.id;
+                    if (next.has(id)) next.delete(id);
+                    else next.add(id);
+                    return next;
+                  })
+                }
+              />
+            ),
+          },
+        ],
+      });
+    }
+
     if (rowActions) {
       grouped.push({
         id: 'group:actions',
@@ -108,7 +175,7 @@ export function DataGrid({ schema, columns: configured, groups, titleField, item
       });
     }
     return grouped;
-  }, [schema, configured, groups, titleField, i18n, rowActions, rowHref]);
+  }, [schema, configured, groups, titleField, i18n, rowActions, rowHref, selectable]);
 
   const table = useReactTable({
     data: items,
@@ -208,7 +275,7 @@ export function DataGrid({ schema, columns: configured, groups, titleField, item
                 key={row.id}
                 role="row"
                 aria-rowindex={v.index + 1}
-                className="grid-row body-row"
+                className={`grid-row body-row${selected?.has(row.original.id) ? ' is-selected' : ''}`}
                 style={{ gridTemplateColumns: template, transform: `translateY(${v.start}px)` }}
               >
                 {row.getVisibleCells().map((cell) => {

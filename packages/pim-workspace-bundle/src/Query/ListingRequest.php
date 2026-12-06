@@ -20,7 +20,15 @@ final class ListingRequest
         public readonly array $filters = [],
         public readonly ?string $query = null,
         public readonly ?string $channel = null,
+        /** @var int[]|null limit to these object ids */
+        public readonly ?array $ids = null,
     ) {
+    }
+
+    /** Same request with other values, e.g. for a background job. */
+    public function with(array $changes): self
+    {
+        return new self(...array_merge(get_object_vars($this), $changes));
     }
 
     public static function fromRequest(Request $request, int $defaultPageSize): self

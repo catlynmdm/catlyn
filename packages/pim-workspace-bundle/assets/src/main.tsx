@@ -5,7 +5,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { bootstrap } from './bootstrap';
 import { I18nProvider } from './i18n';
 import { AppShell } from './layout/AppShell';
-import { HomePage } from './pages/HomePage';
+import { DashboardPage } from './pages/DashboardPage';
 import { ObjectListPage } from './pages/ObjectListPage';
 import { ObjectDetailPage } from './pages/ObjectDetailPage';
 import { loadExtensions } from './extensions';
@@ -14,6 +14,8 @@ import { ClassSettingsPage } from './settings/ClassSettingsPage';
 import './filters/widgets';
 import './fields/types';
 import './fields/detail';
+import './fields/containers';
+import './dashboard/builtin';
 import './design/tokens.css';
 import './design/app.css';
 
@@ -29,14 +31,14 @@ loadExtensions().then(() => createRoot(document.getElementById('root')!).render(
         <BrowserRouter basename={bootstrap.basePath}>
           <Routes>
             <Route element={<AppShell />}>
-              <Route index element={<HomePage />} />
+              <Route index element={<DashboardPage />} />
               <Route path="classes/:className" element={<ObjectListPage />} />
               <Route path="classes/:className/new" element={<ObjectDetailPage mode="create" />} />
               <Route path="classes/:className/:id" element={<ObjectDetailPage mode="view" />} />
               <Route path="classes/:className/:id/edit" element={<ObjectDetailPage mode="edit" />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="settings/classes/:className" element={<ClassSettingsPage />} />
-              <Route path="*" element={<HomePage />} />
+              <Route path="*" element={<DashboardPage />} />
             </Route>
           </Routes>
         </BrowserRouter>
