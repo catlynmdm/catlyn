@@ -22,7 +22,7 @@ use Doctrine\DBAL\Driver\ServerInfoAwareConnection;
 use Doctrine\DBAL\DriverManager;
 use Exception;
 use InvalidArgumentException;
-use PDO;
+use Pdo\Mysql;
 use Catlyn;
 use Catlyn\Bundle\ApplicationLoggerBundle\CatlynApplicationLoggerBundle;
 use Catlyn\Bundle\CustomReportsBundle\CatlynCustomReportsBundle;
@@ -381,7 +381,7 @@ class Installer
         $mysqlSslCertPath = $params['mysql_ssl_cert_path'];
         if (!empty($mysqlSslCertPath)) {
             $dbConfig['driverOptions'] = [
-                PDO::MYSQL_ATTR_SSL_CA => $mysqlSslCertPath,
+                Mysql::ATTR_SSL_CA => $mysqlSslCertPath,
             ];
         }
 

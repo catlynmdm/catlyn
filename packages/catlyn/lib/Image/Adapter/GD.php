@@ -127,9 +127,8 @@ class GD extends Adapter
 
     protected function destroy(): void
     {
-        if ($this->resource) {
-            imagedestroy($this->resource);
-        }
+        // imagedestroy() is a no-op since PHP 8.0 and deprecated in 8.5
+        $this->resource = null;
     }
 
     private function createImage(int $width, int $height): GdImage
