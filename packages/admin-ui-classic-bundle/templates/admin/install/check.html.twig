@@ -10,9 +10,9 @@
 
 {% macro check(check) %}
     {% set icon = 'high_priority' %}
-    {% if check.state == constant('\Catlyn\\Tool\\Requirements\\Check::STATE_OK') %}
+    {% if check.state == constant('Catlyn\\Tool\\Requirements\\Check::STATE_OK') %}
         {% set icon = 'ok' %}
-    {% elseif check.state == constant('\Catlyn\\Tool\\Requirements\\Check::STATE_WARNING') %}
+    {% elseif check.state == constant('Catlyn\\Tool\\Requirements\\Check::STATE_WARNING') %}
         {% set icon = 'overlay-error' %}
     {% endif %}
 

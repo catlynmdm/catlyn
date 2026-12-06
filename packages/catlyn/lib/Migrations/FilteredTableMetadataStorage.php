@@ -19,6 +19,7 @@ use Doctrine\Migrations\DependencyFactory;
 use Doctrine\Migrations\Metadata\ExecutedMigrationsList;
 use Doctrine\Migrations\Metadata\Storage\MetadataStorage;
 use Doctrine\Migrations\Metadata\Storage\TableMetadataStorage;
+use Doctrine\Migrations\Query\Query;
 use Doctrine\Migrations\Version\ExecutionResult;
 
 /**
@@ -87,5 +88,13 @@ final class FilteredTableMetadataStorage implements MetadataStorage
     public function reset(): void
     {
         $this->storage->reset();
+    }
+
+    /**
+     * @return iterable<Query>
+     */
+    public function getSql(ExecutionResult $result): iterable
+    {
+        return $this->storage->getSql($result);
     }
 }

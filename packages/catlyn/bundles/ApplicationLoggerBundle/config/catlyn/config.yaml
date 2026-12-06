@@ -2,7 +2,6 @@ flysystem:
     storages:
         catlyn.application_log.storage:
             # Storage for application logs
-            adapter: 'local'
-            visibility: private
-            options:
+            local:
                 directory: "%kernel.project_dir%/var/application-logger"
+            visibility: private

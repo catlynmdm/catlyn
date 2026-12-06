@@ -11,7 +11,11 @@ framework:
         strict_requirements: ~
         utf8: true
     csrf_protection: ~
-    validation: { enable_attributes: true }
+    validation: { enable_attributes: true, email_validation_mode: html5 }
+    handle_all_throwables: true
+    uid:
+        default_uuid_version: 7
+        time_based_uuid_version: 7
     default_locale:  "%locale%"
     session:
         # http://symfony.com/doc/current/reference/configuration/framework.html#handler-id
@@ -145,7 +149,7 @@ doctrine:
                 logging: false
                 profiling: false
                 options:
-                  !php/const PDO::MYSQL_ATTR_INIT_COMMAND: "SET sql_mode = '';"
+                  !php/const Pdo\Mysql::ATTR_INIT_COMMAND: "SET sql_mode = '';"
                 default_table_options:
                     charset: UTF8MB4
                     engine: InnoDB
