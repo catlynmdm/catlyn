@@ -357,11 +357,9 @@ abstract class AbstractListing extends AbstractModel implements Iterator, Counta
         return $db->quoteIdentifier($value);
     }
 
-    public function quote(mixed $value, ?int $type = null): string
+    public function quote(mixed $value, int|ParameterType|null $type = null): string
     {
-        $db = Db::get();
-
-        return $db->quote($value, $type);
+        return Helper::quote(Db::get(), $value, $type);
     }
 
     public function escapeLike(string $value): string

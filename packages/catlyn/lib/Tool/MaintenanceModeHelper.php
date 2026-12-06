@@ -57,9 +57,8 @@ class MaintenanceModeHelper implements MaintenanceModeHelperInterface
     public function isActive(?string $matchSessionId = null): bool
     {
         try {
-            if (!$this->db->isConnected()) {
-                $this->db->connect();
-            }
+            // connects if needed
+            $this->db->getNativeConnection();
         } catch (Exception) {
             return false;
         }

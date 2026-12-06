@@ -47,7 +47,7 @@ class ImportConfigListener implements EventSubscriberInterface
             $db->executeQuery('delete from importconfig_shares where importConfigId in (' . implode($importConfigIds) . ')');
         }
 
-        $this->cleanupImportConfigs('classId = ' . $db->quote($classId));
+        $this->cleanupImportConfigs('classId = ' . $db->quote((string) $classId));
     }
 
     public function onUserDelete(UserRoleEvent $event): void

@@ -81,7 +81,7 @@ class GeneratePagePreviews extends AbstractCommand
 
         $regex = $input->getOption('exclude-patterns');
         if ($regex) {
-            $conditions[] = '`path` NOT REGEXP ' . $db->quote($regex);
+            $conditions[] = '`path` NOT REGEXP ' . $db->quote((string) $regex);
         }
 
         $filter = "type = 'page'";

@@ -68,7 +68,7 @@ class DataObjects extends DataProvider\DataObjects
         if ($classnames) {
             $conditionClassnameParts = [];
             foreach ($classnames as $classname) {
-                $conditionClassnameParts[] = $db->quote($classname);
+                $conditionClassnameParts[] = $db->quote((string) $classname);
             }
             $conditionParts[] = '( subtype IN (' . implode(',', $conditionClassnameParts) . ') )';
         }

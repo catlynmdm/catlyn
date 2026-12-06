@@ -17,6 +17,7 @@ namespace Catlyn\Bundle\ApplicationLoggerBundle\Controller;
 
 use Carbon\Carbon;
 use DateTime;
+use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Types\Types;
 use Catlyn\Bundle\ApplicationLoggerBundle\Handler\ApplicationLoggerDb;
@@ -95,12 +96,12 @@ class LogController extends UserAwareController implements KernelControllerEvent
 
         if ($fromDate = $this->parseDateObject($requestSource->getString('fromDate'), $requestSource->getString('fromTime'))) {
             $qb->andWhere('timestamp > :fromDate');
-            $qb->setParameter('fromDate', $fromDate, Types::DATETIME_MUTABLE);
+            $qb->setParameter('fromDate', DateTimeImmutable::createFromMutable($fromDate), Types::DATETIME_IMMUTABLE);
         }
 
         if ($toDate = $this->parseDateObject($requestSource->getString('toDate'), $requestSource->getString('toTime'))) {
             $qb->andWhere('timestamp <= :toDate');
-            $qb->setParameter('toDate', $toDate, Types::DATETIME_MUTABLE);
+            $qb->setParameter('toDate', DateTimeImmutable::createFromMutable($toDate), Types::DATETIME_IMMUTABLE);
         }
 
         if (!empty($component = $requestSource->getString('component'))) {

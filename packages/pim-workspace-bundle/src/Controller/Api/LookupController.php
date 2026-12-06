@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Vezo\PimWorkspaceBundle\Controller\Api;
 
 use Catlyn\Model\User;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -83,7 +84,7 @@ class LookupController extends AbstractApiController
             ->orderBy('path')->addOrderBy('`key`')
             ->setMaxResults(self::RELATION_LIMIT);
         if ($field['relation']['classes']) {
-            $qb->andWhere('className IN (' . $qb->createNamedParameter($field['relation']['classes'], Connection::PARAM_STR_ARRAY) . ')');
+            $qb->andWhere('className IN (' . $qb->createNamedParameter($field['relation']['classes'], ArrayParameterType::STRING) . ')');
         }
         $q = trim((string) $request->query->get('q', ''));
         if ($q !== '') {

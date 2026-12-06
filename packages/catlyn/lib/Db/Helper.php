@@ -17,6 +17,7 @@ namespace Catlyn\Db;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Driver\Result;
+use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Types\Type;
 use Exception;
 use LogicException;
@@ -97,13 +98,30 @@ class Helper
         return null;
     }
 
-    public static function quoteInto(Connection $db, string $text, mixed $value, int|string|Type|null $type = null, ?int $count = null): array|string
+    public static function quoteInto(Connection $db, string $text, mixed $value, int|string|Type|ParameterType|null $type = null, ?int $count = null): array|string
     {
         if ($count === null) {
-            return str_replace('?', $db->quote($value, $type), $text);
+            return str_replace('?', self::quote($db, $value, $type), $text);
         }
 
-        return implode($db->quote($value, $type), explode('?', $text, $count + 1));
+        return implode(self::quote($db, $value, $type), explode('?', $text, $count + 1));
+    }
+
+    /**
+     * Quotes any scalar value. DBAL 4's quote() only takes strings; this converts
+     * values the way DBAL 3 did. The parameter type does not change MySQL quoting.
+     */
+    public static function quote(Connection $db, mixed $value, int|string|Type|ParameterType|null $type = null): string
+    {
+        if (is_string($type)) {
+            $type = Type::getType($type);
+        }
+
+        if ($type instanceof Type) {
+            $value = $type->convertToDatabaseValue($value, $db->getDatabasePlatform());
+        }
+
+        return $db->quote((string) $value);
     }
 
     public static function escapeLike(string $like): string

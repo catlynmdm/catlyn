@@ -162,7 +162,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
 
             $list = new Document\Listing();
 
-            $condition = 'parentId =  ' . $db->quote($document->getId());
+            $condition = 'parentId =  ' . $db->quote((string) $document->getId());
 
             if (!$this->getAdminUser()->isAdmin()) {
                 $userIds = $this->getAdminUser()->getRoles();
@@ -179,7 +179,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
             }
 
             if ($filter) {
-                $condition = '(' . $condition . ')' . ' AND CAST(documents.key AS CHAR CHARACTER SET utf8) COLLATE utf8_general_ci LIKE ' . $db->quote($filter);
+                $condition = '(' . $condition . ')' . ' AND CAST(documents.key AS CHAR CHARACTER SET utf8) COLLATE utf8_general_ci LIKE ' . $db->quote((string) $filter);
             }
 
             $list->setCondition($condition);

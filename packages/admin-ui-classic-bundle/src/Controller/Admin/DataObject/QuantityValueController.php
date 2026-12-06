@@ -101,7 +101,7 @@ class QuantityValueController extends AdminAbstractController
                     $condition .= ' AND ' . $db->quoteIdentifier($f->property) . ' LIKE ' . $db->quote('%' . $f->value . '%');
                 } elseif ($f->type == 'numeric') {
                     $operator = $this->getOperator($f->comparison);
-                    $condition .= ' AND ' . $db->quoteIdentifier($f->property) . ' ' . $operator . ' ' . $db->quote($f->value);
+                    $condition .= ' AND ' . $db->quoteIdentifier($f->property) . ' ' . $operator . ' ' . $db->quote((string) $f->value);
                 }
             }
             $list->setCondition($condition);

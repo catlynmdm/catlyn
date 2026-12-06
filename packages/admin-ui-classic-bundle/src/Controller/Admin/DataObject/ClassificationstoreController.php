@@ -258,7 +258,7 @@ class ClassificationstoreController extends AdminAbstractController implements K
         $storeId = RequestParams::get($request, 'storeId');
         $storeId = $storeId ? (int) $storeId : $storeIdFromDefinition;
 
-        $conditionParts[] = ' (storeId = ' . $db->quote($storeId) . ')';
+        $conditionParts[] = ' (storeId = ' . $db->quote((string) $storeId) . ')';
 
         if (RequestParams::get($request, 'filter')) {
             $filterString = RequestParams::get($request, 'filter');
@@ -400,7 +400,7 @@ class ClassificationstoreController extends AdminAbstractController implements K
         }
 
         if ($storeId = $request->query->getInt('storeId')) {
-            $conditionParts[] = '(storeId = ' . $db->quote($storeId) . ')';
+            $conditionParts[] = '(storeId = ' . $db->quote((string) $storeId) . ')';
         }
 
         if (RequestParams::get($request, 'filter')) {
@@ -701,7 +701,7 @@ class ClassificationstoreController extends AdminAbstractController implements K
             }
         }
 
-        $conditionParts[] = '  groupId IN (select id from classificationstore_groups where storeId = ' . $db->quote($storeId) . ')';
+        $conditionParts[] = '  groupId IN (select id from classificationstore_groups where storeId = ' . $db->quote((string) $storeId) . ')';
 
         $searchfilter = RequestParams::get($request, 'searchfilter');
         if ($searchfilter) {
@@ -1101,7 +1101,7 @@ class ClassificationstoreController extends AdminAbstractController implements K
                 // get all keys within that collection / frame
                 $frameId = $frameConfig->getId();
                 $groupList = new Classificationstore\CollectionGroupRelation\Listing();
-                $groupList->setCondition('colId = ' . $db->quote($frameId));
+                $groupList->setCondition('colId = ' . $db->quote((string) $frameId));
                 $groupList = $groupList->load();
                 $groupIdList = [];
                 foreach ($groupList as $groupEntry) {
@@ -1169,7 +1169,7 @@ class ClassificationstoreController extends AdminAbstractController implements K
         }
 
         if ($storeId) {
-            $conditionParts[] = '(storeId = '. $db->quote($storeId) . ')';
+            $conditionParts[] = '(storeId = '. $db->quote((string) $storeId) . ')';
         }
 
         if (RequestParams::get($request, 'filter')) {

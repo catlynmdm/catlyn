@@ -542,7 +542,7 @@ class Dao extends Model\Dao\AbstractDao
             if (is_array($this->model->getDirtyLanguages())) {
                 foreach ($this->model->getDirtyLanguages() as $language => $flag) {
                     if ($flag) {
-                        $languageList[] = $db->quote($language);
+                        $languageList[] = $db->quote((string) $language);
                     }
                 }
             }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Vezo\PimWorkspaceBundle\Query;
 
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Query\QueryBuilder;
@@ -65,7 +66,7 @@ final class FilterContext
     {
         return $this->qb->createNamedParameter(
             array_values($values),
-            $numeric ? Connection::PARAM_INT_ARRAY : Connection::PARAM_STR_ARRAY,
+            $numeric ? ArrayParameterType::INTEGER : ArrayParameterType::STRING,
             ':f' . (++self::$counter)
         );
     }

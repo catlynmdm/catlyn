@@ -17,14 +17,12 @@ namespace Catlyn\Bundle\GenericExecutionEngineBundle;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception;
-use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Schema\Comparator;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\SchemaException;
 use Catlyn\Bundle\GenericExecutionEngineBundle\Entity\JobRun;
 use Catlyn\Bundle\GenericExecutionEngineBundle\Utils\Constants\PermissionConstants;
 use Catlyn\Bundle\GenericExecutionEngineBundle\Utils\Constants\TableConstants;
-use Catlyn\Extension\Bundle\Installer\Exception\InstallationException;
 use Catlyn\Extension\Bundle\Installer\SettingsStoreAwareInstaller;
 use Symfony\Component\HttpKernel\Bundle\BundleInterface;
 
@@ -254,12 +252,7 @@ final class Installer extends SettingsStoreAwareInstaller
         $currentSchema = $this->db->createSchemaManager()->introspectSchema();
         $schemaComparator = new Comparator($this->db->getDatabasePlatform());
         $schemaDiff = $schemaComparator->compareSchemas($currentSchema, $newSchema);
-        $dbPlatform = $this->db->getDatabasePlatform();
-        if (!$dbPlatform instanceof AbstractPlatform) {
-            throw new InstallationException('Could not get database platform.');
-        }
-
-        $sqlStatements = $dbPlatform->getAlterSchemaSQL($schemaDiff);
+        $sqlStatements = $this->db->getDatabasePlatform()->getAlterSchemaSQL($schemaDiff);
 
         if (!empty($sqlStatements)) {
             $this->db->executeStatement(implode(';', $sqlStatements));

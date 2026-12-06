@@ -83,7 +83,7 @@ class QueryParams
         foreach ($filters as $f) {
             if ($f->type == 'string') {
                 if (in_array($f->property, $matchExact)) {
-                    $conditions[$f->property][] = ' ' . $db->quoteIdentifier($f->property) . ' = ' . $db->quote($f->value) . ' ';
+                    $conditions[$f->property][] = ' ' . $db->quoteIdentifier($f->property) . ' = ' . $db->quote((string) $f->value) . ' ';
                 } else {
                     $conditions[$f->property][] = ' ' . $db->quoteIdentifier($f->property) . ' LIKE ' . $db->quote('%' . $f->value . '%') . ' ';
                 }
@@ -96,7 +96,7 @@ class QueryParams
                 } elseif ($f->operator == 'gt') {
                     $symbol = ' > ';
                 }
-                $conditions[$f->property][] = ' ' . $db->quoteIdentifier($f->property)  . ' ' . $symbol . $db->quote($f->value) . ' ';
+                $conditions[$f->property][] = ' ' . $db->quoteIdentifier($f->property)  . ' ' . $symbol . $db->quote((string) $f->value) . ' ';
             } elseif ($f->type == 'date') {
                 /**
                  * make sure you pass the date as timestamp
@@ -106,12 +106,12 @@ class QueryParams
                 $date = Carbon::createFromTimestamp($f->value, date_default_timezone_get())->setTime(0, 0, 0);
 
                 if ($f->operator == 'eq') {
-                    $conditions[$f->property][] = ' ' . $f->property . ' >= ' . $db->quote($date->getTimestamp());
-                    $conditions[$f->property][] = ' ' . $f->property . ' <= ' . $db->quote($date->addDay()->subSecond()->getTimestamp());
+                    $conditions[$f->property][] = ' ' . $f->property . ' >= ' . $db->quote((string) $date->getTimestamp());
+                    $conditions[$f->property][] = ' ' . $f->property . ' <= ' . $db->quote((string) $date->addDay()->subSecond()->getTimestamp());
                 } elseif ($f->operator == 'lt') {
-                    $conditions[$f->property][] = ' ' . $f->property . ' < ' . $db->quote($date->getTimestamp());
+                    $conditions[$f->property][] = ' ' . $f->property . ' < ' . $db->quote((string) $date->getTimestamp());
                 } elseif ($f->operator == 'gt') {
-                    $conditions[$f->property][] = ' ' . $f->property . ' > ' . $db->quote($date->addDay()->subSecond()->getTimestamp());
+                    $conditions[$f->property][] = ' ' . $f->property . ' > ' . $db->quote((string) $date->addDay()->subSecond()->getTimestamp());
                 }
             } else {
                 throw new \Exception('Filer of type ' . $f->type . ' not jet supported.');

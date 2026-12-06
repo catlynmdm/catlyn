@@ -336,7 +336,7 @@ class GridHelperService
                             foreach ($filter['value'] as $filterValue) {
                                 $brickCondition = '(' . $brickField->getFilterCondition($filterValue, $operator,
                                     ['brickPrefix' => $brickPrefix]
-                                ) . ' AND ' . $brickType . '.fieldname = ' . $db->quote($brickFilterField) . ')';
+                                ) . ' AND ' . $brickType . '.fieldname = ' . $db->quote((string) $brickFilterField) . ')';
                                 $fieldConditions[] = $brickCondition;
                             }
 
@@ -345,7 +345,7 @@ class GridHelperService
                             }
                         } else {
                             $brickCondition = '(' . $brickField->getFilterCondition($filter['value'], $operator,
-                                ['brickPrefix' => $brickPrefix]) . ' AND ' . $brickType . '.fieldname = ' . $db->quote($brickFilterField) . ')';
+                                ['brickPrefix' => $brickPrefix]) . ' AND ' . $brickType . '.fieldname = ' . $db->quote((string) $brickFilterField) . ')';
                             $conditionPartsFilters[] = $brickCondition;
                         }
                     } elseif ($field instanceof ClassDefinition\Data\UrlSlug) {
@@ -373,7 +373,7 @@ class GridHelperService
                         } elseif ($filterField == 'key') {
                             $conditionPartsFilters[] = 'lower(`key`) ' . $operator . ' ' . $db->quote('%' . $lowerCasedFilterValue . '%');
                         } elseif ($filterField == 'id' && $operator !== 'in') {
-                            $conditionPartsFilters[] = 'oo_id ' . $operator . ' ' . $db->quote($filter['value']);
+                            $conditionPartsFilters[] = 'oo_id ' . $operator . ' ' . $db->quote((string) $filter['value']);
                         } elseif ($filterField == 'id' && $operator === 'in') {
                             $conditionPartsFilters[] = 'oo_id ' . $operator . ' (' . $filter['value'] . ')';
                         } else {
@@ -381,13 +381,13 @@ class GridHelperService
                             if ($filter['type'] == 'date' && $operator == '=') {
                                 //if the equal operator is chosen with the date type, condition has to be changed
                                 $maxTime = $filter['value'] + (86400 - 1); //specifies the top point of the range used in the condition
-                                $conditionPartsFilters[] = $filterField . ' BETWEEN ' . $db->quote($filter['value']) . ' AND ' . $db->quote($maxTime);
+                                $conditionPartsFilters[] = $filterField . ' BETWEEN ' . $db->quote((string) $filter['value']) . ' AND ' . $db->quote((string) $maxTime);
                             } else {
                                 // @see \Catlyn\Model\DataObject\ClassDefinition\Data\Checkbox::getFilterConditionExt()
                                 if ($filter['type'] === 'boolean') {
                                     $filterField = 'IFNULL(' . $filterField . ', 0)';
                                 }
-                                $conditionPartsFilters[] = $filterField . ' ' . $operator . ' ' . $db->quote($filter['value']);
+                                $conditionPartsFilters[] = $filterField . ' ' . $operator . ' ' . $db->quote((string) $filter['value']);
                             }
                         }
                     }
@@ -462,7 +462,7 @@ class GridHelperService
                     $alreadyJoined[$mappedKey] = 1;
 
                     if (isset($featureJoin['secondaryValue'])) {
-                        $secondValue = ' and ' . $mappedKey . '.value2 = ' . $db->quote($featureJoin['secondaryValue']);
+                        $secondValue = ' and ' . $mappedKey . '.value2 = ' . $db->quote((string) $featureJoin['secondaryValue']);
                     }
 
                     $table = $me->getDao()->getTableName();
@@ -474,10 +474,10 @@ class GridHelperService
                         $mappedKey,
                         '('
                         . $mappedKey . '.id = ' . $table . '.id'
-                        . ' and ' . $mappedKey . '.fieldname = ' . $db->quote($fieldname)
+                        . ' and ' . $mappedKey . '.fieldname = ' . $db->quote((string) $fieldname)
                         . ' and ' . $mappedKey . '.groupId=' . $featureJoin['groupId']
                         . ' and ' . $mappedKey . '.keyId=' . $featureJoin['keyId']
-                        . ' and ' . $mappedKey . '.language = ' . $db->quote($featureJoin['language'])
+                        . ' and ' . $mappedKey . '.language = ' . $db->quote((string) $featureJoin['language'])
                         . ($secondValue ?? '')
                         . ')'
                     );
@@ -523,7 +523,7 @@ class GridHelperService
                         $mappedKey,
                         '('
                         . $mappedKey . '.objectId = ' . $table . '.id'
-                        . ' and ' . $mappedKey . '.fieldname = ' . $db->quote($fieldname)
+                        . ' and ' . $mappedKey . '.fieldname = ' . $db->quote((string) $fieldname)
                         . ')'
                     );
                 }
@@ -842,7 +842,7 @@ class GridHelperService
                         $operator = 'BETWEEN';
                         //if the equal operator is chosen with the date type, condition has to be changed
                         $maxTime = $filter['value'] + (86400 - 1); //specifies the top point of the range used in the condition
-                        $filter['value'] = $db->quote($filter['value']) . ' AND ' . $db->quote($maxTime);
+                        $filter['value'] = $db->quote((string) $filter['value']) . ' AND ' . $db->quote((string) $maxTime);
                     }
                 } elseif ($filterType == 'list') {
                     $operator = 'IN';
@@ -868,7 +868,7 @@ class GridHelperService
                     $value = '(' . implode(',', $quoted) . ')';
                 } elseif ($operator == 'BETWEEN') {
                 } else {
-                    $value = $db->quote($value);
+                    $value = $db->quote((string) $value);
                 }
 
                 if (isset($filterDef[1]) && $filterDef[1] == 'system') {
@@ -888,7 +888,7 @@ class GridHelperService
                         'id ' . $notSubselect .
                         ' IN (SELECT cid FROM assets_metadata WHERE `name` = ' . $db->quote($filterField) .
                         ' AND `data` ' . $operator . ' ' . $value .
-                        ' AND `language` = ' . $db->quote($language).
+                        ' AND `language` = ' . $db->quote((string) $language).
                         ')';
                 }
             }

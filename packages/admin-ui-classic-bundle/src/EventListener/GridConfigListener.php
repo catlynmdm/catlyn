@@ -58,8 +58,8 @@ class GridConfigListener implements EventSubscriberInterface
             $db->executeQuery('delete from gridconfig_shares where gridConfigId in (' . implode($gridConfigIds) . ')');
         }
 
-        $this->cleanupGridConfigs('classId = ' . $db->quote($classId));
-        $this->cleanupGridConfigFavourites('classId = ' . $db->quote($classId));
+        $this->cleanupGridConfigs('classId = ' . $db->quote((string) $classId));
+        $this->cleanupGridConfigFavourites('classId = ' . $db->quote((string) $classId));
     }
 
     public function onUserDelete(UserRoleEvent $event): void

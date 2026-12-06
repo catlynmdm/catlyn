@@ -59,7 +59,7 @@ class Assets extends DataProvider\Assets
         if ($this->config['types']) {
             $typesList = [];
             foreach ($this->config['types'] as $type) {
-                $typesList[] = $db->quote($type);
+                $typesList[] = $db->quote((string) $type);
             }
             $typesPart = ' AND `type` IN (' . implode(',', $typesList) . ')';
         }

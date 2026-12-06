@@ -238,7 +238,7 @@ abstract class AbstractQuantityValue extends Data implements ResourcePersistence
         $baseUnit = $filterUnit->getBaseunit() ?? $filterUnit;
 
         $unitListing = new Model\DataObject\QuantityValue\Unit\Listing();
-        $unitListing->setCondition('baseunit='.Db::get()->quote($baseUnit->getId()).' OR id='.Db::get()->quote($filterUnit->getId()));
+        $unitListing->setCondition('baseunit='.Db::get()->quote((string) $baseUnit->getId()).' OR id='.Db::get()->quote((string) $filterUnit->getId()));
 
         $conditions = [];
         foreach ($unitListing->load() as $unit) {

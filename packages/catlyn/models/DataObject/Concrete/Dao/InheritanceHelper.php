@@ -227,7 +227,7 @@ class InheritanceHelper
                     ) select x.id
                     FROM cte x
                     LEFT JOIN {$this->querytable} l on (x.id = l.{$this->idField})
-                    where x.classId = {$this->db->quote($classId)}
+                    where x.classId = {$this->db->quote((string) $classId)}
                     AND l.{$this->queryIdField} is null;
                 ";
 
@@ -375,7 +375,7 @@ class InheritanceHelper
                          $fields
                     FROM cte x
                     LEFT JOIN $storeTable l ON x.id = l.$idfield
-                   WHERE COALESCE(`language`, " . $this->db->quote($language) . ') = ' . $this->db->quote($language) .
+                   WHERE COALESCE(`language`, " . $this->db->quote((string) $language) . ') = ' . $this->db->quote((string) $language) .
                    ' ORDER BY x.path ASC';
             } else {
                 $query = "
@@ -460,7 +460,7 @@ class InheritanceHelper
 
         if (isset($params['inheritanceRelationContext'])) {
             foreach ($params['inheritanceRelationContext'] as $key => $value) {
-                $parts[] = $this->db->quoteIdentifier($key) . ' = ' . $this->db->quote($value);
+                $parts[] = $this->db->quoteIdentifier($key) . ' = ' . $this->db->quote((string) $value);
             }
             $condition = implode(' AND ', $parts);
         }

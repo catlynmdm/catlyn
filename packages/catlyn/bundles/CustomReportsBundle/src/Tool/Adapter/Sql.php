@@ -114,7 +114,7 @@ class Sql extends AbstractAdapter
             $db = Db::get();
             foreach ($drillDownFilters as $field => $value) {
                 if ($value !== '' && $value !== null) {
-                    $havingParts[] = ($db->quoteIdentifier($field) .' = ' . $db->quote($value));
+                    $havingParts[] = ($db->quoteIdentifier($field) .' = ' . $db->quote((string) $value));
                 }
             }
 
@@ -163,18 +163,18 @@ class Sql extends AbstractAdapter
 
                     if ($type == 'date') {
                         if ($operator == 'eq') {
-                            $condition[] = $db->quoteIdentifier($filter['property']) . ' BETWEEN ' . $db->quote($value) . ' AND ' . $db->quote($maxValue);
+                            $condition[] = $db->quoteIdentifier($filter['property']) . ' BETWEEN ' . $db->quote((string) $value) . ' AND ' . $db->quote((string) $maxValue);
 
                             break;
                         }
                     }
                     $fields[] = $filter['property'];
-                    $condition[] = $db->quoteIdentifier($filter['property']) . ' ' . $compMapping[$operator] . ' ' . $db->quote($value);
+                    $condition[] = $db->quoteIdentifier($filter['property']) . ' ' . $compMapping[$operator] . ' ' . $db->quote((string) $value);
 
                     break;
                 case '=':
                     $fields[] = $filter['property'];
-                    $condition[] = $db->quoteIdentifier($filter['property']) . ' = ' . $db->quote($value);
+                    $condition[] = $db->quoteIdentifier($filter['property']) . ' = ' . $db->quote((string) $value);
 
                     break;
             }

@@ -192,7 +192,7 @@ class Dao extends Model\Dao\AbstractDao
         if ($replace) {
             $quotedCIds = [];
             foreach ($cIds as $cId) {
-                $quotedCIds[] = $this->db->quote($cId);
+                $quotedCIds[] = $this->db->quote((string) $cId);
             }
             $this->db->executeStatement('DELETE FROM tags_assignment WHERE ' . 'ctype = ' . $this->db->quote($cType) . ' AND cid IN (' . implode(',', $quotedCIds) . ')');
         }
@@ -249,14 +249,14 @@ class Dao extends Model\Dao\AbstractDao
 
         if (! empty($subtypes)) {
             foreach ($subtypes as $subType) {
-                $quotedSubTypes[] = $this->db->quote($subType);
+                $quotedSubTypes[] = $this->db->quote((string) $subType);
             }
             $select->andWhere('`type` IN (' . implode(',', $quotedSubTypes) . ')');
         }
 
         if ('object' === $type && ! empty($classNames)) {
             foreach ($classNames as $cName) {
-                $quotedClassNames[] = $this->db->quote($cName);
+                $quotedClassNames[] = $this->db->quote((string) $cName);
             }
             $select->andWhere('className IN ( ' .  implode(',', $quotedClassNames) . ' )');
         }

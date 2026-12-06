@@ -77,7 +77,7 @@ class DeleteUnusedLocaleDataCommand extends AbstractCommand
             foreach ($result as $res) {
                 $language = $res['language'];
                 if (!in_arrayi($language, $skipLocales) && !in_arrayi($language, $validLanguages)) {
-                    $sqlDeleteData = 'Delete FROM object_localized_data_' . $classId  . ' WHERE `language` = ' . $db->quote($language);
+                    $sqlDeleteData = 'Delete FROM object_localized_data_' . $classId  . ' WHERE `language` = ' . $db->quote((string) $language);
                     $printLine = true;
                     if (!$this->isDryRun()) {
                         $output->writeln($sqlDeleteData);

@@ -443,7 +443,7 @@ abstract class Data implements DataObject\ClassDefinition\Data\TypeDeclarationSu
                 if ($operator === 'LIKE') {
                     $value = $db->quote('%' . $value . '%');
                 } else {
-                    $value = $db->quote($value);
+                    $value = $db->quote((string) $value);
                 }
             }
         }
@@ -455,7 +455,7 @@ abstract class Data implements DataObject\ClassDefinition\Data\TypeDeclarationSu
                 $trailer = ' OR ' . $key . ' IS NULL';
             }
 
-            if (str_contains($name, 'cskey') && is_array($value) && !empty($value)) {
+            if (str_contains($name, 'cskey') && is_array($value)) {
                 $values = array_map(function ($val) use ($db) {
                     return $db->quote(Helper::escapeLike($val));
                 }, $value);

@@ -112,8 +112,8 @@ class DataObjectHelperController extends AdminAbstractController
         $db = Db::get();
 
         $query = 'select distinct c1.id from gridconfigs c1, gridconfig_shares s
-                    where (c1.searchType = ' . $db->quote($searchType) . ' and ((c1.id = s.gridConfigId and s.sharedWithUserId IN (' . $userIds . '))) and c1.classId = ' . $db->quote($classId) . ')
-                            UNION distinct select c2.id from gridconfigs c2 where shareGlobally = 1 and c2.classId = '. $db->quote($classId) . '  and c2.ownerId != ' . $db->quote($user->getId());
+                    where (c1.searchType = ' . $db->quote((string) $searchType) . ' and ((c1.id = s.gridConfigId and s.sharedWithUserId IN (' . $userIds . '))) and c1.classId = ' . $db->quote($classId) . ')
+                            UNION distinct select c2.id from gridconfigs c2 where shareGlobally = 1 and c2.classId = '. $db->quote($classId) . '  and c2.ownerId != ' . $db->quote((string) $user->getId());
 
         $ids = $db->fetchFirstColumn($query);
 
@@ -722,8 +722,8 @@ class DataObjectHelperController extends AdminAbstractController
             $db = Db::get();
             $db->executeQuery('delete from gridconfig_favourites where '
                 . 'ownerId = ' . $user->getId()
-                . ' and classId = ' . $db->quote($classId) .
-                ' and searchType = ' . $db->quote($searchType)
+                . ' and classId = ' . $db->quote((string) $classId) .
+                ' and searchType = ' . $db->quote((string) $searchType)
                 . ' and objectId != ' . $objectId . ' and objectId != 0');
 
             return $this->adminJson(['success' => true]);
@@ -772,10 +772,10 @@ class DataObjectHelperController extends AdminAbstractController
                 $db = Db::get();
                 $count = $db->fetchOne('select * from gridconfig_favourites where '
                     . 'ownerId = ' . $user->getId()
-                    . ' and classId = ' . $db->quote($classId).
-                    ' and searchType = ' . $db->quote($searchType)
+                    . ' and classId = ' . $db->quote((string) $classId).
+                    ' and searchType = ' . $db->quote((string) $searchType)
                     . ' and objectId != ' . $objectId . ' and objectId != 0'
-                    . ' and `type` != ' . $db->quote($type));
+                    . ' and `type` != ' . $db->quote((string) $type));
                 $specializedConfigs = $count > 0;
             } catch (\Exception $e) {
                 $favourite->delete();

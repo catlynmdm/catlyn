@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Vezo\PimWorkspaceBundle\Completeness;
 
 use Catlyn\Tool;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 
 /**
@@ -78,12 +79,12 @@ class ChannelRepository
             $this->db->executeStatement(
                 'DELETE FROM vezo_pim_completeness WHERE channel NOT IN (?)',
                 [$codes ?: ['']],
-                [Connection::PARAM_STR_ARRAY]
+                [ArrayParameterType::STRING]
             );
             $this->db->executeStatement(
                 'DELETE FROM vezo_pim_completeness_rule WHERE channel NOT IN (?)',
                 [$codes ?: ['']],
-                [Connection::PARAM_STR_ARRAY]
+                [ArrayParameterType::STRING]
             );
         });
         $this->cache = null;

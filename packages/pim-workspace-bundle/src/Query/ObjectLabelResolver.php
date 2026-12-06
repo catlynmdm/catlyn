@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Vezo\PimWorkspaceBundle\Query;
 
 use Catlyn\Tool;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Vezo\PimWorkspaceBundle\Config\ClassConfigProvider;
 use Vezo\PimWorkspaceBundle\Schema\SchemaProvider;
@@ -33,7 +34,7 @@ class ObjectLabelResolver
         $rows = $this->db->fetchAllAssociative(
             'SELECT id, `key`, path, classId FROM objects WHERE id IN (?)',
             [$ids],
-            [Connection::PARAM_INT_ARRAY]
+            [ArrayParameterType::INTEGER]
         );
 
         $out = [];
@@ -81,7 +82,7 @@ class ObjectLabelResolver
         return $this->db->fetchAllKeyValue(
             sprintf('SELECT id, %s FROM %s WHERE id IN (?)', $this->db->quoteIdentifier($title), $this->db->quoteIdentifier($view)),
             [$ids],
-            [Connection::PARAM_INT_ARRAY]
+            [ArrayParameterType::INTEGER]
         );
     }
 }

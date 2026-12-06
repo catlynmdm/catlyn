@@ -518,7 +518,7 @@ class TranslationController extends AdminAbstractController
                             $fieldname,
                             '('
                             . $fieldname . '.key = ' . $tableName . '.key'
-                            . ' and ' . $fieldname . '.language = ' . $db->quote($fieldname)
+                            . ' and ' . $fieldname . '.language = ' . $db->quote((string) $fieldname)
                             . ')'
                         );
                     }
@@ -591,7 +591,7 @@ class TranslationController extends AdminAbstractController
                 }
 
                 if ($field && $value) {
-                    $condition = $db->quoteIdentifier($field) . ' ' . $operator . ' ' . $db->quote($value);
+                    $condition = $db->quoteIdentifier($field) . ' ' . $operator . ' ' . $db->quote((string) $value);
 
                     if ($languageMode) {
                         $conditions[$fieldname] = $condition;
