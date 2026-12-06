@@ -21,6 +21,9 @@ class FieldTypeRegistry
             foreach ($type->getTypes() as $name) {
                 $this->byType[$name] = $type;
             }
+            if ($type instanceof RegistryAwareInterface) {
+                $type->setRegistry($this);
+            }
         }
     }
 

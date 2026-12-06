@@ -1,0 +1,137 @@
+import { useState } from 'react';
+import * as Dropdown from '@radix-ui/react-dropdown-menu';
+import { useClassWorkflows, useStartJob } from '../api/hooks';
+import type { ClassSchema, JobSelection } from '../api/types';
+import { useI18n } from '../i18n';
+import { ActionDialog } from './ActionDialog';
+import { BulkEditDialog } from './BulkEditDialog';
+import { canBulkEdit, canExport } from './permissions';
+
+interface Props {
+  schema: ClassSchema;
+  count: number;
+  selection: JobSelection;
+  locale: string;
+  exportFields: string[];
+  /** Offered when the whole page is selected but more objects match. */
+  selectAll?: { total: number; onSelect: () => void } | null;
+  onClear: () => void;
+  onStarted: () => void;
+}
+
+type Pending = { kind: 'publish' | 'unpublish' } | { kind: 'transition'; workflow: string; transition: string; label: string; required: boolean } | null;
+
+/** Actions for the selected rows; each one starts a background job. */
+export function BulkBar({ schema, count, selection, locale, exportFields, selectAll, onClear, onStarted }: Props) {
+  const { t, number } = useI18n();
+  const className = schema.class.name;
+  const start = useStartJob(className);
+  const workflows = useClassWorkflows(canBulkEdit() ? className : undefined);
+  const [editing, setEditing] = useState(false);
+  const [pending, setPending] = useState<Pending>(null);
+
+  const run = (type: string, options: Record<string, unknown>) =>
+    start.mutateAsync({ type, selection, options }).then(() => {
+      setEditing(false);
+      setPending(null);
+      onStarted();
+    }, () => undefined); // the error shows in the dialog
+
+  return (
+    <div className="bulk-bar" role="region" aria-label={t('bulk.region')}>
+      <strong>{t('bulk.selected', { count: number(count) })}</strong>
+      {selectAll && (
+        <button type="button" className="btn-link" onClick={selectAll.onSelect}>
+          {t('bulk.selectAll', { count: number(selectAll.total) })}
+        </button>
+      )}
+      <button type="button" className="btn-link" onClick={onClear}>
+        {t('bulk.clear')}
+      </button>
+      <span className="grow" />
+      {canBulkEdit() && (
+        <>
+          <button type="button" className="btn btn-sm" onClick={() => setEditing(true)}>
+            {t('bulk.edit')}
+          </button>
+          <button type="button" className="btn btn-sm" onClick={() => setPending({ kind: 'publish' })}>
+            {t('detail.publish')}
+          </button>
+          <button type="button" className="btn btn-sm" onClick={() => setPending({ kind: 'unpublish' })}>
+            {t('detail.unpublish')}
+          </button>
+          {!!workflows.data?.length && (
+            <Dropdown.Root>
+              <Dropdown.Trigger className="btn btn-sm">{t('workflow.actions')} ▾</Dropdown.Trigger>
+              <Dropdown.Portal>
+                <Dropdown.Content className="menu" align="end" sideOffset={6}>
+                  {workflows.data.map((w) => (
+                    <Dropdown.Group key={w.name}>
+                      {workflows.data!.length > 1 && <div className="menu-head">{w.label}</div>}
+                      {w.transitions.map((tr) => (
+                        <Dropdown.Item
+                          key={tr.name}
+                          className="menu-item"
+                          onSelect={() => setPending({ kind: 'transition', workflow: w.name, transition: tr.name, label: tr.label, required: tr.commentRequired })}
+                        >
+                          {tr.label}
+                        </Dropdown.Item>
+                      ))}
+                    </Dropdown.Group>
+                  ))}
+                </Dropdown.Content>
+              </Dropdown.Portal>
+            </Dropdown.Root>
+          )}
+        </>
+      )}
+      {canExport() && (
+        <Dropdown.Root>
+          <Dropdown.Trigger className="btn btn-sm">{t('export.title')} ▾</Dropdown.Trigger>
+          <Dropdown.Portal>
+            <Dropdown.Content className="menu" align="end" sideOffset={6}>
+              {(['csv', 'xlsx'] as const).map((f) => (
+                <Dropdown.Item key={f} className="menu-item" onSelect={() => run('export', { format: f, fields: exportFields })}>
+                  {t(`export.${f}`)}
+                </Dropdown.Item>
+              ))}
+            </Dropdown.Content>
+          </Dropdown.Portal>
+        </Dropdown.Root>
+      )}
+
+      <BulkEditDialog
+        open={editing}
+        schema={schema}
+        count={count}
+        locale={locale}
+        busy={start.isPending}
+        error={start.error?.message}
+        onClose={() => setEditing(false)}
+        onSubmit={(changes, note) => run('bulk_edit', { changes, note })}
+      />
+      <ActionDialog
+        open={!!pending}
+        title={
+          pending?.kind === 'transition'
+            ? pending.label
+            : pending?.kind === 'publish'
+              ? t('bulk.publishTitle', { count: number(count) })
+              : t('bulk.unpublishTitle', { count: number(count) })
+        }
+        confirm={pending?.kind === 'transition' ? pending.label : pending?.kind === 'publish' ? t('detail.publish') : t('detail.unpublish')}
+        note={pending?.kind === 'transition' ? (pending.required ? 'required' : 'optional') : undefined}
+        busy={start.isPending}
+        error={start.error?.message}
+        onClose={() => setPending(null)}
+        onConfirm={(note) =>
+          pending?.kind === 'transition'
+            ? run('transition', { workflow: pending.workflow, transition: pending.transition, note })
+            : run('publish', { published: pending?.kind === 'publish' })
+        }
+      >
+        <p className="muted">{t('bulk.confirmHint', { count: number(count) })}</p>
+      </ActionDialog>
+    </div>
+  );
+}

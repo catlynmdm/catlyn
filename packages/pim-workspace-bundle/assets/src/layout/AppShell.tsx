@@ -1,9 +1,11 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { bootstrap } from '../bootstrap';
-import { useClasses } from '../api/hooks';
+import { useChannels, useClasses } from '../api/hooks';
 import { useI18n } from '../i18n';
-import { useDataLocale } from '../useDataLocale';
+import { useChannelParam, useDataLocale } from '../useDataLocale';
+import { CommandPalette } from '../components/CommandPalette';
+import { JobsMenu } from '../jobs/JobsMenu';
 import logo from '../design/logo-dark.svg';
 
 export function AppShell() {
@@ -11,8 +13,13 @@ export function AppShell() {
   const classes = useClasses();
   const [locale, setLocale] = useDataLocale();
   const { search } = useLocation();
-  const keep = new URLSearchParams(search).get('locale');
-  const suffix = keep ? `?locale=${keep}` : '';
+  const channels = useChannels();
+  const [channel, setChannel] = useChannelParam();
+  // links keep the data language and channel the user picked
+  const keepParams = new URLSearchParams(search);
+  const kept = new URLSearchParams(['locale', 'channel'].flatMap((k) => (keepParams.get(k) ? [[k, keepParams.get(k)!]] : [])));
+  const suffix = kept.toString() ? `?${kept}` : '';
+  const canConfigure = bootstrap.user.admin || bootstrap.user.permissions.vezo_pim_configure_classes;
   const initials = bootstrap.user.displayName
     .split(/\s+/)
     .map((p) => p[0])
@@ -37,6 +44,16 @@ export function AppShell() {
             </NavLink>
           ))}
         </nav>
+        {canConfigure && (
+          <nav className="nav nav-bottom">
+            <NavLink to={`/settings${suffix}`} className="nav-item">
+              <span className="nav-icon nav-glyph" aria-hidden>
+                ⚙
+              </span>
+              <span className="nav-label">{t('settings.title')}</span>
+            </NavLink>
+          </nav>
+        )}
         <a className="nav-footer" href={bootstrap.adminUrl}>
           ← {t('app.openClassic')}
         </a>
@@ -44,8 +61,28 @@ export function AppShell() {
 
       <div className="main">
         <header className="topbar">
-          <div className="topbar-title">{bootstrap.title}</div>
+          <button
+            type="button"
+            className="quicksearch"
+            onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))}
+          >
+            <span aria-hidden>⌕</span> {t('palette.open')}
+            <kbd>{navigator.platform.includes('Mac') ? '⌘K' : 'Ctrl K'}</kbd>
+          </button>
           <div className="topbar-actions">
+            <JobsMenu />
+            {(channels.data?.length ?? 0) > 1 && (
+              <label className="locale">
+                <span>{t('app.channel')}</span>
+                <select value={channel ?? channels.data![0].code} onChange={(e) => setChannel(e.target.value)}>
+                  {channels.data!.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label className="locale">
               <span>{t('app.dataLocale')}</span>
               <select value={locale} onChange={(e) => setLocale(e.target.value)}>
@@ -86,6 +123,7 @@ export function AppShell() {
         <main className="content">
           <Outlet />
         </main>
+        <CommandPalette locale={locale} />
       </div>
     </div>
   );

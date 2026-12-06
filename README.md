@@ -11,17 +11,6 @@
 
 ***
 
-## Disclaimer
-
-> Catlyn is an independent fork based on the Pimcore® Community Edition (GPLv3).  
-> Catlyn is maintained by its contributors.  
-> It is not affiliated with, endorsed by, or sponsored by Pimcore GmbH.  
-> Original credits: [Pimcore GmbH](https://pimcore.com)
-
-**Catlyn is based on the Pimcore® Community Edition and remains licensed under GPLv3.**
-
-***
-
 <h3>One Platform. Every Product. PIM · MDM · DAM · Headless CMS</h3>
 
 API-first, built on Symfony. 100% open source, with no commercial license tier.

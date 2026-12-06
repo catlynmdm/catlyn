@@ -6,6 +6,11 @@ namespace Vezo\PimWorkspaceBundle\FieldType\Type;
 
 use Catlyn\Model\DataObject\ClassDefinition\Data;
 use Vezo\PimWorkspaceBundle\FieldType\AbstractFieldType;
+use Vezo\PimWorkspaceBundle\FieldType\AssetPresenter;
+use Catlyn\Model\Asset;
+use Catlyn\Model\DataObject\Concrete;
+use Vezo\PimWorkspaceBundle\Query\Filters;
+use Vezo\PimWorkspaceBundle\Query\FilterContext;
 use Vezo\PimWorkspaceBundle\FieldType\ReferenceMap;
 
 class ImageType extends AbstractFieldType
@@ -29,11 +34,35 @@ class ImageType extends AbstractFieldType
 
     public function getReferences(mixed $value, Data $definition): array
     {
-        return $value ? ['asset' => [$value]] : [];
+        return is_int($value) ? ['asset' => [$value]] : [];
     }
 
     public function resolveReferences(mixed $value, Data $definition, ReferenceMap $references): mixed
     {
-        return $value ? $references->asset($value) : null;
+        return is_int($value) ? $references->asset($value) : $value;
+    }
+
+    public function getFilterWidgets(Data $definition): array
+    {
+        return ['presence'];
+    }
+
+    public function buildFilter(FilterContext $ctx, Data $definition, string $widget, array $filter): ?string
+    {
+        return Filters::presence($ctx, $definition->getName(), $filter);
+    }
+
+    public function getDetailValue(Concrete $object, Data $definition, ?string $locale): mixed
+    {
+        $image = $this->read($object, $definition, $locale);
+
+        return $image instanceof Asset\Image ? AssetPresenter::present($image) : null;
+    }
+
+    /** Takes the asset id or null. */
+    public function setDetailValue(Concrete $object, Data $definition, mixed $value, ?string $locale): void
+    {
+        $id = is_array($value) ? (int) ($value['id'] ?? 0) : (int) $value;
+        $this->write($object, $definition, $id > 0 ? Asset\Image::getById($id) : null, $locale);
     }
 }

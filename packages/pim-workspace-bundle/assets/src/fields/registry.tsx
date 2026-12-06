@@ -1,30 +1,53 @@
 import type { ReactNode } from 'react';
-import type { FieldSchema } from '../api/types';
+import type { FieldSchema, ListingItem } from '../api/types';
 import type { I18n } from '../i18n';
 
 export interface CellProps {
   value: unknown;
   field: FieldSchema;
   i18n: I18n;
+  row?: ListingItem;
+}
+
+export interface ViewProps {
+  value: unknown;
+  field: FieldSchema;
+  i18n: I18n;
+  className: string;
+  locale: string;
+}
+
+export interface EditorProps extends ViewProps {
+  id: string;
+  onChange: (value: unknown) => void;
+  invalid?: boolean;
 }
 
 /**
- * What the UI knows about a data type. Only `cell` exists for now; detail view,
- * editor and filter slots get filled in by later phases.
+ * What the UI knows about a data type: a grid cell, a read-only view and an editor.
+ * A type without view/editor falls back to the cell and to "open in classic admin".
+ * Other bundles register their own types the same way (see the extension API).
  */
 export interface FieldTypeUi {
   cell: (props: CellProps) => ReactNode;
   align?: 'left' | 'right' | 'center';
-  view?: (props: CellProps) => ReactNode;
-  editor?: unknown;
-  filter?: unknown;
+  view?: (props: ViewProps) => ReactNode;
+  editor?: (props: EditorProps) => ReactNode;
+  /** Field takes the full width of a section. */
+  wide?: boolean | ((field: FieldSchema) => boolean);
+  isEmpty?: (value: unknown) => boolean;
 }
 
 const types = new Map<string, FieldTypeUi>();
 const renderers = new Map<string, FieldTypeUi>();
 
-export function registerFieldType(names: string | string[], ui: FieldTypeUi): void {
-  (Array.isArray(names) ? names : [names]).forEach((n) => types.set(n, ui));
+/** Registering an existing name again merges over it, so single slots can be replaced. */
+export function registerFieldType(names: string | string[], ui: Partial<FieldTypeUi>): void {
+  (Array.isArray(names) ? names : [names]).forEach((n) => types.set(n, { ...(types.get(n) ?? fallback), ...ui } as FieldTypeUi));
+}
+
+export function getFieldTypeUi(type: string): FieldTypeUi | undefined {
+  return types.get(type);
 }
 
 /** Named presentation variants a grid column can ask for ("badge", "mono", ...). */

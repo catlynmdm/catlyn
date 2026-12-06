@@ -6,12 +6,14 @@ namespace Vezo\PimWorkspaceBundle\Controller\Api;
 
 use Catlyn\Bundle\AdminBundle\Security\CsrfProtectionHandler;
 use Catlyn\Model\DataObject;
+use Catlyn\Model\DataObject\Concrete;
 use Catlyn\Model\User;
 use Catlyn\Security\User\User as SecurityUser;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Contracts\Service\Attribute\Required;
 use Vezo\PimWorkspaceBundle\Schema\SchemaProvider;
@@ -57,6 +59,20 @@ abstract class AbstractApiController extends AbstractController
         return $user;
     }
 
+    /** Object the user may at least view. */
+    protected function load(int $id, User $user): Concrete
+    {
+        $object = DataObject\Concrete::getById($id);
+        if (!$object instanceof Concrete) {
+            throw new NotFoundHttpException('Object not found.');
+        }
+        if (!$object->isAllowed('view', $user)) {
+            throw new AccessDeniedHttpException('You cannot view this object.');
+        }
+
+        return $object;
+    }
+
     protected function schemaFor(string $class): array
     {
         $schema = $this->schemas->getByName($class);
@@ -65,6 +81,16 @@ abstract class AbstractApiController extends AbstractController
         }
 
         return $schema;
+    }
+
+    protected function body(Request $request): array
+    {
+        $data = json_decode($request->getContent(), true);
+        if (!is_array($data)) {
+            throw new BadRequestHttpException('Expected a JSON object.');
+        }
+
+        return $data;
     }
 
     protected function ok(mixed $data, int $status = 200): JsonResponse

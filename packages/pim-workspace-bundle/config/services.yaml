@@ -7,6 +7,11 @@ services:
             $gridThumbnail: '%vezo_pim_workspace.grid_thumbnail%'
             $appTitle: '%vezo_pim_workspace.title%'
             $routePrefix: '%vezo_pim_workspace.route_prefix%'
+            $uploadFolder: '%vezo_pim_workspace.upload_folder%'
+            $maxUploadMb: '%vezo_pim_workspace.max_upload_mb%'
+            $frontendExtensions: '%vezo_pim_workspace.frontend_extensions%'
+            $exportDir: '%vezo_pim_workspace.export_dir%'
+            $dashboardDefault: '%vezo_pim_workspace.dashboard%'
 
     Vezo\PimWorkspaceBundle\:
         resource: '../src/'
@@ -17,6 +22,14 @@ services:
             - '../src/FieldType/ReferenceMap.php'
             - '../src/FieldType/FallbackFieldType.php'
             - '../src/FieldType/Type/OptionsHelper.php'
+            - '../src/Query/FilterContext.php'
+            - '../src/Query/Filters.php'
+            - '../src/Query/SystemFields.php'
+            - '../src/View/ViewState.php'
+            - '../src/FieldType/AssetPresenter.php'
+            - '../src/Job/JobContext.php'
+            - '../src/Job/RunJobMessage.php'
+            - '../src/Dashboard/WidgetContext.php'
 
     Vezo\PimWorkspaceBundle\Controller\:
         resource: '../src/Controller/'
@@ -31,3 +44,6 @@ services:
     Vezo\PimWorkspaceBundle\FieldType\FieldTypeRegistry:
         arguments:
             $types: !tagged_iterator vezo_pim_workspace.field_type
+
+    Vezo\PimWorkspaceBundle\Query\ProductSearchInterface:
+        alias: Vezo\PimWorkspaceBundle\Query\DbalProductSearch

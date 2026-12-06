@@ -6,6 +6,9 @@ namespace Vezo\PimWorkspaceBundle\FieldType\Type;
 
 use Catlyn\Model\DataObject\ClassDefinition\Data;
 use Vezo\PimWorkspaceBundle\FieldType\AbstractFieldType;
+use Catlyn\Model\DataObject\Concrete;
+use Vezo\PimWorkspaceBundle\Query\Filters;
+use Vezo\PimWorkspaceBundle\Query\FilterContext;
 
 class BooleanType extends AbstractFieldType
 {
@@ -37,5 +40,33 @@ class BooleanType extends AbstractFieldType
         }
         // booleanSelect stores 1 / -1, checkbox 1 / 0
         return (int) $value === 1;
+    }
+
+    public function getFilterWidgets(Data $definition): array
+    {
+        return ['boolean'];
+    }
+
+    public function buildFilter(FilterContext $ctx, Data $definition, string $widget, array $filter): ?string
+    {
+        // booleanSelect stores "no" as -1, checkbox as 0
+        return Filters::boolean($ctx, $definition->getName(), $filter, $definition instanceof Data\BooleanSelect ? [-1, 0] : [0]);
+    }
+
+    public function getDetailValue(Concrete $object, Data $definition, ?string $locale): mixed
+    {
+        $value = $this->read($object, $definition, $locale);
+
+        return $value === null ? null : (bool) $value;
+    }
+
+    public function setDetailValue(Concrete $object, Data $definition, mixed $value, ?string $locale): void
+    {
+        if ($definition instanceof Data\BooleanSelect) {
+            $this->write($object, $definition, $value === null ? null : (bool) $value, $locale);
+
+            return;
+        }
+        $this->write($object, $definition, (bool) $value, $locale);
     }
 }

@@ -4,12 +4,12 @@
     "src": "src/design/logo-dark.svg"
   },
   "src/main.tsx": {
-    "file": "assets/main-B1YmpMIP.js",
+    "file": "assets/main-DsyXlK2u.js",
     "name": "main",
     "src": "src/main.tsx",
     "isEntry": true,
     "css": [
-      "assets/main-DUDiNesF.css"
+      "assets/main-D2D0uuWy.css"
     ],
     "assets": [
       "assets/logo-dark-Dwjmx-SJ.svg"

@@ -2,14 +2,16 @@
 :root {
   --c-primary: #00d4ff;
   --c-primary-hover: #00b8e6;
-  --c-secondary: #3b82f6;
+  --c-secondary: #2563eb;
   --c-accent: #8b5cf6;
   --c-navy: #0b1f44;
   --c-navy-2: #12295a;
   --c-success: #10b981;
+  /* the success green as text: #10b981 is too light on white (2.5:1) */
+  --c-success-text: #047857;
   --c-warning: #f59e0b;
   --c-error: #ef4444;
-  --c-neutral: #64748b;
+  --c-neutral: #5d6c82;
   --g-brand: linear-gradient(135deg, var(--c-primary), var(--c-secondary));
 
   --bg: #f4f7fb;
@@ -21,8 +23,8 @@
   --border-strong: #cbd5e1;
   --text: #0f172a;
   --text-2: #334155;
-  --muted: #64748b;
-  --link: #1d6fe0;
+  --muted: #5d6c82;
+  --link: #1a62c9;
 
   --sidebar-bg: var(--c-navy);
   --sidebar-text: #cbd5e1;

@@ -5,41 +5,54 @@ declare(strict_types=1);
 namespace Vezo\PimWorkspaceBundle\Config;
 
 /**
- * Stored configuration merged over a default derived from the class schema.
- * Columns that point at fields which no longer exist are dropped, so a class
- * change never breaks the grid.
+ * Stored configuration, or a default derived from the class schema when none
+ * is saved. Both pass through the normalizer, so a class change never breaks the grid.
  */
 class ClassConfigProvider
 {
     public function __construct(
         private ClassConfigRepository $repository,
         private DefaultConfigFactory $defaults,
-        private int $defaultPageSize,
+        private ConfigNormalizer $normalizer,
     ) {
     }
 
     public function get(array $schema): array
     {
         $stored = $this->repository->find($schema['class']['id']);
-        $config = $stored ? array_replace_recursive($this->defaults->create($schema), $stored) : $this->defaults->create($schema);
+        $default = $this->defaults->create($schema);
 
-        // lists are replaced, not merged
+        $config = $default;
         if ($stored) {
-            foreach (['columns', 'groups'] as $key) {
-                if (isset($stored['grid'][$key])) {
-                    $config['grid'][$key] = $stored['grid'][$key];
+            // sections replace the default as a whole, missing sections keep it
+            foreach (['grid', 'filters', 'search', 'detail'] as $section) {
+                if (isset($stored[$section])) {
+                    $config[$section] = $section === 'grid' ? $stored[$section] + $default['grid'] : $stored[$section];
                 }
+            }
+            if (!isset($stored['filters'])) {
+                $config['filters'] = $this->defaults->filters($schema, $config['grid']['columns']);
             }
         }
 
-        $known = $schema['fields'] + $schema['systemFields'];
-        $config['grid']['columns'] = array_values(array_filter(
-            $config['grid']['columns'],
-            static fn (array $c) => isset($known[$c['field']])
-        ));
-        $config['grid']['pageSize'] ??= $this->defaultPageSize;
+        $config = $this->normalizer->normalize($schema, $config);
         $config['isDefault'] = $stored === null;
 
         return $config;
+    }
+
+    public function save(array $schema, array $config, ?int $userId): array
+    {
+        unset($config['isDefault']);
+        $this->repository->save($schema['class']['id'], $this->normalizer->normalize($schema, $config), $userId);
+
+        return $this->get($schema);
+    }
+
+    public function reset(array $schema): array
+    {
+        $this->repository->delete($schema['class']['id']);
+
+        return $this->get($schema);
     }
 }

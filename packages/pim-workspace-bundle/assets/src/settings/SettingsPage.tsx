@@ -1,26 +1,22 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useClasses } from '../api/hooks';
 import { useI18n } from '../i18n';
-import { ErrorState } from '../components/States';
+import { ChannelsCard } from './ChannelsCard';
 
-export function HomePage() {
+export function SettingsPage() {
   const { t, number } = useI18n();
   const classes = useClasses();
-  const { search } = useLocation();
-
   return (
     <div className="page">
       <div className="page-head">
         <div>
-          <h1>{t('home.title')}</h1>
-          <p className="muted">{t('home.subtitle')}</p>
+          <h1>{t('settings.title')}</h1>
+          <p className="muted">{t('settings.subtitle')}</p>
         </div>
       </div>
-      {classes.isError && <ErrorState onRetry={() => classes.refetch()} />}
       <div className="cards">
-        {classes.isLoading && [0, 1, 2].map((i) => <div key={i} className="card card-skeleton" />)}
         {classes.data?.map((c) => (
-          <Link key={c.id} to={`/classes/${c.name}${search}`} className="card">
+          <Link key={c.id} to={`/settings/classes/${c.name}`} className="card">
             {c.icon && <img src={c.icon} alt="" className="card-icon" />}
             <div>
               <div className="card-title">{c.title}</div>
@@ -29,6 +25,7 @@ export function HomePage() {
           </Link>
         ))}
       </div>
+      <ChannelsCard />
     </div>
   );
 }

@@ -24,6 +24,8 @@ use Vezo\PimWorkspaceBundle\Config\ClassConfigRepository;
 #[AsCommand(name: 'vezo:pim:demo', description: 'Create demo Category/Product classes and sample products')]
 class DemoDataCommand extends Command
 {
+    use DemoBuilderTrait;
+
     private const BRANDS = ['Nordlicht', 'Vexor', 'Lumina', 'Arcwave', 'Kestrel', 'Brightline', 'Orbis', 'Tessel'];
     private const CATEGORIES = [
         'Computing' => ['Business Laptops', 'Desktops & Mini PCs', 'Workstations'],
@@ -135,6 +137,22 @@ class DemoDataCommand extends Command
                 'defaultSort' => ['field' => 'sku', 'direction' => 'asc'],
                 'pageSize' => 50,
             ],
+            'filters' => [
+                ['field' => 'productType', 'widget' => 'multiselect'],
+                ['field' => 'categories', 'widget' => 'relation', 'label' => 'Category'],
+                ['field' => 'brand', 'widget' => 'text', 'placeholder' => 'e.g. Vexor'],
+                ['field' => 'price', 'widget' => 'range'],
+                ['field' => '@published', 'widget' => 'boolean'],
+                ['field' => 'discontinued', 'widget' => 'boolean', 'more' => true],
+                ['field' => 'countryOfOrigin', 'widget' => 'multiselect', 'more' => true],
+                ['field' => 'colors', 'widget' => 'multiselect', 'more' => true],
+                ['field' => 'mainImage', 'widget' => 'presence', 'label' => 'Has main image', 'more' => true],
+                ['field' => 'launchDate', 'widget' => 'daterange', 'more' => true],
+                ['field' => 'availableFrom', 'widget' => 'daterange', 'more' => true],
+                ['field' => 'sku', 'widget' => 'text', 'more' => true],
+                ['field' => '@modificationDate', 'widget' => 'daterange', 'more' => true],
+            ],
+            'search' => ['fields' => ['sku', 'ean', 'mpn', 'name', '@key']],
         ];
     }
 
@@ -357,60 +375,8 @@ class DemoDataCommand extends Command
         $p->setFragile(mt_rand(0, 4) === 0);
         $p->setAvailableFrom(\Carbon\Carbon::now()->addDays(mt_rand(-200, 60)));
         $p->setPublished(mt_rand(0, 2) > 0);
+        // spread over the last two months so the dashboard has a history to show
+        $p->setCreationDate(\Carbon\Carbon::now()->subDays(mt_rand(0, 59))->subSeconds(mt_rand(0, 86399))->getTimestamp());
         $p->save();
-    }
-
-    private function root(array $children): Layout\Panel
-    {
-        $root = $this->field(new Layout\Panel(), ['name' => 'catlyn_root']);
-        foreach ($children as $c) {
-            $root->addChild($c);
-        }
-
-        return $root;
-    }
-
-    private function panel(string $name, string $title): Layout\Panel
-    {
-        return $this->field(new Layout\Panel(), ['name' => $name, 'title' => $title]);
-    }
-
-    private function input(string $name, string $title, bool $mandatory = false): Data\Input
-    {
-        return $this->field(new Data\Input(), ['name' => $name, 'title' => $title, 'mandatory' => $mandatory]);
-    }
-
-    private function textarea(string $name, string $title): Data\Textarea
-    {
-        return $this->field(new Data\Textarea(), ['name' => $name, 'title' => $title]);
-    }
-
-    private function select(string $name, string $title, array $options): Data\Select
-    {
-        return $this->field(new Data\Select(), ['name' => $name, 'title' => $title, 'options' => $this->options($options)]);
-    }
-
-    /**
-     * @template T
-     * @param T $field
-     * @return T
-     */
-    private function field(object $field, array $props): object
-    {
-        foreach ($props as $prop => $value) {
-            $field->{'set' . ucfirst($prop)}($value);
-        }
-
-        return $field;
-    }
-
-    private function options(array $options): array
-    {
-        $out = [];
-        foreach ($options as $value => $label) {
-            $out[] = ['key' => $label, 'value' => (string) $value];
-        }
-
-        return $out;
     }
 }

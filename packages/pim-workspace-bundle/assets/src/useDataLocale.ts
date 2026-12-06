@@ -17,3 +17,18 @@ export function useDataLocale(): [string, (locale: string) => void] {
     );
   return [bootstrap.locales.includes(locale) ? locale : fallback, setLocale];
 }
+
+/** Selected output channel, also kept in the URL; null means the first channel. */
+export function useChannelParam(): [string | null, (code: string) => void] {
+  const [params, setParams] = useSearchParams();
+  const set = (code: string) =>
+    setParams(
+      (prev) => {
+        const p = new URLSearchParams(prev);
+        p.set('channel', code);
+        return p;
+      },
+      { replace: true },
+    );
+  return [params.get('channel'), set];
+}

@@ -16,6 +16,8 @@ export interface Bootstrap {
   csrfToken: string;
   locales: string[];
   defaultPageSize?: number;
+  /** ES module URLs loaded before the app starts. */
+  extensions?: string[];
   user: BootstrapUser;
 }
 

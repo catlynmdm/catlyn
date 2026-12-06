@@ -6,6 +6,9 @@ namespace Vezo\PimWorkspaceBundle\FieldType\Type;
 
 use Catlyn\Model\DataObject\ClassDefinition\Data;
 use Vezo\PimWorkspaceBundle\FieldType\AbstractFieldType;
+use Catlyn\Model\DataObject\Concrete;
+use Vezo\PimWorkspaceBundle\Query\Filters;
+use Vezo\PimWorkspaceBundle\Query\FilterContext;
 
 class MultiselectType extends AbstractFieldType
 {
@@ -30,5 +33,30 @@ class MultiselectType extends AbstractFieldType
 
         // query tables store multiselects as ",a,b,"
         return $raw === null || $raw === '' ? [] : array_values(array_filter(explode(',', $raw), 'strlen'));
+    }
+
+    public function getFilterWidgets(Data $definition): array
+    {
+        return ['multiselect'];
+    }
+
+    public function buildFilter(FilterContext $ctx, Data $definition, string $widget, array $filter): ?string
+    {
+        if (($filter['is'] ?? null) === 'empty') {
+            return Filters::presence($ctx, $definition->getName(), ['is' => 'no']);
+        }
+
+        return Filters::anyInList($ctx, $definition->getName(), Filters::values($filter));
+    }
+
+    public function getDetailValue(Concrete $object, Data $definition, ?string $locale): mixed
+    {
+        return array_values(array_map('strval', (array) ($this->read($object, $definition, $locale) ?? [])));
+    }
+
+    public function setDetailValue(Concrete $object, Data $definition, mixed $value, ?string $locale): void
+    {
+        $values = array_values(array_filter(array_map('strval', (array) $value), 'strlen'));
+        $this->write($object, $definition, $values ?: null, $locale);
     }
 }
