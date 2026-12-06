@@ -264,7 +264,7 @@ class SearchController extends UserAwareController
             // Order by key column instead of filename
             $orderKeyQuote = true;
             if ($sortingSettings['orderKey'] === 'filename') {
-                $sortingSettings['orderKey'] = 'CAST(`key` AS CHAR CHARACTER SET utf8) COLLATE utf8_general_ci';
+                $sortingSettings['orderKey'] = 'CAST(`key` AS CHAR CHARACTER SET utf8mb4) COLLATE utf8mb4_general_ci';
                 $orderKeyQuote = false;
             }
 

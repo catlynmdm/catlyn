@@ -5,8 +5,8 @@ CREATE TABLE `assets` (
   `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
   `parentId` int(11) unsigned DEFAULT NULL,
   `type` varchar(20) DEFAULT NULL,
-  `filename` varchar(255) CHARACTER SET utf8 COLLATE utf8_bin DEFAULT '',
-  `path` varchar(765) CHARACTER SET utf8 COLLATE utf8_bin DEFAULT NULL, /* path in utf8 (3-byte) using the full key length of 3072 bytes */
+  `filename` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT '',
+  `path` varchar(765) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
   `mimetype` varchar(190) DEFAULT NULL,
   `creationDate` INT(11) UNSIGNED DEFAULT NULL,
   `modificationDate` INT(11) UNSIGNED DEFAULT NULL,
@@ -16,9 +16,11 @@ CREATE TABLE `assets` (
   `customSettings` longtext,
   `hasMetaData` tinyint(1) NOT NULL DEFAULT '0',
   `versionCount` INT UNSIGNED NOT NULL DEFAULT '0',
+  `fullpath_hash` binary(32) GENERATED ALWAYS AS (UNHEX(SHA2(CONCAT(`path`, CHAR(0), TRIM(TRAILING ' ' FROM `filename`)), 256))) STORED INVISIBLE, /* unique (path, filename) is too long for an index in utf8mb4 */
   PRIMARY KEY (`id`),
-  UNIQUE KEY `fullpath` (`path`,`filename`),
-  KEY `parentId` (`parentId`),
+  UNIQUE KEY `fullpath_hash` (`fullpath_hash`),
+  KEY `path` (`path`),
+  KEY `parentId` (`parentId`,`filename`),
   KEY `filename` (`filename`),
   KEY `modificationDate` (`modificationDate`),
   KEY `versionCount` (`versionCount`)
@@ -40,7 +42,7 @@ DROP TABLE IF EXISTS `assets_image_thumbnail_cache`;
 CREATE TABLE `assets_image_thumbnail_cache` (
     `cid` int(11) unsigned NOT NULL,
     `name` varchar(190) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
-    `filename` varchar(190) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,
+    `filename` varchar(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
     `modificationDate` INT(11) UNSIGNED DEFAULT NULL,
     `filesize` INT(11) UNSIGNED DEFAULT NULL,
     `width` SMALLINT UNSIGNED DEFAULT NULL,
@@ -77,8 +79,8 @@ CREATE TABLE `documents` (
   `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
   `parentId` int(11) unsigned DEFAULT NULL,
   `type` enum('page','link','snippet','folder','hardlink','email') DEFAULT NULL,
-  `key` varchar(255) CHARACTER SET utf8 COLLATE utf8_bin DEFAULT '',
-  `path` varchar(765) CHARACTER SET utf8 COLLATE utf8_bin DEFAULT NULL, /* path in utf8 (3-byte) using the full key length of 3072 bytes */
+  `key` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT '',
+  `path` varchar(765) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
   `index` int(11) unsigned DEFAULT '0',
   `published` tinyint(1) unsigned DEFAULT '1',
   `creationDate` INT(11) UNSIGNED DEFAULT NULL,
@@ -86,9 +88,11 @@ CREATE TABLE `documents` (
   `userOwner` int(11) unsigned DEFAULT NULL,
   `userModification` int(11) unsigned DEFAULT NULL,
   `versionCount` INT UNSIGNED NOT NULL DEFAULT '0',
+  `fullpath_hash` binary(32) GENERATED ALWAYS AS (UNHEX(SHA2(CONCAT(`path`, CHAR(0), TRIM(TRAILING ' ' FROM `key`)), 256))) STORED INVISIBLE, /* unique (path, key) is too long for an index in utf8mb4 */
   PRIMARY KEY (`id`),
-  UNIQUE KEY `fullpath` (`path`,`key`),
-  KEY `parentId` (`parentId`),
+  UNIQUE KEY `fullpath_hash` (`fullpath_hash`),
+  KEY `path` (`path`),
+  KEY `parentId` (`parentId`,`key`),
   KEY `key` (`key`),
   KEY `published` (`published`),
   KEY `modificationDate` (`modificationDate`),
@@ -234,7 +238,7 @@ CREATE TABLE `lock_keys` (
   `key_token` varchar(44) NOT NULL,
   `key_expiration` int(10) unsigned NOT NULL,
   PRIMARY KEY (`key_id`)
-) DEFAULT CHARSET=utf8;
+) DEFAULT CHARSET=utf8mb4;
 
 DROP TABLE IF EXISTS `migration_versions`; /* table is created using doctrine:migrations:sync-metadata-storage command */
 
@@ -271,8 +275,8 @@ CREATE TABLE `objects` (
   `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
   `parentId` int(11) unsigned DEFAULT NULL,
   `type` enum('object','folder','variant') DEFAULT NULL,
-  `key` varchar(255) CHARACTER SET utf8 COLLATE utf8_bin default '',
-  `path` varchar(765) CHARACTER SET utf8 COLLATE utf8_bin DEFAULT NULL, /* path in utf8 (3-byte) using the full key length of 3072 bytes */
+  `key` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin default '',
+  `path` varchar(765) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
   `index` int(11) unsigned DEFAULT '0',
   `published` tinyint(1) unsigned DEFAULT '1',
   `creationDate` int(11) unsigned DEFAULT NULL,
@@ -284,13 +288,15 @@ CREATE TABLE `objects` (
   `childrenSortBy` ENUM('key','index') NULL DEFAULT NULL,
   `childrenSortOrder` ENUM('ASC','DESC') NULL DEFAULT NULL,
   `versionCount` INT UNSIGNED NOT NULL DEFAULT '0',
+  `fullpath_hash` binary(32) GENERATED ALWAYS AS (UNHEX(SHA2(CONCAT(`path`, CHAR(0), TRIM(TRAILING ' ' FROM `key`)), 256))) STORED INVISIBLE, /* unique (path, key) is too long for an index in utf8mb4 */
   PRIMARY KEY (`id`),
-  UNIQUE KEY `fullpath` (`path`,`key`),
+  UNIQUE KEY `fullpath_hash` (`fullpath_hash`),
+  KEY `path` (`path`),
   KEY `key` (`key`),
   KEY `index` (`index`),
   KEY `published` (`published`),
-  KEY `parentId` (`parentId`),
-  KEY `type_path_classId` (`type`, `path`, `classId`),
+  KEY `parentId` (`parentId`,`key`),
+  KEY `type_path_classId` (`type`, `path`(700), `classId`),
   KEY `modificationDate` (`modificationDate`),
   KEY `classId` (`classId`),
   KEY `versionCount` (`versionCount`)
@@ -300,7 +306,7 @@ DROP TABLE IF EXISTS `properties`;
 CREATE TABLE `properties` (
   `cid` int(11) unsigned NOT NULL DEFAULT '0',
   `ctype` enum('document','asset','object') NOT NULL DEFAULT 'document',
-  `cpath` varchar(765) CHARACTER SET utf8 COLLATE utf8_general_ci DEFAULT NULL, /* path in utf8 (3-byte) using the full key length of 3072 bytes */
+  `cpath` varchar(765) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
   `name` varchar(190) NOT NULL DEFAULT '',
   `type` enum('text','document','asset','object','bool','select') DEFAULT NULL,
   `data` text,
@@ -342,9 +348,9 @@ CREATE TABLE `schedule_tasks` (
 DROP TABLE IF EXISTS `search_backend_data`;
 CREATE TABLE `search_backend_data` (
   `id` int(11) NOT NULL,
-  `key` varchar(255) CHARACTER SET utf8 COLLATE utf8_bin default '',
+  `key` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin default '',
   `index` int(11) unsigned DEFAULT '0',
-  `fullpath` varchar(765) CHARACTER SET utf8 COLLATE utf8_general_ci DEFAULT NULL, /* path in utf8 (3-byte) using the full key length of 3072 bytes */
+  `fullpath` varchar(765) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
   `maintype` varchar(8) NOT NULL DEFAULT '',
   `type` varchar(20) DEFAULT NULL,
   `subtype` varchar(190) DEFAULT NULL,
@@ -387,7 +393,7 @@ CREATE TABLE `tags` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `parentId` int(10) unsigned DEFAULT NULL,
   `idPath` varchar(190) DEFAULT NULL,
-  `name` varchar(255) DEFAULT NULL COLLATE utf8_bin,
+  `name` varchar(255) DEFAULT NULL COLLATE utf8mb4_bin,
   PRIMARY KEY (`id`),
   KEY `idpath` (`idPath`),
   KEY `parentid` (`parentId`),
@@ -502,7 +508,7 @@ CREATE TABLE `users_permission_definitions` (
 DROP TABLE IF EXISTS `users_workspaces_asset`;
 CREATE TABLE `users_workspaces_asset` (
   `cid` int(11) unsigned NOT NULL DEFAULT '0',
-  `cpath` varchar(765) CHARACTER SET utf8 COLLATE utf8_bin DEFAULT NULL, /* path in utf8 (3-byte) using the full key length of 3072 bytes */
+  `cpath` varchar(765) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
   `userId` int(11) unsigned NOT NULL DEFAULT '0',
   `list` tinyint(1) DEFAULT '0',
   `view` tinyint(1) DEFAULT '0',
@@ -524,7 +530,7 @@ CREATE TABLE `users_workspaces_asset` (
 DROP TABLE IF EXISTS `users_workspaces_document`;
 CREATE TABLE `users_workspaces_document` (
   `cid` int(11) unsigned NOT NULL DEFAULT '0',
-  `cpath` varchar(765) CHARACTER SET utf8 COLLATE utf8_bin DEFAULT NULL, /* path in utf8 (3-byte) using the full key length of 3072 bytes */
+  `cpath` varchar(765) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
   `userId` int(11) unsigned NOT NULL DEFAULT '0',
   `list` tinyint(1) unsigned DEFAULT '0',
   `view` tinyint(1) unsigned DEFAULT '0',
@@ -548,7 +554,7 @@ CREATE TABLE `users_workspaces_document` (
 DROP TABLE IF EXISTS `users_workspaces_object`;
 CREATE TABLE `users_workspaces_object` (
   `cid` int(11) unsigned NOT NULL DEFAULT '0',
-  `cpath` varchar(765) CHARACTER SET utf8 COLLATE utf8_bin DEFAULT NULL, /* path in utf8 (3-byte) using the full key length of 3072 bytes */
+  `cpath` varchar(765) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
   `userId` int(11) unsigned NOT NULL DEFAULT '0',
   `list` tinyint(1) unsigned DEFAULT '0',
   `view` tinyint(1) unsigned DEFAULT '0',

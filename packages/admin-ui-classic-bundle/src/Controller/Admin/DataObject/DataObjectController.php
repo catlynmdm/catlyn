@@ -126,7 +126,7 @@ class DataObjectController extends ElementControllerBase implements KernelContro
             } else {
                 $childrenList->setOrderKey(
                     sprintf(
-                        'CAST(objects.%s AS CHAR CHARACTER SET utf8) COLLATE utf8_general_ci %s',
+                        'CAST(objects.%s AS CHAR CHARACTER SET utf8mb4) COLLATE utf8mb4_general_ci %s',
                         $object->getChildrenSortBy(), $object->getChildrenSortOrder()
                     ),
                     false
@@ -224,7 +224,7 @@ class DataObjectController extends ElementControllerBase implements KernelContro
 
         if (!is_null($filter)) {
             $db = Db::get();
-            $condition .= ' AND CAST(objects.key AS CHAR CHARACTER SET utf8) COLLATE utf8_general_ci LIKE ' . $db->quote($filter);
+            $condition .= ' AND CAST(objects.key AS CHAR CHARACTER SET utf8mb4) COLLATE utf8mb4_general_ci LIKE ' . $db->quote($filter);
         }
 
         return $condition;

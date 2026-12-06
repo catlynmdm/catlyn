@@ -587,7 +587,7 @@ class GridHelperService
                 if (array_key_exists($orderKey, $colMappings)) {
                     $orderKey = $colMappings[$orderKey];
                 } elseif ($orderKey === 'fullpath') {
-                    $orderKey = 'CAST(CONCAT(`path`, `key`) AS CHAR CHARACTER SET utf8) COLLATE utf8_general_ci';
+                    $orderKey = 'CAST(CONCAT(`path`, `key`) AS CHAR CHARACTER SET utf8mb4) COLLATE utf8mb4_general_ci';
                     $doNotQuote = true;
                 } elseif ($class->getFieldDefinition($orderKey) instanceof ClassDefinition\Data\QuantityValue) {
                     $orderKey = 'concat(' . $orderKey . '__unit, ' . $orderKey . '__value)';
@@ -774,10 +774,10 @@ class GridHelperService
         if ($sortingSettings['orderKey']) {
             $orderKey = explode('~', $sortingSettings['orderKey'])[0];
             if ($orderKey === 'fullpath') {
-                $orderKey = 'CAST(CONCAT(`path`,filename) AS CHAR CHARACTER SET utf8) COLLATE utf8_general_ci';
+                $orderKey = 'CAST(CONCAT(`path`,filename) AS CHAR CHARACTER SET utf8mb4) COLLATE utf8mb4_general_ci';
                 $orderKeyQuote = false;
             } elseif ($orderKey === 'filename') {
-                $orderKey = 'CAST(filename AS CHAR CHARACTER SET utf8) COLLATE utf8_general_ci';
+                $orderKey = 'CAST(filename AS CHAR CHARACTER SET utf8mb4) COLLATE utf8mb4_general_ci';
                 $orderKeyQuote = false;
             }
 

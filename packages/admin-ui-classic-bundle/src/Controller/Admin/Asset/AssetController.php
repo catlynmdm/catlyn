@@ -279,12 +279,12 @@ class AssetController extends ElementControllerBase implements KernelControllerE
             $childrenList->filterAccessibleByUser($this->getAdminUser(), $asset);
 
             if (!is_null($filter)) {
-                $childrenList->addConditionParam('CAST(assets.filename AS CHAR CHARACTER SET utf8) COLLATE utf8_general_ci LIKE ?', [$filter]);
+                $childrenList->addConditionParam('CAST(assets.filename AS CHAR CHARACTER SET utf8mb4) COLLATE utf8mb4_general_ci LIKE ?', [$filter]);
             }
 
             $childrenList->setLimit($limit);
             $childrenList->setOffset($offset);
-            $childrenList->setOrderKey("FIELD(assets.type, 'folder') DESC, CAST(assets.filename AS CHAR CHARACTER SET utf8) COLLATE utf8_general_ci ASC", false);
+            $childrenList->setOrderKey("FIELD(assets.type, 'folder') DESC, CAST(assets.filename AS CHAR CHARACTER SET utf8mb4) COLLATE utf8mb4_general_ci ASC", false);
 
             \Catlyn\Model\Element\Service::addTreeFilterJoins($cv, $childrenList);
 
@@ -1679,7 +1679,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
         $list->setCondition($condition);
         $list->setLimit($limit);
         $list->setOffset($start);
-        $list->setOrderKey('CAST(filename AS CHAR CHARACTER SET utf8) COLLATE utf8_general_ci ASC', false);
+        $list->setOrderKey('CAST(filename AS CHAR CHARACTER SET utf8mb4) COLLATE utf8mb4_general_ci ASC', false);
 
         $beforeListLoadEvent = new GenericEvent($this, [
             'list' => $list,

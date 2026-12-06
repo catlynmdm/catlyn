@@ -179,7 +179,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
             }
 
             if ($filter) {
-                $condition = '(' . $condition . ')' . ' AND CAST(documents.key AS CHAR CHARACTER SET utf8) COLLATE utf8_general_ci LIKE ' . $db->quote((string) $filter);
+                $condition = '(' . $condition . ')' . ' AND CAST(documents.key AS CHAR CHARACTER SET utf8mb4) COLLATE utf8mb4_general_ci LIKE ' . $db->quote((string) $filter);
             }
 
             $list->setCondition($condition);

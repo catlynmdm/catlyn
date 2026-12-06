@@ -743,6 +743,9 @@ class Dao extends Model\Dao\AbstractDao
                 // get view fields
                 $viewFields = [];
                 foreach ($viewColumns as $row) {
+                    if (str_contains(strtoupper((string) $row['Extra']), 'GENERATED')) {
+                        continue;
+                    }
                     $viewFields[] = \Catlyn\Db\Helper::quoteIdentifier($this->db, $row['Field']);
                 }
 

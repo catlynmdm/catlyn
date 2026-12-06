@@ -73,6 +73,10 @@ abstract class AbstractDao implements DaoInterface
                 $primaryKeyColumns = [];
                 $data = $this->db->fetchAllAssociative('SHOW COLUMNS FROM ' . $table);
                 foreach ($data as $d) {
+                    // generated columns (like fullpath_hash) can't be written
+                    if (str_contains(strtoupper((string) $d['Extra']), 'GENERATED')) {
+                        continue;
+                    }
                     $fieldName = $d['Field'];
                     $columns[] = $fieldName;
                     if ($d['Key'] === 'PRI') {
