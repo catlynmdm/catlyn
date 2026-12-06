@@ -60,10 +60,7 @@ class Imagick extends Adapter
             $this->tmpFiles[] = $imagePath;
         }
 
-        if ($this->resource) {
-            unset($this->resource);
-            $this->resource = null;
-        }
+        $this->resource = null;
 
         try {
             $i = new \Imagick();
