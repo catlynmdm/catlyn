@@ -138,13 +138,13 @@
             "dist": {
                 "type": "path",
                 "url": "packages/admin-ui-classic-bundle",
-                "reference": "b779cff3ca10234da0933535a877ba5d9dd24a65"
+                "reference": "1e2555a6e1a43c26e84adc0ea1706e21fcb002a6"
             },
             "require": {
                 "catlyn/catlyn": "^1.0",
                 "cbschuld/browser.php": "^1.9.6",
                 "endroid/qr-code": "^4 || ^5.1",
-                "php": "~8.1.0 || ~8.2.0 || ~8.3.0",
+                "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
                 "phpoffice/phpspreadsheet": "^2.2 || ^3.3",
                 "symfony/webpack-encore-bundle": "^1.17 || ^2.0"
             },
@@ -208,7 +208,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/catlyn",
-                "reference": "de72d18ea5e1ec10fdf3b73e77f4c92882bb919b"
+                "reference": "e3ecbd72ae17421bb9401929fa1fef99a7259e67"
             },
             "require": {
                 "composer-runtime-api": "^2.0",
@@ -253,7 +253,7 @@
                 "nesbot/carbon": "^2.72",
                 "onnov/detect-encoding": "^2.0",
                 "pear/net_url2": "^2.2",
-                "php": "~8.1.0 || ~8.2.0 || ~8.3.0",
+                "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
                 "presta/sitemap-bundle": "^3.3 || ^4.1",
                 "sabre/dav": "^4.1.2",
                 "scheb/2fa-bundle": "^6.0 || ^7.5",
@@ -443,11 +443,11 @@
             "dist": {
                 "type": "path",
                 "url": "packages/quill-bundle",
-                "reference": "f33a26c72da33317ada9e5c83938854d1bc03309"
+                "reference": "d81aef334f6924dbefb7afd457c9a291eb87d9e3"
             },
             "require": {
                 "catlyn/catlyn": "^1.0",
-                "php": "~8.1.0 || ~8.2.0 || ~8.3.0"
+                "php": "~8.4.0 || ~8.5.0 || ~8.6.0"
             },
             "require-dev": {
                 "nyholm/psr7": "^1",
@@ -12116,12 +12116,12 @@
             "dist": {
                 "type": "path",
                 "url": "packages/pim-workspace-bundle",
-                "reference": "9c5769ec06b680a152850a913300afb33da09f13"
+                "reference": "275aaf537663ccb7036bc85459f72a3e102557ed"
             },
             "require": {
                 "catlyn/admin-ui-classic-bundle": "^1.0",
                 "catlyn/catlyn": "^1.0",
-                "php": "~8.1.0 || ~8.2.0 || ~8.3.0"
+                "php": "~8.4.0 || ~8.5.0 || ~8.6.0"
             },
             "type": "catlyn-bundle",
             "extra": {

@@ -6,7 +6,7 @@
 **Open Source Product Information & Master Data Management Platform**
 
 [![Software License](https://img.shields.io/badge/license-GPLv3-brightgreen.svg?style=flat)](LICENSE.md)
-[![PHP](https://img.shields.io/badge/PHP-8.3-777BB4.svg?style=flat&logo=php&logoColor=white)](https://www.php.net/)
+[![PHP](https://img.shields.io/badge/PHP-8.4%20|%208.5-777BB4.svg?style=flat&logo=php&logoColor=white)](https://www.php.net/)
 [![Symfony](https://img.shields.io/badge/Symfony-6.4-000000.svg?style=flat&logo=symfony)](https://symfony.com/)
 
 ***
@@ -88,7 +88,7 @@ export CATLYN_UID=$(id -u) CATLYN_GID=$(id -g)
 | Service | Purpose |
 | --- | --- |
 | `nginx` | Web server, bound to `127.0.0.1:8090` |
-| `php` | PHP-FPM 8.3 (`catlyn/php:8.3`, built from `.docker/php/Dockerfile`) |
+| `php` | PHP-FPM 8.5 (`catlyn/php:8.5`, built from `.docker/php/Dockerfile`). Set `CATLYN_PHP_VERSION=8.4` to build and run on PHP 8.4. |
 | `supervisord` | Queue consumers and maintenance |
 | `db` | MariaDB 10.11 |
 | `redis` | Cache |
