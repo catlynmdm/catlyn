@@ -211,9 +211,10 @@ class Authentication
 
     private static function preparePlainTextPassword(string $username, string $plainTextPassword): string
     {
-        // plaintext password is prepared as digest A1 hash, this is to be backward compatible because this was
-        // the former hashing algorithm in catlyn (< version 2.1.1)
-        return md5($username . ':catlyn:' . $plainTextPassword);
+        // Digest A1 hash, kept for backward compatibility with old password hashes.
+        $salt = Config::getSystemConfiguration('security')['password']['salt'];
+
+        return md5($username . ':' . $salt . ':' . $plainTextPassword);
     }
 
     /**
