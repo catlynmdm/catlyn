@@ -158,7 +158,11 @@ class DemoDataCommand extends Command
 
     private function categoryClass(): ClassDefinition
     {
-        $class = ClassDefinition::getById('CAT') ?? new ClassDefinition();
+        // the definition is tracked in var/classes; saving it again only bumps modificationDate
+        if ($existing = ClassDefinition::getById('CAT')) {
+            return $existing;
+        }
+        $class = new ClassDefinition();
         $class->setId('CAT');
         $class->setName('Category');
         $class->setTitle('Category');
@@ -181,7 +185,10 @@ class DemoDataCommand extends Command
 
     private function productClass(): ClassDefinition
     {
-        $class = ClassDefinition::getById('PROD') ?? new ClassDefinition();
+        if ($existing = ClassDefinition::getById('PROD')) {
+            return $existing;
+        }
+        $class = new ClassDefinition();
         $class->setId('PROD');
         $class->setName('Product');
         $class->setTitle('Product');
@@ -318,13 +325,14 @@ class DemoDataCommand extends Command
         $class = '\\Catlyn\\Model\\DataObject\\Category';
         $key = DataObject\Service::getValidKey($name, 'object');
         $obj = DataObject::getByPath($parent->getRealFullPath() . '/' . $key) ?? new $class();
+        \assert($obj instanceof DataObject\Concrete);
         $obj->setParent($parent);
         $obj->setKey($key);
-        $obj->setCode(strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $name), 0, 6)));
+        $obj->set('code', strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $name), 0, 6)));
         foreach (\Catlyn\Tool::getValidLanguages() as $lang) {
-            $obj->setName($name, $lang);
+            $obj->set('name', $name, $lang);
         }
-        $obj->setImage($image);
+        $obj->set('image', $image);
         $obj->setPublished(true);
         $obj->save();
 
