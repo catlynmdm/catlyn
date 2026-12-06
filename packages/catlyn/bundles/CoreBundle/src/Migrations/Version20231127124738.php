@@ -25,13 +25,9 @@ use Catlyn\DataObject\ClassBuilder\PHPFieldCollectionClassDumperInterface;
 use Catlyn\DataObject\ClassBuilder\PHPObjectBrickClassDumperInterface;
 use Catlyn\DataObject\ClassBuilder\PHPObjectBrickContainerClassDumperInterface;
 use Catlyn\Model\DataObject;
-use Symfony\Component\DependencyInjection\ContainerAwareInterface;
-use Symfony\Component\DependencyInjection\ContainerAwareTrait;
 
-final class Version20231127124738 extends AbstractMigration implements ContainerAwareInterface
+final class Version20231127124738 extends AbstractMigration
 {
-    use ContainerAwareTrait;
-
     public function getDescription(): string
     {
         return 'Regenerate class/objectbrick/fieldcollection php files';

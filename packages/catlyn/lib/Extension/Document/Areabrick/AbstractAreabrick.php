@@ -20,13 +20,9 @@ use Catlyn\Model\Document\Editable;
 use Catlyn\Model\Document\Editable\Area\Info;
 use Catlyn\Model\Document\PageSnippet;
 use Catlyn\Templating\Renderer\EditableRenderer;
-use Symfony\Component\DependencyInjection\ContainerAwareInterface;
-use Symfony\Component\DependencyInjection\ContainerAwareTrait;
 
-abstract class AbstractAreabrick implements AreabrickInterface, TemplateAreabrickInterface, ContainerAwareInterface
+abstract class AbstractAreabrick implements AreabrickInterface, TemplateAreabrickInterface
 {
-    use ContainerAwareTrait;
-
     protected EditableRenderer $editableRenderer;
 
     /**
