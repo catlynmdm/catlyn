@@ -333,6 +333,33 @@ class Text
         return $text;
     }
 
+    /**
+     * Fixes text that mixes UTF-8 with Windows-1252 bytes: valid UTF-8 sequences are kept,
+     * other bytes are read as Windows-1252 (Latin-1 for the five bytes it leaves undefined).
+     */
+    public static function toUtf8(string $text): string
+    {
+        if (mb_check_encoding($text, 'UTF-8')) {
+            return $text;
+        }
+
+        return preg_replace_callback(
+            '/(?:[\xC2-\xDF][\x80-\xBF]|\xE0[\xA0-\xBF][\x80-\xBF]|[\xE1-\xEC\xEE\xEF][\x80-\xBF]{2}|\xED[\x80-\x9F][\x80-\xBF]'
+            . '|\xF0[\x90-\xBF][\x80-\xBF]{2}|[\xF1-\xF3][\x80-\xBF]{3}|\xF4[\x80-\x8F][\x80-\xBF]{2})|([\x80-\xFF])/',
+            static function (array $m): string {
+                if (!isset($m[1])) {
+                    return $m[0];
+                }
+                $byte = ord($m[1]);
+
+                return in_array($byte, [0x81, 0x8D, 0x8F, 0x90, 0x9D], true)
+                    ? mb_chr($byte, 'UTF-8')
+                    : mb_convert_encoding($m[1], 'UTF-8', 'Windows-1252');
+            },
+            $text
+        );
+    }
+
     public static function detectEncoding(string $text): string
     {
         // Detect UTF-8, UTF-16 and UTF-32 by BOM

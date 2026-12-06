@@ -17,7 +17,6 @@ namespace Catlyn\Bundle\SimpleBackendSearchBundle\Model\Search\Backend;
 
 use Doctrine\DBAL\Exception\DeadlockException;
 use Exception;
-use ForceUTF8\Encoding;
 use Catlyn;
 use Catlyn\Bundle\SimpleBackendSearchBundle\Event\Model\SearchBackendEvent;
 use Catlyn\Bundle\SimpleBackendSearchBundle\Event\SearchBackendEvents;
@@ -30,6 +29,7 @@ use Catlyn\Model\Asset;
 use Catlyn\Model\DataObject;
 use Catlyn\Model\Document;
 use Catlyn\Model\Element;
+use Catlyn\Tool\Text;
 
 /**
  * @internal
@@ -398,7 +398,7 @@ class Data extends AbstractModel
                     try {
                         $contentText = $element->getText();
                         if ($contentText) {
-                            $contentText = Encoding::toUTF8($contentText);
+                            $contentText = Text::toUtf8($contentText);
                             $contentText = str_replace(["\r\n", "\r", "\n", "\t", "\f"], ' ', $contentText);
                             $contentText = preg_replace('/[ ]+/', ' ', $contentText);
                             $this->data .= ' ' . $contentText;
@@ -412,7 +412,7 @@ class Data extends AbstractModel
                     if ($element->getFileSize() < 2000000) {
                         // it doesn't make sense to add text files bigger than 2MB to the full text index (performance)
                         $contentText = $element->getData();
-                        $contentText = Encoding::toUTF8($contentText);
+                        $contentText = Text::toUtf8((string) $contentText);
                         $this->data .= ' ' . $contentText;
                     }
                 } catch (Exception $e) {

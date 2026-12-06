@@ -124,7 +124,8 @@ class AssetController extends ElementControllerBase implements KernelControllerE
         if ($asset instanceof Asset\Text) {
             if ($asset->getFileSize() < 2000000) {
                 // it doesn't make sense to show a preview for files bigger than 2MB
-                $data['data'] = \ForceUTF8\Encoding::toUTF8($asset->getData());
+                $text = $asset->getData();
+                $data['data'] = is_string($text) ? Tool\Text::toUtf8($text) : $text;
             } else {
                 $data['data'] = false;
             }

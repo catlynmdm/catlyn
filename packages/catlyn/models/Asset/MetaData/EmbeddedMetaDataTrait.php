@@ -18,6 +18,7 @@ namespace Catlyn\Model\Asset\MetaData;
 use Exception;
 use Catlyn\Logger;
 use Catlyn\Tool\Console;
+use Catlyn\Tool\Text;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 
@@ -121,7 +122,7 @@ trait EmbeddedMetaDataTrait
             if (is_array($exif)) {
                 foreach ($exif as $name => $value) {
                     if ((is_string($value) && strlen($value) < 50) || is_numeric($value)) {
-                        $data[$name] = \ForceUTF8\Encoding::toUTF8($value);
+                        $data[$name] = is_string($value) ? Text::toUtf8($value) : $value;
                     }
                 }
             }
@@ -363,7 +364,7 @@ trait EmbeddedMetaDataTrait
                             }
 
                             if (isset($mapping[$key])) {
-                                $data[$mapping[$key]] = \ForceUTF8\Encoding::toUTF8($value);
+                                $data[$mapping[$key]] = is_array($value) ? array_map(Text::toUtf8(...), $value) : Text::toUtf8($value);
                             }
                         }
                     }
