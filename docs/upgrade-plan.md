@@ -199,3 +199,30 @@ Step 2 must also switch the PHP 8.4 and 8.5 cells in CI from allowed-to-fail to 
 | Deprecations | 0 PHP 8.5 deprecations from our code at compile time. The test run has 68 unique messages: the 67 Symfony 6.4 ones from Step 1, plus `symfony/var-exporter`'s `LazyGhostTrait` on PHP 8.5, which goes away with Symfony 7.4. |
 | Left for review | 45 classes use `__sleep` / `__wakeup` (soft-deprecated in 8.5). Stored serialized data depends on them, so each one gets reviewed by hand rather than rewritten by a tool. |
 | Audit | `composer audit` now reports the abandoned `doctrine/annotations` instead of failing on it (see `KNOWN_ISSUES.md`). |
+
+## 9. Step 3 results (2026-12-06)
+
+| Item | Result |
+| --- | --- |
+| Versions | Symfony 7.4.24 (all components capped below 8.0), scheb/2fa 8.9, monolog-bundle 4.1, Carbon 3.15. Carbon moved here from Step 5, because Carbon 2 does not allow Symfony 7's translation component. |
+| Removed | `doctrine/annotations` (461 route docblocks are now attributes, route table checked unchanged), `symfony/templating`, `ContainerAwareInterface` use. |
+| `Request::get()` | 939 calls now use `Catlyn\Http\RequestParams::get()`, which does the same lookup (attributes, query, body). This removes the deprecation without changing any admin action. Moving controllers to the explicit bag is follow-up work, done controller by controller as admin tests grow. |
+| Tests | PHP 8.4 and 8.5: 607 core, 19 admin and 4 application tests pass. PHPStan level 6 has no new findings, and the Rector dry run is clean. |
+| Deprecations | 0 in the dev and prod container logs. The test run has 6 unique messages: DBAL `getQueryPart` (Step 4), Twig `enableSandbox()`/`disableSandbox()` (security track, see `KNOWN_ISSUES.md`) and 3 Catlyn 11.x deprecations that tests trigger on purpose to cover the old APIs. |
+
+### Behaviour kept on purpose
+
+- **HTML parsing.** On PHP 8.4+, Symfony 7.4's DomCrawler uses PHP's native HTML parser, which writes content back differently (`&nbsp;` becomes a raw character, an empty `<head>` is added, boolean attributes get `=""`). `Catlyn\Tool\DomCrawler` keeps the 6.4 parsing so WYSIWYG content, emails and pages don't change. Symfony 8 removes the old parser option, so this needs a decision before Symfony 8.
+- **Console.** The `--prefix` option on the Doctrine migration commands still works. Symfony 7.4 registers commands through `addCommand()` and would have skipped our old `add()` override.
+- **Timestamps.** Carbon 3's `createFromTimestamp()` defaults to UTC. Our callers pass the PHP default timezone, as Carbon 2 did.
+
+### Notes for UPGRADE.md (Step 7)
+
+- Areabricks no longer get `setContainer()`. Inject services through the constructor.
+- `Catlyn\Controller\Controller` no longer renders through `symfony/templating`; it is a plain `AbstractController`.
+- `Catlyn\Templating\TwigDefaultDelegatingEngine` no longer has `setDelegate()` / `isDelegate()`.
+- Route config: `type: annotation` → `type: attribute`, and `@Route` docblocks → `#[Route]` attributes. `Catlyn\Routing\Loader\AnnotatedRouteControllerLoader` is now `AttributeRouteControllerLoader`.
+- Flysystem storages in the bundle defaults use `local: { directory: ... }`. Project overrides in the old `adapter:` / `options:` format still work but are deprecated.
+- Framework defaults now set explicitly: `handle_all_throwables: true`, `validation.email_validation_mode: html5` (the old `loose` mode no longer exists), UUID version 7, `property_info.with_constructor_extractor: false`.
+- The Date editable's deprecated `outputFormat` (strftime) is translated to `isoFormat()`. Remove it in favour of `outputIsoFormat`.
+- `CollectionServiceLocator` iterates as `id => service`, like Symfony's `ServiceLocator`.
