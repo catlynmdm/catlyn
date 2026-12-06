@@ -133,6 +133,7 @@ Each step lands as a series of small commits on its own branch (`upgrade/step-N-
 | **5. Other PHP packages** | One package or tightly coupled group per commit: Carbon 3, Guzzle 8, PhpSpreadsheet 5, endroid/qr-code 6.1, browser.php 2, PHPUnit 13, PHPStan 2, plus the replacements for the unmaintained packages listed above. Each commit message has one line on the breaking changes handled. | Medium | Carbon 3 `diffIn*` return types in date fields and reports | Revert the single commit |
 | **6. Frontend** | Node 26 in the build image. Webpack Encore 4 → 7 and remove file-loader. TinyMCE 6 → 8. Minor updates for ace, chart.js and leaflet. Workspace bundle: React 19, Router 7, Vite 8, TypeScript 7, react-table 9. Add lockfiles everywhere. Fix high and critical `npm audit` findings. ExtJS core stays as is. | Medium | TinyMCE 8 plugin and API changes in the WYSIWYG editable | Built assets are committed per bundle. Revert the commit. |
 | **7. Release** | Docker images for PHP 8.5-fpm with MySQL 9.7 / MariaDB 12.3 options. Update `docker-compose.yaml`, install docs and the system requirements page. Write `UPGRADE.md` for existing Pimcore 11 / Catlyn 1.0 users (steps, config changes, database migration, rollback). Finalize `platform-support.md`. | Low | Missing steps in `UPGRADE.md` | Docs only |
+| **8. Product workspace** | The workspace (`/pim`) gets its own login, user management with roles and permissions, becomes the default entry point, and gets a collapsible left toolbar. Details in section 11. | Medium | The login and permission screens are security surfaces: a mistake lets a user see or grant more than allowed. | Feature commits on their own branch, never mixed with upgrade commits. Each part can be reverted alone. |
 
 ## 5. Reuse from OpenDXP
 
@@ -287,3 +288,42 @@ The last utf8mb3 columns are now utf8mb4: `path`, `key`/`filename` and `cpath` o
 - Indexes renamed on `assets`, `documents` and `objects`: the unique `fullpath` is now `fullpath_hash`, and lookups use the new `path` index. Project SQL with index hints on `fullpath` must change.
 - Project SQL that casts to `CHARACTER SET utf8` or uses `utf8_*` collations turns emoji into `?`. Use `utf8mb4` and `utf8mb4_general_ci`.
 - Project tables that still use utf8mb3 are not converted.
+
+## 11. Step 8: product workspace (requested 2026-12-06)
+
+These are features, not upgrade work, so they get their own branch and commits. The workspace bundle is built in its own session, which owns `packages/pim-workspace-bundle`. Step 6 also moves the workspace to React 19 and Vite 8. Do that move first, or agree the order with that session, so the new screens are not written twice.
+
+Today the workspace has no login of its own: `/pim` shares the admin firewall context and sends users to the admin login. It has no user management, `/` does not lead to it, and the left toolbar cannot be collapsed.
+
+### 8.1 Dedicated login
+
+- A workspace login page at `/pim/login`, in the workspace design, with logout and "forgot password".
+- Its own firewall and session context, so signing in to the workspace does not sign in to the admin, and the other way round. The user store stays the same: one Catlyn user account works in both, with the same password.
+- The same protections as the admin login: CSRF token, login throttling, two-factor authentication for users who have it set up, the same password rules, and the user checker for inactive users.
+- Users without the workspace permission get a clear "no access" page, not an error.
+
+### 8.2 User management with roles and permissions
+
+- Screens for users and roles: list, search, create, edit, deactivate, delete, reset password, assign roles.
+- The same permission model as the admin, copied rather than reinvented: system permissions (including the workspace ones), element workspaces per folder (view, save, publish and so on), allowed classes, languages and perspectives. It reads and writes the same `users`, `users_permission_definitions` and `users_workspaces_*` data through the existing `Catlyn\Model\User` and `Role` APIs, so changes show in both UIs and no data is migrated.
+- Only users with the admin "users" permission can open these screens, as in the admin. Nobody can give a permission they do not have themselves, make themselves an admin, or edit an admin account unless they are an admin.
+- Every change is written to the audit log with who, when and what.
+
+### 8.3 Workspace as the default
+
+- After login, users land in the workspace. `/` redirects to `/pim`.
+- The admin stays at `/admin` for users who need it. Users without workspace access are sent to the admin.
+- A setting switches the default back to the admin, for installs that want the old behaviour.
+
+### 8.4 Collapsible left toolbar
+
+- A button collapses the left toolbar to icons only, with tooltips, and expands it again.
+- The state is kept per user across reloads.
+- On narrow screens the toolbar starts collapsed.
+- It works with the keyboard and has the right `aria-expanded` state.
+
+### Tests and done criteria
+
+- Integration tests for login (success, wrong password, throttling, 2FA, inactive user) and for permission changes. Users who may not change permissions must get 403s, and attempts to grant more than the editor has must fail.
+- The workspace PHPUnit suite and PHPStan for the bundle run in CI (the "Workspace bundle" job).
+- Screenshots of the login, user, role and collapsed toolbar screens in the pull request.
