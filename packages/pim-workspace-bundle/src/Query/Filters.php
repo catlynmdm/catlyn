@@ -163,6 +163,6 @@ final class Filters
     {
         $values = $filter['values'] ?? (isset($filter['value']) ? [$filter['value']] : []);
 
-        return array_values(array_filter(array_map('strval', (array) $values), 'strlen'));
+        return array_values(array_filter(array_map('strval', (array) $values), static fn (string $v): bool => $v !== ''));
     }
 }

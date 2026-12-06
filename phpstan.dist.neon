@@ -12,6 +12,7 @@ parameters:
         - packages/catlyn/bundles
         - packages/admin-ui-classic-bundle/src
         - packages/quill-bundle/src
+        - packages/pim-workspace-bundle/src
     excludePaths:
         - packages/catlyn/bundles/*/tests/*
         - packages/catlyn/bundles/*/node_modules/*

@@ -22,7 +22,7 @@ class TextType extends AbstractFieldType
         return [
             'maxLength' => method_exists($definition, 'getColumnLength') ? $definition->getColumnLength() : null,
             'multiline' => $definition instanceof Data\Textarea,
-            'unique' => method_exists($definition, 'getUnique') && $definition->getUnique(),
+            'unique' => (bool) $definition->getUnique(),
         ];
     }
 

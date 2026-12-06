@@ -32,7 +32,7 @@ class MultiselectType extends AbstractFieldType
         $raw = $row[$definition->getName()] ?? null;
 
         // query tables store multiselects as ",a,b,"
-        return $raw === null || $raw === '' ? [] : array_values(array_filter(explode(',', $raw), 'strlen'));
+        return $raw === null || $raw === '' ? [] : array_values(array_filter(explode(',', $raw), static fn (string $v): bool => $v !== ''));
     }
 
     public function getFilterWidgets(Data $definition): array
@@ -56,7 +56,7 @@ class MultiselectType extends AbstractFieldType
 
     public function setDetailValue(Concrete $object, Data $definition, mixed $value, ?string $locale): void
     {
-        $values = array_values(array_filter(array_map('strval', (array) $value), 'strlen'));
+        $values = array_values(array_filter(array_map('strval', (array) $value), static fn (string $v): bool => $v !== ''));
         $this->write($object, $definition, $values ?: null, $locale);
     }
 }

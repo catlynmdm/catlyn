@@ -41,7 +41,7 @@ trait DemoBuilderTrait
     }
 
     /**
-     * @template T
+     * @template T of object
      * @param T $field
      * @return T
      */
