@@ -25,3 +25,7 @@ Made by the Catlyn contributors, 2026-12-05:
 - Version numbering restarted at Catlyn 1.0.0.
 - Added a self-built PHP runtime Docker image (`.docker/php/Dockerfile`).
 - Replaced the dual-license (GPLv3 / PCL) source file headers with a GPLv3-only Catlyn header; original copyright is recorded in this file.
+
+## Third-party code included in Catlyn source files
+
+- `packages/catlyn/lib/Tool/DomCrawler.php` contains HTML parsing code adapted from `symfony/dom-crawler` 6.4, Copyright (c) Fabien Potencier, licensed under the MIT License (https://github.com/symfony/symfony/blob/7.4/LICENSE).

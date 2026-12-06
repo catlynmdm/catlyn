@@ -133,7 +133,18 @@ final class Application extends \Symfony\Bundle\FrameworkBundle\Console\Applicat
         return $inputDefinition;
     }
 
+    /**
+     * Declared here as well, so Symfony registers its default commands
+     * through addCommand() instead of the deprecated add().
+     *
+     * @deprecated since Symfony 7.4, use addCommand()
+     */
     public function add(Command $command): ?Command
+    {
+        return $this->addCommand($command);
+    }
+
+    public function addCommand(callable|Command $command): ?Command
     {
         if ($command instanceof LazyCommand && str_starts_with($command->getName(), 'doctrine:')) {
             $command = $command->getCommand();
@@ -151,6 +162,6 @@ final class Application extends \Symfony\Bundle\FrameworkBundle\Console\Applicat
             ));
         }
 
-        return parent::add($command);
+        return parent::addCommand($command);
     }
 }
