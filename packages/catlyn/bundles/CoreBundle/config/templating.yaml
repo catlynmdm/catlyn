@@ -40,7 +40,7 @@ services:
         tags:
             - { name: catlyn.navigation.renderer, alias: breadcrumbs }
 
-    Symfony\Component\Templating\EngineInterface: '@catlyn.templating.engine.delegating'
+    Catlyn\Templating\TwigDefaultDelegatingEngine: '@catlyn.templating.engine.delegating'
 
     catlyn.templating.engine.delegating:
         public: true

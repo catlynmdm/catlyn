@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace Catlyn\Document\Editable;
 
+use Catlyn\Templating\TwigDefaultDelegatingEngine;
 use Exception;
 use Catlyn\Extension\Document\Areabrick\AreabrickInterface;
 use Catlyn\Extension\Document\Areabrick\AreabrickManagerInterface;
@@ -38,7 +39,6 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Controller\ControllerReference;
 use Symfony\Component\HttpKernel\Fragment\FragmentRendererInterface;
-use Symfony\Component\Templating\EngineInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -50,7 +50,7 @@ class EditableHandler implements LoggerAwareInterface
 
     protected AreabrickManagerInterface $brickManager;
 
-    protected EngineInterface $templating;
+    protected TwigDefaultDelegatingEngine $templating;
 
     protected BundleLocatorInterface $bundleLocator;
 
@@ -79,7 +79,7 @@ class EditableHandler implements LoggerAwareInterface
 
     public function __construct(
         AreabrickManagerInterface $brickManager,
-        EngineInterface $templating,
+        TwigDefaultDelegatingEngine $templating,
         BundleLocatorInterface $bundleLocator,
         WebPathResolver $webPathResolver,
         RequestHelper $requestHelper,
@@ -201,9 +201,6 @@ class EditableHandler implements LoggerAwareInterface
         }
 
         // render complete areabrick
-        // passing the engine interface is necessary otherwise rendering a
-        // php template inside the twig template returns the content of the php file
-        // instead of actually parsing the php template
         $html = $this->templating->render('@CatlynCore/Areabrick/wrapper.html.twig', array_merge([
             'brick' => $brick,
             'info' => $info,

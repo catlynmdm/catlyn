@@ -18,34 +18,24 @@ namespace Catlyn\Templating;
 use Exception;
 use Catlyn\Config;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Templating\DelegatingEngine as BaseDelegatingEngine;
-use Symfony\Component\Templating\EngineInterface;
-use Symfony\Component\Templating\TemplateReferenceInterface;
 use Twig\Environment;
 use Twig\Extension\SandboxExtension;
 
 /**
+ * Renders templates with Twig. Kept under its old name so existing services
+ * and templates that use it keep working after symfony/templating was removed.
+ *
  * @internal
  */
-class TwigDefaultDelegatingEngine extends BaseDelegatingEngine
+class TwigDefaultDelegatingEngine
 {
-    protected bool $delegate = false;
-
-    /**
-     * @param EngineInterface[] $engines
-     */
-    public function __construct(protected Environment $twig, protected Config $config, array $engines = [])
+    public function __construct(protected Environment $twig, protected Config $config)
     {
-        parent::__construct($engines);
     }
 
-    public function exists(string|TemplateReferenceInterface $name): bool
+    public function exists(string $name): bool
     {
-        if (!$this->delegate) {
-            return $this->twig->getLoader()->exists($name);
-        } else {
-            return parent::exists($name);
-        }
+        return $this->twig->getLoader()->exists($name);
     }
 
     /**
@@ -53,35 +43,14 @@ class TwigDefaultDelegatingEngine extends BaseDelegatingEngine
      *
      * @throws Exception
      */
-    public function render(string|TemplateReferenceInterface $name, array $parameters = []): string
+    public function render(string $name, array $parameters = []): string
     {
-        if (!$this->delegate) {
-            return $this->twig->render($name, $parameters);
-        } else {
-            return parent::render($name, $parameters);
-        }
+        return $this->twig->render($name, $parameters);
     }
 
-    public function supports(string|TemplateReferenceInterface $name): bool
+    public function supports(string $name): bool
     {
-        if (!$this->delegate) {
-            return true;
-        } else {
-            return parent::supports($name);
-        }
-    }
-
-    public function setDelegate(bool $delegate): void
-    {
-        $this->delegate = $delegate;
-    }
-
-    /**
-     * @return bool $delegate
-     */
-    public function isDelegate(): bool
-    {
-        return $this->delegate;
+        return true;
     }
 
     public function getTwigEnvironment(bool $sandboxed = false): Environment

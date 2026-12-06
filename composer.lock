@@ -208,7 +208,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/catlyn",
-                "reference": "3b9f9df5f9c947721f178e35610c7316a3444dfe"
+                "reference": "1e0bf46e49a689465badf8d7f6948dcd419c00d8"
             },
             "require": {
                 "composer-runtime-api": "^2.0",
@@ -293,7 +293,6 @@
                 "symfony/security-http": "^6.4",
                 "symfony/serializer": "^6.4",
                 "symfony/string": "^6.4",
-                "symfony/templating": "^6.4",
                 "symfony/translation": "^6.4",
                 "symfony/twig-bridge": "^6.4",
                 "symfony/twig-bundle": "^6.4",
@@ -10559,77 +10558,6 @@
             ],
             "time": "2026-10-23T15:23:41+00:00",
             "published-time": "2026-10-28T18:17:03+00:00"
-        },
-        {
-            "name": "symfony/templating",
-            "version": "v6.4.51",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/symfony/templating.git",
-                "reference": "6c32ead6970ec3d8b70f664b5c3f9fc5c200030d"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/symfony/templating/zipball/6c32ead6970ec3d8b70f664b5c3f9fc5c200030d",
-                "reference": "6c32ead6970ec3d8b70f664b5c3f9fc5c200030d",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=8.1",
-                "symfony/deprecation-contracts": "^2.5|^3",
-                "symfony/polyfill-ctype": "~1.8"
-            },
-            "require-dev": {
-                "psr/log": "^1|^2|^3"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Symfony\\Component\\Templating\\": ""
-                },
-                "exclude-from-classmap": [
-                    "/Tests/"
-                ]
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Fabien Potencier",
-                    "email": "fabien@symfony.com"
-                },
-                {
-                    "name": "Symfony Community",
-                    "homepage": "https://symfony.com/contributors"
-                }
-            ],
-            "description": "Provides all the tools needed to build any kind of template system",
-            "homepage": "https://symfony.com",
-            "support": {
-                "source": "https://github.com/symfony/templating/tree/v6.4.51"
-            },
-            "funding": [
-                {
-                    "url": "https://symfony.com/sponsor",
-                    "type": "custom"
-                },
-                {
-                    "url": "https://github.com/fabpot",
-                    "type": "github"
-                },
-                {
-                    "url": "https://github.com/nicolas-grekas",
-                    "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
-                    "type": "tidelift"
-                }
-            ],
-            "time": "2026-11-06T10:18:11+00:00",
-            "published-time": "2026-11-25T09:20:54+00:00"
         },
         {
             "name": "symfony/translation",
