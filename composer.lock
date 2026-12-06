@@ -211,7 +211,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/catlyn",
-                "reference": "3c9c97d5149080fbf96a7c5de39d1c7590070086"
+                "reference": "16d667a721705f89172e6ae4cdd5b9ab656d26f0"
             },
             "require": {
                 "composer-runtime-api": "^2.0",
@@ -312,7 +312,6 @@
                 "twig/twig": "^3.21.1"
             },
             "conflict": {
-                "phpstan/phpdoc-parser": ">=2.0",
                 "sabre/dav": "4.2.2",
                 "symfony/asset": ">=8.0",
                 "symfony/browser-kit": ">=8.0",
