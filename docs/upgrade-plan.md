@@ -226,3 +226,48 @@ Step 2 must also switch the PHP 8.4 and 8.5 cells in CI from allowed-to-fail to 
 - Framework defaults now set explicitly: `handle_all_throwables: true`, `validation.email_validation_mode: html5` (the old `loose` mode no longer exists), UUID version 7, `property_info.with_constructor_extractor: false`.
 - The Date editable's deprecated `outputFormat` (strftime) is translated to `isoFormat()`. Remove it in favour of `outputIsoFormat`.
 - `CollectionServiceLocator` iterates as `id => service`, like Symfony's `ServiceLocator`.
+
+## 10. Step 4 results (2026-12-06)
+
+| Item | Result |
+| --- | --- |
+| Versions | DBAL 4.6.0, doctrine-bundle 3.4.2, migrations-bundle 4.0.1, ORM 3.8.0, persistence 4.2.1. |
+| Listings | DBAL 4 removed `QueryBuilder::getQueryPart()`. The listing DAOs now build their queries with `Catlyn\Db\QueryBuilder`, which records the select, from, group by and having parts that the total count and the tree filters read. |
+| Quoting | `quote()` only takes strings in DBAL 4: 87 call sites now cast, and `Db\Helper::quote()` / `AbstractListing::quote()` convert values the way DBAL 3 did. The deprecated `quoteIdentifier()` is replaced in 152 places: plain names use `quoteSingleIdentifier()`, and the rest use `Db\Helper::quoteIdentifier()`, which still splits `table.column`. |
+| Migrations table | DBAL 4 no longer creates new tables as utf8mb3, so `migration_versions` with a 1024-character primary key no longer fits InnoDB's limit, and a fresh install failed on MySQL. The version column is now 255 characters. Existing tables are shortened by `doctrine:migrations:sync-metadata-storage`; tested on a database created under DBAL 3. |
+| Workspace bundle | The removed `Connection::PARAM_*_ARRAY` constants are replaced with `ArrayParameterType`. Its 101 PHPUnit tests pass on DBAL 4 against the demo data. One test (`ListingFilterTest::testLocalizedTextUsesTheRequestedLanguage`) fails on DBAL 3 and DBAL 4 alike, because the demo data has no product with an empty name. |
+| Tests | PHP 8.4 and 8.5: 607 core, 19 admin and 4 application tests pass, on MariaDB 10.11 locally and on MySQL 9.7 with `caching_sha2_password`. The prep commit was also tested on DBAL 3. PHPStan is clean. A fresh `catlyn-install` works on MySQL 9.7. |
+| Deprecations | Doctrine deprecations go to the log rather than the test output, so they were counted in `var/log/test-debug.log`: 0 from DBAL after this step. The test run has 5 unique messages: Twig `enableSandbox()`/`disableSandbox()` (security track) and the 3 Catlyn deprecations tested on purpose. |
+| SQL review | No table or column uses a word that MySQL 9.7 newly reserved (checked against `INFORMATION_SCHEMA.KEYWORDS`). Class field columns are always quoted. Strict SQL modes are covered below. |
+| Docker | `docker-compose.yaml` uses MariaDB 12.3. The healthcheck uses the image's `healthcheck.sh` (the image has no `mysql` client), and `MARIADB_AUTO_UPGRADE` upgrades existing 10.11 volumes (tested on a copy). |
+
+### Benchmark: 100,000 objects, MySQL 9.7, PHP 8.5
+
+Each case ran 15 times in each of 4 rounds, with DBAL 3 and DBAL 4 alternating. The table gives the median of the round medians, and the fastest single run.
+
+| Case | DBAL 3 median | DBAL 4 median | Change | DBAL 3 fastest | DBAL 4 fastest | Change |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Listing page, 50 rows at offset 40,000, filtered and sorted | 132.3 ms | 123.0 ms | −7.1% | 98.8 ms | 104.9 ms | +6.2% |
+| Listing total count | 38.2 ms | 34.8 ms | −8.9% | 33.1 ms | 32.8 ms | −0.9% |
+| Listing id list (≈67,000 ids) | 63.5 ms | 48.8 ms | −23.1% | 50.6 ms | 45.2 ms | −10.7% |
+| Object listing by path, with count | 124.9 ms | 90.4 ms | −27.7% | 81.6 ms | 76.3 ms | −6.5% |
+| 500 loads by path, no cache | 223.0 ms | 156.3 ms | −29.9% | 159.8 ms | 139.3 ms | −12.8% |
+| 200 saves | 751.9 ms | 716.0 ms | −4.8% | 611.0 ms | 594.2 ms | −2.7% |
+
+No case is more than 10% slower. Run-to-run noise on a laptop was up to 50%, so the gains are not significant either: read the result as "no regression".
+
+### Not done in this step
+
+- **Moving the path columns to utf8mb4, with a conversion migration.** Their unique indexes do not fit in utf8mb4 without a schema change. See `KNOWN_ISSUES.md` for the options; this waits for a decision.
+- **Strict SQL modes.** Connections still run with an empty `sql_mode`. With MySQL's defaults, three bugs show up (see `KNOWN_ISSUES.md`). They get fixed in their own commits before strict mode is turned on.
+
+### Notes for UPGRADE.md (Step 7)
+
+- DBAL 4: `Connection::quote()` takes a string, `expr()->literal()` takes a string, and join conditions must be strings (cast `CompositeExpression`).
+- `Connection::PARAM_INT_ARRAY` / `PARAM_STR_ARRAY` → `ArrayParameterType::INTEGER` / `STRING`.
+- `Connection::quoteIdentifier()` is deprecated: use `quoteSingleIdentifier()`, or `Catlyn\Db\Helper::quoteIdentifier()` for `table.column`.
+- Custom listing DAOs that call `getQueryPart()` must build their query with `Catlyn\Db\QueryBuilder` and use its getters.
+- `AbstractListing::quote()` takes `int|ParameterType|null` as its type.
+- doctrine-bundle 3: a connection can no longer set `url` together with `host`, `port`, `user`, `password` or `dbname`.
+- MySQL 8.4 / 9.x newly reserve `MANUAL`, `PARALLEL`, `QUALIFY` and `TABLESAMPLE`. Project SQL in listing conditions must quote columns with those names.
+- Docker: an existing MariaDB 10.11 volume upgrades itself on the first start of 12.3. Take a backup first.

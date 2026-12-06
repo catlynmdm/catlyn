@@ -37,3 +37,19 @@ A workflow transition configured without an `options` key stops the container fr
 `Catlyn\Mail` and the class-definition `Text` layout render user-supplied Twig templates by switching the sandbox on and off on the main Twig environment. Twig 3.29 deprecated this in favour of `Twig\Sandbox\Sandbox`, which needs its own Twig environment with only the allowed extensions loaded.
 
 **Why open:** moving to `Twig\Sandbox\Sandbox` changes what those templates can call, and it is linked to the upstream Twig sandbox bypass advisory (CVE-2026-11407) listed above. It will be done in the security track. The deprecation does not block Symfony 7.4. It only becomes a break with Twig 4.
+
+## Database connections run with an empty `sql_mode`
+
+`CoreBundle/config/catlyn/default.yaml` runs `SET sql_mode = ''` on every connection, as upstream did. This turns off strict mode and `ONLY_FULL_GROUP_BY`. With MySQL 9.7's default modes, 187 of the 607 core tests fail. There are three causes:
+
+- the `Consent` field writes `''` into an integer column (117 of the errors, because the test class has a consent field)
+- `ONLY_FULL_GROUP_BY` violations in `DataObject/Concrete/Dao/InheritanceHelper.php`, `DataObject/Concrete/Dao.php`, `DataObject/Objectbrick/Data/Dao.php`, `Element/Service.php` and the simple backend search controller
+- a NULL `parentId` insert in three tests
+
+**Why open:** turning strict mode on changes behaviour: values that are silently truncated or converted today would become errors. It needs those fixes first, then a release note, so it is not part of the DBAL upgrade.
+
+## Path and key columns use 3-byte `utf8` (utf8mb3)
+
+The `path`, `key`, `filename` and `cpath` columns of `assets`, `documents`, `objects`, `properties`, the `users_workspaces_*` tables and `search_backend_data`, and the SEO `http_error_log.uri` column, are `CHARACTER SET utf8`. Every other column is utf8mb4. Element keys and paths therefore cannot hold 4-byte characters such as emoji. MySQL 9.7 and MariaDB 12.3 still support utf8mb3, but MySQL has deprecated it.
+
+**Why open:** these columns are sized so their unique indexes fit InnoDB's 3072-byte key limit. For example, `assets.path` (765) plus `filename` (255) is 3060 bytes in utf8mb3 and 4080 bytes in utf8mb4, so a plain `CONVERT TO utf8mb4` fails. Moving them needs a schema change: a hash column for uniqueness, or shorter columns. That is a decision for the product, and the migration has to run on large tables.
