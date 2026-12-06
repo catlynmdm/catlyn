@@ -704,7 +704,8 @@ class Service extends Model\AbstractModel
             return $data;
         }
         if (is_object($data)) {
-            if ($data instanceof UnitEnum) {
+            // dates hold no element references, and DatePeriod properties are read-only
+            if ($data instanceof UnitEnum || $data instanceof \DateTimeInterface || $data instanceof \DatePeriod) {
                 return $data;
             }
 
@@ -1337,6 +1338,11 @@ class Service extends Model\AbstractModel
     {
         $copier = new DeepCopy();
         $copier->skipUncloneable(true);
+        // the built-in DatePeriod filter would turn a CarbonPeriod into a plain DatePeriod
+        $copier->prependTypeFilter(
+            new \DeepCopy\TypeFilter\ReplaceFilter(fn (\Carbon\CarbonPeriod $period) => $period->copy()),
+            new \DeepCopy\TypeMatcher\TypeMatcher(\Carbon\CarbonPeriod::class)
+        );
 
         if ($element instanceof ElementInterface) {
             if (($context['conversion'] ?? false) === 'marshal') {

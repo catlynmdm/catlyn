@@ -261,7 +261,7 @@ class DateRange extends Data implements
             $startDate = $data->getStartDate();
             $endDate = $data->getEndDate();
 
-            if (!$startDate instanceof CarbonInterface || !$endDate instanceof CarbonInterface) {
+            if (!$endDate instanceof CarbonInterface) {
                 throw new ValidationException(
                     sprintf('Either the start or end value in field [ %s ] is not a date', $fieldName)
                 );
