@@ -133,7 +133,7 @@ Each step lands as a series of small commits on its own branch (`upgrade/step-N-
 | **5. Other PHP packages** | One package or tightly coupled group per commit: Carbon 3, Guzzle 8, PhpSpreadsheet 5, endroid/qr-code 6.1, browser.php 2, PHPUnit 13, PHPStan 2, plus the replacements for the unmaintained packages listed above. Each commit message has one line on the breaking changes handled. | Medium | Carbon 3 `diffIn*` return types in date fields and reports | Revert the single commit |
 | **6. Frontend** | Node 26 in the build image. Webpack Encore 4 → 7 and remove file-loader. TinyMCE 6 → 8. Minor updates for ace, chart.js and leaflet. Workspace bundle: React 19, Router 7, Vite 8, TypeScript 7, react-table 9. Add lockfiles everywhere. Fix high and critical `npm audit` findings. ExtJS core stays as is. | Medium | TinyMCE 8 plugin and API changes in the WYSIWYG editable | Built assets are committed per bundle. Revert the commit. |
 | **7. Release** | Docker images for PHP 8.5-fpm with MySQL 9.7 / MariaDB 12.3 options. Update `docker-compose.yaml`, install docs and the system requirements page. Write `UPGRADE.md` for existing Pimcore 11 / Catlyn 1.0 users (steps, config changes, database migration, rollback). Finalize `platform-support.md`. | Low | Missing steps in `UPGRADE.md` | Docs only |
-| **8. Product workspace** | The workspace (`/pim`) gets its own login, user management with roles and permissions, becomes the default entry point, and gets a collapsible left toolbar. Details in section 11. | Medium | The login and permission screens are security surfaces: a mistake lets a user see or grant more than allowed. | Feature commits on their own branch, never mixed with upgrade commits. Each part can be reverted alone. |
+| **8. Product workspace** | The workspace (`/pim`) gets its own login, user management with roles and permissions, becomes the default entry point, and gets a collapsible left toolbar. Details in section 12. | Medium | The login and permission screens are security surfaces: a mistake lets a user see or grant more than allowed. | Feature commits on their own branch, never mixed with upgrade commits. Each part can be reverted alone. |
 
 ## 5. Reuse from OpenDXP
 
@@ -289,7 +289,32 @@ The last utf8mb3 columns are now utf8mb4: `path`, `key`/`filename` and `cpath` o
 - Project SQL that casts to `CHARACTER SET utf8` or uses `utf8_*` collations turns emoji into `?`. Use `utf8mb4` and `utf8mb4_general_ci`.
 - Project tables that still use utf8mb3 are not converted.
 
-## 11. Step 8: product workspace (requested 2026-12-06)
+## 11. Step 5 results (2026-12-07)
+
+| Package | Result |
+| --- | --- |
+| Carbon 3 | Done before this step (`cfa2aef`), 3.15.2. |
+| Guzzle 8 | 8.6.2, psr7 3.6, promises 3.2. Our request options already have the types Guzzle 8 validates. `http-interop/http-factory-guzzle` is dropped: nothing used it, and `guzzlehttp/psr7` has its own factory. GET, POST and `Tool::getHttpData()` tested by hand. |
+| PhpSpreadsheet 5 | 5.12.0. No removed API is used. Integers longer than 15 digits now export to xlsx as text, which keeps them exact. The workspace bundle now declares the dependency it already used. |
+| endroid/qr-code 6.1 | 6.1.3. The builder takes its options in the constructor. Composer resolves for PHP 8.4.1 (`config.platform.php`), so the lock does not pick 6.2, which needs PHP 8.5. |
+| browser.php 2 | 2.0.0. The class is `cbschuld\Browser`. |
+| forceutf8 | Replaced by `Catlyn\Tool\Text::toUtf8()`. On 200,000 random byte strings it gives the same result as ForceUTF8 wherever ForceUTF8 returned valid UTF-8 (6,478 strings where ForceUTF8 left invalid bytes in place), and its result is always valid UTF-8. |
+| country-list | Replaced by `symfony/intl` `Countries`. Same 249 codes in every locale, and all 628 locales of the old package work. Some names follow newer CLDR data (Turkey is now Türkiye). A regional locale that does not exist (`de_XX`) now falls back to its language instead of English. |
+| PHPUnit 13 | 13.5.1. No test changes: Codeception 5.3 supports it, and the workspace bundle's PHPUnit tests pass as they are. Data providers in Codeception tests still need the `@dataProvider` docblock; Codeception 5.3 does not read the attribute. |
+| PHPStan 2 | 2.4.0, already in the root lock before this step. The packages' dev requirements, which are never installed in this repository, now match the root lock (PHPStan 2, PHPUnit 13, Codeception 5.3). `codeception/phpunit-wrapper` and the `phpstan/phpdoc-parser >=2.0` conflict are gone. |
+| Kept | `onnov/detect-encoding` (see the table in section 2), `defuse/php-encryption`, and the `sabre/*` packages capped by sabre/dav 4.7. |
+| Tests | PHP 8.4 and 8.5: 618 core (11 new), 19 admin and 4 application tests pass on MariaDB 10.11, and PHPStan is clean. The workspace bundle CI job (install, demo data, 65 unit and 36 integration tests) passes on PHP 8.5 with MySQL 8.4 (and on the utf8mb4 branch with MySQL 8.4 and MariaDB 12.3). |
+| Deprecations | The same 5 unique messages as after Step 4: Twig `enableSandbox()`/`disableSandbox()` (security track) and the 3 Catlyn deprecations tested on purpose. `phpoffice/wmf`, which PhpSpreadsheet 5 pulls in, still calls `imagedestroy()`; it only runs when a WMF image is rendered, which our tests do not do. |
+
+### Notes for UPGRADE.md (Step 7)
+
+- `ForceUTF8\Encoding` is no longer installed. Use `Catlyn\Tool\Text::toUtf8()`, which takes a string.
+- `umpirsky/country-list` is no longer installed. `LocaleService::getDisplayRegions()` returns the same codes; use `Symfony\Component\Intl\Countries` for direct lookups.
+- Guzzle 8 validates request option types, and `http-interop/http-factory-guzzle` is no longer installed: use `GuzzleHttp\Psr7\HttpFactory`.
+- PhpSpreadsheet 5 and endroid/qr-code 6: project code that uses them directly must follow their upgrade guides (`Builder::create()` is gone in qr-code 6).
+- Browser detection: `cbschuld\Browser` instead of the global `Browser` class.
+
+## 12. Step 8: product workspace (requested 2026-12-06)
 
 These are features, not upgrade work, so they get their own branch and commits. The workspace bundle is built in its own session, which owns `packages/pim-workspace-bundle`. Step 6 also moves the workspace to React 19 and Vite 8. Do that move first, or agree the order with that session, so the new screens are not written twice.
 
