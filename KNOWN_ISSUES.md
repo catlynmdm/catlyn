@@ -31,3 +31,9 @@ CI checks Packagist for new advisories against our upstream base (`.github/scrip
 A workflow transition configured without an `options` key stops the container from compiling, with `Undefined array key "options"` in `CoreBundle/src/DependencyInjection/Compiler/WorkflowPass.php`. As a workaround, give every transition an `options` block, for example `options: { label: 'Submit' }`.
 
 **Why open:** this is an upstream bug, found while writing the workflow tests in Step 1 of the upgrade. It needs a fix in the config tree (a default for `options`), which is a behaviour change. It will get its own commit, not one mixed into the upgrade steps.
+
+## Twig sandbox uses the deprecated `enableSandbox()` / `disableSandbox()`
+
+`Catlyn\Mail` and the class-definition `Text` layout render user-supplied Twig templates by switching the sandbox on and off on the main Twig environment. Twig 3.29 deprecated this in favour of `Twig\Sandbox\Sandbox`, which needs its own Twig environment with only the allowed extensions loaded.
+
+**Why open:** moving to `Twig\Sandbox\Sandbox` changes what those templates can call, and it is linked to the upstream Twig sandbox bypass advisory (CVE-2026-11407) listed above. It will be done in the security track. The deprecation does not block Symfony 7.4. It only becomes a break with Twig 4.

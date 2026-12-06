@@ -77,7 +77,7 @@ final class ManualBlockParser extends AbstractTokenParser
         return $token->test('endcatlynmanualblock');
     }
 
-    public function getTag()
+    public function getTag(): string
     {
         return 'catlynmanualblock';
     }

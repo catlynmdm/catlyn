@@ -51,7 +51,7 @@ final class BlockParser extends AbstractTokenParser
         return $token->test('endcatlynblock');
     }
 
-    public function getTag()
+    public function getTag(): string
     {
         return 'catlynblock';
     }

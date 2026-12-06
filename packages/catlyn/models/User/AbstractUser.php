@@ -25,7 +25,6 @@ use ReflectionClass;
 
 /**
  * @method \Catlyn\Model\User\AbstractUser\Dao getDao()
- * @method void setLastLoginDate()
  */
 abstract class AbstractUser extends Model\AbstractModel implements AbstractUserInterface
 {
@@ -291,5 +290,10 @@ abstract class AbstractUser extends Model\AbstractModel implements AbstractUserI
         }
 
         return true;
+    }
+
+    public function setLastLoginDate(): void
+    {
+        $this->getDao()->setLastLoginDate();
     }
 }
