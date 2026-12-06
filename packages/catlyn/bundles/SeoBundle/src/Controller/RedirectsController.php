@@ -5,14 +5,13 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Bundle\SeoBundle\Controller;
@@ -34,22 +33,18 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * @Route("/redirects")
  *
  * @internal
  */
+#[Route(path: '/redirects')]
 class RedirectsController extends UserAwareController
 {
     use JsonHelperTrait;
 
-    /**
-     * @Route("/list", name="catlyn_bundle_seo_redirects_redirects", methods={"POST"})
-     *
-     *
-     */
+    #[Route(path: '/list', name: 'catlyn_bundle_seo_redirects_redirects', methods: ['POST'])]
     public function redirectsAction(Request $request, RedirectHandler $redirectHandler): JsonResponse
     {
         // check permission for both update and listing
@@ -184,11 +179,7 @@ class RedirectsController extends UserAwareController
         return $this->jsonResponse(['success' => false]);
     }
 
-    /**
-     * @Route("/csv-export", name="catlyn_bundle_seo_redirects_csvexport", methods={"GET"})
-     *
-     *
-     */
+    #[Route(path: '/csv-export', name: 'catlyn_bundle_seo_redirects_csvexport', methods: ['GET'])]
     public function csvExportAction(Csv $csv): Response
     {
         $this->checkPermission('redirects');
@@ -213,11 +204,7 @@ class RedirectsController extends UserAwareController
         return $response;
     }
 
-    /**
-     * @Route("/csv-import", name="catlyn_bundle_seo_redirects_csvimport", methods={"POST"})
-     *
-     *
-     */
+    #[Route(path: '/csv-import', name: 'catlyn_bundle_seo_redirects_csvimport', methods: ['POST'])]
     public function csvImportAction(Request $request, Csv $csv): Response
     {
         $this->checkPermission('redirects');
@@ -237,10 +224,7 @@ class RedirectsController extends UserAwareController
         ]);
     }
 
-    /**
-     * @Route("/cleanup", name="catlyn_bundle_seo_redirects_cleanup", methods={"DELETE"})
-     *
-     */
+    #[Route(path: '/cleanup', name: 'catlyn_bundle_seo_redirects_cleanup', methods: ['DELETE'])]
     public function cleanupAction(): JsonResponse
     {
         $this->checkPermission('redirects');
@@ -263,10 +247,7 @@ class RedirectsController extends UserAwareController
         }
     }
 
-    /**
-     * @Route("/get-statuscodes", name="catlyn_bundle_seo_redirects_statuscodes", methods={"GET"})
-     *
-     */
+    #[Route(path: '/get-statuscodes', name: 'catlyn_bundle_seo_redirects_statuscodes', methods: ['GET'])]
     public function statusCodesAction(): JsonResponse
     {
         $this->checkPermission('redirects');

@@ -1,21 +1,20 @@
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- * @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- * @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 @import 'ext-modifications.css';
 
 #catlyn_body {
     padding: 8px 10px 0 60px !important;
-    background: #0C0F12;
+    background: #071631;
 }
 
 #catlyn_sidebar {
@@ -46,7 +45,7 @@
     height:48px;
     cursor: pointer;
     color: #d7d7d7;
-    border-bottom: 1px solid #2A2D30;
+    border-bottom: 1px solid #081733;
 }
 
 #catlyn_navigation li > svg, #catlyn_navigation li > img {
@@ -135,7 +134,7 @@
     width: 60px;
     height: 96px;
     text-align: center;
-    background: #6428b4;
+    background: #081733;
     box-shadow: inset 0px -10px 10px -13px #000;
 }
 
@@ -156,7 +155,7 @@
     width:44px;
     height: 25px;
     padding:0;
-    background: #0C0F12;
+    background: #071631;
 }
 
 #catlyn_loading.loaded .spinner {
@@ -180,17 +179,17 @@
     display: none;
     font-size: 0;
     cursor: pointer;
-    background-color: #6428b4;
-    background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NSAyNi4yNSI+DQoJPHBhdGggZD0iTTM4LjEzLDE2LjYzYTkuMzcsOS4zNywwLDAsMC03LjgyLDQuMjFMMjMuNDQsMzEuMThhOS4zOCw5LjM4LDAsMSwxLDAtMTAuNDJsMS4yMywxLjg2LDIuMjUtMy40LS4zMy0uNWExMy4xMiwxMy4xMiwwLDEsMCwwLDE0LjUzbDIuNTUtMy44NSwxLjE4LDEuNzhhOS4zOCw5LjM4LDAsMSwwLDcuODItMTQuNTVabTAsMTVhNS42Miw1LjYyLDAsMCwxLTQuNy0yLjU0bC0yLTMuMDksMi4wNi0zLjExYTUuNjIsNS42MiwwLDEsMSw0LjY5LDguNzNaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMi41IC0xMi44OCkiIHN0eWxlPSJmaWxsOiNmZmYiLz4NCjwvc3ZnPg0K);
+    background-color: #00B8E6;
+    background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDQgNzQ0IiB3aWR0aD0iNjQ0IiBoZWlnaHQ9Ijc0NCI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAwKSI+PHBhdGggZD0iTTMyMiAwIEw2NDQgMTg2IEw2MDQgMjA5IEwzMjIgNDYgTDQwIDIwOSBMNDAgNTM1IEwzMjIgNjk3IEw2MDQgNTM1IEw2NDQgNTU4IEwzMjIgNzQ0IEwwIDU1OCBMMCAxODYgWiIgZmlsbD0iI0ZGRkZGRiIvPjxwYXRoIGQ9Ik0zMjIgOTQgTDU2MiAyMzMgTDUyMCAyNTcgTDMyMiAxNDMgTDEyNCAyNTcgTDEyNCA0ODYgTDMyMiA2MDAgTDUyMCA0ODYgTDU2MiA1MTAgTDMyMiA2NTAgTDgxIDUxMCBMODEgMjMzIFoiIGZpbGw9IiNGRkZGRkYiLz48Y2lyY2xlIGN4PSIzMjIiIGN5PSIzODAiIHI9IjY1IiBmaWxsPSIjRkZGRkZGIi8+PHJlY3QgeD0iMzIyIiB5PSIzNTgiIHdpZHRoPSIxOTgiIGhlaWdodD0iNDQiIGZpbGw9IiNGRkZGRkYiLz48L2c+PC9zdmc+Cg==);
     background-repeat: no-repeat;
-    background-size: 40px 40px;
-    background-position: 10px 4px;
+    background-size: auto 30px;
+    background-position: center center;
 }
 
 #catlyn_tooltip {
     position: absolute;
     color: #FFFFFF;
-    background: #2A2D30;
+    background: #081733;
     min-height: 30px;
     line-height: 30px;
     text-align: center;
@@ -209,15 +208,15 @@
     right: 100%;
     margin-top: -8px;
     width: 0; height: 0;
-    border-right: 8px solid #2A2D30;
+    border-right: 8px solid #081733;
     border-top: 8px solid transparent;
     border-bottom: 8px solid transparent;
 }
 
 #catlyn_tooltip.right:after {
     left: 100%;
-    border-left: 8px solid #2A2D30;
-    border-right: 0px solid #2A2D30;
+    border-left: 8px solid #081733;
+    border-right: 0px solid #081733;
 }
 
 
@@ -851,7 +850,7 @@ span.warning {
 #catlyn_tree_preview {
     position:fixed;
     top:0;
-    background: #0C0F12;
+    background: #071631;
     width: 420px;
     padding:10px;
     height: 2500px;
@@ -1370,11 +1369,11 @@ span.warning {
 
 /* ExtJS 6.0 + 7.0 specific styles */
 #catlyn_panel_tabs > .x-panel-bodyWrap > .x-tab-bar {
-    background: #0C0F12;
-    background-image: url(/bundles/catlynadmin/img/logo-gray.svg);
+    background: #071631;
+    background-image: url(/bundles/catlynadmin/img/logo-white.svg);
     background-repeat: no-repeat;
-    background-position: right 5px top 4px;
-    background-size: 105px;
+    background-position: right 14px center;
+    background-size: auto 24px;
 }
 
 #catlyn_panel_tabs > .x-panel-bodyWrap > .x-tab-bar > .x-tab-bar-body {
@@ -1388,9 +1387,9 @@ span.warning {
 }
 
 #catlyn_panel_tabs > .x-panel-bodyWrap > .x-tab-bar > .x-tab-bar-body .x-tab {
-    background: #0C0F12;
+    background: #071631;
     box-shadow: none;
-    border-left: 1px solid #2A2D30;
+    border-left: 1px solid #081733;
     padding: 6px 20px 6px 10px;
 }
 
@@ -1399,16 +1398,16 @@ span.warning {
 }
 
 #catlyn_panel_tabs  > .x-panel-bodyWrap  > .x-tab-bar  .x-tab-bar-body .x-tab-active {
-    background: #393C3F;
-    border-color: #393C3F;
+    background: #16305E;
+    border-color: #16305E;
 }
 
 #catlyn_panel_tabs > .x-panel-bodyWrap > .x-tab-bar > .x-tab-bar-body .x-tab-active + .x-tab {
-    border-color: #0C0F12;
+    border-color: #071631;
 }
 
 #catlyn_panel_tabs > .x-panel-bodyWrap > .x-tab-bar .x-tab-default-top {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
     border-top: 0;
     padding-top: 5px;
 }
@@ -1427,14 +1426,14 @@ span.warning {
 
 #catlyn_panel_tabs > .x-panel-bodyWrap > .x-tab-bar .x-box-scroller-tab-bar-default {
     color: #fff;
-    background: #0C0F12;
+    background: #071631;
     z-index: 1000;
 }
 
 #catlyn_panel_tabs > .x-panel-bodyWrap > .x-panel-body > .x-tabpanel-child {
-    border-color: #393C3F;
+    border-color: #16305E;
     border-top-width: 2px;
-    background: #393C3F;
+    background: #16305E;
 }
 
 #catlyn_panel_tabs > .x-panel-bodyWrap > .x-panel-body > .x-tabpanel-child > .x-panel-bodyWrap > .x-tab-bar .x-tab-inner-default  {
@@ -1468,7 +1467,7 @@ span.warning {
 
 #catlyn_panel_tabs > .x-panel-bodyWrap > .x-tab-bar .x-tab-active .x-tab-close-btn {
     background-color: #6D6D6D;
-    color: #2A2D30;
+    color: #081733;
 }
 
 #catlyn_panel_tabs > .x-panel-bodyWrap > .x-tab-bar .x-tab-close-btn-over {
@@ -1490,7 +1489,7 @@ span.warning {
 }
 
 .catlyn_main_toolbar.x-toolbar-default {
-    background: #393C3F;
+    background: #16305E;
     border:0 !important;
 }
 
@@ -1541,7 +1540,7 @@ span.warning {
 }
 
 .catlyn_editor_tabbar {
-    background: #393C3F;
+    background: #16305E;
 }
 
 .catlyn_editor_tabbar .x-tab-bar-body {
@@ -1550,12 +1549,12 @@ span.warning {
 
 /* TODO here */
 .catlyn_editor_tabbar .x-tab {
-    background: #393C3F;
+    background: #16305E;
     border-left: 1px solid #616467;
 }
 
 .catlyn_editor_tabbar .x-tab.x-tab-active + .x-tab, .catlyn_editor_tabbar .x-tab:first-child {
-    border-color: #393C3F;
+    border-color: #16305E;
 }
 
 .catlyn_editor_tabbar .x-tab .x-tab-inner-default {
@@ -1579,7 +1578,7 @@ span.warning {
 
 .x-ie11 .catlyn_editor_tabbar .x-tab.x-tab-active .catlyn_material_icon {
     border-radius: 15px;
-    background-color: #393C3F;
+    background-color: #16305E;
     background-size: 15px 15px;
     opacity: 1;
 }
@@ -1601,7 +1600,7 @@ span.warning {
 }
 
 .catlyn_main_toolbar .x-btn-wrap.x-btn-split-right > .x-btn-button:after {
-    border-color: #393C3F;
+    border-color: #16305E;
 }
 
 .catlyn_toolbar_border_bottom {
@@ -1799,8 +1798,8 @@ span.warning {
 }
 
 .catlyn_button_black {
-    background-color: #3c3f41;
-    border-color: #3c3f41;
+    background-color: #0B1F44;
+    border-color: #0B1F44;
     margin-top: 1px !important;
 }
 
@@ -1868,7 +1867,7 @@ span.warning {
 }
 
 .catlyn_main_accordion  .x-panel-header.x-panel-header-collapsed {
-    border-bottom: 1px solid #2A2D30 !important;
+    border-bottom: 1px solid #081733 !important;
 }
 
 .catlyn_main_accordion .x-panel:last-child .x-panel-header-collapsed {
@@ -1881,8 +1880,8 @@ span.warning {
 }
 
 .catlyn_main_accordion .x-collapsed .x-panel-header {
-    background: #393C3F;
-    border-bottom: 1px solid #2A2D30;
+    background: #16305E;
+    border-bottom: 1px solid #081733;
 }
 
 .catlyn_main_accordion .x-collapsed .x-panel-header .x-title-text {
@@ -1903,7 +1902,7 @@ span.warning {
 }
 
 .catlyn_main_accordion .x-panel-header.x-panel-header-collapsed.x-accordion-hd-over {
-    background: #393C3F;
+    background: #16305E;
 }
 
 .catlyn_main_accordion .catlyn_icon_material {
@@ -1942,7 +1941,7 @@ span.warning {
 
 .x-ie11 .catlyn_main_accordion .catlyn_icon_material {
     border-radius: 15px;
-    background-color: #2A2D30;
+    background-color: #081733;
     background-size: 20px 20px;
     opacity: 1;
 }
@@ -2324,7 +2323,7 @@ ul.leaflet-draw-actions.leaflet-draw-actions-top.leaflet-draw-actions-bottom li:
 }
 
 #notification_value {
-    background-color: #0C0F12;
+    background-color: #071631;
     border-radius: 9px;
     color: #fff;
     font-size: 10px;
@@ -2344,7 +2343,7 @@ ul.leaflet-draw-actions.leaflet-draw-actions-top.leaflet-draw-actions-bottom li:
     left:12px;
     right:auto;
     bottom: 195px;
-    background: #0C0F12;
+    background: #071631;
     text-align: center;
     z-index: 12;
 }

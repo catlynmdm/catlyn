@@ -4,14 +4,13 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Twig\Extension\Templating;
@@ -35,7 +34,7 @@ class CatlynUrl implements RuntimeExtensionInterface
         $this->requestHelper = $requestHelper;
     }
 
-    public function __invoke(array $urlOptions = [], string $name = null, bool $reset = false, bool $encode = true, bool $relative = false): string
+    public function __invoke(array $urlOptions = [], ?string $name = null, bool $reset = false, bool $encode = true, bool $relative = false): string
     {
         // merge all parameters from request to parameters
         if (!$reset && $this->requestHelper->hasMainRequest()) {
@@ -50,7 +49,7 @@ class CatlynUrl implements RuntimeExtensionInterface
      *
      *
      */
-    protected function generateUrl(array|string $name = null, ?array $parameters = [], int $referenceType = UrlGeneratorInterface::ABSOLUTE_PATH, bool $encode = true): string
+    protected function generateUrl(array|string|null $name = null, ?array $parameters = [], int $referenceType = UrlGeneratorInterface::ABSOLUTE_PATH, bool $encode = true): string
     {
         if ($encode !== true) {
             // encoding is default anyway, so we only set it when really necessary, to minimize the risk of

@@ -4,14 +4,13 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Bundle\AdminBundle\Controller\Admin;
@@ -21,6 +20,7 @@ use Catlyn\Bundle\AdminBundle\System\AdminConfig;
 use Catlyn\Bundle\AdminBundle\Tool as AdminTool;
 use Catlyn\Config;
 use Catlyn\Controller\Config\ControllerDataProvider;
+use Catlyn\Http\RequestParams;
 use Catlyn\Localization\LocaleServiceInterface;
 use Catlyn\Tool;
 use Catlyn\Tool\Storage;
@@ -30,19 +30,17 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Profiler\Profiler;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * @Route("/misc")
  *
  * @internal
  */
+#[Route(path: '/misc')]
 class MiscController extends AdminAbstractController
 {
-    /**
-     * @Route("/get-available-controller-references", name="catlyn_admin_misc_getavailablecontroller_references", methods={"GET"})
-     */
+    #[Route(path: '/get-available-controller-references', name: 'catlyn_admin_misc_getavailablecontroller_references', methods: ['GET'])]
     public function getAvailableControllerReferencesAction(Request $request, ControllerDataProvider $provider): JsonResponse
     {
         $controllerReferences = $provider->getControllerReferences();
@@ -60,9 +58,7 @@ class MiscController extends AdminAbstractController
         ]);
     }
 
-    /**
-     * @Route("/get-available-templates", name="catlyn_admin_misc_getavailabletemplates", methods={"GET"})
-     */
+    #[Route(path: '/get-available-templates', name: 'catlyn_admin_misc_getavailabletemplates', methods: ['GET'])]
     public function getAvailableTemplatesAction(ControllerDataProvider $provider): JsonResponse
     {
         $templates = $provider->getTemplates();
@@ -80,12 +76,10 @@ class MiscController extends AdminAbstractController
         ]);
     }
 
-    /**
-     * @Route("/json-translations-system", name="catlyn_admin_misc_jsontranslationssystem", methods={"GET"})
-     */
+    #[Route(path: '/json-translations-system', name: 'catlyn_admin_misc_jsontranslationssystem', methods: ['GET'])]
     public function jsonTranslationsSystemAction(Request $request, TranslatorInterface $translator): Response
     {
-        $language = $request->get('language');
+        $language = RequestParams::get($request, 'language');
 
         /** @var Translator $translator */
         $translator->lazyInitialize('admin', $language);
@@ -122,13 +116,13 @@ class MiscController extends AdminAbstractController
     }
 
     /**
-     * @Route("/script-proxy", name="catlyn_admin_misc_scriptproxy", methods={"GET"})
      *
      * @internal
      */
+    #[Route(path: '/script-proxy', name: 'catlyn_admin_misc_scriptproxy', methods: ['GET'])]
     public function scriptProxyAction(Request $request): Response
     {
-        $storageFile = $request->get('storageFile');
+        $storageFile = RequestParams::get($request, 'storageFile');
         if (!$storageFile) {
             throw new \InvalidArgumentException('The parameter storageFile is required');
         }
@@ -157,9 +151,7 @@ class MiscController extends AdminAbstractController
         }
     }
 
-    /**
-     * @Route("/admin-css", name="catlyn_admin_misc_admincss", methods={"GET"})
-     */
+    #[Route(path: '/admin-css', name: 'catlyn_admin_misc_admincss', methods: ['GET'])]
     public function adminCssAction(Request $request, Config $config): Response
     {
         // customviews config
@@ -180,9 +172,7 @@ class MiscController extends AdminAbstractController
         return $response;
     }
 
-    /**
-     * @Route("/ping", name="catlyn_admin_misc_ping", methods={"GET"})
-     */
+    #[Route(path: '/ping', name: 'catlyn_admin_misc_ping', methods: ['GET'])]
     public function pingAction(Request $request): JsonResponse
     {
         $response = [
@@ -192,9 +182,7 @@ class MiscController extends AdminAbstractController
         return $this->adminJson($response);
     }
 
-    /**
-     * @Route("/available-languages", name="catlyn_admin_misc_availablelanguages", methods={"GET"})
-     */
+    #[Route(path: '/available-languages', name: 'catlyn_admin_misc_availablelanguages', methods: ['GET'])]
     public function availableLanguagesAction(Request $request): Response
     {
         $locales = Tool::getSupportedLocales();
@@ -204,28 +192,24 @@ class MiscController extends AdminAbstractController
         return $response;
     }
 
-    /**
-     * @Route("/get-valid-filename", name="catlyn_admin_misc_getvalidfilename", methods={"GET"})
-     */
+    #[Route(path: '/get-valid-filename', name: 'catlyn_admin_misc_getvalidfilename', methods: ['GET'])]
     public function getValidFilenameAction(Request $request): JsonResponse
     {
         return $this->adminJson([
-            'filename' => \Catlyn\Model\Element\Service::getValidKey($request->get('value'), $request->get('type')),
+            'filename' => \Catlyn\Model\Element\Service::getValidKey(RequestParams::get($request, 'value'), RequestParams::get($request, 'type')),
         ]);
     }
 
-    /**
-     * @Route("/maintenance", name="catlyn_admin_misc_maintenance", methods={"POST"})
-     */
+    #[Route(path: '/maintenance', name: 'catlyn_admin_misc_maintenance', methods: ['POST'])]
     public function maintenanceAction(Request $request, Tool\MaintenanceModeHelperInterface $maintenanceModeHelper): JsonResponse
     {
         $this->checkPermission('maintenance_mode');
 
-        if ($request->get('activate')) {
+        if (RequestParams::get($request, 'activate')) {
             $maintenanceModeHelper->activate($request->getSession()->getId());
         }
 
-        if ($request->get('deactivate')) {
+        if (RequestParams::get($request, 'deactivate')) {
             if (Tool\Admin::isInMaintenanceMode()) {
                 Tool\Admin::deactivateMaintenanceMode();
             }
@@ -237,9 +221,7 @@ class MiscController extends AdminAbstractController
         ]);
     }
 
-    /**
-     * @Route("/country-list", name="catlyn_admin_misc_countrylist", methods={"GET"})
-     */
+    #[Route(path: '/country-list', name: 'catlyn_admin_misc_countrylist', methods: ['GET'])]
     public function countryListAction(LocaleServiceInterface $localeService): JsonResponse
     {
         $countries = $localeService->getDisplayRegions();
@@ -258,9 +240,7 @@ class MiscController extends AdminAbstractController
         return $this->adminJson(['data' => $options]);
     }
 
-    /**
-     * @Route("/language-list", name="catlyn_admin_misc_languagelist", methods={"GET"})
-     */
+    #[Route(path: '/language-list', name: 'catlyn_admin_misc_languagelist', methods: ['GET'])]
     public function languageListAction(Request $request): JsonResponse
     {
         $locales = Tool::getSupportedLocales();
@@ -276,28 +256,24 @@ class MiscController extends AdminAbstractController
         return $this->adminJson(['data' => $options]);
     }
 
-    /**
-     * @Route("/get-language-flag", name="catlyn_admin_misc_getlanguageflag", methods={"GET"})
-     */
+    #[Route(path: '/get-language-flag', name: 'catlyn_admin_misc_getlanguageflag', methods: ['GET'])]
     public function getLanguageFlagAction(Request $request): BinaryFileResponse
     {
-        $iconPath = AdminTool::getLanguageFlagFile($request->get('language'));
+        $iconPath = AdminTool::getLanguageFlagFile(RequestParams::get($request, 'language'));
         $response = new BinaryFileResponse($iconPath);
         $response->headers->set('Content-Type', 'image/svg+xml');
 
         return $response;
     }
 
-    /**
-     * @Route("/icon-list", name="catlyn_admin_misc_iconlist", methods={"GET"})
-     */
+    #[Route(path: '/icon-list', name: 'catlyn_admin_misc_iconlist', methods: ['GET'])]
     public function iconListAction(Request $request, ?Profiler $profiler): Response
     {
         if ($profiler) {
             $profiler->disable();
         }
 
-        $type = $request->get('type');
+        $type = RequestParams::get($request, 'type');
         $publicDir = CATLYN_WEB_ROOT . '/bundles/catlynadmin';
         $iconDir = $publicDir . '/img';
         $extraInfo = null;
@@ -358,9 +334,7 @@ class MiscController extends AdminAbstractController
         return $languageOptions;
     }
 
-    /**
-     * @Route("/test", name="catlyn_admin_misc_test")
-     */
+    #[Route(path: '/test', name: 'catlyn_admin_misc_test')]
     public function testAction(Request $request): Response
     {
         return new Response('done');

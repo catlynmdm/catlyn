@@ -4,14 +4,13 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Tests\Cache\Core;
@@ -24,7 +23,7 @@ use Monolog\Handler\HandlerInterface;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\TestHandler;
 use Monolog\Logger;
-use PHPUnit_Framework_MockObject_MockObject;
+use \PHPUnit\Framework\MockObject\MockObject;
 use Catlyn\Cache\Core\CoreCacheHandler;
 use Catlyn\Cache\Core\WriteLock;
 use Catlyn\Tests\Support\Helper\Catlyn;
@@ -36,7 +35,7 @@ abstract class AbstractCoreHandlerTest extends Unit
 {
     protected TagAwareAdapterInterface $cache;
 
-    protected CoreCacheHandler|PHPUnit_Framework_MockObject_MockObject $handler;
+    protected CoreCacheHandler|\PHPUnit\Framework\MockObject\MockObject $handler;
 
     protected WriteLock $writeLock;
 
@@ -116,13 +115,13 @@ abstract class AbstractCoreHandlerTest extends Unit
         return $writeLock;
     }
 
-    protected function createHandlerMock(): PHPUnit_Framework_MockObject_MockObject|CoreCacheHandler
+    protected function createHandlerMock(): \PHPUnit\Framework\MockObject\MockObject|CoreCacheHandler
     {
         $mockMethods = ['isCli'];
 
-        /** @var CoreCacheHandler|PHPUnit_Framework_MockObject_MockObject $handler */
+        /** @var CoreCacheHandler|\PHPUnit\Framework\MockObject\MockObject $handler */
         $handler = $this->getMockBuilder(CoreCacheHandler::class)
-            ->setMethods($mockMethods)
+            ->onlyMethods($mockMethods)
             ->setConstructorArgs([
                 $this->cache,
                 $this->writeLock,
@@ -157,7 +156,7 @@ abstract class AbstractCoreHandlerTest extends Unit
         static::handleLogOutput();
     }
 
-    protected function getHandlerPropertyValue(string $property, CoreCacheHandler $handler = null): mixed
+    protected function getHandlerPropertyValue(string $property, ?CoreCacheHandler $handler = null): mixed
     {
         if (null === $handler) {
             $handler = $this->handler;

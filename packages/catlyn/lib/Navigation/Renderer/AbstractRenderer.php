@@ -4,14 +4,13 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 /**
@@ -39,14 +38,14 @@ declare(strict_types=1);
 
 namespace Catlyn\Navigation\Renderer;
 
+use Catlyn\Templating\TwigDefaultDelegatingEngine;
 use Catlyn\Navigation\Container;
 use Catlyn\Navigation\Page;
 use RecursiveIteratorIterator;
-use Symfony\Component\Templating\EngineInterface;
 
 abstract class AbstractRenderer implements RendererInterface
 {
-    protected EngineInterface $templatingEngine;
+    protected TwigDefaultDelegatingEngine $templatingEngine;
 
     /**
      * The minimum depth a page must have to be included when rendering
@@ -84,7 +83,7 @@ abstract class AbstractRenderer implements RendererInterface
      */
     protected bool $_renderInvisible = false;
 
-    public function __construct(EngineInterface $templatingEngine)
+    public function __construct(TwigDefaultDelegatingEngine $templatingEngine)
     {
         $this->templatingEngine = $templatingEngine;
     }
@@ -97,7 +96,7 @@ abstract class AbstractRenderer implements RendererInterface
      *
      * @return $this
      */
-    public function setMinDepth(int $minDepth = null): static
+    public function setMinDepth(?int $minDepth = null): static
     {
         $this->_minDepth = $minDepth;
 
@@ -117,7 +116,7 @@ abstract class AbstractRenderer implements RendererInterface
      *
      * @return $this
      */
-    public function setMaxDepth(int $maxDepth = null): static
+    public function setMaxDepth(?int $maxDepth = null): static
     {
         $this->_maxDepth = $maxDepth;
 
@@ -201,7 +200,7 @@ abstract class AbstractRenderer implements RendererInterface
     /**
      * @return array{page?: Page, depth?: int}
      */
-    public function findActive(Container $container, int $minDepth = null, int $maxDepth = null): array
+    public function findActive(Container $container, ?int $minDepth = null, ?int $maxDepth = null): array
     {
         if (!is_int($minDepth)) {
             $minDepth = $this->getMinDepth();

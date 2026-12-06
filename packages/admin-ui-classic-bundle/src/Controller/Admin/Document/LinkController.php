@@ -4,18 +4,18 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Bundle\AdminBundle\Controller\Admin\Document;
 
+use Catlyn\Http\RequestParams;
 use Catlyn\Model\Asset;
 use Catlyn\Model\DataObject\Concrete;
 use Catlyn\Model\Document;
@@ -23,24 +23,24 @@ use Catlyn\Model\Element;
 use Catlyn\Model\Schedule\Task;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Serializer\SerializerInterface;
 
 /**
- * @Route("/link", name="catlyn_admin_document_link_")
  *
  * @internal
  */
+#[Route(path: '/link', name: 'catlyn_admin_document_link_')]
 class LinkController extends DocumentControllerBase
 {
     /**
-     * @Route("/get-data-by-id", name="getdatabyid", methods={"GET"})
      *
      * @throws \Exception
      */
+    #[Route(path: '/get-data-by-id', name: 'getdatabyid', methods: ['GET'])]
     public function getDataByIdAction(Request $request, SerializerInterface $serializer): JsonResponse
     {
-        $link = Document\Link::getById((int)$request->get('id'));
+        $link = Document\Link::getById((int)RequestParams::get($request, 'id'));
 
         if (!$link) {
             throw $this->createNotFoundException('Link not found');
@@ -74,13 +74,13 @@ class LinkController extends DocumentControllerBase
     }
 
     /**
-     * @Route("/save", name="save", methods={"POST", "PUT"})
      *
      * @throws \Exception
      */
+    #[Route(path: '/save', name: 'save', methods: ['POST', 'PUT'])]
     public function saveAction(Request $request): JsonResponse
     {
-        $link = Document\Link::getById((int) $request->get('id'));
+        $link = Document\Link::getById((int) RequestParams::get($request, 'id'));
         if (!$link) {
             throw $this->createNotFoundException('Link not found');
         }
@@ -106,8 +106,8 @@ class LinkController extends DocumentControllerBase
     protected function setValuesToDocument(Request $request, Document $document): void
     {
         // data
-        if ($request->get('data')) {
-            $data = $this->decodeJson($request->get('data'));
+        if (RequestParams::get($request, 'data')) {
+            $data = $this->decodeJson(RequestParams::get($request, 'data'));
 
             $path = $data['path'];
 

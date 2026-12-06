@@ -4,18 +4,18 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Document\Editable;
 
+use Catlyn\Templating\TwigDefaultDelegatingEngine;
 use Exception;
 use Catlyn\Extension\Document\Areabrick\AreabrickInterface;
 use Catlyn\Extension\Document\Areabrick\AreabrickManagerInterface;
@@ -39,7 +39,6 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Controller\ControllerReference;
 use Symfony\Component\HttpKernel\Fragment\FragmentRendererInterface;
-use Symfony\Component\Templating\EngineInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -51,7 +50,7 @@ class EditableHandler implements LoggerAwareInterface
 
     protected AreabrickManagerInterface $brickManager;
 
-    protected EngineInterface $templating;
+    protected TwigDefaultDelegatingEngine $templating;
 
     protected BundleLocatorInterface $bundleLocator;
 
@@ -80,7 +79,7 @@ class EditableHandler implements LoggerAwareInterface
 
     public function __construct(
         AreabrickManagerInterface $brickManager,
-        EngineInterface $templating,
+        TwigDefaultDelegatingEngine $templating,
         BundleLocatorInterface $bundleLocator,
         WebPathResolver $webPathResolver,
         RequestHelper $requestHelper,
@@ -202,9 +201,6 @@ class EditableHandler implements LoggerAwareInterface
         }
 
         // render complete areabrick
-        // passing the engine interface is necessary otherwise rendering a
-        // php template inside the twig template returns the content of the php file
-        // instead of actually parsing the php template
         $html = $this->templating->render('@CatlynCore/Areabrick/wrapper.html.twig', array_merge([
             'brick' => $brick,
             'info' => $info,

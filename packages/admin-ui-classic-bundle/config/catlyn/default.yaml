@@ -189,10 +189,9 @@ flysystem:
     storages:
         catlyn.admin.storage:
             # Storage for shared admin resources, such as the user avatar, custom logos, ...
-            adapter: 'local'
-            visibility: private
-            options:
+            local:
                 directory: '%kernel.project_dir%/var/admin'
+            visibility: private
 
 twig:
     globals:

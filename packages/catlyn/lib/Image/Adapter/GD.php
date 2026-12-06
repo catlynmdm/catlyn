@@ -4,14 +4,13 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Image\Adapter;
@@ -64,7 +63,7 @@ class GD extends Adapter
         return $format;
     }
 
-    public function save(string $path, string $format = null, int $quality = null): static
+    public function save(string $path, ?string $format = null, ?int $quality = null): static
     {
         if (!$format || $format == 'png32') {
             $format = 'png';
@@ -128,9 +127,8 @@ class GD extends Adapter
 
     protected function destroy(): void
     {
-        if ($this->resource) {
-            imagedestroy($this->resource);
-        }
+        // imagedestroy() is a no-op since PHP 8.0 and deprecated in 8.5
+        $this->resource = null;
     }
 
     private function createImage(int $width, int $height): GdImage
@@ -228,7 +226,7 @@ class GD extends Adapter
         return $this;
     }
 
-    public function setBackgroundImage(string $image, string $mode = null): static
+    public function setBackgroundImage(string $image, ?string $mode = null): static
     {
         $this->preModify();
 

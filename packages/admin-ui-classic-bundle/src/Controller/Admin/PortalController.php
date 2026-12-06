@@ -4,14 +4,13 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Bundle\AdminBundle\Controller\Admin;
@@ -19,36 +18,35 @@ namespace Catlyn\Bundle\AdminBundle\Controller\Admin;
 use Catlyn\Bundle\AdminBundle\Controller\AdminAbstractController;
 use Catlyn\Bundle\AdminBundle\Helper\Dashboard;
 use Catlyn\Controller\KernelControllerEventInterface;
+use Catlyn\Http\RequestParams;
 use Catlyn\Model\Asset;
 use Catlyn\Model\DataObject;
 use Catlyn\Model\Document;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * @Route("/portal")
  *
  * @internal
  */
+#[Route(path: '/portal')]
 class PortalController extends AdminAbstractController implements KernelControllerEventInterface
 {
     protected ?Dashboard $dashboardHelper = null;
 
     protected function getCurrentConfiguration(Request $request): array
     {
-        return $this->dashboardHelper->getDashboard($request->get('key'));
+        return $this->dashboardHelper->getDashboard(RequestParams::get($request, 'key'));
     }
 
     protected function saveConfiguration(Request $request, array $config): void
     {
-        $this->dashboardHelper->saveDashboard($request->get('key'), $config);
+        $this->dashboardHelper->saveDashboard(RequestParams::get($request, 'key'), $config);
     }
 
-    /**
-     * @Route("/dashboard-list", name="catlyn_admin_portal_dashboardlist", methods={"GET"})
-     */
+    #[Route(path: '/dashboard-list', name: 'catlyn_admin_portal_dashboardlist', methods: ['GET'])]
     public function dashboardListAction(Request $request): JsonResponse
     {
         $dashboards = $this->dashboardHelper->getAllDashboards();
@@ -63,9 +61,7 @@ class PortalController extends AdminAbstractController implements KernelControll
         return $this->adminJson($data);
     }
 
-    /**
-     * @Route("/create-dashboard", name="catlyn_admin_portal_createdashboard", methods={"POST"})
-     */
+    #[Route(path: '/create-dashboard', name: 'catlyn_admin_portal_createdashboard', methods: ['POST'])]
     public function createDashboardAction(Request $request): JsonResponse
     {
         $dashboards = $this->dashboardHelper->getAllDashboards();
@@ -82,28 +78,22 @@ class PortalController extends AdminAbstractController implements KernelControll
         }
     }
 
-    /**
-     * @Route("/delete-dashboard", name="catlyn_admin_portal_deletedashboard", methods={"DELETE"})
-     */
+    #[Route(path: '/delete-dashboard', name: 'catlyn_admin_portal_deletedashboard', methods: ['DELETE'])]
     public function deleteDashboardAction(Request $request): JsonResponse
     {
-        $key = $request->get('key');
+        $key = RequestParams::get($request, 'key');
         $this->dashboardHelper->deleteDashboard($key);
 
         return $this->adminJson(['success' => true]);
     }
 
-    /**
-     * @Route("/get-configuration", name="catlyn_admin_portal_getconfiguration", methods={"GET"})
-     */
+    #[Route(path: '/get-configuration', name: 'catlyn_admin_portal_getconfiguration', methods: ['GET'])]
     public function getConfigurationAction(Request $request): JsonResponse
     {
         return $this->adminJson($this->getCurrentConfiguration($request));
     }
 
-    /**
-     * @Route("/remove-widget", name="catlyn_admin_portal_removewidget", methods={"DELETE"})
-     */
+    #[Route(path: '/remove-widget', name: 'catlyn_admin_portal_removewidget', methods: ['DELETE'])]
     public function removeWidgetAction(Request $request): JsonResponse
     {
         $config = $this->getCurrentConfiguration($request);
@@ -112,7 +102,7 @@ class PortalController extends AdminAbstractController implements KernelControll
 
         foreach ($config['positions'] as $col) {
             foreach ($col as $row) {
-                if ($row['id'] != $request->get('id')) {
+                if ($row['id'] != RequestParams::get($request, 'id')) {
                     $newConfig[$colCount][] = $row;
                 }
             }
@@ -125,9 +115,7 @@ class PortalController extends AdminAbstractController implements KernelControll
         return $this->adminJson(['success' => true]);
     }
 
-    /**
-     * @Route("/add-widget", name="catlyn_admin_portal_addwidget", methods={"POST"})
-     */
+    #[Route(path: '/add-widget', name: 'catlyn_admin_portal_addwidget', methods: ['POST'])]
     public function addWidgetAction(Request $request): JsonResponse
     {
         $config = $this->getCurrentConfiguration($request);
@@ -140,16 +128,14 @@ class PortalController extends AdminAbstractController implements KernelControll
         }
 
         $nextId = $nextId + 1;
-        $config['positions'][0][] = ['id' => $nextId, 'type' => $request->get('type'), 'config' => null];
+        $config['positions'][0][] = ['id' => $nextId, 'type' => RequestParams::get($request, 'type'), 'config' => null];
 
         $this->saveConfiguration($request, $config);
 
         return $this->adminJson(['success' => true, 'id' => $nextId]);
     }
 
-    /**
-     * @Route("/reorder-widget", name="catlyn_admin_portal_reorderwidget", methods={"PUT"})
-     */
+    #[Route(path: '/reorder-widget', name: 'catlyn_admin_portal_reorderwidget', methods: ['PUT'])]
     public function reorderWidgetAction(Request $request): JsonResponse
     {
         $config = $this->getCurrentConfiguration($request);
@@ -159,7 +145,7 @@ class PortalController extends AdminAbstractController implements KernelControll
 
         foreach ($config['positions'] as $col) {
             foreach ($col as $row) {
-                if ($row['id'] != $request->get('id')) {
+                if ($row['id'] != RequestParams::get($request, 'id')) {
                     $newConfig[$colCount][] = $row;
                 } else {
                     $toMove = $row;
@@ -168,7 +154,7 @@ class PortalController extends AdminAbstractController implements KernelControll
             $colCount++;
         }
 
-        array_splice($newConfig[$request->get('column')], $request->request->getInt('row'), 0, [$toMove]);
+        array_splice($newConfig[RequestParams::get($request, 'column')], $request->request->getInt('row'), 0, [$toMove]);
 
         $config['positions'] = $newConfig;
         $this->saveConfiguration($request, $config);
@@ -176,14 +162,12 @@ class PortalController extends AdminAbstractController implements KernelControll
         return $this->adminJson(['success' => true]);
     }
 
-    /**
-     * @Route("/update-portlet-config", name="catlyn_admin_portal_updateportletconfig", methods={"PUT"})
-     */
+    #[Route(path: '/update-portlet-config', name: 'catlyn_admin_portal_updateportletconfig', methods: ['PUT'])]
     public function updatePortletConfigAction(Request $request): JsonResponse
     {
-        $key = $request->get('key');
-        $id = $request->get('id');
-        $configuration = $request->get('config');
+        $key = RequestParams::get($request, 'key');
+        $id = RequestParams::get($request, 'id');
+        $configuration = RequestParams::get($request, 'config');
 
         $dashboard = $this->dashboardHelper->getDashboard($key);
         foreach ($dashboard['positions'] as &$col) {
@@ -200,9 +184,7 @@ class PortalController extends AdminAbstractController implements KernelControll
         return $this->adminJson(['success' => true]);
     }
 
-    /**
-     * @Route("/portlet-modified-documents", name="catlyn_admin_portal_portletmodifieddocuments", methods={"GET"})
-     */
+    #[Route(path: '/portlet-modified-documents', name: 'catlyn_admin_portal_portletmodifieddocuments', methods: ['GET'])]
     public function portletModifiedDocumentsAction(Request $request): JsonResponse
     {
         $list = Document::getList([
@@ -229,9 +211,7 @@ class PortalController extends AdminAbstractController implements KernelControll
         return $this->adminJson($response);
     }
 
-    /**
-     * @Route("/portlet-modified-assets", name="catlyn_admin_portal_portletmodifiedassets", methods={"GET"})
-     */
+    #[Route(path: '/portlet-modified-assets', name: 'catlyn_admin_portal_portletmodifiedassets', methods: ['GET'])]
     public function portletModifiedAssetsAction(Request $request): JsonResponse
     {
         $list = Asset::getList([
@@ -261,9 +241,7 @@ class PortalController extends AdminAbstractController implements KernelControll
         return $this->adminJson($response);
     }
 
-    /**
-     * @Route("/portlet-modified-objects", name="catlyn_admin_portal_portletmodifiedobjects", methods={"GET"})
-     */
+    #[Route(path: '/portlet-modified-objects', name: 'catlyn_admin_portal_portletmodifiedobjects', methods: ['GET'])]
     public function portletModifiedObjectsAction(Request $request): JsonResponse
     {
         $list = DataObject::getList([
@@ -290,9 +268,7 @@ class PortalController extends AdminAbstractController implements KernelControll
         return $this->adminJson($response);
     }
 
-    /**
-     * @Route("/portlet-modification-statistics", name="catlyn_admin_portal_portletmodificationstatistics", methods={"GET"})
-     */
+    #[Route(path: '/portlet-modification-statistics', name: 'catlyn_admin_portal_portletmodificationstatistics', methods: ['GET'])]
     public function portletModificationStatisticsAction(Request $request): JsonResponse
     {
         $db = \Catlyn\Db::get();

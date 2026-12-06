@@ -1,14 +1,13 @@
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- * @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- * @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 @font-face {
@@ -29,7 +28,7 @@ body {
     margin: 0;
     font-size: 14px;
     color: #fff;
-    background: #0C0F12;
+    background: #0B1F44;
 }
 
 a, a:hover, a:visited, a:active {
@@ -44,7 +43,7 @@ a, a:hover, a:visited, a:active {
     left: 0;
     width: 480px;
     height: 100%;
-    background: #0C0F12;
+    background: #0B1F44;
 }
 
 #content {
@@ -53,33 +52,62 @@ a, a:hover, a:visited, a:active {
     top: 0;
     left: 0;
     width: 480px;
-    background: #0C0F12;
+    background: #0B1F44;
     padding: 280px 90px 20px 90px;
 }
 
 #content input {
-    background: #393C3F;
-    color: #fff;
-    margin-bottom: 10px;
+    background: #111827;
+    color: #F8FAFC;
+    margin-bottom: 12px;
     width: 100%;
-    padding: 10px;
-    border-radius: 2px;
-    border:0;
+    padding: 11px 14px;
+    border-radius: 8px;
+    border: 1px solid #2D3748;
     outline: none;
     line-height: 20px;
+    transition: border-color .15s, box-shadow .15s;
+}
+
+#content input::placeholder {
+    color: #94A3B8;
+}
+
+#content input:focus {
+    border-color: #00D4FF;
+    box-shadow: 0 0 0 3px rgba(0, 212, 255, .18);
 }
 
 #content button {
-    background: #6428B4;
+    background: linear-gradient(90deg, #00D4FF 0%, #3B82F6 100%);
     color: #fff;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
     width: 100%;
-    padding: 10px;
+    padding: 12px;
     text-transform: uppercase;
-    border-radius: 2px;
+    letter-spacing: .08em;
+    border-radius: 8px;
     border:0;
     font-weight: bold;
     cursor: pointer;
+    box-shadow: 0 8px 24px -10px rgba(0, 212, 255, .55);
+    transition: filter .15s, transform .15s;
+}
+
+#content button:hover {
+    filter: brightness(1.08);
+}
+
+#content button:active {
+    transform: translateY(1px);
+}
+
+#content a, #content a:visited {
+    color: #94A3B8;
+}
+
+#content a:hover {
+    color: #00D4FF;
 }
 
 #content .text {
@@ -136,9 +164,14 @@ a, a:hover, a:visited, a:active {
     position: absolute;
     bottom: 20px;
     left: 90px;
-    line-height: 25px;
-    height: 25px;
-    overflow: hidden;
+    width: 290px;
+    font-size: 12px;
+    line-height: 18px;
+    color: #94A3B8;
+}
+
+#footer a, #footer a:visited {
+    color: #F8FAFC;
 }
 
 
@@ -149,7 +182,7 @@ a, a:hover, a:visited, a:active {
     bottom: 70px;
     width: 480px;
     padding: 30px 90px 0 90px;
-    border-top: 1px solid #6428B4;
+    border-top: 1px solid #3B82F6;
 }
 
 @media screen and (max-height: 800px) {
@@ -166,7 +199,7 @@ a, a:hover, a:visited, a:active {
 #news hr {
     width: 40px;
     height: 1px;
-    background: #6428B4;
+    background: #3B82F6;
     margin: 0;
     border: 0;
 }
@@ -186,7 +219,7 @@ input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 input:-webkit-autofill:active  {
-    -webkit-box-shadow: 0 0 0 30px #393C3F inset !important;
+    -webkit-box-shadow: 0 0 0 30px #111827 inset !important;
 }
 
 input:-webkit-autofill {
@@ -194,12 +227,12 @@ input:-webkit-autofill {
 }
 
 .inverted {
-    color: #0C0F12;
+    color: #071631;
     background: #fff;
 }
 
 .inverted a, .inverted a:hover, .inverted a:visited, .inverted a:active {
-    color: #6428B4;
+    color: #3B82F6;
 }
 
 .inverted #contentBackground {
@@ -212,11 +245,11 @@ input:-webkit-autofill {
 
 .inverted #content input {
     background: #EFF0F1;
-    color: #0C0F12;
+    color: #071631;
 }
 
 .inverted #footer a {
-    color: #0C0F12;
+    color: #071631;
 }
 
 .inverted #news {
@@ -224,7 +257,7 @@ input:-webkit-autofill {
 }
 
 .inverted #news h2 {
-    color: #0C0F12;
+    color: #071631;
 }
 
 
@@ -237,5 +270,5 @@ input:-webkit-autofill {
 }
 
 .inverted input:-webkit-autofill {
-    -webkit-text-fill-color: #0C0F12 !important;
+    -webkit-text-fill-color: #071631 !important;
 }

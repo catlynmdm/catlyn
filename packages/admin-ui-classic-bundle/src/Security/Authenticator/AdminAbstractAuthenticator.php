@@ -4,20 +4,20 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Bundle\AdminBundle\Security\Authenticator;
 
 use Catlyn\Bundle\AdminBundle\Security\Authentication\Token\TwoFactorRequiredToken;
 use Catlyn\Cache\RuntimeCache;
+use Catlyn\Http\RequestParams;
 use Catlyn\Model\User as UserModel;
 use Catlyn\Security\User\User;
 use Catlyn\Tool\Admin;
@@ -112,13 +112,13 @@ abstract class AdminAbstractAuthenticator extends AbstractAuthenticator implemen
             return null;
         }
 
-        if ($request->get('deeplink') && $request->get('deeplink') !== 'true') {
+        if (RequestParams::get($request, 'deeplink') && RequestParams::get($request, 'deeplink') !== 'true') {
             $url = $this->router->generate('catlyn_admin_login_deeplink');
-            $url .= '?' . $request->get('deeplink');
+            $url .= '?' . RequestParams::get($request, 'deeplink');
         } else {
             $url = $this->router->generate('catlyn_admin_index', [
                 '_dc' => time(),
-                'perspective' => strip_tags($request->get('perspective', '')),
+                'perspective' => strip_tags(RequestParams::get($request, 'perspective', '')),
             ]);
         }
 

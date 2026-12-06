@@ -1,6 +1,6 @@
 _catlyn_bundle_wordexport_backend:
     resource: "../../src/Controller/"
-    type:     annotation
+    type:     attribute
     prefix:   /admin/bundle/wordexport
     options:
         expose: true

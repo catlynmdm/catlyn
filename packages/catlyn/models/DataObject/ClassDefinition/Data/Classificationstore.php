@@ -4,14 +4,13 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Model\DataObject\ClassDefinition\Data;
@@ -146,7 +145,7 @@ class Classificationstore extends Data implements CustomResourcePersistingInterf
      *
      * @see Data::getDataForEditmode
      */
-    public function getDataForEditmode(mixed $data, DataObject\Concrete $object = null, array $params = []): array
+    public function getDataForEditmode(mixed $data, ?DataObject\Concrete $object = null, array $params = []): array
     {
         if (!$data instanceof DataObject\Classificationstore) {
             return [];
@@ -299,7 +298,7 @@ class Classificationstore extends Data implements CustomResourcePersistingInterf
      */
     public function getDataFromEditmode(
         mixed $data,
-        DataObject\Concrete $object = null,
+        ?DataObject\Concrete $object = null,
         array $params = []
     ): DataObject\Classificationstore {
         $classificationStore = $this->getDataFromObjectParam($object);
@@ -360,7 +359,7 @@ class Classificationstore extends Data implements CustomResourcePersistingInterf
      * @param DataObject\Concrete|null $object
      *
      */
-    public function getDataForGrid(mixed $data, Concrete $object = null, array $params = []): string
+    public function getDataForGrid(mixed $data, ?Concrete $object = null, array $params = []): string
     {
         return 'not supported';
     }
@@ -371,7 +370,7 @@ class Classificationstore extends Data implements CustomResourcePersistingInterf
      * @see Data::getVersionPreview
      *
      */
-    public function getVersionPreview(mixed $data, DataObject\Concrete $object = null, array $params = []): string
+    public function getVersionPreview(mixed $data, ?DataObject\Concrete $object = null, array $params = []): string
     {
         // this is handled directly in the template
         // https://github.com/pimcore/admin-ui-classic-bundle/blob/1.x/templates/admin/data_object/data_object/preview_version.html.twig
@@ -674,7 +673,7 @@ class Classificationstore extends Data implements CustomResourcePersistingInterf
      *
      * @throws Exception
      */
-    public function getDiffDataForEditmode(mixed $data, DataObject\Concrete $object = null, array $params = []): ?array
+    public function getDiffDataForEditmode(mixed $data, ?DataObject\Concrete $object = null, array $params = []): ?array
     {
         throw new Exception('not supported');
     }
@@ -682,7 +681,7 @@ class Classificationstore extends Data implements CustomResourcePersistingInterf
     /**
      * @throws Exception
      */
-    public function getDiffDataFromEditmode(array $data, Concrete $object = null, array $params = []): mixed
+    public function getDiffDataFromEditmode(array $data, ?Concrete $object = null, array $params = []): mixed
     {
         throw new Exception('not supported');
     }

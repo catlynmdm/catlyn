@@ -4,18 +4,18 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Bundle\AdminBundle\Controller\Admin;
 
+use Catlyn\Http\RequestParams;
 use Doctrine\DBAL\Exception\SyntaxErrorException;
 use Doctrine\DBAL\Query\QueryBuilder as DoctrineQueryBuilder;
 use Catlyn\Bundle\AdminBundle\Controller\AdminAbstractController;
@@ -32,27 +32,25 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Attribute\AttributeBagInterface;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * @Route("/translation")
  *
  * @internal
  */
+#[Route(path: '/translation')]
 class TranslationController extends AdminAbstractController
 {
     protected const PLACEHOLDER_NAME = 'placeHolder';
 
-    /**
-     * @Route("/import", name="catlyn_admin_translation_import", methods={"POST"})
-     */
+    #[Route(path: '/import', name: 'catlyn_admin_translation_import', methods: ['POST'])]
     public function importAction(Request $request, LocaleServiceInterface $localeService): JsonResponse
     {
-        $domain = $request->get('domain', Translation::DOMAIN_DEFAULT);
+        $domain = RequestParams::get($request, 'domain', Translation::DOMAIN_DEFAULT);
         $admin = $domain == Translation::DOMAIN_ADMIN;
 
-        $dialect = $request->get('csvSettings', null);
+        $dialect = RequestParams::get($request, 'csvSettings', null);
         $session = Session::getSessionBag($request->getSession(), 'catlyn_importconfig');
         $tmpFile = $session->get('translation_import_file');
 
@@ -62,7 +60,7 @@ class TranslationController extends AdminAbstractController
 
         $this->checkPermission(($admin ? 'admin_' : '') . 'translations');
 
-        $merge = $request->get('merge');
+        $merge = RequestParams::get($request, 'merge');
         $overwrite = !$merge;
 
         $allowedLanguages = $this->getAdminUser()->getAllowedLanguagesForEditingWebsiteTranslations();
@@ -108,9 +106,7 @@ class TranslationController extends AdminAbstractController
         return $response;
     }
 
-    /**
-     * @Route("/upload-import", name="catlyn_admin_translation_uploadimportfile", methods={"POST"})
-     */
+    #[Route(path: '/upload-import', name: 'catlyn_admin_translation_uploadimportfile', methods: ['POST'])]
     public function uploadImportFileAction(Request $request, Filesystem $filesystem): JsonResponse
     {
         $tmpData = file_get_contents($_FILES['Filedata']['tmp_name']);
@@ -140,12 +136,10 @@ class TranslationController extends AdminAbstractController
         ]);
     }
 
-    /**
-     * @Route("/export", name="catlyn_admin_translation_export", methods={"GET"})
-     */
+    #[Route(path: '/export', name: 'catlyn_admin_translation_export', methods: ['GET'])]
     public function exportAction(Request $request): Response
     {
-        $domain = $request->get('domain', Translation::DOMAIN_DEFAULT);
+        $domain = RequestParams::get($request, 'domain', Translation::DOMAIN_DEFAULT);
         $admin = $domain == Translation::DOMAIN_ADMIN;
 
         $this->checkPermission(($admin ? 'admin_' : '') . 'translations');
@@ -273,12 +267,10 @@ class TranslationController extends AdminAbstractController
         return $response;
     }
 
-    /**
-     * @Route("/add-admin-translation-keys", name="catlyn_admin_translation_addadmintranslationkeys", methods={"POST"})
-     */
+    #[Route(path: '/add-admin-translation-keys', name: 'catlyn_admin_translation_addadmintranslationkeys', methods: ['POST'])]
     public function addAdminTranslationKeysAction(Request $request): JsonResponse
     {
-        $keys = $request->get('keys');
+        $keys = RequestParams::get($request, 'keys');
         if ($keys) {
             $availableLanguages = Tool\Admin::getLanguages();
             $data = $this->decodeJson($keys);
@@ -314,13 +306,13 @@ class TranslationController extends AdminAbstractController
     }
 
     /**
-     * @Route("/translations", name="catlyn_admin_translation_translations", methods={"POST"})
      *
      * @param Translator $translator
      */
+    #[Route(path: '/translations', name: 'catlyn_admin_translation_translations', methods: ['POST'])]
     public function translationsAction(Request $request, TranslatorInterface $translator): JsonResponse
     {
-        $domain = $request->get('domain', Translation::DOMAIN_DEFAULT);
+        $domain = RequestParams::get($request, 'domain', Translation::DOMAIN_DEFAULT);
         $admin = $domain === Translation::DOMAIN_ADMIN;
 
         $this->checkPermission(($admin ? 'admin_' : '') . 'translations');
@@ -332,17 +324,17 @@ class TranslationController extends AdminAbstractController
         // clear translation cache
         Translation::clearDependentCache();
 
-        if ($request->get('data')) {
-            $data = $this->decodeJson($request->get('data'));
+        if (RequestParams::get($request, 'data')) {
+            $data = $this->decodeJson(RequestParams::get($request, 'data'));
 
-            if ($request->get('xaction') == 'destroy') {
+            if (RequestParams::get($request, 'xaction') == 'destroy') {
                 $t = Translation::getByKey($data['key'], $domain);
                 if ($t instanceof Translation) {
                     $t->delete();
                 }
 
                 return $this->adminJson(['success' => true, 'data' => []]);
-            } elseif ($request->get('xaction') == 'update') {
+            } elseif (RequestParams::get($request, 'xaction') == 'update') {
                 $t = Translation::getByKey($data['key'], $domain);
 
                 foreach ($data as $key => $value) {
@@ -373,7 +365,7 @@ class TranslationController extends AdminAbstractController
                 );
 
                 return $this->adminJson(['data' => $return, 'success' => true]);
-            } elseif ($request->get('xaction') == 'create') {
+            } elseif (RequestParams::get($request, 'xaction') == 'create') {
                 $t = Translation::getByKey($data['key'], $domain);
                 if ($t) {
                     return $this->adminJson([
@@ -438,8 +430,8 @@ class TranslationController extends AdminAbstractController
                 $list->setOrder($sortingSettings['order']);
             }
 
-            $list->setLimit((int) $request->get('limit', 50));
-            $list->setOffset((int) $request->get('start', 0));
+            $list->setLimit((int) RequestParams::get($request, 'limit', 50));
+            $list->setOffset((int) RequestParams::get($request, 'start', 0));
 
             $conditions = $this->getGridFilterCondition($request, $tableName, false, $admin);
             $filters = $this->getGridFilterCondition($request, $tableName, true, $admin);
@@ -457,7 +449,7 @@ class TranslationController extends AdminAbstractController
             $list->load();
 
             $translations = [];
-            $searchString = $request->get('searchString');
+            $searchString = RequestParams::get($request, 'searchString');
             foreach ($list->getTranslations() as $t) {
                 //Reload translation to get complete data,
                 //if translation fetched based on the text not key
@@ -551,7 +543,7 @@ class TranslationController extends AdminAbstractController
         $db = \Catlyn\Db::get();
         $conditionFilters = [];
 
-        $filterJson = $request->get('filter');
+        $filterJson = RequestParams::get($request, 'filter');
         if ($filterJson) {
             $propertyField = 'property';
             $operatorField = 'operator';
@@ -619,11 +611,11 @@ class TranslationController extends AdminAbstractController
             }
         }
 
-        if ($request->get('searchString')) {
+        if (RequestParams::get($request, 'searchString')) {
             $conditionFilters[] = [
                 'condition' => '(lower(' . $tableName . '.key) LIKE :filterTerm OR lower(' . $tableName . '.text) LIKE :filterTerm)',
                 'field' => 'filterTerm',
-                'value' => '%' . mb_strtolower($request->get('searchString')) . '%',
+                'value' => '%' . mb_strtolower(RequestParams::get($request, 'searchString')) . '%',
             ];
         }
 
@@ -651,12 +643,10 @@ class TranslationController extends AdminAbstractController
         return $conditionFilters;
     }
 
-    /**
-     * @Route("/cleanup", name="catlyn_admin_translation_cleanup", methods={"DELETE"})
-     */
+    #[Route(path: '/cleanup', name: 'catlyn_admin_translation_cleanup', methods: ['DELETE'])]
     public function cleanupAction(Request $request): JsonResponse
     {
-        $domain = $request->get('domain', Translation::DOMAIN_DEFAULT);
+        $domain = RequestParams::get($request, 'domain', Translation::DOMAIN_DEFAULT);
         $list = new Translation\Listing();
         $list->setDomain($domain);
         $list->cleanup();
@@ -672,20 +662,17 @@ class TranslationController extends AdminAbstractController
      * XLIFF CONTENT-EXPORT & MS WORD CONTENT-EXPORT
      * -----------------------------------------------------------------------------------
      */
-
-    /**
-     * @Route("/content-export-jobs", name="catlyn_admin_translation_contentexportjobs", methods={"POST"})
-     */
+    #[Route(path: '/content-export-jobs', name: 'catlyn_admin_translation_contentexportjobs', methods: ['POST'])]
     public function contentExportJobsAction(Request $request): JsonResponse
     {
-        $data = $this->decodeJson($request->get('data'));
+        $data = $this->decodeJson(RequestParams::get($request, 'data'));
         $elements = [];
         $jobs = [];
         $exportId = uniqid();
-        $source = $request->get('source', '');
-        $target = $request->get('target', '');
-        $type = $request->get('type');
-        $jobUrl = $request->get('job_url', $request->getBaseUrl() . '/admin/translation/' . $type . '-export');
+        $source = RequestParams::get($request, 'source', '');
+        $target = RequestParams::get($request, 'target', '');
+        $type = RequestParams::get($request, 'type');
+        $jobUrl = RequestParams::get($request, 'job_url', $request->getBaseUrl() . '/admin/translation/' . $type . '-export');
 
         $source = str_replace('_', '-', $source);
         $target = str_replace('_', '-', $target);
@@ -754,7 +741,7 @@ class TranslationController extends AdminAbstractController
 
         $elements = array_values($elements);
 
-        $elementsPerJob = (int)$request->get('elements_per_job', 10);
+        $elementsPerJob = (int)RequestParams::get($request, 'elements_per_job', 10);
 
         // make sure elements per job is not 0
         if (!$elementsPerJob) {
@@ -785,14 +772,12 @@ class TranslationController extends AdminAbstractController
         );
     }
 
-    /**
-     * @Route("/merge-item", name="catlyn_admin_translation_mergeitem", methods={"PUT"})
-     */
+    #[Route(path: '/merge-item', name: 'catlyn_admin_translation_mergeitem', methods: ['PUT'])]
     public function mergeItemAction(Request $request): JsonResponse
     {
-        $domain = $request->get('domain', Translation::DOMAIN_DEFAULT);
+        $domain = RequestParams::get($request, 'domain', Translation::DOMAIN_DEFAULT);
 
-        $dataList = json_decode($request->get('data'), true);
+        $dataList = json_decode(RequestParams::get($request, 'data'), true);
 
         foreach ($dataList as $data) {
             $t = Translation::getByKey($data['key'], $domain, true);
@@ -809,9 +794,7 @@ class TranslationController extends AdminAbstractController
         );
     }
 
-    /**
-     * @Route("/get-website-translation-languages", name="catlyn_admin_translation_getwebsitetranslationlanguages", methods={"GET"})
-     */
+    #[Route(path: '/get-website-translation-languages', name: 'catlyn_admin_translation_getwebsitetranslationlanguages', methods: ['GET'])]
     public function getWebsiteTranslationLanguagesAction(Request $request): JsonResponse
     {
         return $this->adminJson(
@@ -825,9 +808,7 @@ class TranslationController extends AdminAbstractController
         );
     }
 
-    /**
-     * @Route("/get-translation-domains", name="catlyn_admin_translation_gettranslationdomains", methods={"GET"})
-     */
+    #[Route(path: '/get-translation-domains', name: 'catlyn_admin_translation_gettranslationdomains', methods: ['GET'])]
     public function getTranslationDomainsAction(Request $request): JsonResponse
     {
         $translation = new Translation();

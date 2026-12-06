@@ -1,0 +1,228 @@
+# Platform upgrade plan
+
+**Status:** Steps 0 and 1 are done (2026-12-06). Step 2 is next.
+
+**Goal:** move Catlyn from PHP 8.3, Symfony 6.4, DBAL 3 and MariaDB 10.11 to PHP 8.5, Symfony 7.4 LTS, DBAL 4, MySQL 9.7 and MariaDB 12.3, with the code free of deprecations. Target versions and their support dates are in [platform-support.md](platform-support.md).
+
+## 1. Where we are today
+
+| Area | Current state |
+| --- | --- |
+| PHP | 8.3 in Docker (`catlyn/php:8.3`). Every package's `composer.json` allows `~8.1 \|\| ~8.2 \|\| ~8.3` only. |
+| Symfony | 6.4.51 |
+| Doctrine | DBAL 3.10.7, ORM 3.8, doctrine-bundle 2.19.4, migrations-bundle 3.7.1 |
+| Database | MariaDB 10.11 in Docker, `server_version` pinned in `config/local/database.yaml` |
+| Node | Asset builds use Webpack Encore 4 (admin UI, TinyMCE) and Vite 5 (workspace bundle) |
+| Tests | Codeception: 77 test classes in `packages/catlyn/tests` (Model 46, Unit 23, Cache 3, Service 2, Twig 2, Support 1) and 3 in `tests/`. Nothing tests the admin UI or the REST endpoints. Whether the suite currently passes is unknown and gets checked in Step 1. |
+| CI | None (no `.github/workflows`) |
+| Static analysis | PHPStan 1.12 is listed in require-dev but has no config or baseline. No Rector. |
+
+### How much code is affected
+
+Measured on 1,812 PHP files in `packages/` and `src/`:
+
+| Finding | Size | Kind of fix |
+| --- | --- | --- |
+| Implicit nullable parameters (deprecated since PHP 8.4) | 758 in 294 files | Mechanical, done with Rector |
+| Optional parameter declared before a required one | 6 | Manual |
+| `$request->get()` (deprecated in Symfony 7.4) | 939 calls in 39 files, nearly all admin controllers | Semi-mechanical. Each call has to read from the right place: query, request body or route attributes. |
+| Docblock annotations such as `@Route` and `@ParamConverter` | 461 in 49 files | Rector, then a manual check |
+| `ContainerAwareInterface` / `ContainerAwareTrait` (removed in Symfony 7) | 25 in 12 files | Manual: inject the services instead |
+| `symfony/templating` (no Symfony 7 release) | 7 in 5 files | Manual: move to Twig only |
+| `Connection::PARAM_*` (removed in DBAL 4) | 4 in 3 files | Mechanical |
+| Raw SQL through DBAL | 654 calls in 193 files | Review for MySQL 9 / MariaDB 12 compatibility |
+| `quote()` / `quoteIdentifier()` | 341 in 88 files | Check the signature changes in DBAL 4 |
+| `utf8` (3-byte) collations in install SQL and migrations | 36, mostly `InstallBundle/dump/install.sql` | Move to `utf8mb4` and add a conversion migration |
+| `serialize()` / `unserialize()` | 122 in 73 files | Not an upgrade blocker. Overlaps with a known security advisory. |
+
+## 2. Dependency inventory
+
+### PHP: direct dependencies that need a major upgrade
+
+"Latest" is the newest stable release on Packagist as of 2026-12-06.
+
+| Package | Installed | Latest | Constraints of latest | Notes |
+| --- | --- | --- | --- | --- |
+| symfony/* (about 50 packages) | 6.4.51 | 7.4.25 (target), 8.2.0 | 7.4: PHP ≥ 8.2 | Main upgrade, Step 3 |
+| doctrine/dbal | 3.10.7 | 4.6.0 | PHP ^8.2 | Step 4. See the breaking changes below. |
+| doctrine/doctrine-bundle | 2.19.4 | 3.4.2 | PHP ^8.4, DBAL ^4 only, Symfony ^6.4/^7/^8 | Step 4 |
+| doctrine/doctrine-migrations-bundle | 3.7.1 | 4.0.1 | PHP ^8.4, doctrine-bundle ^3 | Step 4. Also drop the old `conflict: 3.4.0` entry. |
+| doctrine/persistence | 3.4.5 | 4.2.1 | PHP ^8.1 | Step 4 |
+| doctrine/collections | 2.6.0 | 3.1.1 | | Transitive. Follows ORM. |
+| nesbot/carbon | 2.73.0 | 3.15.2 | PHP ^8.1 | Carbon 3 changes `diffIn*` return types (float and signed). Needs care. |
+| guzzlehttp/guzzle (+ psr7, promises) | 7.17.2 | 8.6.2 | PHP ^7.4 \|\| ^8.0 | New major. Check how `http-interop/http-factory-guzzle` is used. |
+| phpoffice/phpspreadsheet | 3.10.10 | 5.12.0 | PHP ^8.2 | Two majors. Used by admin CSV/XLSX export. |
+| endroid/qr-code | 5.1.0 | 6.2.0 | 6.2 needs PHP ^8.5; 6.1 needs ^8.4 | Pin `^6.1` while PHP 8.4 is supported |
+| scheb/2fa-bundle (+ google-authenticator) | 7.16.0 | 8.9.0 | PHP 8.4–8.6, Symfony ^7.4/^8 | Install together with Symfony 7.4 |
+| symfony/monolog-bundle | 3.11.2 | 4.1.0 | Symfony ^7.3/^8 | Step 3 |
+| cbschuld/browser.php | 1.9.6 | 2.0.0 | PHP ≥ 8.0 | Admin bundle only |
+| phpstan/phpstan | 1.12.29 | 2.4.0 | | Remove the `phpstan/phpdoc-parser >=2.0` conflict |
+| phpunit/phpunit | 12.5 (root), ^9 / 10.2.7 in packages | 13.5.1 | 13 needs PHP ≥ 8.4.1 | Use one constraint across all packages |
+
+### PHP: dependencies already on their latest major
+
+These need no change, or a patch update only. Each one supports Symfony 7.4 where relevant:
+
+twig/twig 3.31, twig/extra-bundle, twig/string-extra, monolog/monolog 3.13, league/flysystem 3.36, league/flysystem-bundle 3.7, league/csv 9.30, sabre/dav 4.7.1, presta/sitemap-bundle 4.3, symfony-cmf/routing-bundle 3.2, friendsofsymfony/jsrouting-bundle 3.6, knplabs/knp-paginator-bundle 6.12, symfony/webpack-encore-bundle 2.4, spatie/image-optimizer 1.10, egulias/email-validator 4.0, mpratt/embera 2.0, matthiasmullie/minify 1.3, doctrine/orm 3.8, doctrine/inflector 2.1, tijsverkoyen/css-to-inline-styles 2.4, myclabs/deep-copy 1.14, composer/ca-bundle 1.6, pear/net_url2 2.2.
+
+`sabre/dav` 4.7 keeps `sabre/http`, `sabre/xml`, `sabre/uri`, `sabre/event` and `sabre/vobject` on their current majors. These look outdated in `composer outdated`, but sabre/dav itself caps them. Leave them where they are.
+
+### Abandoned or unmaintained packages
+
+| Package | Status | Proposed replacement |
+| --- | --- | --- |
+| doctrine/annotations | Abandoned | Remove after the docblock annotations move to PHP attributes (Step 3) |
+| symfony/templating | No release after 6.4. Removed in Symfony 7. | Twig directly (5 files) |
+| codeception/phpunit-wrapper | Abandoned (dev only, admin bundle) | Drop it. codeception/codeception 5 doesn't need it. |
+| neitanod/forceutf8 | Last release 2019 | `mb_convert_encoding()` / `symfony/string` |
+| onnov/detect-encoding | Last release 2021 | `mb_detect_encoding()` with a strict list of encodings |
+| umpirsky/country-list | Last release 2020 | `symfony/intl` `Countries` |
+| defuse/php-encryption | Last release 2023, stable, no known issues | Keep for now. Moving to `sodium` would mean re-encrypting stored data, which is a feature change, not an upgrade. |
+
+### PHP extensions
+
+Required by the platform: `ctype`, `curl`, `dom`, `exif`, `fileinfo`, `gd`, `iconv`, `intl`, `json`, `mbstring`, `pdo_mysql`, `SimpleXML`, `zip`, `zlib`. Installed in our image: `amqp`, `apcu`, `bcmath`, `imagick`, `opcache`, `pcntl`, `redis`, `sockets`.
+
+| Extension | PHP 8.4 | PHP 8.5 | PHP 8.6 |
+| --- | --- | --- | --- |
+| Core and bundled (gd, intl, zip, exif, pdo_mysql, bcmath, pcntl, sockets and so on) | Yes | Yes | Yes |
+| opcache | Yes | Built into PHP from 8.5 | Built in |
+| amqp, apcu, imagick, redis (PECL) | Yes | Yes | **Not yet** |
+
+On 8.6, the missing PECL extensions are why 8.6 stays allowed-to-fail in CI. The source is [docker-php-extension-installer](https://github.com/mlocati/docker-php-extension-installer).
+
+### JavaScript
+
+| Package | Where | Installed | Latest | Notes |
+| --- | --- | --- | --- | --- |
+| @symfony/webpack-encore | admin UI, TinyMCE bundle | ^4.2 / ^4.5 | 7.2.1 | Three majors. Needs Node 26 and webpack 5. |
+| tinymce | TinyMCE bundle | ^6.8 | 8.11.1 | TinyMCE 6 no longer gets updates. TinyMCE 7 and 8 are GPLv2-or-later, which is compatible with Catlyn's GPLv3, but need `license_key: 'gpl'` in the config. |
+| ace-builds | admin UI | ^1.14 | 1.45.2 | Minor update |
+| chart.js | admin UI | ^4.2 | 4.6.2 | Minor update |
+| leaflet | admin UI | ^1.9.3 | 1.9.4 | Patch update |
+| leaflet-draw | admin UI | ^1.0.4 | 1.0.4 | Unmaintained since 2022. Keep it unless an audit finding forces a change. Replacement: Leaflet-Geoman (MIT edition). |
+| file-loader, webpack-notifier | admin UI, TinyMCE bundle | 6.2, 1.15 | 6.2, 1.17 | file-loader is obsolete in webpack 5 (asset modules). Remove it with the Encore upgrade. |
+| ExtJS | admin UI (vendored) | as is | n/a | Stays as is, as you asked |
+| react, react-dom | workspace bundle | ^18.3 | 19.3.1 | New major |
+| react-router-dom | workspace bundle | ^6.27 | 7.18.7 | New major |
+| vite, @vitejs/plugin-react | workspace bundle | ^5.4, ^4.3 | 8.4.1, 6.3.1 | New majors |
+| typescript | workspace bundle | ^5.6 | 7.0.2 | New major |
+| @tanstack/react-query, react-table | workspace bundle | ^5.59, ^8.20 | 5.108, 9.3 | react-table 9 is a new major |
+
+Only the workspace bundle has a lockfile. The admin UI and TinyMCE bundle builds need lockfiles before `npm audit` can give reliable results.
+
+## 3. Security note: `composer audit` misses upstream advisories
+
+`composer audit` reports no advisories, but that result is misleading. Our packages are named `catlyn/*`, so the advisories published against `pimcore/pimcore` ≤ 11.5.14.1 don't match them. The README lists these as known issues.
+
+Proposal:
+1. In Step 1, add a CI check that compares against the upstream advisory list for `pimcore/pimcore` and `pimcore/admin-ui-classic-bundle`.
+2. Track each open advisory in `KNOWN_ISSUES.md`.
+3. Fix them in a separate security track, not mixed into upgrade commits (per your rule). We shouldn't make a written LTS promise to customers while those advisories are open.
+
+## 4. Steps
+
+Each step lands as a series of small commits on its own branch (`upgrade/step-N-…`). Every commit builds and passes tests.
+
+| Step | What | Risk | Main risk | Rollback |
+| --- | --- | --- | --- | --- |
+| **1. Safety net** | Get the existing suite green on PHP 8.3 / MariaDB 10.11. Add smoke and integration tests for: install, class definitions, DataObject save/load (localized fields, bricks, field collections, classification store, relations), assets and thumbnails, versions, workflows, listings, REST endpoints, admin login and main screens. Add the GitHub Actions matrix: PHP 8.4 / 8.5 / 8.6 (allowed to fail) × MySQL 8.4 / 9.7 × MariaDB 11.4 / 11.8 / 12.3. Add PHPStan with a baseline, Rector (dry run in CI), `composer audit` and the upstream advisory check. | Low | The matrix fails on PHP 8.4+ straight away, because `composer.json` caps PHP at 8.3. | No production code changes. Revert the branch. |
+| **2. PHP 8.5** | Widen the PHP constraint to `~8.4.0 \|\| ~8.5.0 \|\| ~8.6.0`. Run Rector PHP sets up to 8.5: dry run, review, apply in small commits. Fix the 758 implicit nullables, the 6 optional-before-required parameters, dynamic properties and any runtime 8.4/8.5 deprecations found by tests. Drop PHP 8.1–8.3. Update the Docker image to 8.5. | Medium | Rector changes signatures that third-party bundles override, so their method signatures no longer match. | Revert by commit. The Docker image keeps its `8.3` tag until this step is merged. |
+| **3. Symfony 7.4** | On 6.4: drive the deprecation log to zero. Then move to 7.4: Symfony, scheb 2FA 8, monolog-bundle 4. Remove `symfony/templating` and `ContainerAware*`. Move docblock annotations to attributes and remove `doctrine/annotations`. Replace `$request->get()` with explicit `query` / `request` / `attributes` reads (939 calls). Recheck the security config, services, routes and Twig extensions in every first-party bundle. | **High** | The `$request->get()` rewrite: reading the wrong parameter bag silently breaks admin actions. Admin UI tests from Step 1 must cover these. | Each sub-step is its own commit. The 6.4 → 7.4 constraint bump is a single commit and can be reverted. |
+| **4. Doctrine and databases** | DBAL 4, doctrine-bundle 3, migrations-bundle 4, persistence 4. Fix `PARAM_*` constants, schema manager calls, `quote()` usage and the removed types. Review the raw SQL for MySQL 9.7 / MariaDB 12.3 (reserved words, `GROUP BY` strictness, SQL modes, collations). Move `install.sql` and the bundle install SQL to `utf8mb4`. Add a migration that converts existing tables to the target charset and collation, table by table so it can resume, with a dry-run option. Docker uses `caching_sha2_password`. Benchmark listing and save on 100k objects before and after, and report any regression above 10%. | **High** | The collation migration on large customer databases: long locks and mismatched joins. | Code: revert the commits. Data: the conversion migration has a `down()` back to the previous collation, and the upgrade guide says to take a backup first. Expected downtime is documented per table size. |
+| **5. Other PHP packages** | One package or tightly coupled group per commit: Carbon 3, Guzzle 8, PhpSpreadsheet 5, endroid/qr-code 6.1, browser.php 2, PHPUnit 13, PHPStan 2, plus the replacements for the unmaintained packages listed above. Each commit message has one line on the breaking changes handled. | Medium | Carbon 3 `diffIn*` return types in date fields and reports | Revert the single commit |
+| **6. Frontend** | Node 26 in the build image. Webpack Encore 4 → 7 and remove file-loader. TinyMCE 6 → 8. Minor updates for ace, chart.js and leaflet. Workspace bundle: React 19, Router 7, Vite 8, TypeScript 7, react-table 9. Add lockfiles everywhere. Fix high and critical `npm audit` findings. ExtJS core stays as is. | Medium | TinyMCE 8 plugin and API changes in the WYSIWYG editable | Built assets are committed per bundle. Revert the commit. |
+| **7. Release** | Docker images for PHP 8.5-fpm with MySQL 9.7 / MariaDB 12.3 options. Update `docker-compose.yaml`, install docs and the system requirements page. Write `UPGRADE.md` for existing Pimcore 11 / Catlyn 1.0 users (steps, config changes, database migration, rollback). Finalize `platform-support.md`. | Low | Missing steps in `UPGRADE.md` | Docs only |
+
+## 5. Reuse from OpenDXP
+
+OpenDXP (open-dxp/opendxp and open-dxp/admin-bundle, GPL-3.0-or-later, latest release v1.5.8 on 2026-12-02) already runs on PHP 8.3–8.5 and Symfony 7.4. Its code is based on Pimcore 11.5.12; ours is on 11.5.14.1. I found no Pimcore 12, Studio or POCL code in either repository, but I didn't compare file contents line by line against Pimcore 12.
+
+| Their work | Where | How we use it |
+| --- | --- | --- |
+| Removing `symfony/templating` and the `TwigDefaultDelegatingEngine` / base `Controller` | opendxp `fe2cf45` (17 files) | Port it. This is a real refactor. |
+| Controllers moved to attributes, `AnnotatedRouteControllerLoader` replaced by `AttributeRouteControllerLoader` | opendxp `bf7b0a8`, admin-bundle#3 | Port it |
+| Dropping Symfony 6.x/7.x deprecations | opendxp#4 (`23b1177`, `306bb53`, `d528dd3`), opendxp#42, admin-bundle#30 | Use as a checklist. Port where our code matches. |
+| `AbstractAreabrick` no longer implements `ContainerAwareInterface` | opendxp#4 | Port it |
+| Twig extensions moved to `#[AsTwigFunction]` | opendxp `66714c5` (14 files) | Port it in Step 3 |
+| `doctrine/annotations` removed | opendxp#200 | Port it |
+| `eraseCredentials` deprecation | opendxp `2c4fb54` | Port it |
+| PHP 8.5 fixes (`SplObjectStorage::contains()` and others) | opendxp `53bd266`, `e7c5c89`, `5a628f4` | Port it in Step 2 |
+| DBAL 4 preparation: `Db\Helper` deprecations, DAO query refactors, `getNativeConnection` | opendxp `4c36b51`, `c354ea7`, `588ad47`, `90a5a8b` | Port it at the start of Step 4 |
+| Explicit nullable types and the Rector sweep | opendxp `96fe365`, opendxp#47 | **Don't cherry-pick.** Rerunning Rector on our tree is cleaner, because the code bases have drifted apart. |
+| CI matrix, PHPStan level 6 with baseline, `rector.dist.php` | [workflows-collection-public](https://github.com/open-dxp/workflows-collection-public), opendxp `phpstan.neon`, `rector.dist.php` | Use as the starting point for Step 1 |
+
+**What OpenDXP has not done:**
+- **DBAL 4.** Their [issue #44](https://github.com/open-dxp/opendxp/issues/44) is planned for their 2.0. They stay on DBAL 3 with doctrine-bundle 2.x, so Step 4 is our own work.
+- **New dependency majors.** They still use Guzzle 7, scheb 2FA 7, endroid 5 and PhpSpreadsheet 3.
+
+**Ported code keeps its copyright.** It keeps OpenDXP's copyright line in the file header, and `NOTICE.md` gets a section listing each ported commit. Their `OpenDxp` names are changed to `Catlyn` while porting.
+
+### A bug found during the review (not part of the upgrade)
+
+OpenDXP's migration guide points out that Pimcore hashes passwords with a hardcoded string, `pimcore`. Our rename changed that string to `catlyn` in `packages/catlyn/lib/Tool/Authentication.php:216`. New Catlyn installs work, but **users migrated from an existing Pimcore 11 database can't log in**. OpenDXP solved this with a config option (`security.password.salt`), which we would set to `pimcore` for migrated installs. I propose fixing it as its own commit before Step 1, because the upgrade guide depends on it. I haven't checked other places where the rename might have changed a value stored in the database, such as serialized class names; that check is part of Step 1.
+
+## 6. Decisions (approved 2026-12-06)
+
+1. **PHP minimum:** 8.4. Production target is 8.5. 8.6 runs in CI, allowed to fail.
+2. **LTS promise:** states the end date for each database.
+3. **Upstream security advisories:** fixed in a separate security track, finished before the LTS promise is published.
+4. **Doctrine:** DBAL 4 with doctrine-bundle 3 and migrations-bundle 4, in Step 4.
+5. **Tests:** stay on Codeception.
+6. **Editors:** keep both Quill and TinyMCE for now.
+7. **Password salt:** fixed before Step 1. It's now the `catlyn.security.password.salt` option. The default is `catlyn`; databases migrated from Pimcore must set it to `pimcore`. `UPGRADE.md` must say so.
+8. **Workspace bundle frontend:** upgraded in Step 6.
+
+## 7. Step 1 results (2026-12-06)
+
+| Item | Result |
+| --- | --- |
+| Existing tests | Green on PHP 8.3 / MariaDB 10.11: 607 core tests (2 skipped upstream) and 4 application tests. Fixing them needed the upstream CI test config ported over, PHPUnit 12 API updates and two fixes for rename side effects. |
+| New tests | Admin HTTP suite (19 tests: login, main screens and trees, search, folder create actions with and without CSRF). Workflow tests (4). |
+| Already covered upstream | Class definitions, DataObject save/load (localized fields, bricks, field collections, classification store, relations), assets and thumbnails, versions, listings, permissions. The schema install runs at the start of every DB suite. |
+| Not covered yet | REST endpoints: Datahub is not installed, and the workspace API is still changing. Add workspace API smoke tests once it settles. |
+| CI | `.github/workflows/ci.yaml`. Required: PHP 8.3 × MariaDB 10.11. Allowed to fail until Step 2: PHP 8.4 / 8.5 / 8.6 × MySQL 8.4 / 9.7 and MariaDB 11.4 / 11.8 / 12.3. Each cell runs a fresh `catlyn-install`, then the core, admin and application suites. |
+| Static analysis | PHPStan level 6 with a baseline of 329 findings, excluding docblock-only `missingType.iterableValue`. Rector limited to PHP 8.4/8.5 deprecation rules: 291 files to change in Step 2 (290 explicit nullable, 1 CSV escape argument). |
+| Audits | `composer audit` passes but cannot see upstream advisories. The new upstream check finds 13 that affect our base; all are listed in `KNOWN_ISSUES.md`. |
+| Deprecations | 67 unique deprecation messages in the test run on Symfony 6.4: 45 annotation routes, 12 deprecated services, 6 `symfony/templating`, 4 others. This is the baseline Step 3 brings to zero. Runtime paths without tests may add more. |
+
+Step 2 must also switch the PHP 8.4 and 8.5 cells in CI from allowed-to-fail to required.
+
+## 8. Step 2 results (2026-12-06)
+
+| Item | Result |
+| --- | --- |
+| PHP range | `~8.4.0 \|\| ~8.5.0 \|\| ~8.6.0` in every package. The Docker image defaults to PHP 8.5; set `CATLYN_PHP_VERSION=8.4` to run on 8.4. |
+| Code changes | Rector made nullable parameter types explicit (296 files). `PDO::MYSQL_ATTR_*` became `Pdo\Mysql::ATTR_*`. The GD adapter no longer calls `imagedestroy()`. |
+| Tests | Clean checkout, PHP 8.4 and 8.5: 607 core, 19 admin and 4 application tests pass. |
+| CI | Required: PHP 8.4 and 8.5 × MySQL 8.4 / 9.7 and MariaDB 11.4 / 11.8 / 12.3. PHP 8.6 is allowed to fail. The PHP 8.3 cell was removed. |
+| Deprecations | 0 PHP 8.5 deprecations from our code at compile time. The test run has 68 unique messages: the 67 Symfony 6.4 ones from Step 1, plus `symfony/var-exporter`'s `LazyGhostTrait` on PHP 8.5, which goes away with Symfony 7.4. |
+| Left for review | 45 classes use `__sleep` / `__wakeup` (soft-deprecated in 8.5). Stored serialized data depends on them, so each one gets reviewed by hand rather than rewritten by a tool. |
+| Audit | `composer audit` now reports the abandoned `doctrine/annotations` instead of failing on it (see `KNOWN_ISSUES.md`). |
+
+## 9. Step 3 results (2026-12-06)
+
+| Item | Result |
+| --- | --- |
+| Versions | Symfony 7.4.24 (all components capped below 8.0), scheb/2fa 8.9, monolog-bundle 4.1, Carbon 3.15. Carbon moved here from Step 5, because Carbon 2 does not allow Symfony 7's translation component. |
+| Removed | `doctrine/annotations` (461 route docblocks are now attributes, route table checked unchanged), `symfony/templating`, `ContainerAwareInterface` use. |
+| `Request::get()` | 939 calls now use `Catlyn\Http\RequestParams::get()`, which does the same lookup (attributes, query, body). This removes the deprecation without changing any admin action. Moving controllers to the explicit bag is follow-up work, done controller by controller as admin tests grow. |
+| Tests | PHP 8.4 and 8.5: 607 core, 19 admin and 4 application tests pass. PHPStan level 6 has no new findings, and the Rector dry run is clean. |
+| Deprecations | 0 in the dev and prod container logs. The test run has 6 unique messages: DBAL `getQueryPart` (Step 4), Twig `enableSandbox()`/`disableSandbox()` (security track, see `KNOWN_ISSUES.md`) and 3 Catlyn 11.x deprecations that tests trigger on purpose to cover the old APIs. |
+
+### Behaviour kept on purpose
+
+- **HTML parsing.** On PHP 8.4+, Symfony 7.4's DomCrawler uses PHP's native HTML parser, which writes content back differently (`&nbsp;` becomes a raw character, an empty `<head>` is added, boolean attributes get `=""`). `Catlyn\Tool\DomCrawler` keeps the 6.4 parsing so WYSIWYG content, emails and pages don't change. Symfony 8 removes the old parser option, so this needs a decision before Symfony 8.
+- **Console.** The `--prefix` option on the Doctrine migration commands still works. Symfony 7.4 registers commands through `addCommand()` and would have skipped our old `add()` override.
+- **Timestamps.** Carbon 3's `createFromTimestamp()` defaults to UTC. Our callers pass the PHP default timezone, as Carbon 2 did.
+
+### Notes for UPGRADE.md (Step 7)
+
+- Areabricks no longer get `setContainer()`. Inject services through the constructor.
+- `Catlyn\Controller\Controller` no longer renders through `symfony/templating`; it is a plain `AbstractController`.
+- `Catlyn\Templating\TwigDefaultDelegatingEngine` no longer has `setDelegate()` / `isDelegate()`.
+- Route config: `type: annotation` → `type: attribute`, and `@Route` docblocks → `#[Route]` attributes. `Catlyn\Routing\Loader\AnnotatedRouteControllerLoader` is now `AttributeRouteControllerLoader`.
+- Flysystem storages in the bundle defaults use `local: { directory: ... }`. Project overrides in the old `adapter:` / `options:` format still work but are deprecated.
+- Framework defaults now set explicitly: `handle_all_throwables: true`, `validation.email_validation_mode: html5` (the old `loose` mode no longer exists), UUID version 7, `property_info.with_constructor_extractor: false`.
+- The Date editable's deprecated `outputFormat` (strftime) is translated to `isoFormat()`. Remove it in favour of `outputIsoFormat`.
+- `CollectionServiceLocator` iterates as `id => service`, like Symfony's `ServiceLocator`.

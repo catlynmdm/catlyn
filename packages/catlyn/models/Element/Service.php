@@ -4,14 +4,13 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Model\Element;
@@ -270,7 +269,7 @@ class Service extends Model\AbstractModel
      *
      * @internal
      */
-    public static function isPublished(ElementInterface $element = null): bool
+    public static function isPublished(?ElementInterface $element = null): bool
     {
         if ($element instanceof ElementInterface) {
             if (method_exists($element, 'isPublished')) {
@@ -424,7 +423,7 @@ class Service extends Model\AbstractModel
         return $sourceKey;
     }
 
-    public static function pathExists(string $path, string $type = null): bool
+    public static function pathExists(string $path, ?string $type = null): bool
     {
         return match ($type) {
             'asset' => Asset\Service::pathExists($path),
@@ -689,7 +688,7 @@ class Service extends Model\AbstractModel
      *
      * @internal
      */
-    public static function renewReferences(mixed $data, bool $initial = true, string $key = null): mixed
+    public static function renewReferences(mixed $data, bool $initial = true, ?string $key = null): mixed
     {
         if ($data instanceof __PHP_Incomplete_Class) {
             Logger::err(sprintf('Renew References: Cannot read data (%s) of incomplete class.', is_null($key) ? 'not available' : $key));
@@ -705,7 +704,8 @@ class Service extends Model\AbstractModel
             return $data;
         }
         if (is_object($data)) {
-            if ($data instanceof UnitEnum) {
+            // dates hold no element references, and DatePeriod properties are read-only
+            if ($data instanceof UnitEnum || $data instanceof \DateTimeInterface || $data instanceof \DatePeriod) {
                 return $data;
             }
 
@@ -1338,6 +1338,11 @@ class Service extends Model\AbstractModel
     {
         $copier = new DeepCopy();
         $copier->skipUncloneable(true);
+        // the built-in DatePeriod filter would turn a CarbonPeriod into a plain DatePeriod
+        $copier->prependTypeFilter(
+            new \DeepCopy\TypeFilter\ReplaceFilter(fn (\Carbon\CarbonPeriod $period) => $period->copy()),
+            new \DeepCopy\TypeMatcher\TypeMatcher(\Carbon\CarbonPeriod::class)
+        );
 
         if ($element instanceof ElementInterface) {
             if (($context['conversion'] ?? false) === 'marshal') {

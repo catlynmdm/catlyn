@@ -4,14 +4,13 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Model\DataObject\ClassDefinition\Data;
@@ -46,7 +45,7 @@ class InputQuantityValue extends AbstractQuantityValue
         $this->defaultValue = $defaultValue;
     }
 
-    public function getDataFromResource(mixed $data, DataObject\Concrete $object = null, array $params = []): ?InputQuantityValueDataObject
+    public function getDataFromResource(mixed $data, ?DataObject\Concrete $object = null, array $params = []): ?InputQuantityValueDataObject
     {
         if ($data[$this->getName() . '__value'] || $data[$this->getName() . '__unit']) {
             $dataObject = $this->getNewDataObject($data[$this->getName() . '__value'], $data[$this->getName() . '__unit']);
@@ -63,7 +62,7 @@ class InputQuantityValue extends AbstractQuantityValue
         return null;
     }
 
-    public function getDataFromEditmode(mixed $data, DataObject\Concrete $object = null, array $params = []): ?InputQuantityValueDataObject
+    public function getDataFromEditmode(mixed $data, ?DataObject\Concrete $object = null, array $params = []): ?InputQuantityValueDataObject
     {
         if (is_array($data)) {
             $dataValue = $data['value'] === null || $data['value'] === '' ? null : $data['value'];
@@ -77,7 +76,7 @@ class InputQuantityValue extends AbstractQuantityValue
         return null;
     }
 
-    public function getDataFromGridEditor(array $data, Concrete $object = null, array $params = []): ?InputQuantityValueDataObject
+    public function getDataFromGridEditor(array $data, ?Concrete $object = null, array $params = []): ?InputQuantityValueDataObject
     {
         return $this->getDataFromEditmode($data, $object, $params);
     }
@@ -121,7 +120,7 @@ class InputQuantityValue extends AbstractQuantityValue
             && $this->prepareUnitIdForComparison($oldValue->getUnitId()) === $this->prepareUnitIdForComparison($newValue->getUnitId());
     }
 
-    private function getNewDataObject(string $value = null, Unit|string $unitId = null): InputQuantityValueDataObject
+    private function getNewDataObject(?string $value = null, Unit|string|null $unitId = null): InputQuantityValueDataObject
     {
         return new InputQuantityValueDataObject($value, $unitId);
     }

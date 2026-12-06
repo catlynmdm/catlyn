@@ -84,8 +84,6 @@ services:
     # Twig Extensions
     #
 
-    Catlyn\Twig\Extension\AdminExtension: ~
-    
     Catlyn\Bundle\AdminBundle\Twig\Extension\AdminExtension: ~
 
     #

@@ -4,40 +4,40 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Bundle\AdminBundle\Controller\Admin\Document;
 
+use Catlyn\Http\RequestParams;
 use Catlyn\Model\Document;
 use Catlyn\Model\Element;
 use Catlyn\Model\Schedule\Task;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * @Route("/snippet", name="catlyn_admin_document_snippet_")
  *
  * @internal
  */
+#[Route(path: '/snippet', name: 'catlyn_admin_document_snippet_')]
 class SnippetController extends DocumentControllerBase
 {
     /**
-     * @Route("/get-data-by-id", name="getdatabyid", methods={"GET"})
      *
      * @throws \Exception
      */
+    #[Route(path: '/get-data-by-id', name: 'getdatabyid', methods: ['GET'])]
     public function getDataByIdAction(Request $request): JsonResponse
     {
-        $snippet = Document\Snippet::getById((int)$request->get('id'));
+        $snippet = Document\Snippet::getById((int)RequestParams::get($request, 'id'));
 
         if (!$snippet) {
             throw $this->createNotFoundException('Snippet not found');
@@ -81,13 +81,13 @@ class SnippetController extends DocumentControllerBase
     }
 
     /**
-     * @Route("/save", name="save", methods={"POST","PUT"})
      *
      * @throws \Exception
      */
+    #[Route(path: '/save', name: 'save', methods: ['POST', 'PUT'])]
     public function saveAction(Request $request): JsonResponse
     {
-        $snippet = Document\Snippet::getById((int) $request->get('id'));
+        $snippet = Document\Snippet::getById((int) RequestParams::get($request, 'id'));
         if (!$snippet) {
             throw $this->createNotFoundException('Snippet not found');
         }
@@ -101,8 +101,8 @@ class SnippetController extends DocumentControllerBase
             $snippet = $this->getLatestVersion($snippet);
         }
 
-        if ($request->get('missingRequiredEditable') !== null) {
-            $snippet->setMissingRequiredEditable(($request->get('missingRequiredEditable') == 'true') ? true : false);
+        if (RequestParams::get($request, 'missingRequiredEditable') !== null) {
+            $snippet->setMissingRequiredEditable((RequestParams::get($request, 'missingRequiredEditable') == 'true') ? true : false);
         }
 
         [$task, $snippet, $version] = $this->saveDocument($snippet, $request);

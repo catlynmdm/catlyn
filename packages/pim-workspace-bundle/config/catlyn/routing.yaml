@@ -1,0 +1,13 @@
+vezo_pim_workspace_api:
+    resource: '@VezoPimWorkspaceBundle/src/Controller/Api/'
+    type: attribute
+    prefix: '%vezo_pim_workspace.route_prefix%/api/v1'
+
+vezo_pim_workspace_app:
+    resource: '@VezoPimWorkspaceBundle/src/Controller/WorkspaceController.php'
+    type: attribute
+    prefix: '%vezo_pim_workspace.route_prefix%'
+
+vezo_pim_workspace_admin:
+    resource: '@VezoPimWorkspaceBundle/src/Controller/Admin/'
+    type: attribute

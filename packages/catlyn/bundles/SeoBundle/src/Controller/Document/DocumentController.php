@@ -3,14 +3,13 @@
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Bundle\SeoBundle\Controller\Document;
@@ -26,14 +25,14 @@ use Catlyn\Routing\Dynamic\DocumentRouteHandler;
 use Symfony\Component\EventDispatcher\GenericEvent;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
- * @Route("/document")
  *
  * @internal
  */
+#[Route(path: '/document')]
 class DocumentController extends UserAwareController
 {
     use JsonHelperTrait;
@@ -41,11 +40,7 @@ class DocumentController extends UserAwareController
 
     private const DOCUMENT_ROOT_ID = 1;
 
-    /**
-     * @Route("/seopanel-tree-root", name="catlyn_bundle_seo_document_document_seopaneltreeroot", methods={"GET"})
-     *
-     *
-     */
+    #[Route(path: '/seopanel-tree-root', name: 'catlyn_bundle_seo_document_document_seopaneltreeroot', methods: ['GET'])]
     public function seopanelTreeRootAction(DocumentRouteHandler $documentRouteHandler): JsonResponse
     {
         $this->checkPermission('seo_document_editor');
@@ -64,11 +59,7 @@ class DocumentController extends UserAwareController
         throw $this->createAccessDeniedHttpException();
     }
 
-    /**
-     * @Route("/seopanel-tree", name="catlyn_bundle_seo_document_document_seopaneltree", methods={"GET"})
-     *
-     *
-     */
+    #[Route(path: '/seopanel-tree', name: 'catlyn_bundle_seo_document_document_seopaneltree', methods: ['GET'])]
     public function seopanelTreeAction(
         Request $request,
         EventDispatcherInterface $eventDispatcher,

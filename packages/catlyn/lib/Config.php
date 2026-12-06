@@ -4,19 +4,19 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn;
 
 use ArrayAccess;
+use Catlyn\Http\RequestParams;
 use Exception;
 use Catlyn;
 use Catlyn\Cache\RuntimeCache;
@@ -125,7 +125,7 @@ final class Config implements ArrayAccess
      *
      * @internal ONLY FOR TESTING PURPOSES IF NEEDED FOR SPECIFIC TEST CASES
      */
-    public static function setSystemConfiguration(?array $configuration, string $offset = null): void
+    public static function setSystemConfiguration(?array $configuration, ?string $offset = null): void
     {
         if (null !== $offset) {
             self::getSystemConfiguration();
@@ -140,7 +140,7 @@ final class Config implements ArrayAccess
      *
      * @internal
      */
-    public static function getSystemConfiguration(string $offset = null): ?array
+    public static function getSystemConfiguration(?string $offset = null): ?array
     {
         if (null === static::$systemConfig && $container = Catlyn::getContainer()) {
 
@@ -168,7 +168,7 @@ final class Config implements ArrayAccess
      *
      * @internal
      */
-    public static function getWebsiteConfigRuntimeCacheKey(string $languange = null): string
+    public static function getWebsiteConfigRuntimeCacheKey(?string $languange = null): string
     {
         $cacheKey = 'catlyn_config_website';
         if ($languange) {
@@ -181,7 +181,7 @@ final class Config implements ArrayAccess
     /**
      * @return array<string, mixed>
      */
-    public static function getWebsiteConfig(string $language = null): array
+    public static function getWebsiteConfig(?string $language = null): array
     {
         if (RuntimeCache::isRegistered(self::getWebsiteConfigRuntimeCacheKey($language))) {
             $config = RuntimeCache::get(self::getWebsiteConfigRuntimeCacheKey($language));
@@ -197,7 +197,7 @@ final class Config implements ArrayAccess
             } elseif (Tool::isFrontendRequestByAdmin()) {
                 // this is necessary to set the correct settings in editmode/preview (using the main domain)
                 // we cannot use the document resolver service here, because we need the document on the main request
-                $originDocument = Catlyn::getContainer()->get('request_stack')->getMainRequest()->get(DynamicRouter::CONTENT_KEY);
+                $originDocument = RequestParams::get(Catlyn::getContainer()->get('request_stack')->getMainRequest(), DynamicRouter::CONTENT_KEY);
                 if ($originDocument) {
                     $site = Tool\Frontend::getSiteForDocument($originDocument);
                     if ($site) {
@@ -292,7 +292,7 @@ final class Config implements ArrayAccess
      *
      * @internal
      */
-    public static function setWebsiteConfig(?array $config, string $language = null): void
+    public static function setWebsiteConfig(?array $config, ?string $language = null): void
     {
         RuntimeCache::set(self::getWebsiteConfigRuntimeCacheKey($language), $config);
     }
@@ -304,7 +304,7 @@ final class Config implements ArrayAccess
      * @param mixed $default    Default value to use if the key is not set
      *
      */
-    public static function getWebsiteConfigValue(string $key = null, mixed $default = null, string $language = null): mixed
+    public static function getWebsiteConfigValue(?string $key = null, mixed $default = null, ?string $language = null): mixed
     {
         $config = self::getWebsiteConfig($language);
         if (null !== $key) {

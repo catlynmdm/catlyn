@@ -4,14 +4,13 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Bundle\ApplicationLoggerBundle\Controller;
@@ -31,7 +30,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * @internal
@@ -47,11 +46,7 @@ class LogController extends UserAwareController implements KernelControllerEvent
         }
     }
 
-    /**
-     * @Route("/log/show", name="catlyn_admin_bundle_applicationlogger_log_show", methods={"GET", "POST"})
-     *
-     *
-     */
+    #[Route(path: '/log/show', name: 'catlyn_admin_bundle_applicationlogger_log_show', methods: ['GET', 'POST'])]
     public function showAction(Request $request, Connection $db): JsonResponse
     {
         $requestSource = $request->request;
@@ -185,11 +180,7 @@ class LogController extends UserAwareController implements KernelControllerEvent
         return $dateTime;
     }
 
-    /**
-     * @Route("/log/priority-json", name="catlyn_admin_bundle_applicationlogger_log_priorityjson", methods={"GET"})
-     *
-     *
-     */
+    #[Route(path: '/log/priority-json', name: 'catlyn_admin_bundle_applicationlogger_log_priorityjson', methods: ['GET'])]
     public function priorityJsonAction(Request $request): JsonResponse
     {
         $this->checkPermission('application_logging');
@@ -202,11 +193,7 @@ class LogController extends UserAwareController implements KernelControllerEvent
         return $this->jsonResponse(['priorities' => $priorities]);
     }
 
-    /**
-     * @Route("/log/component-json", name="catlyn_admin_bundle_applicationlogger_log_componentjson", methods={"GET"})
-     *
-     *
-     */
+    #[Route(path: '/log/component-json', name: 'catlyn_admin_bundle_applicationlogger_log_componentjson', methods: ['GET'])]
     public function componentJsonAction(Request $request): JsonResponse
     {
         $this->checkPermission('application_logging');
@@ -219,9 +206,7 @@ class LogController extends UserAwareController implements KernelControllerEvent
         return $this->jsonResponse(['components' => $components]);
     }
 
-    /**
-     * @Route("/log/show-file-object", name="catlyn_admin_bundle_applicationlogger_log_showfileobject", methods={"GET"})
-     */
+    #[Route(path: '/log/show-file-object', name: 'catlyn_admin_bundle_applicationlogger_log_showfileobject', methods: ['GET'])]
     public function showFileObjectAction(Request $request): StreamedResponse
     {
         $this->checkPermission('application_logging');

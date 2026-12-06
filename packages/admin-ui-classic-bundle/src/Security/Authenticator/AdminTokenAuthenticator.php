@@ -4,18 +4,18 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Bundle\AdminBundle\Security\Authenticator;
 
+use Catlyn\Http\RequestParams;
 use Catlyn\Security\User\User;
 use Catlyn\Tool\Authentication;
 use Catlyn\Tool\Session;
@@ -34,12 +34,12 @@ class AdminTokenAuthenticator extends AdminAbstractAuthenticator
     public function supports(Request $request): ?bool
     {
         return $request->attributes->get('_route') === self::CATLYN_ADMIN_LOGIN_CHECK
-            && $request->get('token');
+            && RequestParams::get($request, 'token');
     }
 
     public function authenticate(Request $request): Passport
     {
-        $catlynUser = Authentication::authenticateToken($request->get('token'));
+        $catlynUser = Authentication::authenticateToken(RequestParams::get($request, 'token'));
 
         if ($catlynUser) {
             $catlynUser->setTwoFactorAuthentication('required', false);
@@ -48,7 +48,7 @@ class AdminTokenAuthenticator extends AdminAbstractAuthenticator
                 return new User($catlynUser);
             });
 
-            if ($request->get('reset', false)) {
+            if (RequestParams::get($request, 'reset', false)) {
                 // save the information to session when the user want's to reset the password
                 // this is because otherwise the old password is required => see also CATLYN-1468
 

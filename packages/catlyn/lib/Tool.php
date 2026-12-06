@@ -4,14 +4,13 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn;
@@ -250,7 +249,7 @@ final class Tool
         return $languageOptions;
     }
 
-    private static function resolveRequest(Request $request = null): ?Request
+    private static function resolveRequest(?Request $request = null): ?Request
     {
         if (null === $request) {
             // do an extra check for the container as we might be in a state where no container is set yet
@@ -266,7 +265,7 @@ final class Tool
         return $request;
     }
 
-    public static function isFrontend(Request $request = null): bool
+    public static function isFrontend(?Request $request = null): bool
     {
         if (null === $request) {
             $request = Catlyn::getContainer()->get('request_stack')->getMainRequest();
@@ -284,7 +283,7 @@ final class Tool
     /**
      * eg. editmode, preview, version preview, always when it is a "frontend-request", but called out of the admin
      */
-    public static function isFrontendRequestByAdmin(Request $request = null): bool
+    public static function isFrontendRequestByAdmin(?Request $request = null): bool
     {
         $request = self::resolveRequest($request);
 
@@ -314,7 +313,7 @@ final class Tool
     /**
      * @internal
      */
-    public static function useFrontendOutputFilters(Request $request = null): bool
+    public static function useFrontendOutputFilters(?Request $request = null): bool
     {
         $request = self::resolveRequest($request);
 
@@ -346,7 +345,7 @@ final class Tool
     /**
      * @internal
      */
-    public static function getHostname(Request $request = null): ?string
+    public static function getHostname(?Request $request = null): ?string
     {
         $request = self::resolveRequest($request);
 
@@ -363,7 +362,7 @@ final class Tool
     /**
      * @internal
      */
-    public static function getRequestScheme(Request $request = null): string
+    public static function getRequestScheme(?Request $request = null): string
     {
         $request = self::resolveRequest($request);
 
@@ -379,7 +378,7 @@ final class Tool
      *
      * @param string|null $useProtocol use a specific protocol
      */
-    public static function getHostUrl(string $useProtocol = null, Request $request = null): string
+    public static function getHostUrl(?string $useProtocol = null, ?Request $request = null): string
     {
         $request = self::resolveRequest($request);
 
@@ -418,7 +417,7 @@ final class Tool
     /**
      * @internal
      */
-    public static function getClientIp(Request $request = null): ?string
+    public static function getClientIp(?Request $request = null): ?string
     {
         $request = self::resolveRequest($request);
         if ($request) {
@@ -445,7 +444,7 @@ final class Tool
     /**
      * @internal
      */
-    public static function getAnonymizedClientIp(Request $request = null): ?string
+    public static function getAnonymizedClientIp(?Request $request = null): ?string
     {
         $request = self::resolveRequest($request);
 
@@ -461,7 +460,7 @@ final class Tool
     /**
      * @throws Exception
      */
-    public static function getMail(array|string $recipients = null, string $subject = null): Mail
+    public static function getMail(array|string|null $recipients = null, ?string $subject = null): Mail
     {
         $mail = new Mail();
 

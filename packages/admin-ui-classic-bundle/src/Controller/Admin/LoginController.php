@@ -5,18 +5,18 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Bundle\AdminBundle\Controller\Admin;
 
+use Catlyn\Http\RequestParams;
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Writer\PngWriter;
 use Catlyn\Bundle\AdminBundle\Controller\AdminAbstractController;
@@ -43,14 +43,14 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
-use Symfony\Component\RateLimiter\RateLimiterFactory;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
-use Symfony\Component\Security\Core\Security;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
+use Symfony\Component\Security\Http\SecurityRequestAttributes;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -94,10 +94,8 @@ class LoginController extends AdminAbstractController implements KernelControlle
         $this->responseHelper->disableCache($response, true);
     }
 
-    /**
-     * @Route("/login", name="catlyn_admin_login")
-     * @Route("/login/", name="catlyn_admin_login_fallback")
-     */
+    #[Route(path: '/login', name: 'catlyn_admin_login')]
+    #[Route(path: '/login/', name: 'catlyn_admin_login_fallback')]
     public function loginAction(
         Request $request,
         AuthenticationUtils $authenticationUtils,
@@ -105,7 +103,7 @@ class LoginController extends AdminAbstractController implements KernelControlle
         Config $config
     ): RedirectResponse|Response {
         $queryParams = $request->query->all();
-        if ($request->get('_route') === 'catlyn_admin_login_fallback') {
+        if (RequestParams::get($request, '_route') === 'catlyn_admin_login_fallback') {
             return $this->redirectToRoute('catlyn_admin_login', $queryParams, Response::HTTP_MOVED_PERMANENTLY);
         }
 
@@ -133,16 +131,16 @@ class LoginController extends AdminAbstractController implements KernelControlle
 
         $params['csrfTokenRefreshInterval'] = ((int)$session_gc_maxlifetime - 60) * 1000;
 
-        if ($request->get('too_many_attempts')) {
-            $params['error'] = SecurityHelper::convertHtmlSpecialChars($request->get('too_many_attempts'));
+        if (RequestParams::get($request, 'too_many_attempts')) {
+            $params['error'] = SecurityHelper::convertHtmlSpecialChars(RequestParams::get($request, 'too_many_attempts'));
         }
-        if ($request->get('auth_failed')) {
+        if (RequestParams::get($request, 'auth_failed')) {
             $params['error'] = 'error_auth_failed';
         }
-        if ($request->get('session_expired')) {
+        if (RequestParams::get($request, 'session_expired')) {
             $params['error'] = 'error_session_expired';
         }
-        if ($request->get('deeplink')) {
+        if (RequestParams::get($request, 'deeplink')) {
             $params['deeplink'] = true;
         }
 
@@ -164,9 +162,7 @@ class LoginController extends AdminAbstractController implements KernelControlle
         return $this->render('@CatlynAdmin/admin/login/login.html.twig', $params);
     }
 
-    /**
-     * @Route("/login/csrf-token", name="catlyn_admin_login_csrf_token")
-     */
+    #[Route(path: '/login/csrf-token', name: 'catlyn_admin_login_csrf_token')]
     public function csrfTokenAction(Request $request, CsrfProtectionHandler $csrfProtection): \Symfony\Component\HttpFoundation\JsonResponse
     {
         if (!$this->getAdminUser()) {
@@ -178,9 +174,7 @@ class LoginController extends AdminAbstractController implements KernelControlle
         ]);
     }
 
-    /**
-     * @Route("/logout", name="catlyn_admin_logout" , methods={"POST"})
-     */
+    #[Route(path: '/logout', name: 'catlyn_admin_logout', methods: ['POST'])]
     public function logoutAction(): void
     {
         // this route will never be matched, but will be handled by the logout handler
@@ -188,29 +182,26 @@ class LoginController extends AdminAbstractController implements KernelControlle
 
     /**
      * Dummy route used to check authentication
-     *
-     * @Route("/login/login", name="catlyn_admin_login_check")
      */
+    #[Route(path: '/login/login', name: 'catlyn_admin_login_check')]
     public function loginCheckAction(Request $request): RedirectResponse
     {
         // just in case the authenticator didn't redirect
-        return new RedirectResponse($this->generateUrl('catlyn_admin_login', ['perspective' => strip_tags($request->get('perspective', ''))]));
+        return new RedirectResponse($this->generateUrl('catlyn_admin_login', ['perspective' => strip_tags(RequestParams::get($request, 'perspective', ''))]));
     }
 
-    /**
-     * @Route("/login/lostpassword", name="catlyn_admin_login_lostpassword")
-     */
+    #[Route(path: '/login/lostpassword', name: 'catlyn_admin_login_lostpassword')]
     public function lostpasswordAction(
         Request $request,
         CsrfProtectionHandler $csrfProtection,
         Config $config,
-        RateLimiterFactory $resetPasswordLimiter,
+        RateLimiterFactoryInterface $resetPasswordLimiter,
         RouterInterface $router
     ): Response {
         $params = $this->buildLoginPageViewParams($config);
         $error = null;
 
-        if ($request->getMethod() === 'POST' && $username = $request->get('username')) {
+        if ($request->getMethod() === 'POST' && $username = RequestParams::get($request, 'username')) {
             $user = User::getByName($username);
             if (!$user instanceof User) {
                 $error = 'user_unknown';
@@ -284,9 +275,7 @@ class LoginController extends AdminAbstractController implements KernelControlle
         return $this->render('@CatlynAdmin/admin/login/lost_password.html.twig', $params);
     }
 
-    /**
-     * @Route("/login/deeplink", name="catlyn_admin_login_deeplink")
-     */
+    #[Route(path: '/login/deeplink', name: 'catlyn_admin_login_deeplink')]
     public function deeplinkAction(Request $request): Response
     {
         // check for deeplink
@@ -294,7 +283,7 @@ class LoginController extends AdminAbstractController implements KernelControlle
 
         if (preg_match('/(document|asset|object)_([0-9]+)_([a-z]+)/', $queryString, $deeplink)) {
             $deeplink = $deeplink[0];
-            $perspective = strip_tags($request->get('perspective', ''));
+            $perspective = strip_tags(RequestParams::get($request, 'perspective', ''));
 
             if (strpos($queryString, 'token')) {
                 $url = $this->dispatchLoginRedirect([
@@ -332,18 +321,16 @@ class LoginController extends AdminAbstractController implements KernelControlle
         ];
     }
 
-    /**
-     * @Route("/login/2fa", name="catlyn_admin_2fa")
-     */
+    #[Route(path: '/login/2fa', name: 'catlyn_admin_2fa')]
     public function twoFactorAuthenticationAction(Request $request, Config $config): Response
     {
         $params = $this->buildLoginPageViewParams($config);
 
         if ($request->hasSession()) {
             $session = $request->getSession();
-            $authException = $session->get(Security::AUTHENTICATION_ERROR);
+            $authException = $session->get(SecurityRequestAttributes::AUTHENTICATION_ERROR);
             if ($authException instanceof AuthenticationException) {
-                $session->remove(Security::AUTHENTICATION_ERROR);
+                $session->remove(SecurityRequestAttributes::AUTHENTICATION_ERROR);
 
                 $params['error'] = $authException->getMessage();
             }
@@ -354,9 +341,7 @@ class LoginController extends AdminAbstractController implements KernelControlle
         return $this->render('@CatlynAdmin/admin/login/two_factor_authentication.html.twig', $params);
     }
 
-    /**
-     * @Route("/login/2fa-setup", name="catlyn_admin_2fa_setup")
-     */
+    #[Route(path: '/login/2fa-setup', name: 'catlyn_admin_2fa_setup')]
     public function twoFactorSetupAuthenticationAction(
         Request $request,
         Config $config,
@@ -413,9 +398,7 @@ class LoginController extends AdminAbstractController implements KernelControlle
         return $this->render('@CatlynAdmin/admin/login/two_factor_setup.html.twig', $params);
     }
 
-    /**
-     * @Route("/login/2fa-verify", name="catlyn_admin_2fa-verify")
-     */
+    #[Route(path: '/login/2fa-verify', name: 'catlyn_admin_2fa-verify')]
     public function twoFactorAuthenticationVerifyAction(Request $request): void
     {
     }

@@ -4,14 +4,13 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Bundle\AdminBundle\Controller\Admin;
@@ -20,6 +19,7 @@ use Catlyn\Bundle\AdminBundle\Controller\AdminAbstractController;
 use Catlyn\Bundle\AdminBundle\Helper\User as UserHelper;
 use Catlyn\Bundle\AdminBundle\Perspective\Config;
 use Catlyn\Controller\KernelControllerEventInterface;
+use Catlyn\Http\RequestParams;
 use Catlyn\Logger;
 use Catlyn\Model\Asset;
 use Catlyn\Model\DataObject;
@@ -34,7 +34,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Attribute\AttributeBagInterface;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Validator\Constraints\UserPassword;
@@ -46,13 +46,11 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 class UserController extends AdminAbstractController implements KernelControllerEventInterface
 {
-    /**
-     * @Route("/user/tree-get-children-by-id", name="catlyn_admin_user_treegetchildrenbyid", methods={"GET"})
-     */
+    #[Route(path: '/user/tree-get-children-by-id', name: 'catlyn_admin_user_treegetchildrenbyid', methods: ['GET'])]
     public function treeGetChildrenByIdAction(Request $request): JsonResponse
     {
         $list = new User\Listing();
-        $list->setCondition('parentId = ?', (int)$request->get('node'));
+        $list->setCondition('parentId = ?', (int)RequestParams::get($request, 'node'));
         $list->setOrder('ASC');
         $list->setOrderKey('name');
         $list->load();
@@ -106,9 +104,7 @@ class UserController extends AdminAbstractController implements KernelController
         return $tmpUser;
     }
 
-    /**
-     * @Route("/user/add", name="catlyn_admin_user_add", methods={"POST"})
-     */
+    #[Route(path: '/user/add', name: 'catlyn_admin_user_add', methods: ['POST'])]
     public function addAction(Request $request): JsonResponse
     {
         try {
@@ -122,8 +118,8 @@ class UserController extends AdminAbstractController implements KernelController
                 'active' => $request->request->getBoolean('active'),
             ]);
 
-            if ($request->get('rid')) {
-                $rid = (int)$request->get('rid');
+            if (RequestParams::get($request, 'rid')) {
+                $rid = (int)RequestParams::get($request, 'rid');
                 $rObject = $className::getById($rid);
                 if ($rObject) {
                     if ($type == 'user' || $type == 'role') {
@@ -224,13 +220,13 @@ class UserController extends AdminAbstractController implements KernelController
     }
 
     /**
-     * @Route("/user/delete", name="catlyn_admin_user_delete", methods={"DELETE"})
      *
      * @throws \Exception
      */
+    #[Route(path: '/user/delete', name: 'catlyn_admin_user_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request): JsonResponse
     {
-        $user = User\AbstractUser::getById((int)$request->get('id'));
+        $user = User\AbstractUser::getById((int)RequestParams::get($request, 'id'));
 
         // only admins are allowed to delete admins and folders
         // because a folder might contain an admin user, so it is simply not allowed for users with the "users" permission
@@ -257,10 +253,10 @@ class UserController extends AdminAbstractController implements KernelController
     }
 
     /**
-     * @Route("/user/update", name="catlyn_admin_user_update", methods={"PUT"})
      *
      * @throws \Exception
      */
+    #[Route(path: '/user/update', name: 'catlyn_admin_user_update', methods: ['PUT'])]
     public function updateAction(Request $request, TranslatorInterface $translator): JsonResponse
     {
         /** @var User|User\Role|null $user */
@@ -275,8 +271,8 @@ class UserController extends AdminAbstractController implements KernelController
             throw $this->createAccessDeniedHttpException('Only admin users are allowed to modify admin users');
         }
 
-        if ($request->get('data')) {
-            $values = $this->decodeJson($request->get('data'), true);
+        if (RequestParams::get($request, 'data')) {
+            $values = $this->decodeJson(RequestParams::get($request, 'data'), true);
 
             if (!empty($values['password'])) {
                 if (strlen($values['password']) < 10) {
@@ -319,9 +315,9 @@ class UserController extends AdminAbstractController implements KernelController
             }
 
             // check for workspaces
-            if ($request->get('workspaces')) {
+            if (RequestParams::get($request, 'workspaces')) {
                 $processedPaths = ['object' => [], 'asset' => [], 'document' => []]; //array to find if there are multiple entries for a path
-                $workspaces = $this->decodeJson($request->get('workspaces'), true);
+                $workspaces = $this->decodeJson(RequestParams::get($request, 'workspaces'), true);
                 foreach ($workspaces as $type => $spaces) {
                     $newWorkspaces = [];
                     foreach ($spaces as $space) {
@@ -348,8 +344,8 @@ class UserController extends AdminAbstractController implements KernelController
             }
         }
 
-        if ($user instanceof User && $request->get('keyBindings')) {
-            $keyBindings = json_decode($request->get('keyBindings'), true);
+        if ($user instanceof User && RequestParams::get($request, 'keyBindings')) {
+            $keyBindings = json_decode(RequestParams::get($request, 'keyBindings'), true);
             $tmpArray = [];
             foreach ($keyBindings as $action => $item) {
                 $tmpArray[] = json_decode($item, true);
@@ -366,13 +362,13 @@ class UserController extends AdminAbstractController implements KernelController
     }
 
     /**
-     * @Route("/user/get", name="catlyn_admin_user_get", methods={"GET"})
      *
      * @throws \Exception
      */
+    #[Route(path: '/user/get', name: 'catlyn_admin_user_get', methods: ['GET'])]
     public function getAction(Request $request): JsonResponse
     {
-        $userId = (int)$request->get('id');
+        $userId = (int)RequestParams::get($request, 'id');
         if ($userId < 1) {
             throw $this->createNotFoundException();
         }
@@ -472,12 +468,10 @@ class UserController extends AdminAbstractController implements KernelController
         ]);
     }
 
-    /**
-     * @Route("/user/get-minimal", name="catlyn_admin_user_getminimal", methods={"GET"})
-     */
+    #[Route(path: '/user/get-minimal', name: 'catlyn_admin_user_getminimal', methods: ['GET'])]
     public function getMinimalAction(Request $request): JsonResponse
     {
-        $user = User::getById((int)$request->get('id'));
+        $user = User::getById((int)RequestParams::get($request, 'id'));
 
         if (!$user) {
             throw $this->createNotFoundException();
@@ -493,14 +487,12 @@ class UserController extends AdminAbstractController implements KernelController
         return $this->adminJson($minimalUserData);
     }
 
-    /**
-     * @Route("/user/upload-current-user-image", name="catlyn_admin_user_uploadcurrentuserimage", methods={"POST"})
-     */
+    #[Route(path: '/user/upload-current-user-image', name: 'catlyn_admin_user_uploadcurrentuserimage', methods: ['POST'])]
     public function uploadCurrentUserImageAction(Request $request): JsonResponse
     {
         $user = $this->getAdminUser();
         if ($user != null) {
-            if ($user->getId() == $request->get('id')) {
+            if ($user->getId() == RequestParams::get($request, 'id')) {
                 return $this->uploadImageAction($request);
             } else {
                 Logger::warn('prevented save current user, because ids do not match. ');
@@ -512,9 +504,7 @@ class UserController extends AdminAbstractController implements KernelController
         }
     }
 
-    /**
-     * @Route("/user/update-current-user", name="catlyn_admin_user_updatecurrentuser", methods={"PUT"})
-     */
+    #[Route(path: '/user/update-current-user', name: 'catlyn_admin_user_updatecurrentuser', methods: ['PUT'])]
     public function updateCurrentUserAction(Request $request, ValidatorInterface $validator): JsonResponse
     {
         //TODO Can be completely validated with Symfony Validator
@@ -529,8 +519,8 @@ class UserController extends AdminAbstractController implements KernelController
         });
 
         if ($user != null) {
-            if ($user->getId() == $request->get('id')) {
-                $values = $this->decodeJson($request->get('data'), true);
+            if ($user->getId() == RequestParams::get($request, 'id')) {
+                $values = $this->decodeJson(RequestParams::get($request, 'data'), true);
 
                 unset($values['name']);
                 unset($values['id']);
@@ -575,8 +565,8 @@ class UserController extends AdminAbstractController implements KernelController
 
                 $user->setValues($values);
 
-                if ($request->get('keyBindings')) {
-                    $keyBindings = json_decode($request->get('keyBindings'), true);
+                if (RequestParams::get($request, 'keyBindings')) {
+                    $keyBindings = json_decode(RequestParams::get($request, 'keyBindings'), true);
                     $tmpArray = [];
                     foreach ($keyBindings as $action => $item) {
                         $tmpArray[] = json_decode($item, true);
@@ -600,9 +590,7 @@ class UserController extends AdminAbstractController implements KernelController
         }
     }
 
-    /**
-     * @Route("/user/get-current-user", name="catlyn_admin_user_getcurrentuser", methods={"GET"})
-     */
+    #[Route(path: '/user/get-current-user', name: 'catlyn_admin_user_getcurrentuser', methods: ['GET'])]
     public function getCurrentUserAction(Request $request): Response
     {
         $user = $this->getAdminUser();
@@ -639,14 +627,11 @@ class UserController extends AdminAbstractController implements KernelController
     }
 
     // ROLES
-
-    /**
-     * @Route("/user/role-tree-get-children-by-id", name="catlyn_admin_user_roletreegetchildrenbyid", methods={"GET"})
-     */
+    #[Route(path: '/user/role-tree-get-children-by-id', name: 'catlyn_admin_user_roletreegetchildrenbyid', methods: ['GET'])]
     public function roleTreeGetChildrenByIdAction(Request $request): JsonResponse
     {
         $list = new User\Role\Listing();
-        $list->setCondition('parentId = ?', (int)$request->get('node'));
+        $list->setCondition('parentId = ?', (int)RequestParams::get($request, 'node'));
         $list->load();
 
         $roles = [];
@@ -691,12 +676,10 @@ class UserController extends AdminAbstractController implements KernelController
         return $tmpUser;
     }
 
-    /**
-     * @Route("/user/role-get", name="catlyn_admin_user_roleget", methods={"GET"})
-     */
+    #[Route(path: '/user/role-get', name: 'catlyn_admin_user_roleget', methods: ['GET'])]
     public function roleGetAction(Request $request): JsonResponse
     {
-        $role = User\Role::getById((int)$request->get('id'));
+        $role = User\Role::getById((int)RequestParams::get($request, 'id'));
 
         if (!$role) {
             throw $this->createNotFoundException();
@@ -742,10 +725,10 @@ class UserController extends AdminAbstractController implements KernelController
     }
 
     /**
-     * @Route("/user/upload-image", name="catlyn_admin_user_uploadimage", methods={"POST"})
      *
      * @throws \Exception
      */
+    #[Route(path: '/user/upload-image', name: 'catlyn_admin_user_uploadimage', methods: ['POST'])]
     public function uploadImageAction(Request $request): JsonResponse
     {
         $userObj = User::getById($this->getUserId($request));
@@ -779,10 +762,10 @@ class UserController extends AdminAbstractController implements KernelController
     }
 
     /**
-     * @Route("/user/delete-image", name="catlyn_admin_user_deleteimage", methods={"DELETE"})
      *
      * @throws \Exception
      */
+    #[Route(path: '/user/delete-image', name: 'catlyn_admin_user_deleteimage', methods: ['DELETE'])]
     public function deleteImageAction(Request $request): JsonResponse
     {
         $userObj = User::getById($this->getUserId($request));
@@ -808,9 +791,7 @@ class UserController extends AdminAbstractController implements KernelController
         return $this->adminJson(['success' => true]);
     }
 
-    /**
-     * @Route("/user/disable-2fa", name="catlyn_admin_user_disable2fasecret", methods={"DELETE"})
-     */
+    #[Route(path: '/user/disable-2fa', name: 'catlyn_admin_user_disable2fasecret', methods: ['DELETE'])]
     public function disable2FaSecretAction(Request $request): JsonResponse
     {
         $user = $this->getAdminUser();
@@ -828,12 +809,10 @@ class UserController extends AdminAbstractController implements KernelController
         ]);
     }
 
-    /**
-     * @Route("/user/reset-2fa-secret", name="catlyn_admin_user_reset2fasecret", methods={"PUT"})
-     */
+    #[Route(path: '/user/reset-2fa-secret', name: 'catlyn_admin_user_reset2fasecret', methods: ['PUT'])]
     public function reset2FaSecretAction(Request $request): JsonResponse
     {
-        $user = User::getById((int)$request->get('id'));
+        $user = User::getById((int)RequestParams::get($request, 'id'));
         if (!$user) {
             throw $this->createNotFoundException();
         }
@@ -846,9 +825,7 @@ class UserController extends AdminAbstractController implements KernelController
         ]);
     }
 
-    /**
-     * @Route("/user/reset-my-2fa-secret", name="catlyn_admin_user_reset_my_2fa_secret", methods={"PUT"})
-     */
+    #[Route(path: '/user/reset-my-2fa-secret', name: 'catlyn_admin_user_reset_my_2fa_secret', methods: ['PUT'])]
     public function resetMy2FaSecretAction(Request $request): JsonResponse
     {
         $user = $this->getAdminUser();
@@ -862,9 +839,7 @@ class UserController extends AdminAbstractController implements KernelController
         ]);
     }
 
-    /**
-     * @Route("/user/get-image", name="catlyn_admin_user_getimage", methods={"GET"})
-     */
+    #[Route(path: '/user/get-image', name: 'catlyn_admin_user_getimage', methods: ['GET'])]
     public function getImageAction(Request $request): StreamedResponse
     {
         $userObj = User::getById($this->getUserId($request));
@@ -881,13 +856,13 @@ class UserController extends AdminAbstractController implements KernelController
     }
 
     /**
-     * @Route("/user/get-token-login-link", name="catlyn_admin_user_gettokenloginlink", methods={"GET"})
      *
      * @throws \Exception
      */
+    #[Route(path: '/user/get-token-login-link', name: 'catlyn_admin_user_gettokenloginlink', methods: ['GET'])]
     public function getTokenLoginLinkAction(Request $request, TranslatorInterface $translator): JsonResponse
     {
-        $user = User::getById((int) $request->get('id'));
+        $user = User::getById((int) RequestParams::get($request, 'id'));
 
         if (!$user) {
             return $this->adminJson([
@@ -921,15 +896,13 @@ class UserController extends AdminAbstractController implements KernelController
         ]);
     }
 
-    /**
-     * @Route("/user/search", name="catlyn_admin_user_search", methods={"GET"})
-     */
+    #[Route(path: '/user/search', name: 'catlyn_admin_user_search', methods: ['GET'])]
     public function searchAction(Request $request): JsonResponse
     {
-        $q = '%' . $request->get('query') . '%';
+        $q = '%' . RequestParams::get($request, 'query') . '%';
 
         $list = new User\Listing();
-        $list->setCondition('name LIKE ? OR firstname LIKE ? OR lastname LIKE ? OR email LIKE ? OR id = ?', [$q, $q, $q, $q, (int)$request->get('query')]);
+        $list->setCondition('name LIKE ? OR firstname LIKE ? OR lastname LIKE ? OR email LIKE ? OR id = ?', [$q, $q, $q, $q, (int)RequestParams::get($request, 'query')]);
         $list->setOrder('ASC');
         $list->setOrderKey('name');
         $list->load();
@@ -971,9 +944,7 @@ class UserController extends AdminAbstractController implements KernelController
         $this->checkActionPermission($event, 'users', $unrestrictedActions);
     }
 
-    /**
-     * @Route("/user/get-users-for-sharing", name="catlyn_admin_user_getusersforsharing", methods={"GET"})
-     */
+    #[Route(path: '/user/get-users-for-sharing', name: 'catlyn_admin_user_getusersforsharing', methods: ['GET'])]
     public function getUsersForSharingAction(Request $request): JsonResponse
     {
         $this->checkPermission('share_configurations');
@@ -981,9 +952,7 @@ class UserController extends AdminAbstractController implements KernelController
         return $this->getUsersAction($request);
     }
 
-    /**
-     * @Route("/user/get-roles-for-sharing", name="catlyn_admin_user_getrolesforsharing", methods={"GET"}))
-     */
+    #[Route(path: '/user/get-roles-for-sharing', name: 'catlyn_admin_user_getrolesforsharing', methods: ['GET'])]
     public function getRolesForSharingAction(Request $request): JsonResponse
     {
         $this->checkPermission('share_configurations');
@@ -991,9 +960,7 @@ class UserController extends AdminAbstractController implements KernelController
         return $this->getRolesAction($request);
     }
 
-    /**
-     * @Route("/user/get-users", name="catlyn_admin_user_getusers", methods={"GET"})
-     */
+    #[Route(path: '/user/get-users', name: 'catlyn_admin_user_getusers', methods: ['GET'])]
     public function getUsersAction(Request $request): JsonResponse
     {
         $users = [];
@@ -1003,7 +970,7 @@ class UserController extends AdminAbstractController implements KernelController
 
         $conditions = [ 'type = "user"' ];
 
-        if (!$request->get('include_current_user')) {
+        if (!RequestParams::get($request, 'include_current_user')) {
             $conditions[] = 'id != ' . $this->getAdminUser()->getId();
         }
 
@@ -1013,7 +980,7 @@ class UserController extends AdminAbstractController implements KernelController
         $userList = $list->getUsers();
 
         foreach ($userList as $user) {
-            if (!$request->get('permission') || $user->isAllowed($request->get('permission'))) {
+            if (!RequestParams::get($request, 'permission') || $user->isAllowed(RequestParams::get($request, 'permission'))) {
                 $users[] = [
                     'id' => $user->getId(),
                     'label' => $user->getUsername(),
@@ -1024,9 +991,7 @@ class UserController extends AdminAbstractController implements KernelController
         return $this->adminJson(['success' => true, 'total' => count($users), 'data' => $users]);
     }
 
-    /**
-     * @Route("/user/get-roles", name="catlyn_admin_user_getroles", methods={"GET"})
-     */
+    #[Route(path: '/user/get-roles', name: 'catlyn_admin_user_getroles', methods: ['GET'])]
     public function getRolesAction(Request $request): JsonResponse
     {
         $roles = [];
@@ -1037,7 +1002,7 @@ class UserController extends AdminAbstractController implements KernelController
         $roleList = $list->getRoles();
 
         foreach ($roleList as $role) {
-            if (!$request->get('permission') || in_array($request->get('permission'), $role->getPermissions())) {
+            if (!RequestParams::get($request, 'permission') || in_array(RequestParams::get($request, 'permission'), $role->getPermissions())) {
                 $roles[] = [
                     'id' => $role->getId(),
                     'label' => $role->getName(),
@@ -1048,25 +1013,23 @@ class UserController extends AdminAbstractController implements KernelController
         return $this->adminJson(['success' => true, 'total' => count($roles), 'data' => $roles]);
     }
 
-    /**
-     * @Route("/user/get-default-key-bindings", name="catlyn_admin_user_getdefaultkeybindings", methods={"GET"})
-     */
+    #[Route(path: '/user/get-default-key-bindings', name: 'catlyn_admin_user_getdefaultkeybindings', methods: ['GET'])]
     public function getDefaultKeyBindingsAction(Request $request): JsonResponse
     {
         return $this->adminJson(['success' => true, 'data' => UserHelper::getDefaultKeyBindings()]);
     }
 
     /**
-     * @Route("/user/invitationlink", name="catlyn_admin_user_invitationlink", methods={"POST"})
      *
      * @throws \Exception
      */
+    #[Route(path: '/user/invitationlink', name: 'catlyn_admin_user_invitationlink', methods: ['POST'])]
     public function invitationLinkAction(Request $request, TranslatorInterface $translator, RouterInterface $router): JsonResponse
     {
         $success = false;
         $message = '';
 
-        if ($username = $request->get('username')) {
+        if ($username = RequestParams::get($request, 'username')) {
             $user = User::getByName($username);
             if ($user instanceof User) {
                 if (!$user->isActive()) {
@@ -1124,12 +1087,12 @@ class UserController extends AdminAbstractController implements KernelController
 
     protected function getUserId(Request $request): int
     {
-        if ($request->get('id')) {
-            if ($this->getAdminUser()->getId() != $request->get('id')) {
+        if (RequestParams::get($request, 'id')) {
+            if ($this->getAdminUser()->getId() != RequestParams::get($request, 'id')) {
                 $this->checkPermission('users');
             }
 
-            return (int) $request->get('id');
+            return (int) RequestParams::get($request, 'id');
         }
 
         return $this->getAdminUser()->getId();

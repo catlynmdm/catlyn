@@ -4,14 +4,13 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Bundle\AdminBundle\Controller\GDPR;
@@ -19,22 +18,23 @@ namespace Catlyn\Bundle\AdminBundle\Controller\GDPR;
 use Catlyn\Bundle\AdminBundle\Controller\AdminAbstractController;
 use Catlyn\Bundle\AdminBundle\GDPR\DataProvider\Assets;
 use Catlyn\Controller\KernelControllerEventInterface;
+use Catlyn\Http\RequestParams;
 use Catlyn\Model\Asset;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * Class AssetController
  *
- * @Route("/asset")
  *
  * @package GDPRDataExtractorBundle\Controller
  *
  * @internal
  */
+#[Route(path: '/asset')]
 class AssetController extends AdminAbstractController implements KernelControllerEventInterface
 {
     public function onKernelControllerEvent(ControllerEvent $event): void
@@ -46,9 +46,7 @@ class AssetController extends AdminAbstractController implements KernelControlle
         $this->checkActionPermission($event, 'gdpr_data_extractor');
     }
 
-    /**
-     * @Route("/search-assets", name="catlyn_admin_gdpr_asset_searchasset", methods={"GET"})
-     */
+    #[Route(path: '/search-assets', name: 'catlyn_admin_gdpr_asset_searchasset', methods: ['GET'])]
     public function searchAssetAction(Request $request, Assets $service): JsonResponse
     {
         $allParams = array_merge($request->request->all(), $request->query->all());
@@ -67,13 +65,13 @@ class AssetController extends AdminAbstractController implements KernelControlle
     }
 
     /**
-     * @Route("/export", name="catlyn_admin_gdpr_asset_exportassets", methods={"GET"})
      *
      * @throws \Exception
      */
+    #[Route(path: '/export', name: 'catlyn_admin_gdpr_asset_exportassets', methods: ['GET'])]
     public function exportAssetsAction(Request $request, Assets $service): Response
     {
-        $asset = Asset::getById((int) $request->get('id'));
+        $asset = Asset::getById((int) RequestParams::get($request, 'id'));
         if (!$asset) {
             throw $this->createNotFoundException('Asset not found');
         }

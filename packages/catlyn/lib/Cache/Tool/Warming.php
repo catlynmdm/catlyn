@@ -4,14 +4,13 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Cache\Tool;
@@ -33,7 +32,7 @@ class Warming
 
     protected static int $timoutBetweenIteration = 2;
 
-    public static function documents(array $types = null): void
+    public static function documents(?array $types = null): void
     {
         if (empty($types)) {
             $types = ['page', 'snippet', 'folder', 'link'];
@@ -45,7 +44,7 @@ class Warming
         self::loadToCache($list);
     }
 
-    public static function objects(array $types = null, array $classes = null): void
+    public static function objects(?array $types = null, ?array $classes = null): void
     {
         if (empty($types)) {
             $types = DataObject::$types;
@@ -62,7 +61,7 @@ class Warming
         self::loadToCache($list);
     }
 
-    public static function assets(array $types = null): void
+    public static function assets(?array $types = null): void
     {
         if (empty($types)) {
             $types = ['folder', 'image', 'text', 'audio', 'video', 'document', 'archive', 'unknown'];

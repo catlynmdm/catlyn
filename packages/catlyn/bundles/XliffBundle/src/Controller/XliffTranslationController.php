@@ -4,14 +4,13 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Bundle\XliffBundle\Controller;
@@ -30,21 +29,18 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
-/**
- * @Route("/translation")
- *
- */
+#[Route(path: '/translation')]
 class XliffTranslationController extends UserAwareController
 {
     use JsonHelperTrait;
 
     /**
-     * @Route("/xliff-export", name="catlyn_bundle_xliff_translation_xliffexport", methods={"POST"})
      *
      * @throws Exception
      */
+    #[Route(path: '/xliff-export', name: 'catlyn_bundle_xliff_translation_xliffexport', methods: ['POST'])]
     public function xliffExportAction(Request $request, ExportServiceInterface $exportService): JsonResponse
     {
         $this->checkPermission('xliff_import_export');
@@ -68,11 +64,7 @@ class XliffTranslationController extends UserAwareController
         ]);
     }
 
-    /**
-     * @Route("/xliff-export-download", name="catlyn_bundle_xliff_translation_exportdownload", methods={"GET"})
-     *
-     *
-     */
+    #[Route(path: '/xliff-export-download', name: 'catlyn_bundle_xliff_translation_exportdownload', methods: ['GET'])]
     public function xliffExportDownloadAction(Request $request, ExporterInterface $translationExporter, ExportServiceInterface $exportService): BinaryFileResponse
     {
         $this->checkPermission('xliff_import_export');
@@ -89,10 +81,10 @@ class XliffTranslationController extends UserAwareController
     }
 
     /**
-     * @Route("/xliff-import-upload", name="catlyn_bundle_xliff_translation_xliffimportupload", methods={"POST"})
      *
      * @throws Exception
      */
+    #[Route(path: '/xliff-import-upload', name: 'catlyn_bundle_xliff_translation_xliffimportupload', methods: ['POST'])]
     public function xliffImportUploadAction(Request $request, ImportDataExtractorInterface $importDataExtractor): JsonResponse
     {
         $this->checkPermission('xliff_import_export');
@@ -128,10 +120,10 @@ class XliffTranslationController extends UserAwareController
     }
 
     /**
-     * @Route("/xliff-import-element", name="catlyn_bundle_xliff_translation_xliffimportelement", methods={"POST"})
      *
      * @throws Exception
      */
+    #[Route(path: '/xliff-import-element', name: 'catlyn_bundle_xliff_translation_xliffimportelement', methods: ['POST'])]
     public function xliffImportElementAction(Request $request, ImportDataExtractorInterface $importDataExtractor, ImporterServiceInterface $importerService): JsonResponse
     {
         $this->checkPermission('xliff_import_export');

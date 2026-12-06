@@ -3,54 +3,46 @@ flysystem:
         catlyn.document_static.storage:
             # Storage for generated static document pages, e.g. .html files generated out of Catlyn documents
             # which are then delivered directly by the web-server
-            adapter: 'local'
+            local:
+                directory: '%kernel.project_dir%/public/var/tmp/pages'
             visibility: public
             directory_visibility: public
-            options:
-                directory: '%kernel.project_dir%/public/var/tmp/pages'
         catlyn.asset.storage:
             # Storage for asset source files, directory structure is equal to the asset tree structure
-            adapter: 'local'
+            local:
+                directory: '%kernel.project_dir%/public/var/assets'
             visibility: public
             directory_visibility: public
-            options:
-                directory: '%kernel.project_dir%/public/var/assets'
         catlyn.asset_cache.storage:
             # Storage for cached asset files, e.g. PDF and image files generated out of Office files or videos
             # which are then used by the thumbnail engine as source files
-            adapter: 'local'
-            visibility: private
-            options:
+            local:
                 directory: '%kernel.project_dir%/public/var/tmp/asset-cache'
+            visibility: private
         catlyn.thumbnail.storage:
             # Storage for image and video thumbnails, directory structure is equal to the source asset tree
-            adapter: 'local'
+            local:
+                directory: '%kernel.project_dir%/public/var/tmp/thumbnails'
             visibility: public
             directory_visibility: public
-            options:
-                directory: '%kernel.project_dir%/public/var/tmp/thumbnails'
         catlyn.version.storage:
             # Storage for serialized versioning data of documents/asset/data objects
-            adapter: 'local'
-            visibility: private
-            options:
+            local:
                 directory: '%kernel.project_dir%/var/versions'
+            visibility: private
         catlyn.recycle_bin.storage:
             # Storage for serialized recycle bin data of documents/asset/data objects
-            adapter: 'local'
-            visibility: private
-            options:
+            local:
                 directory: '%kernel.project_dir%/var/recyclebin'
+            visibility: private
         catlyn.email_log.storage:
             # Storage for email logs
-            adapter: 'local'
-            visibility: private
-            options:
+            local:
                 directory: '%kernel.project_dir%/var/email'
+            visibility: private
         catlyn.temp.storage:
             # Storage for temporary files that work under a batch process, such as export csv
             # must not be `local` for stateless environment
-            adapter: 'local'
-            visibility: private
-            options:
+            local:
                 directory: '%kernel.project_dir%/var/tmp'
+            visibility: private

@@ -4,14 +4,13 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 /**
@@ -955,11 +954,11 @@ class Menu extends AbstractRenderer
      */
     public function renderSubMenu(
         Container $container,
-        string $ulClass = null,
-        int|string $indent = null,
-        string $ulId = null,
+        ?string $ulClass = null,
+        int|string|null $indent = null,
+        ?string $ulId = null,
         bool $addPageClassToLi = false,
-        int|string $innerIndent = null
+        int|string|null $innerIndent = null
     ): string {
         return $this->renderMenu($container, [
             'indent' => $indent,
@@ -995,7 +994,7 @@ class Menu extends AbstractRenderer
      *
      * @throws Exception   When no partial script is set
      */
-    public function renderTemplate(Container $container, array|string $partial = null): string
+    public function renderTemplate(Container $container, array|string|null $partial = null): string
     {
         if (null === $partial) {
             $partial = $this->getTemplate();
@@ -1019,7 +1018,7 @@ class Menu extends AbstractRenderer
      *
      *
      */
-    public function renderPartial(Container $container, array|string $partial = null): string
+    public function renderPartial(Container $container, array|string|null $partial = null): string
     {
         return $this->renderTemplate($container, $partial);
     }

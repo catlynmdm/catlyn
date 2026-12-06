@@ -4,14 +4,13 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Bundle\AdminBundle\Controller\Admin;
@@ -25,6 +24,7 @@ use Catlyn\Bundle\AdminBundle\Event\Model\ElementDeleteInfoEventInterface;
 use Catlyn\Bundle\AdminBundle\Service\ElementServiceInterface;
 use Catlyn\Event\DataObjectEvents;
 use Catlyn\Event\DocumentEvents;
+use Catlyn\Http\RequestParams;
 use Catlyn\Logger;
 use Catlyn\Model\Asset;
 use Catlyn\Model\DataObject\AbstractObject;
@@ -33,7 +33,7 @@ use Catlyn\Model\Element\ElementInterface;
 use Catlyn\Model\Element\Service;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -54,17 +54,15 @@ abstract class ElementControllerBase extends AdminAbstractController
         return [];
     }
 
-    /**
-     * @Route("/tree-get-root", name="treegetroot", methods={"GET"})
-     */
+    #[Route(path: '/tree-get-root', name: 'treegetroot', methods: ['GET'])]
     public function treeGetRootAction(Request $request): JsonResponse
     {
-        $type = $request->get('elementType');
+        $type = RequestParams::get($request, 'elementType');
         $allowedTypes = ['asset', 'document', 'object'];
 
         $id = 1;
-        if ($request->get('id')) {
-            $id = (int)$request->get('id');
+        if (RequestParams::get($request, 'id')) {
+            $id = (int)RequestParams::get($request, 'id');
         }
 
         if (in_array($type, $allowedTypes)) {
@@ -80,10 +78,10 @@ abstract class ElementControllerBase extends AdminAbstractController
     }
 
     /**
-     * @Route("/delete-info", name="deleteinfo", methods={"GET"})
      *
      * @throws \Exception
      */
+    #[Route(path: '/delete-info', name: 'deleteinfo', methods: ['GET'])]
     public function deleteInfoAction(Request $request, EventDispatcherInterface $eventDispatcher): JsonResponse
     {
         $hasDependency = false;
@@ -93,9 +91,9 @@ abstract class ElementControllerBase extends AdminAbstractController
 
         $totalChildren = 0;
 
-        $ids = $request->get('id');
+        $ids = RequestParams::get($request, 'id');
         $ids = explode(',', $ids);
-        $type = $request->get('type');
+        $type = RequestParams::get($request, 'type');
 
         foreach ($ids as $id) {
             try {

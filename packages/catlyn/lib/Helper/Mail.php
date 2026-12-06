@@ -4,14 +4,13 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Helper;
@@ -143,7 +142,7 @@ CSS;
         return implode(', ', $formatedReceiversArray);
     }
 
-    public static function logEmail(MailClient $mail, array $recipients, string $error = null): Model\Tool\Email\Log
+    public static function logEmail(MailClient $mail, array $recipients, ?string $error = null): Model\Tool\Email\Log
     {
         $emailLog = new Model\Tool\Email\Log();
 
@@ -204,7 +203,7 @@ CSS;
      *
      * @throws Exception
      */
-    public static function setAbsolutePaths(string $string, ?Model\Document $document = null, string $hostUrl = null): string
+    public static function setAbsolutePaths(string $string, ?Model\Document $document = null, ?string $hostUrl = null): string
     {
         $replacePrefix = '';
 

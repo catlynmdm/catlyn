@@ -4,14 +4,13 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Bundle\AdminBundle\Controller\Admin;
@@ -21,6 +20,7 @@ use Catlyn\Bundle\AdminBundle\DependencyInjection\CatlynAdminExtension;
 use Catlyn\Bundle\AdminBundle\Event\AdminEvents;
 use Catlyn\Db;
 use Catlyn\Event\Model\ResolveElementEvent;
+use Catlyn\Http\RequestParams;
 use Catlyn\Logger;
 use Catlyn\Model;
 use Catlyn\Model\Asset;
@@ -31,7 +31,7 @@ use Catlyn\Model\Version;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -40,9 +40,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 class ElementController extends AdminAbstractController
 {
-    /**
-     * @Route("/element/lock-element", name="catlyn_admin_element_lockelement", methods={"PUT"})
-     */
+    #[Route(path: '/element/lock-element', name: 'catlyn_admin_element_lockelement', methods: ['PUT'])]
     public function lockElementAction(Request $request): Response
     {
         Element\Editlock::lock($request->request->getInt('id'), $request->request->get('type'), $request->getSession()->getId());
@@ -50,19 +48,15 @@ class ElementController extends AdminAbstractController
         return $this->adminJson(['success' => true]);
     }
 
-    /**
-     * @Route("/element/unlock-element", name="catlyn_admin_element_unlockelement", methods={"PUT"})
-     */
+    #[Route(path: '/element/unlock-element', name: 'catlyn_admin_element_unlockelement', methods: ['PUT'])]
     public function unlockElementAction(Request $request): Response
     {
-        Element\Editlock::unlock((int)$request->get('id'), $request->get('type'));
+        Element\Editlock::unlock((int)RequestParams::get($request, 'id'), RequestParams::get($request, 'type'));
 
         return $this->adminJson(['success' => true]);
     }
 
-    /**
-     * @Route("/element/unlock-elements", name="catlyn_admin_element_unlockelements", methods={"POST"})
-     */
+    #[Route(path: '/element/unlock-elements', name: 'catlyn_admin_element_unlockelements', methods: ['POST'])]
     public function unlockElementsAction(Request $request): Response
     {
         $request = json_decode($request->getContent(), true) ?? [];
@@ -75,9 +69,8 @@ class ElementController extends AdminAbstractController
 
     /**
      * Returns the element data denoted by the given type and ID or path.
-     *
-     * @Route("/element/get-subtype", name="catlyn_admin_element_getsubtype", methods={"GET"})
      */
+    #[Route(path: '/element/get-subtype', name: 'catlyn_admin_element_getsubtype', methods: ['GET'])]
     public function getSubtypeAction(Request $request): JsonResponse
     {
         $idOrPath = trim($request->query->get('id', ''));
@@ -134,12 +127,10 @@ class ElementController extends AdminAbstractController
         return $this->adminJson(['noteTypes' => $result]);
     }
 
-    /**
-     * @Route("/element/note-types", name="catlyn_admin_element_notetypes", methods={"GET"})
-     */
+    #[Route(path: '/element/note-types', name: 'catlyn_admin_element_notetypes', methods: ['GET'])]
     public function noteTypes(Request $request): JsonResponse
     {
-        switch ($request->get('ctype')) {
+        switch (RequestParams::get($request, 'ctype')) {
             case 'document':
                 return $this->processNoteTypesFromParameters(CatlynAdminExtension::PARAM_DOCUMENTS_NOTES_EVENTS_TYPES);
             case 'asset':
@@ -151,9 +142,7 @@ class ElementController extends AdminAbstractController
         }
     }
 
-    /**
-     * @Route("/element/note-list", name="catlyn_admin_element_notelist", methods={"POST"})
-     */
+    #[Route(path: '/element/note-list', name: 'catlyn_admin_element_notelist', methods: ['POST'])]
     public function noteListAction(Request $request): JsonResponse
     {
         $this->checkPermission('notes_events');
@@ -171,8 +160,8 @@ class ElementController extends AdminAbstractController
 
         $list = new Element\Note\Listing();
 
-        $offset = (int) $request->get('start', 0);
-        $limit = $request->get('limit');
+        $offset = (int) RequestParams::get($request, 'start', 0);
+        $limit = RequestParams::get($request, 'limit');
         $limit = $limit ? (int) $limit : null;
 
         $list->setLimit($limit);
@@ -188,7 +177,7 @@ class ElementController extends AdminAbstractController
         }
 
         $conditions = [];
-        $filterText = $request->get('filterText');
+        $filterText = RequestParams::get($request, 'filterText');
 
         if ($filterText) {
             $conditions[] = '('
@@ -200,7 +189,7 @@ class ElementController extends AdminAbstractController
                 . ')';
         }
 
-        $filterJson = $request->get('filter');
+        $filterJson = RequestParams::get($request, 'filter');
         if ($filterJson) {
             $db = Db::get();
             $filters = $this->decodeJson($filterJson);
@@ -255,8 +244,8 @@ class ElementController extends AdminAbstractController
             }
         }
 
-        if ($request->get('cid') && $request->get('ctype')) {
-            $conditions[] = '(cid = ' . $list->quote($request->get('cid')) . ' AND ctype = ' . $list->quote($request->get('ctype')) . ')';
+        if (RequestParams::get($request, 'cid') && RequestParams::get($request, 'ctype')) {
+            $conditions[] = '(cid = ' . $list->quote(RequestParams::get($request, 'cid')) . ' AND ctype = ' . $list->quote(RequestParams::get($request, 'ctype')) . ')';
         }
 
         if (!empty($conditions)) {
@@ -280,20 +269,18 @@ class ElementController extends AdminAbstractController
         ]);
     }
 
-    /**
-     * @Route("/element/note-add", name="catlyn_admin_element_noteadd", methods={"POST"})
-     */
+    #[Route(path: '/element/note-add', name: 'catlyn_admin_element_noteadd', methods: ['POST'])]
     public function noteAddAction(Request $request): JsonResponse
     {
         $this->checkPermission('notes_events');
 
         $note = new Element\Note();
-        $note->setCid((int) $request->get('cid'));
-        $note->setCtype($request->get('ctype'));
+        $note->setCid((int) RequestParams::get($request, 'cid'));
+        $note->setCtype(RequestParams::get($request, 'ctype'));
         $note->setDate(time());
-        $note->setTitle($request->get('title'));
-        $note->setDescription($request->get('description'));
-        $note->setType($request->get('type'));
+        $note->setTitle(RequestParams::get($request, 'title'));
+        $note->setDescription(RequestParams::get($request, 'description'));
+        $note->setType(RequestParams::get($request, 'type'));
         $note->setLocked(false);
         $note->save();
 
@@ -302,9 +289,7 @@ class ElementController extends AdminAbstractController
         ]);
     }
 
-    /**
-     * @Route("/element/find-usages", name="catlyn_admin_element_findusages", methods={"GET"})
-     */
+    #[Route(path: '/element/find-usages', name: 'catlyn_admin_element_findusages', methods: ['GET'])]
     public function findUsagesAction(Request $request): JsonResponse
     {
         $element = null;
@@ -318,14 +303,14 @@ class ElementController extends AdminAbstractController
         $success = false;
         $hasHidden = false;
         $total = 0;
-        $limit = (int)$request->get('limit', 50);
-        $offset = (int)$request->get('start', 0);
+        $limit = (int)RequestParams::get($request, 'limit', 50);
+        $offset = (int)RequestParams::get($request, 'start', 0);
 
         if ($element instanceof Element\ElementInterface) {
             $total = $element->getDependencies()->getRequiredByTotalCount();
 
-            if ($request->get('sort')) {
-                $sort = json_decode($request->get('sort'))[0];
+            if (RequestParams::get($request, 'sort')) {
+                $sort = json_decode(RequestParams::get($request, 'sort'))[0];
                 $orderBy = $sort->property;
                 $orderDirection = $sort->direction;
             } else {
@@ -367,9 +352,7 @@ class ElementController extends AdminAbstractController
         ]);
     }
 
-    /**
-     * @Route("/element/get-replace-assignments-batch-jobs", name="catlyn_admin_element_getreplaceassignmentsbatchjobs", methods={"GET"})
-     */
+    #[Route(path: '/element/get-replace-assignments-batch-jobs', name: 'catlyn_admin_element_getreplaceassignmentsbatchjobs', methods: ['GET'])]
     public function getReplaceAssignmentsBatchJobsAction(Request $request): JsonResponse
     {
         $element = null;
@@ -390,9 +373,7 @@ class ElementController extends AdminAbstractController
         }
     }
 
-    /**
-     * @Route("/element/replace-assignments", name="catlyn_admin_element_replaceassignments", methods={"POST"})
-     */
+    #[Route(path: '/element/replace-assignments', name: 'catlyn_admin_element_replaceassignments', methods: ['POST'])]
     public function replaceAssignmentsAction(Request $request): JsonResponse
     {
         $success = false;
@@ -402,12 +383,12 @@ class ElementController extends AdminAbstractController
         $targetEl = Element\Service::getElementById($request->request->get('targetType'), $request->request->getInt('targetId'));
 
         if ($element && $sourceEl && $targetEl
-            && $request->get('sourceType') == $request->get('targetType')
+            && RequestParams::get($request, 'sourceType') == RequestParams::get($request, 'targetType')
             && $sourceEl->getType() == $targetEl->getType()
             && $element->isAllowed('save')
         ) {
             $rewriteConfig = [
-                $request->get('sourceType') => [
+                RequestParams::get($request, 'sourceType') => [
                     $sourceEl->getId() => $targetEl->getId(),
                 ],
             ];
@@ -434,9 +415,7 @@ class ElementController extends AdminAbstractController
         ]);
     }
 
-    /**
-     * @Route("/element/unlock-propagate", name="catlyn_admin_element_unlockpropagate", methods={"PUT"})
-     */
+    #[Route(path: '/element/unlock-propagate', name: 'catlyn_admin_element_unlockpropagate', methods: ['PUT'])]
     public function unlockPropagateAction(Request $request): JsonResponse
     {
         $success = false;
@@ -452,9 +431,7 @@ class ElementController extends AdminAbstractController
         ]);
     }
 
-    /**
-     * @Route("/element/type-path", name="catlyn_admin_element_typepath", methods={"GET"})
-     */
+    #[Route(path: '/element/type-path', name: 'catlyn_admin_element_typepath', methods: ['GET'])]
     public function typePathAction(Request $request): JsonResponse
     {
         $id = $request->query->getInt('id');
@@ -491,12 +468,10 @@ class ElementController extends AdminAbstractController
         return $this->adminJson($data);
     }
 
-    /**
-     * @Route("/element/version-update", name="catlyn_admin_element_versionupdate", methods={"PUT"})
-     */
+    #[Route(path: '/element/version-update', name: 'catlyn_admin_element_versionupdate', methods: ['PUT'])]
     public function versionUpdateAction(Request $request): JsonResponse
     {
-        $data = $this->decodeJson($request->get('data'));
+        $data = $this->decodeJson(RequestParams::get($request, 'data'));
 
         $version = Version::getById($data['id']);
 
@@ -510,21 +485,21 @@ class ElementController extends AdminAbstractController
     }
 
     /**
-     * @Route("/element/get-nice-path", name="catlyn_admin_element_getnicepath", methods={"POST"})
      *
      * @throws \Exception
      */
+    #[Route(path: '/element/get-nice-path', name: 'catlyn_admin_element_getnicepath', methods: ['POST'])]
     public function getNicePathAction(Request $request): JsonResponse
     {
-        $source = $this->decodeJson($request->get('source'));
+        $source = $this->decodeJson(RequestParams::get($request, 'source'));
         if ($source['type'] != 'object') {
             throw new \Exception('currently only objects as source elements are supported');
         }
         $result = [];
         $id = $source['id'];
         $source = DataObject\Concrete::getById($id);
-        if ($request->get('context')) {
-            $context = $this->decodeJson($request->get('context'));
+        if (RequestParams::get($request, 'context')) {
+            $context = $this->decodeJson(RequestParams::get($request, 'context'));
         } else {
             $context = [];
         }
@@ -534,12 +509,12 @@ class ElementController extends AdminAbstractController
 
         $fd = $this->getNicePathFormatterFieldDefinition($source, $context);
 
-        $targets = $this->decodeJson($request->get('targets'));
+        $targets = $this->decodeJson(RequestParams::get($request, 'targets'));
 
         $result = $this->convertResultWithPathFormatter($source, $context, $result, $targets);
 
         if ($request->request->getBoolean('loadEditModeData')) {
-            $idProperty = $request->get('idProperty', 'id');
+            $idProperty = RequestParams::get($request, 'idProperty', 'id');
             $methodName = 'get' . ucfirst($fieldname);
             if ($ownerType == 'object' && method_exists($source, $methodName)) {
                 $data = DataObject\Service::useInheritedValues(true, [$source, $methodName]);
@@ -565,14 +540,14 @@ class ElementController extends AdminAbstractController
     }
 
     /**
-     * @Route("/element/get-versions", name="catlyn_admin_element_getversions", methods={"GET"})
      *
      * @throws \Exception
      */
+    #[Route(path: '/element/get-versions', name: 'catlyn_admin_element_getversions', methods: ['GET'])]
     public function getVersionsAction(Request $request): JsonResponse
     {
-        $id = (int)$request->get('id');
-        $type = $request->get('elementType');
+        $id = (int)RequestParams::get($request, 'id');
+        $type = RequestParams::get($request, 'elementType');
         $allowedTypes = ['asset', 'document', 'object'];
 
         if ($id && in_array($type, $allowedTypes)) {
@@ -621,12 +596,10 @@ class ElementController extends AdminAbstractController
         throw $this->createNotFoundException('Element type not found');
     }
 
-    /**
-     * @Route("/element/delete-draft", name="catlyn_admin_element_deletedraft", methods={"DELETE"})
-     */
+    #[Route(path: '/element/delete-draft', name: 'catlyn_admin_element_deletedraft', methods: ['DELETE'])]
     public function deleteDraftAction(Request $request): JsonResponse
     {
-        $version = Version::getById((int) $request->get('id'));
+        $version = Version::getById((int) RequestParams::get($request, 'id'));
         if ($version) {
             $version->delete();
         }
@@ -634,20 +607,16 @@ class ElementController extends AdminAbstractController
         return $this->adminJson(['success' => true]);
     }
 
-    /**
-     * @Route("/element/delete-version", name="catlyn_admin_element_deleteversion", methods={"DELETE"})
-     */
+    #[Route(path: '/element/delete-version', name: 'catlyn_admin_element_deleteversion', methods: ['DELETE'])]
     public function deleteVersionAction(Request $request): JsonResponse
     {
-        $version = Model\Version::getById((int) $request->get('id'));
+        $version = Model\Version::getById((int) RequestParams::get($request, 'id'));
         $version->delete();
 
         return $this->adminJson(['success' => true]);
     }
 
-    /**
-     * @Route("/element/delete-all-versions", name="catlyn_admin_element_deleteallversion", methods={"DELETE"})
-     */
+    #[Route(path: '/element/delete-all-versions', name: 'catlyn_admin_element_deleteallversion', methods: ['DELETE'])]
     public function deleteAllVersionAction(Request $request): JsonResponse
     {
         $elementId = $request->request->getInt('id');
@@ -666,17 +635,15 @@ class ElementController extends AdminAbstractController
         return $this->adminJson(['success' => true]);
     }
 
-    /**
-     * @Route("/element/get-requires-dependencies", name="catlyn_admin_element_getrequiresdependencies", methods={"GET"})
-     */
+    #[Route(path: '/element/get-requires-dependencies', name: 'catlyn_admin_element_getrequiresdependencies', methods: ['GET'])]
     public function getRequiresDependenciesAction(Request $request): JsonResponse
     {
         $id = $request->query->getInt('id');
         $type = $request->query->get('elementType');
         $allowedTypes = ['asset', 'document', 'object'];
-        $offset = (int) $request->get('start', 0);
-        $limit = (int) $request->get('limit', 25);
-        $filterRequires = $request->get('filter');
+        $offset = (int) RequestParams::get($request, 'start', 0);
+        $limit = (int) RequestParams::get($request, 'limit', 25);
+        $filterRequires = RequestParams::get($request, 'filter');
         $value = null;
         $elements = null;
 
@@ -728,17 +695,15 @@ class ElementController extends AdminAbstractController
         return $this->adminJson(false);
     }
 
-    /**
-     * @Route("/element/get-required-by-dependencies", name="catlyn_admin_element_getrequiredbydependencies", methods={"GET"})
-     */
+    #[Route(path: '/element/get-required-by-dependencies', name: 'catlyn_admin_element_getrequiredbydependencies', methods: ['GET'])]
     public function getRequiredByDependenciesAction(Request $request): JsonResponse
     {
         $id = $request->query->getInt('id');
         $type = $request->query->get('elementType');
         $allowedTypes = ['asset', 'document', 'object'];
-        $offset = (int) $request->get('start', 0);
-        $limit = (int) $request->get('limit', 25);
-        $filterRequiredBy = $request->get('filter');
+        $offset = (int) RequestParams::get($request, 'start', 0);
+        $limit = (int) RequestParams::get($request, 'limit', 25);
+        $filterRequiredBy = RequestParams::get($request, 'filter');
         $value = null;
         $elements = null;
 
@@ -790,14 +755,12 @@ class ElementController extends AdminAbstractController
         return $this->adminJson(false);
     }
 
-    /**
-     * @Route("/element/get-predefined-properties", name="catlyn_admin_element_getpredefinedproperties", methods={"GET"})
-     */
+    #[Route(path: '/element/get-predefined-properties', name: 'catlyn_admin_element_getpredefinedproperties', methods: ['GET'])]
     public function getPredefinedPropertiesAction(Request $request, TranslatorInterface $translator): JsonResponse
     {
         $properties = [];
-        $type = $request->get('elementType');
-        $query = $request->get('query');
+        $type = RequestParams::get($request, 'elementType');
+        $query = RequestParams::get($request, 'query');
         $allowedTypes = ['asset', 'document', 'object'];
 
         if (in_array($type, $allowedTypes, true)) {
@@ -821,9 +784,7 @@ class ElementController extends AdminAbstractController
         return $this->adminJson(['properties' => $properties]);
     }
 
-    /**
-     * @Route("/element/analyze-permissions", name="catlyn_admin_element_analyzepermissions", methods={"POST"})
-     */
+    #[Route(path: '/element/analyze-permissions', name: 'catlyn_admin_element_analyzepermissions', methods: ['POST'])]
     public function analyzePermissionsAction(Request $request): Response
     {
         $userId = $request->request->getInt('userId');

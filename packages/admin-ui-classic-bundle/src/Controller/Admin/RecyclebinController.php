@@ -4,39 +4,37 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Bundle\AdminBundle\Controller\Admin;
 
 use Catlyn\Bundle\AdminBundle\Controller\AdminAbstractController;
 use Catlyn\Controller\KernelControllerEventInterface;
+use Catlyn\Http\RequestParams;
 use Catlyn\Model\Element;
 use Catlyn\Model\Element\Recyclebin;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * @internal
  */
 class RecyclebinController extends AdminAbstractController implements KernelControllerEventInterface
 {
-    /**
-     * @Route("/recyclebin/list", name="catlyn_admin_recyclebin_list", methods={"POST"})
-     */
+    #[Route(path: '/recyclebin/list', name: 'catlyn_admin_recyclebin_list', methods: ['POST'])]
     public function listAction(Request $request): JsonResponse
     {
-        if ($request->get('xaction') == 'destroy') {
-            $item = Recyclebin\Item::getById(\Catlyn\Bundle\AdminBundle\Helper\QueryParams::getRecordIdForGridRequest($request->get('data')));
+        if (RequestParams::get($request, 'xaction') == 'destroy') {
+            $item = Recyclebin\Item::getById(\Catlyn\Bundle\AdminBundle\Helper\QueryParams::getRecordIdForGridRequest(RequestParams::get($request, 'data')));
 
             if ($item) {
                 $item->delete();
@@ -47,8 +45,8 @@ class RecyclebinController extends AdminAbstractController implements KernelCont
             $db = \Catlyn\Db::get();
 
             $list = new Recyclebin\Item\Listing();
-            $list->setLimit((int) $request->get('limit', 50));
-            $list->setOffset((int) $request->get('start', 0));
+            $list->setLimit((int) RequestParams::get($request, 'limit', 50));
+            $list->setOffset((int) RequestParams::get($request, 'start', 0));
 
             $list->setOrderKey('date');
             $list->setOrder('DESC');
@@ -61,11 +59,11 @@ class RecyclebinController extends AdminAbstractController implements KernelCont
 
             $conditionFilters = [];
 
-            if ($request->get('filterFullText')) {
-                $conditionFilters[] = '`path` LIKE ' . $list->quote('%'. $list->escapeLike($request->get('filterFullText')) .'%');
+            if (RequestParams::get($request, 'filterFullText')) {
+                $conditionFilters[] = '`path` LIKE ' . $list->quote('%'. $list->escapeLike(RequestParams::get($request, 'filterFullText')) .'%');
             }
 
-            $filters = $request->get('filter');
+            $filters = RequestParams::get($request, 'filter');
             if ($filters) {
                 $filters = $this->decodeJson($filters);
 
@@ -138,12 +136,10 @@ class RecyclebinController extends AdminAbstractController implements KernelCont
         }
     }
 
-    /**
-     * @Route("/recyclebin/restore", name="catlyn_admin_recyclebin_restore", methods={"POST"})
-     */
+    #[Route(path: '/recyclebin/restore', name: 'catlyn_admin_recyclebin_restore', methods: ['POST'])]
     public function restoreAction(Request $request): JsonResponse
     {
-        $item = Recyclebin\Item::getById((int) $request->get('id'));
+        $item = Recyclebin\Item::getById((int) RequestParams::get($request, 'id'));
         if (!$item) {
             throw $this->createNotFoundException();
         }
@@ -152,9 +148,7 @@ class RecyclebinController extends AdminAbstractController implements KernelCont
         return $this->adminJson(['success' => true]);
     }
 
-    /**
-     * @Route("/recyclebin/flush", name="catlyn_admin_recyclebin_flush", methods={"DELETE"})
-     */
+    #[Route(path: '/recyclebin/flush', name: 'catlyn_admin_recyclebin_flush', methods: ['DELETE'])]
     public function flushAction(): JsonResponse
     {
         $bin = new Element\Recyclebin();
@@ -163,9 +157,7 @@ class RecyclebinController extends AdminAbstractController implements KernelCont
         return $this->adminJson(['success' => true]);
     }
 
-    /**
-     * @Route("/recyclebin/add", name="catlyn_admin_recyclebin_add", methods={"POST"})
-     */
+    #[Route(path: '/recyclebin/add', name: 'catlyn_admin_recyclebin_add', methods: ['POST'])]
     public function addAction(Request $request): JsonResponse
     {
         try {

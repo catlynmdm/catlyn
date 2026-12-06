@@ -1,0 +1,33 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        bind:
+            $defaultPageSize: '%vezo_pim_workspace.default_page_size%'
+            $gridThumbnail: '%vezo_pim_workspace.grid_thumbnail%'
+            $appTitle: '%vezo_pim_workspace.title%'
+            $routePrefix: '%vezo_pim_workspace.route_prefix%'
+
+    Vezo\PimWorkspaceBundle\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Migrations/'
+            - '../src/VezoPimWorkspaceBundle.php'
+            - '../src/FieldType/ReferenceMap.php'
+            - '../src/FieldType/FallbackFieldType.php'
+            - '../src/FieldType/Type/OptionsHelper.php'
+
+    Vezo\PimWorkspaceBundle\Controller\:
+        resource: '../src/Controller/'
+        public: true
+        tags: ['controller.service_arguments']
+
+    Vezo\PimWorkspaceBundle\Installer:
+        public: true
+        arguments:
+            $bundle: "@=service('kernel').getBundle('VezoPimWorkspaceBundle')"
+
+    Vezo\PimWorkspaceBundle\FieldType\FieldTypeRegistry:
+        arguments:
+            $types: !tagged_iterator vezo_pim_workspace.field_type

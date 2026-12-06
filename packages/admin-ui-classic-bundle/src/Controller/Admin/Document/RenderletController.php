@@ -5,14 +5,13 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Bundle\AdminBundle\Controller\Admin\Document;
@@ -20,6 +19,7 @@ namespace Catlyn\Bundle\AdminBundle\Controller\Admin\Document;
 use Catlyn\Bundle\AdminBundle\Controller\AdminAbstractController;
 use Catlyn\Document\Editable\EditableHandler;
 use Catlyn\Event\DocumentEvents;
+use Catlyn\Http\RequestParams;
 use Catlyn\Localization\LocaleServiceInterface;
 use Catlyn\Model\Document;
 use Catlyn\Model\Element\ElementInterface;
@@ -29,7 +29,7 @@ use Symfony\Cmf\Bundle\RoutingBundle\Routing\DynamicRouter;
 use Symfony\Component\EventDispatcher\GenericEvent;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -39,9 +39,8 @@ class RenderletController extends AdminAbstractController
 {
     /**
      * Handles editmode preview for renderlets
-     *
-     * @Route("/document_tag/renderlet", name="catlyn_admin_document_renderlet_renderlet")
      */
+    #[Route(path: '/document_tag/renderlet', name: 'catlyn_admin_document_renderlet_renderlet')]
     public function renderletAction(
         Request $request,
         ActionRenderer $actionRenderer,
@@ -61,10 +60,10 @@ class RenderletController extends AdminAbstractController
         ]);
         $eventDispatcher->dispatch($event, DocumentEvents::EDITABLE_RENDERLET_PRE_RENDER);
 
-        $controller = $request->get('controller');
+        $controller = RequestParams::get($request, 'controller');
 
         // set document if set in request
-        if ($documentId = $request->get('catlyn_parentDocument')) {
+        if ($documentId = RequestParams::get($request, 'catlyn_parentDocument')) {
             $document = Document\PageSnippet::getById((int) $documentId);
             if ($document) {
                 $attributes = $actionRenderer->addDocumentAttributes($document, $attributes);
@@ -73,7 +72,7 @@ class RenderletController extends AdminAbstractController
         }
 
         // override template if set
-        if ($template = $request->get('template')) {
+        if ($template = RequestParams::get($request, 'template')) {
             $attributes[DynamicRouter::CONTENT_TEMPLATE] = $template;
         }
 
@@ -98,8 +97,8 @@ class RenderletController extends AdminAbstractController
     {
         $element = null;
 
-        $id = $request->get('id');
-        $type = $request->get('type');
+        $id = RequestParams::get($request, 'id');
+        $type = RequestParams::get($request, 'type');
 
         if ($id && $type) {
             $element = Service::getElementById($type, (int)$id);

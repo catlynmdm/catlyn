@@ -4,14 +4,13 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Bundle\CustomReportsBundle\Controller\Reports;
@@ -29,21 +28,19 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Exception\InvalidArgumentException;
 
 /**
- * @Route("/custom-report")
  *
  * @internal
  */
+#[Route(path: '/custom-report')]
 class CustomReportController extends UserAwareController
 {
     use JsonHelperTrait;
 
-    /**
-     * @Route("/tree", name="catlyn_bundle_customreports_customreport_tree", methods={"GET", "POST"})
-     */
+    #[Route(path: '/tree', name: 'catlyn_bundle_customreports_customreport_tree', methods: ['GET', 'POST'])]
     public function treeAction(): JsonResponse
     {
         $this->checkPermission('reports_config');
@@ -52,9 +49,7 @@ class CustomReportController extends UserAwareController
         return $this->jsonResponse($reports);
     }
 
-    /**
-     * @Route("/portlet-report-list", name="catlyn_bundle_customreports_customreport_portletreportlist", methods={"GET", "POST"})
-     */
+    #[Route(path: '/portlet-report-list', name: 'catlyn_bundle_customreports_customreport_portletreportlist', methods: ['GET', 'POST'])]
     public function portletReportListAction(): JsonResponse
     {
         $this->checkPermission('reports');
@@ -63,9 +58,7 @@ class CustomReportController extends UserAwareController
         return $this->jsonResponse(['data' => $reports]);
     }
 
-    /**
-     * @Route("/add", name="catlyn_bundle_customreports_customreport_add", methods={"POST"})
-     */
+    #[Route(path: '/add', name: 'catlyn_bundle_customreports_customreport_add', methods: ['POST'])]
     public function addAction(Request $request): JsonResponse
     {
         $this->checkPermission('reports_config');
@@ -92,9 +85,7 @@ class CustomReportController extends UserAwareController
         return $this->jsonResponse(['success' => $success, 'id' => $report->getName()]);
     }
 
-    /**
-     * @Route("/delete", name="catlyn_bundle_customreports_customreport_delete", methods={"DELETE"})
-     */
+    #[Route(path: '/delete', name: 'catlyn_bundle_customreports_customreport_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request): JsonResponse
     {
         $this->checkPermission('reports_config');
@@ -112,9 +103,7 @@ class CustomReportController extends UserAwareController
         return $this->jsonResponse(['success' => true]);
     }
 
-    /**
-     * @Route("/clone", name="catlyn_bundle_customreports_customreport_clone", methods={"POST"})
-     */
+    #[Route(path: '/clone', name: 'catlyn_bundle_customreports_customreport_clone', methods: ['POST'])]
     public function cloneAction(Request $request): JsonResponse
     {
         $this->checkPermission('reports_config');
@@ -148,9 +137,7 @@ class CustomReportController extends UserAwareController
         return $this->jsonResponse(['success' => true]);
     }
 
-    /**
-     * @Route("/get", name="catlyn_bundle_customreports_customreport_get", methods={"GET"})
-     */
+    #[Route(path: '/get', name: 'catlyn_bundle_customreports_customreport_get', methods: ['GET'])]
     public function getAction(Request $request): JsonResponse
     {
         $this->checkPermissionsHasOneOf(['reports_config', 'reports']);
@@ -165,9 +152,7 @@ class CustomReportController extends UserAwareController
         return $this->jsonResponse($data);
     }
 
-    /**
-     * @Route("/update", name="catlyn_bundle_customreports_customreport_update", methods={"PUT"})
-     */
+    #[Route(path: '/update', name: 'catlyn_bundle_customreports_customreport_update', methods: ['PUT'])]
     public function updateAction(Request $request): JsonResponse
     {
         $this->checkPermission('reports_config');
@@ -199,9 +184,7 @@ class CustomReportController extends UserAwareController
         return $this->jsonResponse(['success' => true]);
     }
 
-    /**
-     * @Route("/column-config", name="catlyn_bundle_customreports_customreport_columnconfig", methods={"POST"})
-     */
+    #[Route(path: '/column-config', name: 'catlyn_bundle_customreports_customreport_columnconfig', methods: ['POST'])]
     public function columnConfigAction(Request $request): JsonResponse
     {
         $this->checkPermission('reports_config');
@@ -247,9 +230,7 @@ class CustomReportController extends UserAwareController
         ]);
     }
 
-    /**
-     * @Route("/get-report-config", name="catlyn_bundle_customreports_customreport_getreportconfig", methods={"GET"})
-     */
+    #[Route(path: '/get-report-config', name: 'catlyn_bundle_customreports_customreport_getreportconfig', methods: ['GET'])]
     public function getReportConfigAction(Request $request): JsonResponse
     {
         $this->checkPermission('reports');
@@ -279,9 +260,7 @@ class CustomReportController extends UserAwareController
         ]);
     }
 
-    /**
-     * @Route("/data", name="catlyn_bundle_customreports_customreport_data", methods={"POST"})
-     */
+    #[Route(path: '/data', name: 'catlyn_bundle_customreports_customreport_data', methods: ['POST'])]
     public function dataAction(Request $request): JsonResponse
     {
         $this->checkPermission('reports');
@@ -306,9 +285,7 @@ class CustomReportController extends UserAwareController
         ]);
     }
 
-    /**
-     * @Route("/drill-down-options", name="catlyn_bundle_customreports_customreport_drilldownoptions", methods={"POST"})
-     */
+    #[Route(path: '/drill-down-options', name: 'catlyn_bundle_customreports_customreport_drilldownoptions', methods: ['POST'])]
     public function drillDownOptionsAction(Request $request): JsonResponse
     {
         $this->checkPermission('reports');
@@ -332,9 +309,7 @@ class CustomReportController extends UserAwareController
         ]);
     }
 
-    /**
-     * @Route("/chart", name="catlyn_bundle_customreports_customreport_chart", methods={"POST"})
-     */
+    #[Route(path: '/chart', name: 'catlyn_bundle_customreports_customreport_chart', methods: ['POST'])]
     public function chartAction(Request $request): JsonResponse
     {
         $this->checkPermission('reports');
@@ -364,9 +339,7 @@ class CustomReportController extends UserAwareController
         return CATLYN_SYSTEM_TEMP_DIRECTORY . '/' . $exportFileName;
     }
 
-    /**
-     * @Route("/create-csv", name="catlyn_bundle_customreports_customreport_createcsv", methods={"GET"})
-     */
+    #[Route(path: '/create-csv', name: 'catlyn_bundle_customreports_customreport_createcsv', methods: ['GET'])]
     public function createCsvAction(Request $request): JsonResponse
     {
         $this->checkPermission('reports');
@@ -414,12 +387,12 @@ class CustomReportController extends UserAwareController
         $fp = fopen($exportFile, 'a');
 
         if ($includeHeaders) {
-            fputcsv($fp, $fields, ';');
+            fputcsv($fp, $fields, ';', escape: '\\');
         }
 
         foreach ($result['data'] as $row) {
             $row = Service::escapeCsvRecord($row);
-            fputcsv($fp, array_values($row), ';');
+            fputcsv($fp, array_values($row), ';', escape: '\\');
         }
 
         fclose($fp);
@@ -435,9 +408,7 @@ class CustomReportController extends UserAwareController
         ]);
     }
 
-    /**
-     * @Route("/download-csv", name="catlyn_bundle_customreports_customreport_downloadcsv", methods={"GET"})
-     */
+    #[Route(path: '/download-csv', name: 'catlyn_bundle_customreports_customreport_downloadcsv', methods: ['GET'])]
     public function downloadCsvAction(Request $request): BinaryFileResponse
     {
         $this->checkPermission('reports');

@@ -1,10 +1,40 @@
 # Security Policy
 
-## Reporting a vulnerability
+## Supported Versions
 
-Do not open a public issue for security problems. Report them privately through GitHub's private vulnerability reporting:
-<https://github.com/catlynmdm/catlyn/security/advisories/new>
+Security fixes are provided for the 1.x branch.
 
-## Known issues
+## Reporting a Vulnerability
 
-Catlyn 1.0 is based on Pimcore 11.5.14.1 and carries the vulnerabilities published for that version. See the "Security" section of [README.md](README.md).
+If you think that you have found a security issue,
+don't use the bug tracker and don't publish it publicly.
+Report it privately via a
+[GitHub private vulnerability report](https://github.com/catlynmdm/catlyn/security/advisories/new).
+
+We acknowledge receipt within 72 hours and keep you informed until a fix is
+released. Please give us reasonable time to publish a patch before disclosing
+the issue publicly.
+
+Where the EU Cyber Resilience Act applies, we may be required to report actively
+exploited vulnerabilities to the competent authorities. This does not replace the
+coordinated disclosure process described here.
+
+## Resolving Process
+
+Every submitted security issue is handled with top priority by following these
+steps:
+
+1. Confirm the vulnerability
+2. Determine the severity
+3. Contact the reporter
+4. Work on a patch
+5. Get a CVE identification number (may be done by the reporter or a security service provider)
+6. Review the patch
+7. Tag a new release for supported versions
+8. Publish a security announcement
+
+## Known Issues
+
+Catlyn 1.0 carries security advisories published against its upstream base
+that have not yet been fixed. See the "Security Status" section of
+[README.md](README.md#security-status) before exposing an instance to the internet.

@@ -4,18 +4,18 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Bundle\AdminBundle\Controller\Admin\DataObject;
 
+use Catlyn\Http\RequestParams;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\UnableToReadFile;
 use Catlyn\Bundle\AdminBundle\Controller\AdminAbstractController;
@@ -45,28 +45,26 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Attribute\AttributeBagInterface;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
- * @Route("/object-helper", name="catlyn_admin_dataobject_dataobjecthelper_")
  *
  * @internal
  */
+#[Route(path: '/object-helper', name: 'catlyn_admin_dataobject_dataobjecthelper_')]
 class DataObjectHelperController extends AdminAbstractController
 {
     const SYSTEM_COLUMNS = ['id', 'fullpath', 'key', 'published', 'creationDate', 'modificationDate', 'filename', 'classname'];
 
-    /**
-     * @Route("/load-object-data", name="loadobjectdata", methods={"GET"})
-     */
+    #[Route(path: '/load-object-data', name: 'loadobjectdata', methods: ['GET'])]
     public function loadObjectDataAction(Request $request): JsonResponse
     {
-        $object = DataObject::getById((int) $request->get('id'));
+        $object = DataObject::getById((int) RequestParams::get($request, 'id'));
         $result = [];
         if ($object) {
             $result['success'] = true;
-            $fields = $request->get('fields');
+            $fields = RequestParams::get($request, 'fields');
             $result['fields'] = GridData\DataObject::getData($object, $fields);
         } else {
             $result['success'] = false;
@@ -75,7 +73,7 @@ class DataObjectHelperController extends AdminAbstractController
         return $this->adminJson($result);
     }
 
-    public function getMyOwnGridColumnConfigs(int $userId, string $classId, string $searchType = null): array
+    public function getMyOwnGridColumnConfigs(int $userId, string $classId, ?string $searchType = null): array
     {
         $db = Db::get();
         $configListingConditionParts = [];
@@ -103,7 +101,7 @@ class DataObjectHelperController extends AdminAbstractController
         return $configData;
     }
 
-    public function getSharedGridColumnConfigs(User $user, string $classId, string $searchType = null): array
+    public function getSharedGridColumnConfigs(User $user, string $classId, ?string $searchType = null): array
     {
         $configListing = [];
 
@@ -138,12 +136,10 @@ class DataObjectHelperController extends AdminAbstractController
         return $configData;
     }
 
-    /**
-     * @Route("/get-export-configs", name="getexportconfigs", methods={"GET"})
-     */
+    #[Route(path: '/get-export-configs', name: 'getexportconfigs', methods: ['GET'])]
     public function getExportConfigsAction(Request $request): JsonResponse
     {
-        $classId = $request->get('classId');
+        $classId = RequestParams::get($request, 'classId');
         $list = $this->getMyOwnGridColumnConfigs($this->getAdminUser()->getId(), $classId);
         if (!is_array($list)) {
             $list = [];
@@ -169,12 +165,10 @@ class DataObjectHelperController extends AdminAbstractController
         return $this->adminJson(['success' => true, 'data' => $result]);
     }
 
-    /**
-     * @Route("/grid-delete-column-config", name="griddeletecolumnconfig", methods={"DELETE"})
-     */
+    #[Route(path: '/grid-delete-column-config', name: 'griddeletecolumnconfig', methods: ['DELETE'])]
     public function gridDeleteColumnConfigAction(Request $request, EventDispatcherInterface $eventDispatcher, Config $config): JsonResponse
     {
-        $gridConfigId = (int)$request->get('gridConfigId');
+        $gridConfigId = (int)RequestParams::get($request, 'gridConfigId');
         $gridConfig = GridConfig::getById($gridConfigId);
         $success = false;
         if ($gridConfig) {
@@ -202,9 +196,7 @@ class DataObjectHelperController extends AdminAbstractController
         return $this->adminJson($newGridConfig);
     }
 
-    /**
-     * @Route("/grid-get-column-config", name="gridgetcolumnconfig", methods={"GET"})
-     */
+    #[Route(path: '/grid-get-column-config', name: 'gridgetcolumnconfig', methods: ['GET'])]
     public function gridGetColumnConfigAction(Request $request, EventDispatcherInterface $eventDispatcher, Config $config): JsonResponse
     {
         $result = $this->doGetGridColumnConfig($request, $config);
@@ -227,19 +219,19 @@ class DataObjectHelperController extends AdminAbstractController
         $class = null;
         $fields = null;
 
-        if ($request->get('id')) {
-            $class = DataObject\ClassDefinition::getById($request->get('id'));
-        } elseif ($request->get('name')) {
-            $class = DataObject\ClassDefinition::getByName($request->get('name'));
+        if (RequestParams::get($request, 'id')) {
+            $class = DataObject\ClassDefinition::getById(RequestParams::get($request, 'id'));
+        } elseif (RequestParams::get($request, 'name')) {
+            $class = DataObject\ClassDefinition::getByName(RequestParams::get($request, 'name'));
         }
 
         $gridConfigId = null;
         $gridType = 'search';
-        if ($request->get('gridtype')) {
-            $gridType = $request->get('gridtype');
+        if (RequestParams::get($request, 'gridtype')) {
+            $gridType = RequestParams::get($request, 'gridtype');
         }
 
-        $objectId = (int) $request->get('objectId');
+        $objectId = (int) RequestParams::get($request, 'objectId');
 
         if ($objectId) {
             $fields = DataObject\Service::getCustomGridFieldDefinitions($class->getId(), $objectId);
@@ -260,17 +252,17 @@ class DataObjectHelperController extends AdminAbstractController
         }
 
         $types = [];
-        if ($request->get('types')) {
-            $types = explode(',', $request->get('types'));
+        if (RequestParams::get($request, 'types')) {
+            $types = explode(',', RequestParams::get($request, 'types'));
         }
 
         $userId = $this->getAdminUser()->getId();
 
-        $requestedGridConfigId = $isDelete ? null : $request->get('gridConfigId');
+        $requestedGridConfigId = $isDelete ? null : RequestParams::get($request, 'gridConfigId');
 
         // grid config
         $gridConfig = [];
-        $searchType = $request->get('searchType');
+        $searchType = RequestParams::get($request, 'searchType');
 
         if (strlen($requestedGridConfigId ?? '') == 0 && $class) {
             // check if there is a favourite view
@@ -612,7 +604,7 @@ class DataObjectHelperController extends AdminAbstractController
     /**
      * @param DataObject\ClassDefinition\Data[] $brickFields
      */
-    protected function appendBrickFields(DataObject\ClassDefinition\Data $field, array $brickFields, array &$availableFields, string $gridType, int &$count, string $brickType, DataObject\ClassDefinition $class, int $objectId, array $context = null): void
+    protected function appendBrickFields(DataObject\ClassDefinition\Data $field, array $brickFields, array &$availableFields, string $gridType, int &$count, string $brickType, DataObject\ClassDefinition $class, int $objectId, ?array $context = null): void
     {
         if (!empty($brickFields)) {
             foreach ($brickFields as $bf) {
@@ -689,15 +681,13 @@ class DataObjectHelperController extends AdminAbstractController
         return null;
     }
 
-    /**
-     * @Route("/prepare-helper-column-configs", name="preparehelpercolumnconfigs", methods={"POST"})
-     */
+    #[Route(path: '/prepare-helper-column-configs', name: 'preparehelpercolumnconfigs', methods: ['POST'])]
     public function prepareHelperColumnConfigs(Request $request): JsonResponse
     {
         $helperColumns = [];
         $newData = [];
         /** @var \stdClass[] $data */
-        $data = json_decode($request->get('columns'));
+        $data = json_decode(RequestParams::get($request, 'columns'));
         foreach ($data as $item) {
             if (!empty($item->isOperator)) {
                 $itemKey = '#' . uniqid();
@@ -719,17 +709,15 @@ class DataObjectHelperController extends AdminAbstractController
         return $this->adminJson(['success' => true, 'columns' => $newData]);
     }
 
-    /**
-     * @Route("/grid-config-apply-to-all", name="gridconfigapplytoall", methods={"POST"})
-     */
+    #[Route(path: '/grid-config-apply-to-all', name: 'gridconfigapplytoall', methods: ['POST'])]
     public function gridConfigApplyToAllAction(Request $request): JsonResponse
     {
         $objectId = $request->request->getInt('objectId');
         $object = DataObject::getById($objectId);
 
         if ($object->isAllowed('list')) {
-            $classId = $request->get('classId');
-            $searchType = $request->get('searchType');
+            $classId = RequestParams::get($request, 'classId');
+            $searchType = RequestParams::get($request, 'searchType');
             $user = $this->getAdminUser();
             $db = Db::get();
             $db->executeQuery('delete from gridconfig_favourites where '
@@ -744,21 +732,19 @@ class DataObjectHelperController extends AdminAbstractController
         throw $this->createAccessDeniedHttpException();
     }
 
-    /**
-     * @Route("/grid-mark-favourite-column-config", name="gridmarkfavouritecolumnconfig", methods={"POST"})
-     */
+    #[Route(path: '/grid-mark-favourite-column-config', name: 'gridmarkfavouritecolumnconfig', methods: ['POST'])]
     public function gridMarkFavouriteColumnConfigAction(Request $request): JsonResponse
     {
-        $objectId = (int)$request->get('objectId');
+        $objectId = (int)RequestParams::get($request, 'objectId');
         $object = DataObject::getById($objectId);
 
         if ($object->isAllowed('list')) {
-            $classId = $request->get('classId');
-            $gridConfigId = $request->get('gridConfigId');
-            $searchType = $request->get('searchType');
-            $global = $request->get('global');
+            $classId = RequestParams::get($request, 'classId');
+            $gridConfigId = RequestParams::get($request, 'gridConfigId');
+            $searchType = RequestParams::get($request, 'searchType');
+            $global = RequestParams::get($request, 'global');
             $user = $this->getAdminUser();
-            $type = $request->get('type');
+            $type = RequestParams::get($request, 'type');
 
             $favourite = new GridConfigFavourite();
             $favourite->setOwnerId($user->getId());
@@ -828,9 +814,7 @@ class DataObjectHelperController extends AdminAbstractController
         return $result;
     }
 
-    /**
-     * @Route("/grid-save-column-config", name="gridsavecolumnconfig", methods={"POST"})
-     */
+    #[Route(path: '/grid-save-column-config', name: 'gridsavecolumnconfig', methods: ['POST'])]
     public function gridSaveColumnConfigAction(Request $request): JsonResponse
     {
         $objectId = $request->request->getInt('id');
@@ -838,13 +822,13 @@ class DataObjectHelperController extends AdminAbstractController
 
         if ($object->isAllowed('list')) {
             try {
-                $classId = $request->get('class_id');
-                $context = $request->get('context');
+                $classId = RequestParams::get($request, 'class_id');
+                $context = RequestParams::get($request, 'context');
 
-                $searchType = $request->get('searchType');
+                $searchType = RequestParams::get($request, 'searchType');
 
                 // grid config
-                $gridConfigData = $this->decodeJson($request->get('gridconfig'));
+                $gridConfigData = $this->decodeJson(RequestParams::get($request, 'gridconfig'));
                 $gridConfigData['catlyn_version'] = Version::getVersion();
                 $gridConfigData['catlyn_revision'] = Version::getRevision();
 
@@ -852,7 +836,7 @@ class DataObjectHelperController extends AdminAbstractController
 
                 unset($gridConfigData['settings']['isShared']);
 
-                $metadata = $request->get('settings');
+                $metadata = RequestParams::get($request, 'settings');
                 $metadata = json_decode($metadata, true);
 
                 $gridConfigId = $metadata['gridConfigId'];
@@ -1059,7 +1043,7 @@ class DataObjectHelperController extends AdminAbstractController
         }
     }
 
-    protected function getFieldGridConfig(DataObject\ClassDefinition\Data $field, string $gridType, string $position, bool $force = false, string $keyPrefix = null, DataObject\ClassDefinition $class = null, int $objectId = null): ?array
+    protected function getFieldGridConfig(DataObject\ClassDefinition\Data $field, string $gridType, string $position, bool $force = false, ?string $keyPrefix = null, ?DataObject\ClassDefinition $class = null, ?int $objectId = null): ?array
     {
         $key = $keyPrefix . $field->getName();
         $config = null;
@@ -1126,16 +1110,13 @@ class DataObjectHelperController extends AdminAbstractController
     /**
      * IMPORTER
      */
-
-    /**
-     * @Route("/import-upload", name="importupload", methods={"POST"})
-     */
+    #[Route(path: '/import-upload', name: 'importupload', methods: ['POST'])]
     public function importUploadAction(Request $request, Filesystem $filesystem): JsonResponse
     {
         $data = file_get_contents($_FILES['Filedata']['tmp_name']);
         $data = Tool\Text::convertToUTF8($data);
 
-        $importId = $request->get('importId');
+        $importId = RequestParams::get($request, 'importId');
         $importId = str_replace('..', '', $importId);
         $importFile = CATLYN_SYSTEM_TEMP_DIRECTORY . '/import_' . $importId;
         $filesystem->dumpFile($importFile, $data);
@@ -1156,7 +1137,7 @@ class DataObjectHelperController extends AdminAbstractController
 
     protected function extractLanguage(Request $request): string
     {
-        $requestedLanguage = $request->get('language');
+        $requestedLanguage = RequestParams::get($request, 'language');
         if ($requestedLanguage) {
             if ($requestedLanguage != 'default') {
                 $request->setLocale($requestedLanguage);
@@ -1173,9 +1154,7 @@ class DataObjectHelperController extends AdminAbstractController
         return $fileHandle . '.csv';
     }
 
-    /**
-     * @Route("/get-export-jobs", name="getexportjobs", methods={"POST"})
-     */
+    #[Route(path: '/get-export-jobs', name: 'getexportjobs', methods: ['POST'])]
     public function getExportJobsAction(Request $request, GridHelperService $gridHelperService, EventDispatcherInterface $eventDispatcher): JsonResponse
     {
         $requestedLanguage = $this->extractLanguage($request);
@@ -1212,18 +1191,18 @@ class DataObjectHelperController extends AdminAbstractController
     }
 
     /**
-     * @Route("/do-export", name="doexport", methods={"POST"})
      *
      * @throws \Exception|FilesystemException
      */
+    #[Route(path: '/do-export', name: 'doexport', methods: ['POST'])]
     public function doExportAction(
         Request $request,
         LocaleServiceInterface $localeService,
         EventDispatcherInterface $eventDispatcher
     ): JsonResponse {
-        $fileHandle = File::getValidFilename($request->get('fileHandle'));
-        $ids = $request->get('ids');
-        $settings = json_decode($request->get('settings'), true);
+        $fileHandle = File::getValidFilename(RequestParams::get($request, 'fileHandle'));
+        $ids = RequestParams::get($request, 'ids');
+        $settings = json_decode(RequestParams::get($request, 'settings'), true);
         $delimiter = $settings['delimiter'] ?? ';';
         $header = $settings['header'] ?? 'title';
         Tool\UserTimezone::setUserTimezone($request->request->get('userTimezone'));
@@ -1233,7 +1212,7 @@ class DataObjectHelperController extends AdminAbstractController
         $enableInheritance = $settings['enableInheritance'] ?? false;
         DataObject\Concrete::setGetInheritedValues($enableInheritance);
 
-        $class = DataObject\ClassDefinition::getById($request->get('classId'));
+        $class = DataObject\ClassDefinition::getById(RequestParams::get($request, 'classId'));
 
         if (!$class) {
             throw new \InvalidArgumentException('No class definition found');
@@ -1262,9 +1241,9 @@ class DataObjectHelperController extends AdminAbstractController
 
         $list = $beforeListExportEvent->getArgument('list');
 
-        $fields = json_decode($request->get('fields')[0], true);
+        $fields = json_decode(RequestParams::get($request, 'fields')[0], true);
 
-        $addTitles = (bool) $request->get('initial');
+        $addTitles = (bool) RequestParams::get($request, 'initial');
 
         $requestedLanguage = $this->extractLanguage($request);
 
@@ -1272,7 +1251,7 @@ class DataObjectHelperController extends AdminAbstractController
             'source' => 'catlyn-export',
         ];
 
-        $contextFromRequest = $request->get('context');
+        $contextFromRequest = RequestParams::get($request, 'context');
         if ($contextFromRequest) {
             $contextFromRequest = json_decode($contextFromRequest, true);
             $context = array_merge($context, $contextFromRequest);
@@ -1300,7 +1279,7 @@ class DataObjectHelperController extends AdminAbstractController
 
             $firstLine = true;
 
-            if ($request->get('initial') && $header === 'no_header') {
+            if (RequestParams::get($request, 'initial') && $header === 'no_header') {
                 array_shift($csv);
                 $firstLine = false;
             }
@@ -1351,13 +1330,11 @@ class DataObjectHelperController extends AdminAbstractController
         return '"' . $value . '"';
     }
 
-    /**
-     * @Route("/download-csv-file", name="downloadcsvfile", methods={"GET"})
-     */
+    #[Route(path: '/download-csv-file', name: 'downloadcsvfile', methods: ['GET'])]
     public function downloadCsvFileAction(Request $request): Response
     {
         $storage = Storage::get('temp');
-        $fileHandle = File::getValidFilename($request->get('fileHandle'));
+        $fileHandle = File::getValidFilename(RequestParams::get($request, 'fileHandle'));
         $csvFile = $this->getCsvFile($fileHandle);
 
         try {
@@ -1379,13 +1356,11 @@ class DataObjectHelperController extends AdminAbstractController
         }
     }
 
-    /**
-     * @Route("/download-xlsx-file", name="downloadxlsxfile", methods={"GET"})
-     */
+    #[Route(path: '/download-xlsx-file', name: 'downloadxlsxfile', methods: ['GET'])]
     public function downloadXlsxFileAction(Request $request, GridHelperService $gridHelperService): BinaryFileResponse
     {
         $storage = Storage::get('temp');
-        $fileHandle = File::getValidFilename($request->get('fileHandle'));
+        $fileHandle = File::getValidFilename(RequestParams::get($request, 'fileHandle'));
         $csvFile = $this->getCsvFile($fileHandle);
 
         try {
@@ -1416,13 +1391,11 @@ class DataObjectHelperController extends AdminAbstractController
         return $o;
     }
 
-    /**
-     * @Route("/get-batch-jobs", name="getbatchjobs", methods={"POST"})
-     */
+    #[Route(path: '/get-batch-jobs', name: 'getbatchjobs', methods: ['POST'])]
     public function getBatchJobsAction(Request $request, GridHelperService $gridHelperService): JsonResponse
     {
-        if ($request->get('language')) {
-            $request->setLocale($request->get('language'));
+        if (RequestParams::get($request, 'language')) {
+            $request->setLocale(RequestParams::get($request, 'language'));
         }
 
         $allParams = array_merge($request->request->all(), $request->query->all());
@@ -1433,16 +1406,14 @@ class DataObjectHelperController extends AdminAbstractController
         return $this->adminJson(['success' => true, 'jobs' => $jobs]);
     }
 
-    /**
-     * @Route("/batch", name="batch", methods={"PUT"})
-     */
+    #[Route(path: '/batch', name: 'batch', methods: ['PUT'])]
     public function batchAction(Request $request): JsonResponse
     {
         $success = true;
 
         try {
-            if ($request->get('data')) {
-                $params = $this->decodeJson($request->get('data'), true);
+            if (RequestParams::get($request, 'data')) {
+                $params = $this->decodeJson(RequestParams::get($request, 'data'), true);
                 $object = DataObject\Concrete::getById($params['job']);
 
                 if ($object) {
@@ -1599,7 +1570,7 @@ class DataObjectHelperController extends AdminAbstractController
                                             $newData = $field->appendData($existingData, $newData);
                                         }
                                         if ($remove) {
-                                            $existingData = $object->$getter($request->get('language'));
+                                            $existingData = $object->$getter(RequestParams::get($request, 'language'));
                                             $newData = $field->removeData($existingData, $newData);
                                         }
 
@@ -1643,9 +1614,7 @@ class DataObjectHelperController extends AdminAbstractController
         return $this->adminJson(['success' => $success]);
     }
 
-    /**
-     * @Route("/get-available-visible-vields", name="getavailablevisiblefields", methods={"GET"})
-     */
+    #[Route(path: '/get-available-visible-vields', name: 'getavailablevisiblefields', methods: ['GET'])]
     public function getAvailableVisibleFieldsAction(Request $request): JsonResponse
     {
         $class = null;
@@ -1654,8 +1623,8 @@ class DataObjectHelperController extends AdminAbstractController
         $classList = [];
         $classNameList = [];
 
-        if ($request->get('classes')) {
-            $classNameList = $request->get('classes');
+        if (RequestParams::get($request, 'classes')) {
+            $classNameList = RequestParams::get($request, 'classes');
             $classNameList = explode(',', $classNameList);
             foreach ($classNameList as $className) {
                 $class = DataObject\ClassDefinition::getByName($className);

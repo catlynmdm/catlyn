@@ -4,14 +4,13 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Templating;
@@ -19,34 +18,24 @@ namespace Catlyn\Templating;
 use Exception;
 use Catlyn\Config;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Templating\DelegatingEngine as BaseDelegatingEngine;
-use Symfony\Component\Templating\EngineInterface;
-use Symfony\Component\Templating\TemplateReferenceInterface;
 use Twig\Environment;
 use Twig\Extension\SandboxExtension;
 
 /**
+ * Renders templates with Twig. Kept under its old name so existing services
+ * and templates that use it keep working after symfony/templating was removed.
+ *
  * @internal
  */
-class TwigDefaultDelegatingEngine extends BaseDelegatingEngine
+class TwigDefaultDelegatingEngine
 {
-    protected bool $delegate = false;
-
-    /**
-     * @param EngineInterface[] $engines
-     */
-    public function __construct(protected Environment $twig, protected Config $config, array $engines = [])
+    public function __construct(protected Environment $twig, protected Config $config)
     {
-        parent::__construct($engines);
     }
 
-    public function exists(string|TemplateReferenceInterface $name): bool
+    public function exists(string $name): bool
     {
-        if (!$this->delegate) {
-            return $this->twig->getLoader()->exists($name);
-        } else {
-            return parent::exists($name);
-        }
+        return $this->twig->getLoader()->exists($name);
     }
 
     /**
@@ -54,35 +43,14 @@ class TwigDefaultDelegatingEngine extends BaseDelegatingEngine
      *
      * @throws Exception
      */
-    public function render(string|TemplateReferenceInterface $name, array $parameters = []): string
+    public function render(string $name, array $parameters = []): string
     {
-        if (!$this->delegate) {
-            return $this->twig->render($name, $parameters);
-        } else {
-            return parent::render($name, $parameters);
-        }
+        return $this->twig->render($name, $parameters);
     }
 
-    public function supports(string|TemplateReferenceInterface $name): bool
+    public function supports(string $name): bool
     {
-        if (!$this->delegate) {
-            return true;
-        } else {
-            return parent::supports($name);
-        }
-    }
-
-    public function setDelegate(bool $delegate): void
-    {
-        $this->delegate = $delegate;
-    }
-
-    /**
-     * @return bool $delegate
-     */
-    public function isDelegate(): bool
-    {
-        return $this->delegate;
+        return true;
     }
 
     public function getTwigEnvironment(bool $sandboxed = false): Environment
@@ -108,7 +76,7 @@ class TwigDefaultDelegatingEngine extends BaseDelegatingEngine
      *
      * @throws Exception
      */
-    public function renderResponse(string $view, array $parameters = [], Response $response = null): Response
+    public function renderResponse(string $view, array $parameters = [], ?Response $response = null): Response
     {
         if (null === $response) {
             $response = new Response();

@@ -1,6 +1,6 @@
 _catlyn_bundle_search_backend:
     resource: "../../src/Controller/"
-    type:     annotation
+    type:     attribute
     prefix:   /admin/bundle/search
     options:
         expose: true

@@ -3,7 +3,9 @@
 #   php          - PHP-FPM for the web container
 #   supervisord  - same runtime + supervisord for queue consumers / maintenance
 
-FROM php:8.3-fpm-bookworm AS php
+ARG PHP_VERSION=8.5
+
+FROM php:${PHP_VERSION}-fpm-bookworm AS php
 
 ENV PHP_MEMORY_LIMIT=512M \
     PHP_MAX_EXECUTION_TIME=0 \

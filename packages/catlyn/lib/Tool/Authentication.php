@@ -4,14 +4,13 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 namespace Catlyn\Tool;
@@ -32,7 +31,7 @@ use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 
 class Authentication
 {
-    public static function authenticateSession(Request $request = null): ?User
+    public static function authenticateSession(?Request $request = null): ?User
     {
         if (null === $request) {
             $request = Catlyn::getContainer()->get('request_stack')->getCurrentRequest();
@@ -212,9 +211,10 @@ class Authentication
 
     private static function preparePlainTextPassword(string $username, string $plainTextPassword): string
     {
-        // plaintext password is prepared as digest A1 hash, this is to be backward compatible because this was
-        // the former hashing algorithm in catlyn (< version 2.1.1)
-        return md5($username . ':catlyn:' . $plainTextPassword);
+        // Digest A1 hash, kept for backward compatibility with old password hashes.
+        $salt = Config::getSystemConfiguration('security')['password']['salt'];
+
+        return md5($username . ':' . $salt . ':' . $plainTextPassword);
     }
 
     /**

@@ -1,6 +1,6 @@
 _catlyn_application_logger:
     resource: "@CatlynApplicationLoggerBundle/src/Controller/"
-    type: annotation
+    type: attribute
     prefix: /admin/bundle/applicationlogger
     options:
         expose: true
