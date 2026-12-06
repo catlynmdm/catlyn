@@ -31,23 +31,16 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
-/**
- * @Route("/translation")
- *
- */
+#[Route(path: '/translation')]
 class TranslationController extends UserAwareController
 {
     use JsonHelperTrait;
 
     private const PERMISSION = 'word_export';
 
-    /**
-     * @Route("/word-export", name="catlyn_bundle_wordexport_translation_wordexport", methods={"POST"})
-     *
-     *
-     */
+    #[Route(path: '/word-export', name: 'catlyn_bundle_wordexport_translation_wordexport', methods: ['POST'])]
     public function wordExportAction(Request $request, Filesystem $filesystem): JsonResponse
     {
         $this->checkPermission(self::PERMISSION);
@@ -248,11 +241,7 @@ class TranslationController extends UserAwareController
         ]);
     }
 
-    /**
-     * @Route("/word-export-download", name="catlyn_bundle_wordexport_translation_wordexportdownload", methods={"GET"})
-     *
-     *
-     */
+    #[Route(path: '/word-export-download', name: 'catlyn_bundle_wordexport_translation_wordexportdownload', methods: ['GET'])]
     public function wordExportDownloadAction(Request $request): Response
     {
         $this->checkPermission(self::PERMISSION);

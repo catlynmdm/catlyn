@@ -146,8 +146,7 @@ jobs:
               run: vendor/bin/rector process --dry-run --no-progress-bar
 
             - name: Composer audit
-              # doctrine/annotations is abandoned but still needed until Step 3 (see KNOWN_ISSUES.md)
-              run: composer audit --abandoned=report
+              run: composer audit
 
             - name: Upstream security advisories
               run: python3 .github/scripts/upstream_advisories.py

@@ -21,15 +21,15 @@ use Catlyn\Controller\KernelControllerEventInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * Class CatlynUsersController
  *
- * @Route("/catlyn-users")
  *
  * @internal
  */
+#[Route(path: '/catlyn-users')]
 class CatlynUsersController extends AdminAbstractController implements KernelControllerEventInterface
 {
     public function onKernelControllerEvent(ControllerEvent $event): void
@@ -41,9 +41,7 @@ class CatlynUsersController extends AdminAbstractController implements KernelCon
         $this->checkActionPermission($event, 'gdpr_data_extractor');
     }
 
-    /**
-     * @Route("/search-users", name="catlyn_admin_gdpr_catlynusers_searchusers", methods={"GET"})
-     */
+    #[Route(path: '/search-users', name: 'catlyn_admin_gdpr_catlynusers_searchusers', methods: ['GET'])]
     public function searchUsersAction(Request $request, CatlynUsers $catlynUsers): JsonResponse
     {
         $allParams = array_merge($request->request->all(), $request->query->all());
@@ -61,9 +59,7 @@ class CatlynUsersController extends AdminAbstractController implements KernelCon
         return $this->adminJson($result);
     }
 
-    /**
-     * @Route("/export-user-data", name="catlyn_admin_gdpr_catlynusers_exportuserdata", methods={"GET"})
-     */
+    #[Route(path: '/export-user-data', name: 'catlyn_admin_gdpr_catlynusers_exportuserdata', methods: ['GET'])]
     public function exportUserDataAction(Request $request, CatlynUsers $catlynUsers): JsonResponse
     {
         $this->checkPermission('users');

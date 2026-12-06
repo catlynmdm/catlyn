@@ -55,17 +55,17 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Attribute\AttributeBagInterface;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use function uniqid;
 use function unlink;
 
 /**
- * @Route("/document")
  *
  * @internal
  */
+#[Route(path: '/document')]
 class DocumentController extends ElementControllerBase implements KernelControllerEventInterface
 {
     use AdminStyleTrait;
@@ -74,25 +74,19 @@ class DocumentController extends ElementControllerBase implements KernelControll
 
     protected Document\Service $_documentService;
 
-    /**
-     * @Route("/tree-get-root", name="catlyn_admin_document_document_treegetroot", methods={"GET"})
-     */
+    #[Route(path: '/tree-get-root', name: 'catlyn_admin_document_document_treegetroot', methods: ['GET'])]
     public function treeGetRootAction(Request $request): JsonResponse
     {
         return parent::treeGetRootAction($request);
     }
 
-    /**
-     * @Route("/delete-info", name="catlyn_admin_document_document_deleteinfo", methods={"GET"})
-     */
+    #[Route(path: '/delete-info', name: 'catlyn_admin_document_document_deleteinfo', methods: ['GET'])]
     public function deleteInfoAction(Request $request, EventDispatcherInterface $eventDispatcher): JsonResponse
     {
         return parent::deleteInfoAction($request, $eventDispatcher);
     }
 
-    /**
-     * @Route("/get-data-by-id", name="catlyn_admin_document_document_getdatabyid", methods={"GET"})
-     */
+    #[Route(path: '/get-data-by-id', name: 'catlyn_admin_document_document_getdatabyid', methods: ['GET'])]
     public function getDataByIdAction(Request $request, EventDispatcherInterface $eventDispatcher): JsonResponse
     {
         $document = Document::getById((int) $request->get('id'));
@@ -133,9 +127,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
         throw $this->createAccessDeniedHttpException();
     }
 
-    /**
-     * @Route("/tree-get-children-by-id", name="catlyn_admin_document_document_treegetchildrenbyid", methods={"GET"})
-     */
+    #[Route(path: '/tree-get-children-by-id', name: 'catlyn_admin_document_document_treegetchildrenbyid', methods: ['GET'])]
     public function treeGetChildrenByIdAction(Request $request, EventDispatcherInterface $eventDispatcher): JsonResponse
     {
         $allParams = array_merge($request->request->all(), $request->query->all());
@@ -240,9 +232,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
         }
     }
 
-    /**
-     * @Route("/add", name="catlyn_admin_document_document_add", methods={"POST"})
-     */
+    #[Route(path: '/add', name: 'catlyn_admin_document_document_add', methods: ['POST'])]
     public function addAction(Request $request): JsonResponse
     {
         $success = false;
@@ -381,9 +371,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
         ]);
     }
 
-    /**
-     * @Route("/delete", name="catlyn_admin_document_document_delete", methods={"DELETE"})
-     */
+    #[Route(path: '/delete', name: 'catlyn_admin_document_document_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request): JsonResponse
     {
         $type = $request->get('type');
@@ -431,11 +419,11 @@ class DocumentController extends ElementControllerBase implements KernelControll
     }
 
     /**
-     * @Route("/update", name="catlyn_admin_document_document_update", methods={"PUT"})
      *
      * @throws Exception
      * @throws RuntimeException
      */
+    #[Route(path: '/update', name: 'catlyn_admin_document_document_update', methods: ['PUT'])]
     public function updateAction(Request $request): JsonResponse
     {
         $data = ['success' => false];
@@ -597,9 +585,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
         }
     }
 
-    /**
-     * @Route("/doc-types", name="catlyn_admin_document_document_doctypesget", methods={"GET"})
-     */
+    #[Route(path: '/doc-types', name: 'catlyn_admin_document_document_doctypesget', methods: ['GET'])]
     public function docTypesGetAction(Request $request): JsonResponse
     {
         // get list of types
@@ -617,9 +603,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
         return $this->adminJson(['data' => $docTypes, 'success' => true, 'total' => count($docTypes)]);
     }
 
-    /**
-     * @Route("/doc-types", name="catlyn_admin_document_document_doctypes", methods={"PUT", "POST", "DELETE"})
-     */
+    #[Route(path: '/doc-types', name: 'catlyn_admin_document_document_doctypes', methods: ['PUT', 'POST', 'DELETE'])]
     public function docTypesAction(Request $request): JsonResponse
     {
         if ($request->get('data')) {
@@ -674,10 +658,10 @@ class DocumentController extends ElementControllerBase implements KernelControll
     }
 
     /**
-     * @Route("/get-doc-types", name="catlyn_admin_document_document_getdoctypes", methods={"GET"})
      *
      * @throws BadRequestHttpException If type is invalid
      */
+    #[Route(path: '/get-doc-types', name: 'catlyn_admin_document_document_getdoctypes', methods: ['GET'])]
     public function getDocTypesAction(Request $request): JsonResponse
     {
         $list = new DocType\Listing();
@@ -698,9 +682,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
         return $this->adminJson(['docTypes' => $docTypes]);
     }
 
-    /**
-     * @Route("/version-to-session", name="catlyn_admin_document_document_versiontosession", methods={"POST"})
-     */
+    #[Route(path: '/version-to-session', name: 'catlyn_admin_document_document_versiontosession', methods: ['POST'])]
     public function versionToSessionAction(Request $request): Response
     {
         $id = (int)$request->get('id');
@@ -714,9 +696,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
         return new Response();
     }
 
-    /**
-     * @Route("/publish-version", name="catlyn_admin_document_document_publishversion", methods={"POST"})
-     */
+    #[Route(path: '/publish-version', name: 'catlyn_admin_document_document_publishversion', methods: ['POST'])]
     public function publishVersionAction(Request $request): JsonResponse
     {
         $this->versionToSessionAction($request);
@@ -749,9 +729,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
         return $this->adminJson(['success' => true, 'treeData' => $treeData]);
     }
 
-    /**
-     * @Route("/update-site", name="catlyn_admin_document_document_updatesite", methods={"PUT"})
-     */
+    #[Route(path: '/update-site', name: 'catlyn_admin_document_document_updatesite', methods: ['PUT'])]
     public function updateSiteAction(Request $request): JsonResponse
     {
         $domains = $request->request->getString('domains');
@@ -788,9 +766,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
         return $this->adminJson($site->getObjectVars());
     }
 
-    /**
-     * @Route("/remove-site", name="catlyn_admin_document_document_removesite", methods={"DELETE"})
-     */
+    #[Route(path: '/remove-site', name: 'catlyn_admin_document_document_removesite', methods: ['DELETE'])]
     public function removeSiteAction(Request $request): JsonResponse
     {
         $site = Site::getByRootId((int)$request->get('id'));
@@ -799,9 +775,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
         return $this->adminJson(['success' => true]);
     }
 
-    /**
-     * @Route("/copy-info", name="catlyn_admin_document_document_copyinfo", methods={"GET"})
-     */
+    #[Route(path: '/copy-info', name: 'catlyn_admin_document_document_copyinfo', methods: ['GET'])]
     public function copyInfoAction(Request $request): JsonResponse
     {
         $transactionId = time();
@@ -894,9 +868,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
         ]);
     }
 
-    /**
-     * @Route("/copy-rewrite-ids", name="catlyn_admin_document_document_copyrewriteids", methods={"PUT"})
-     */
+    #[Route(path: '/copy-rewrite-ids', name: 'catlyn_admin_document_document_copyrewriteids', methods: ['PUT'])]
     public function copyRewriteIdsAction(Request $request): JsonResponse
     {
         $transactionId = $request->get('transactionId');
@@ -935,9 +907,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
         ]);
     }
 
-    /**
-     * @Route("/copy", name="catlyn_admin_document_document_copy", methods={"POST"})
-     */
+    #[Route(path: '/copy', name: 'catlyn_admin_document_document_copy', methods: ['POST'])]
     public function copyAction(Request $request): JsonResponse
     {
         $success = false;
@@ -1010,9 +980,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
         return $this->adminJson(['success' => $success]);
     }
 
-    /**
-     * @Route("/diff-versions/from/{from}/to/{to}", name="catlyn_admin_document_document_diffversions", requirements={"from": "\d+", "to": "\d+"}, methods={"GET"})
-     */
+    #[Route(path: '/diff-versions/from/{from}/to/{to}', name: 'catlyn_admin_document_document_diffversions', requirements: ['from' => '\d+', 'to' => '\d+'], methods: ['GET'])]
     public function diffVersionsAction(
         Request $request,
         int $from,
@@ -1108,9 +1076,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
         throw $this->createNotFoundException('Version diff file not found');
     }
 
-    /**
-     * @Route("/get-id-for-path", name="catlyn_admin_document_document_getidforpath", methods={"GET"})
-     */
+    #[Route(path: '/get-id-for-path', name: 'catlyn_admin_document_document_getidforpath', methods: ['GET'])]
     public function getIdForPathAction(Request $request): JsonResponse
     {
         if ($doc = Document::getByPath($request->get('path'))) {
@@ -1123,9 +1089,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
         }
     }
 
-    /**
-     * @Route("/language-tree", name="catlyn_admin_document_document_languagetree", methods={"GET"})
-     */
+    #[Route(path: '/language-tree', name: 'catlyn_admin_document_document_languagetree', methods: ['GET'])]
     public function languageTreeAction(Request $request): JsonResponse
     {
         $document = Document::getById((int) $request->query->get('node'));
@@ -1141,10 +1105,10 @@ class DocumentController extends ElementControllerBase implements KernelControll
     }
 
     /**
-     * @Route("/language-tree-root", name="catlyn_admin_document_document_languagetreeroot", methods={"GET"})
      *
      * @throws Exception
      */
+    #[Route(path: '/language-tree-root', name: 'catlyn_admin_document_document_languagetreeroot', methods: ['GET'])]
     public function languageTreeRootAction(Request $request): JsonResponse
     {
         $document = Document::getById((int) $request->query->get('id'));
@@ -1234,9 +1198,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
         return $config;
     }
 
-    /**
-     * @Route("/convert", name="catlyn_admin_document_document_convert", methods={"PUT"})
-     */
+    #[Route(path: '/convert', name: 'catlyn_admin_document_document_convert', methods: ['PUT'])]
     public function convertAction(Request $request): JsonResponse
     {
         $document = Document::getById((int) $request->get('id'));
@@ -1274,9 +1236,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
         return $this->adminJson(['success' => true]);
     }
 
-    /**
-     * @Route("/translation-determine-parent", name="catlyn_admin_document_document_translationdetermineparent", methods={"GET"})
-     */
+    #[Route(path: '/translation-determine-parent', name: 'catlyn_admin_document_document_translationdetermineparent', methods: ['GET'])]
     public function translationDetermineParentAction(Request $request): JsonResponse
     {
         $success = false;
@@ -1301,9 +1261,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
         ]);
     }
 
-    /**
-     * @Route("/translation-add", name="catlyn_admin_document_document_translationadd", methods={"POST"})
-     */
+    #[Route(path: '/translation-add', name: 'catlyn_admin_document_document_translationadd', methods: ['POST'])]
     public function translationAddAction(Request $request): JsonResponse
     {
         $sourceDocument = Document::getById((int) $request->get('sourceId'));
@@ -1330,9 +1288,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
         ]);
     }
 
-    /**
-     * @Route("/translation-remove", name="catlyn_admin_document_document_translationremove", methods={"DELETE"})
-     */
+    #[Route(path: '/translation-remove', name: 'catlyn_admin_document_document_translationremove', methods: ['DELETE'])]
     public function translationRemoveAction(Request $request): JsonResponse
     {
         $sourceDocument = Document::getById((int) $request->get('sourceId'));
@@ -1347,9 +1303,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
         ]);
     }
 
-    /**
-     * @Route("/translation-check-language", name="catlyn_admin_document_document_translationchecklanguage", methods={"GET"})
-     */
+    #[Route(path: '/translation-check-language', name: 'catlyn_admin_document_document_translationchecklanguage', methods: ['GET'])]
     public function translationCheckLanguageAction(Request $request): JsonResponse
     {
         $success = false;

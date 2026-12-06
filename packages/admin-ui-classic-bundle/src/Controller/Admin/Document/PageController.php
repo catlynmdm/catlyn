@@ -37,23 +37,23 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Twig\Environment;
 
 /**
- * @Route("/page", name="catlyn_admin_document_page_")
  *
  * @internal
  */
+#[Route(path: '/page', name: 'catlyn_admin_document_page_')]
 class PageController extends DocumentControllerBase
 {
     use RecursionBlockingEventDispatchHelperTrait;
 
     /**
-     * @Route("/get-data-by-id", name="getdatabyid", methods={"GET"})
      *
      * @throws \Exception
      */
+    #[Route(path: '/get-data-by-id', name: 'getdatabyid', methods: ['GET'])]
     public function getDataByIdAction(Request $request, StaticPageGenerator $staticPageGenerator): JsonResponse
     {
         $page = Document\Page::getById((int)$request->get('id'));
@@ -105,10 +105,10 @@ class PageController extends DocumentControllerBase
     }
 
     /**
-     * @Route("/save", name="save", methods={"PUT", "POST"})
      *
      * @throws \Exception
      */
+    #[Route(path: '/save', name: 'save', methods: ['PUT', 'POST'])]
     public function saveAction(Request $request, StaticPageGenerator $staticPageGenerator): JsonResponse
     {
         $oldPage = Document\Page::getById((int) $request->get('id'));
@@ -180,9 +180,7 @@ class PageController extends DocumentControllerBase
         }
     }
 
-    /**
-     * @Route("/generate-previews", name="generatepreviews", methods={"GET"})
-     */
+    #[Route(path: '/generate-previews', name: 'generatepreviews', methods: ['GET'])]
     public function generatePreviewsAction(Request $request, MessageBusInterface $messengerBusCatlynCore): JsonResponse
     {
         $list = new Document\Listing();
@@ -199,9 +197,7 @@ class PageController extends DocumentControllerBase
         return $this->adminJson(['success' => true]);
     }
 
-    /**
-     * @Route("/display-preview-image", name="display_preview_image", methods={"GET"})
-     */
+    #[Route(path: '/display-preview-image', name: 'display_preview_image', methods: ['GET'])]
     public function displayPreviewImageAction(Request $request): BinaryFileResponse
     {
         $document = Document\Page::getById((int) $request->get('id'));
@@ -214,9 +210,7 @@ class PageController extends DocumentControllerBase
         throw $this->createNotFoundException('Page not found');
     }
 
-    /**
-     * @Route("/check-pretty-url", name="checkprettyurl", methods={"POST"})
-     */
+    #[Route(path: '/check-pretty-url', name: 'checkprettyurl', methods: ['POST'])]
     public function checkPrettyUrlAction(Request $request): JsonResponse
     {
         $docId = $request->request->getInt('id');
@@ -283,9 +277,7 @@ class PageController extends DocumentControllerBase
         ]);
     }
 
-    /**
-     * @Route("/clear-editable-data", name="cleareditabledata", methods={"PUT"})
-     */
+    #[Route(path: '/clear-editable-data', name: 'cleareditabledata', methods: ['PUT'])]
     public function clearEditableDataAction(Request $request): JsonResponse
     {
         $docId = $request->request->getInt('id');
@@ -311,10 +303,10 @@ class PageController extends DocumentControllerBase
     }
 
     /**
-     * @Route("/qr-code", name="qrcode", methods={"GET"})
      *
      * @throws \Exception
      */
+    #[Route(path: '/qr-code', name: 'qrcode', methods: ['GET'])]
     public function qrCodeAction(Request $request): BinaryFileResponse
     {
         $page = Document\Page::getById((int) $request->query->get('id'));
@@ -347,10 +339,10 @@ class PageController extends DocumentControllerBase
     }
 
     /**
-     * @Route("/areabrick-render-index-editmode", name="areabrick-render-index-editmode", methods={"POST"})
      *
      * @throws NotFoundHttpException|\Exception
      */
+    #[Route(path: '/areabrick-render-index-editmode', name: 'areabrick-render-index-editmode', methods: ['POST'])]
     public function areabrickRenderIndexEditmode(
         Request $request,
         BlockStateStack $blockStateStack,

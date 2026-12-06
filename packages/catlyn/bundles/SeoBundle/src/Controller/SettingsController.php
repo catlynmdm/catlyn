@@ -21,16 +21,13 @@ use Catlyn\Controller\UserAwareController;
 use Catlyn\Model\Tool\SettingsStore;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 class SettingsController extends UserAwareController
 {
     use JsonHelperTrait;
 
-    /**
-     * @Route("/robots-txt", name="catlyn_bundle_seo_settings_robotstxtget", methods={"GET"})
-     *
-     */
+    #[Route(path: '/robots-txt', name: 'catlyn_bundle_seo_settings_robotstxtget', methods: ['GET'])]
     public function robotsTxtGetAction(): JsonResponse
     {
         $this->checkPermission('robots.txt');
@@ -44,11 +41,7 @@ class SettingsController extends UserAwareController
         ]);
     }
 
-    /**
-     * @Route("/robots-txt", name="catlyn_bundle_seo_settings_robotstxtput", methods={"PUT"})
-     *
-     *
-     */
+    #[Route(path: '/robots-txt', name: 'catlyn_bundle_seo_settings_robotstxtput', methods: ['PUT'])]
     public function robotsTxtPutAction(Request $request): JsonResponse
     {
         $this->checkPermission('robots.txt');

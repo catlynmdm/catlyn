@@ -1,6 +1,6 @@
 _catlyn_bundle_xliff_backend:
     resource: "../../src/Controller/"
-    type:     annotation
+    type:     attribute
     prefix:   /admin/bundle/xliff
     options:
         expose: true

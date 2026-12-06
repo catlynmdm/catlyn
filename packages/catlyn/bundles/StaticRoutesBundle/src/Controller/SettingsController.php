@@ -21,17 +21,13 @@ use Catlyn\Controller\UserAwareController;
 use Catlyn\Model\Exception\ConfigWriteException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 class SettingsController extends UserAwareController
 {
     use JsonHelperTrait;
 
-    /**
-     * @Route("/staticroutes", name="catlyn_bundle_staticroutes_settings_staticroutes", methods={"POST"})
-     *
-     *
-     */
+    #[Route(path: '/staticroutes', name: 'catlyn_bundle_staticroutes_settings_staticroutes', methods: ['POST'])]
     public function staticroutesAction(Request $request): JsonResponse
     {
         $this->checkPermission('routes');

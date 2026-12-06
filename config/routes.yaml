@@ -3,4 +3,4 @@ _catlyn:
 
 app:
     resource: "../src/Controller/"
-    type: annotation
+    type: attribute

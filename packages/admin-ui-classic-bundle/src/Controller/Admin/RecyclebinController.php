@@ -22,16 +22,14 @@ use Catlyn\Model\Element\Recyclebin;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * @internal
  */
 class RecyclebinController extends AdminAbstractController implements KernelControllerEventInterface
 {
-    /**
-     * @Route("/recyclebin/list", name="catlyn_admin_recyclebin_list", methods={"POST"})
-     */
+    #[Route(path: '/recyclebin/list', name: 'catlyn_admin_recyclebin_list', methods: ['POST'])]
     public function listAction(Request $request): JsonResponse
     {
         if ($request->get('xaction') == 'destroy') {
@@ -137,9 +135,7 @@ class RecyclebinController extends AdminAbstractController implements KernelCont
         }
     }
 
-    /**
-     * @Route("/recyclebin/restore", name="catlyn_admin_recyclebin_restore", methods={"POST"})
-     */
+    #[Route(path: '/recyclebin/restore', name: 'catlyn_admin_recyclebin_restore', methods: ['POST'])]
     public function restoreAction(Request $request): JsonResponse
     {
         $item = Recyclebin\Item::getById((int) $request->get('id'));
@@ -151,9 +147,7 @@ class RecyclebinController extends AdminAbstractController implements KernelCont
         return $this->adminJson(['success' => true]);
     }
 
-    /**
-     * @Route("/recyclebin/flush", name="catlyn_admin_recyclebin_flush", methods={"DELETE"})
-     */
+    #[Route(path: '/recyclebin/flush', name: 'catlyn_admin_recyclebin_flush', methods: ['DELETE'])]
     public function flushAction(): JsonResponse
     {
         $bin = new Element\Recyclebin();
@@ -162,9 +156,7 @@ class RecyclebinController extends AdminAbstractController implements KernelCont
         return $this->adminJson(['success' => true]);
     }
 
-    /**
-     * @Route("/recyclebin/add", name="catlyn_admin_recyclebin_add", methods={"POST"})
-     */
+    #[Route(path: '/recyclebin/add', name: 'catlyn_admin_recyclebin_add', methods: ['POST'])]
     public function addAction(Request $request): JsonResponse
     {
         try {

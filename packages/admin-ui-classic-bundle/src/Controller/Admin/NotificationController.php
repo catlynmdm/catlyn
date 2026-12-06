@@ -24,19 +24,17 @@ use Catlyn\Model\Notification\Service\UserService;
 use Catlyn\Model\User;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * @Route("/notification")
  *
  * @internal
  */
+#[Route(path: '/notification')]
 class NotificationController extends AdminAbstractController
 {
-    /**
-     * @Route("/recipients", name="catlyn_admin_notification_recipients", methods={"GET"})
-     */
+    #[Route(path: '/recipients', name: 'catlyn_admin_notification_recipients', methods: ['GET'])]
     public function recipientsAction(UserService $service, TranslatorInterface $translator): JsonResponse
     {
         $this->checkPermission('notifications_send');
@@ -56,9 +54,7 @@ class NotificationController extends AdminAbstractController
         return $this->adminJson($data);
     }
 
-    /**
-     * @Route("/send", name="catlyn_admin_notification_send", methods={"POST"})
-     */
+    #[Route(path: '/send', name: 'catlyn_admin_notification_send', methods: ['POST'])]
     public function sendAction(Request $request, NotificationService $service): JsonResponse
     {
         $this->checkPermission('notifications_send');
@@ -84,9 +80,7 @@ class NotificationController extends AdminAbstractController
         return $this->adminJson(['success' => true]);
     }
 
-    /**
-     * @Route("/find", name="catlyn_admin_notification_find", methods={"GET"})
-     */
+    #[Route(path: '/find', name: 'catlyn_admin_notification_find', methods: ['GET'])]
     public function findAction(Request $request, NotificationService $service): JsonResponse
     {
         $this->checkPermission('notifications');
@@ -111,9 +105,7 @@ class NotificationController extends AdminAbstractController
         ]);
     }
 
-    /**
-     * @Route("/find-all", name="catlyn_admin_notification_findall", methods={"POST"})
-     */
+    #[Route(path: '/find-all', name: 'catlyn_admin_notification_findall', methods: ['POST'])]
     public function findAllAction(Request $request, NotificationService $service): JsonResponse
     {
         $this->checkPermission('notifications');
@@ -145,9 +137,7 @@ class NotificationController extends AdminAbstractController
         ]);
     }
 
-    /**
-     * @Route("/find-last-unread", name="catlyn_admin_notification_findlastunread", methods={"GET"})
-     */
+    #[Route(path: '/find-last-unread', name: 'catlyn_admin_notification_findlastunread', methods: ['GET'])]
     public function findLastUnreadAction(Request $request, NotificationService $service): JsonResponse
     {
         $this->checkPermission('notifications');
@@ -171,9 +161,7 @@ class NotificationController extends AdminAbstractController
         ]);
     }
 
-    /**
-     * @Route("/mark-as-read", name="catlyn_admin_notification_markasread", methods={"PUT"})
-     */
+    #[Route(path: '/mark-as-read', name: 'catlyn_admin_notification_markasread', methods: ['PUT'])]
     public function markAsReadAction(Request $request, NotificationService $service): JsonResponse
     {
         $this->checkPermission('notifications');
@@ -184,9 +172,7 @@ class NotificationController extends AdminAbstractController
         return $this->adminJson(['success' => true]);
     }
 
-    /**
-     * @Route("/delete", name="catlyn_admin_notification_delete", methods={"DELETE"})
-     */
+    #[Route(path: '/delete', name: 'catlyn_admin_notification_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, NotificationService $service): JsonResponse
     {
         $this->checkPermission('notifications');
@@ -197,9 +183,7 @@ class NotificationController extends AdminAbstractController
         return $this->adminJson(['success' => true]);
     }
 
-    /**
-     * @Route("/delete-all", name="catlyn_admin_notification_deleteall", methods={"DELETE"})
-     */
+    #[Route(path: '/delete-all', name: 'catlyn_admin_notification_deleteall', methods: ['DELETE'])]
     public function deleteAllAction(NotificationService $service): JsonResponse
     {
         $this->checkPermission('notifications');

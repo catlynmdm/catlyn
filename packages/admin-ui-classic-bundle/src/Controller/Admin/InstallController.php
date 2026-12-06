@@ -21,18 +21,16 @@ use Catlyn\Tool\Requirements;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Profiler\Profiler;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * @Route("/install")
  *
  * @internal
  */
+#[Route(path: '/install')]
 class InstallController extends AdminAbstractController
 {
-    /**
-     * @Route("/check", name="catlyn_admin_install_check", methods={"GET", "POST"})
-     */
+    #[Route(path: '/check', name: 'catlyn_admin_install_check', methods: ['GET', 'POST'])]
     public function checkAction(Request $request, Connection $db, ?Profiler $profiler): Response
     {
         if ($profiler) {
