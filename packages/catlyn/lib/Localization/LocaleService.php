@@ -18,6 +18,7 @@ namespace Catlyn\Localization;
 use Catlyn\Translation\Translator;
 use ResourceBundle;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Intl\Countries;
 
 class LocaleService implements LocaleServiceInterface
 {
@@ -79,14 +80,8 @@ class LocaleService implements LocaleServiceInterface
             $locale = $this->findLocale();
         }
 
-        $dataPath = CATLYN_COMPOSER_PATH . '/umpirsky/country-list/data/';
-        if (file_exists($dataPath . $locale . '/country.php')) {
-            $regions = include($dataPath . $locale . '/country.php');
-        } else {
-            $regions = include($dataPath . 'en/country.php');
-        }
-
-        return $regions;
+        // unknown locales fall back to their language, then to English
+        return Countries::getNames($locale ?: 'en');
     }
 
     public function getLocale(): ?string

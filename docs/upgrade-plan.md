@@ -76,7 +76,7 @@ twig/twig 3.31, twig/extra-bundle, twig/string-extra, monolog/monolog 3.13, leag
 | codeception/phpunit-wrapper | Abandoned (dev only, admin bundle) | Drop it. codeception/codeception 5 doesn't need it. |
 | neitanod/forceutf8 | Last release 2019 | Replaced by `Text::toUtf8()` (Step 5). Same output wherever ForceUTF8 produced valid UTF-8 (200k random strings), and always valid. |
 | onnov/detect-encoding | Last release 2021 | Kept. It tells Cyrillic code pages apart (Windows-1251, KOI8-R), which `mb_detect_encoding()` cannot. Works on PHP 8.5 without deprecations. |
-| umpirsky/country-list | Last release 2020 | `symfony/intl` `Countries` |
+| umpirsky/country-list | Last release 2020 | Replaced by `symfony/intl` `Countries` (Step 5). Same 249 codes in every locale; some names follow newer CLDR (Turkey is now Türkiye). |
 | defuse/php-encryption | Last release 2023, stable, no known issues | Keep for now. Moving to `sodium` would mean re-encrypting stored data, which is a feature change, not an upgrade. |
 
 ### PHP extensions
