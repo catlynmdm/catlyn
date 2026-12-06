@@ -1,0 +1,15 @@
+# Upstream advisories that affect our base and are tracked in KNOWN_ISSUES.md.
+# The CI check fails on any advisory not listed here.
+PKSA-6dhb-gq75-qpgr  # pimcore/pimcore CVE-2026-11407 Pimcore CMS Twig Sandbox Bypass via SecurityPolicy checkMethodAllowed
+PKSA-882j-k212-wjbf  # pimcore/pimcore CVE-2026-45162 Pimcore has Unsafe PHP Deserialization in Multiple Locations Without allowed_classes Restriction
+PKSA-8x4n-f9v2-4s1d  # pimcore/pimcore CVE-2026-27461 Pimcore vulnerable to SQL injection via unsanitized filter value in Dependency Dao RLIKE clause
+PKSA-fpxc-s2d8-24zv  # pimcore/pimcore CVE-2026-55072 Pimcore: ClassDefinition UID regex missing end anchor allows SQL injection via Block.php unquoted table name
+PKSA-kkjc-bw16-f3kq  # pimcore/pimcore CVE-2026-55220 Pimcore Hotspotimage getDataFromResource() unrestricted Serialize::unserialize over object-store column (PHP Object Injection, CWE-502)
+PKSA-kp19-xmdp-rvyj  # pimcore/pimcore CVE-2026-44739 Pimcore Vulnerable to SQL Injection in Custom Reports Column Configuration
+PKSA-pmf2-z78s-582m  # pimcore/pimcore CVE-2026-55416 Pimcore: SQL Injection in Custom Reports via Malicious Report Configuration
+PKSA-v29g-sqpm-mznn  # pimcore/admin-ui-classic-bundle CVE-2026-44741 Pimcore Admin Classic Bundle Vulnerable to SQL Injection in Translation Grid Date Filter via Unsanitized Property Parameter
+PKSA-v5bg-33q7-q8zj  # pimcore/pimcore CVE-2026-45703 Pimcore has a WordExport Authorization Bypass for Unauthorized Document Export
+PKSA-vd5r-2gyh-m6cc  # pimcore/pimcore CVE-2026-45704 Pimcore has a CustomReports Share Bypass
+PKSA-vgg9-cbdg-s4xt  # pimcore/pimcore CVE-2026-55634 Pimcore Vulnerable to Remote Code Execution via DataObject Class-Definition Field Name
+PKSA-vp19-ydt7-tws9  # pimcore/pimcore CVE-2026-5394 Pimcore Platform - SQL Injection in DataObject composite index handling during class definition import/save
+PKSA-y4yc-6g1b-qfqz  # pimcore/pimcore CVE-2026-45260 Pimcore: Missing Authorization in WebDAV MOVE via unchecked asset move handling

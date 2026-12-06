@@ -169,8 +169,12 @@ The affected areas are:
 - Unsafe `unserialize()` calls
 - WebDAV asset move authorization
 - Environment and cookie data in the HTTP error log
+- DataObject class-definition field names (remote code execution)
+- Class definition UID handling in blocks (SQL injection)
+- Hotspot image data (unsafe `unserialize()`)
+- Translation grid date filter in the admin UI (SQL injection)
 
-The advisories are listed at <https://packagist.org/security-advisories/>.
+The full list, with CVE numbers, is in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 ***
 
