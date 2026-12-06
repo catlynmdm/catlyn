@@ -9,21 +9,20 @@ services:
             - catlyn-rabbitmq:/var/lib/rabbitmq/
 
     db:
-        image: mariadb:10.11
+        image: mariadb:12.3
         working_dir: /application
-        command: [ mysqld, --character-set-server=utf8mb4, --collation-server=utf8mb4_general_ci, --innodb-file-per-table=1 ]
+        command: [ mariadbd, --character-set-server=utf8mb4, --collation-server=utf8mb4_general_ci, --innodb-file-per-table=1 ]
         volumes:
             - catlyn-database:/var/lib/mysql
         environment:
-            - MYSQL_ROOT_PASSWORD=ROOT
-            - MYSQL_DATABASE=catlyn
-            - MYSQL_USER=catlyn
-            - MYSQL_PASSWORD=catlyn
+            - MARIADB_ROOT_PASSWORD=ROOT
+            - MARIADB_DATABASE=catlyn
+            - MARIADB_USER=catlyn
+            - MARIADB_PASSWORD=catlyn
+            # upgrades the system tables of an existing volume from an older MariaDB
+            - MARIADB_AUTO_UPGRADE=1
         healthcheck:
-            # The service is considered healthy when:
-            # - connection to catlyn db can be established, and
-            # - we can run a simple SQL query.
-            test: [ "CMD-SHELL", "mysql -h db -u$$MYSQL_USER -p$$MYSQL_PASSWORD $$MYSQL_DATABASE -e 'SHOW TABLES;'" ]
+            test: [ "CMD", "healthcheck.sh", "--connect", "--innodb_initialized" ]
             interval: 10s
             retries: 6
             start_period: 1m
