@@ -47,9 +47,3 @@ A workflow transition configured without an `options` key stops the container fr
 - a NULL `parentId` insert in three tests
 
 **Why open:** turning strict mode on changes behaviour: values that are silently truncated or converted today would become errors. It needs those fixes first, then a release note, so it is not part of the DBAL upgrade.
-
-## Path and key columns use 3-byte `utf8` (utf8mb3)
-
-The `path`, `key`, `filename` and `cpath` columns of `assets`, `documents`, `objects`, `properties`, the `users_workspaces_*` tables and `search_backend_data`, and the SEO `http_error_log.uri` column, are `CHARACTER SET utf8`. Every other column is utf8mb4. Element keys and paths therefore cannot hold 4-byte characters such as emoji. MySQL 9.7 and MariaDB 12.3 still support utf8mb3, but MySQL has deprecated it.
-
-**Why open:** these columns are sized so their unique indexes fit InnoDB's 3072-byte key limit. For example, `assets.path` (765) plus `filename` (255) is 3060 bytes in utf8mb3 and 4080 bytes in utf8mb4, so a plain `CONVERT TO utf8mb4` fails. Moving them needs a schema change: a hash column for uniqueness, or shorter columns. That is a decision for the product, and the migration has to run on large tables.

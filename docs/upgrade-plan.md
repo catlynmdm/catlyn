@@ -256,9 +256,21 @@ Each case ran 15 times in each of 4 rounds, with DBAL 3 and DBAL 4 alternating. 
 
 No case is more than 10% slower. Run-to-run noise on a laptop was up to 50%, so the gains are not significant either: read the result as "no regression".
 
+### utf8mb4 for paths and keys (decided 2026-12-06: hash column)
+
+The last utf8mb3 columns are now utf8mb4: `path`, `key`/`filename` and `cpath` on the element, property, workspace, tag and search tables, the SEO `uri` column and `lock_keys`. Element keys and paths can hold emoji and other 4-byte characters.
+
+| Item | Result |
+| --- | --- |
+| Uniqueness | The unique `(path, key)` index does not fit in utf8mb4 (4080 of 3072 bytes). `fullpath_hash` is a stored, invisible `binary(32)` column, the SHA-256 of path and key, with a unique index. It rejects the same duplicates as before, including keys that differ only by trailing spaces, as `utf8_bin` did. `SELECT *` does not return it, and `getValidTableColumns()` skips generated columns so they are never written. |
+| Indexes | `path` gets its own full index (3060 bytes). `parentId` becomes `(parentId, key)` (`(parentId, filename)` for assets), so listing children by key needs no sort. `type_path_classId` uses `path(700)`, the SEO `uri` index uses `uri(768)`. |
+| Migration | `Version20261206180000` checks the live schema and only runs the parts that are missing, one `ALTER` per table. It can be run again after a failure, and `--dry-run -vv` prints the SQL. `down()` restores the old schema, and stops if any converted column holds 4-byte characters. Tested on MySQL 8.4 and 9.7 and MariaDB 11.4 and 12.3: the migrated schema is identical to a fresh install, `down()` gives back the old schema exactly, and a second run does nothing. |
+| Duration | 100,000 objects plus 100,000 assets: 1.6 s on MySQL 9.7, 0.9 s on MariaDB 12.3 (laptop, Docker). Each `ALTER` copies its table and blocks writes to it while it runs. Time it on a copy of the production database first. |
+| Query speed | 200 runs of each query on 100,000 objects, old and new schema on the same data, median of 3 rounds on MySQL 9.7: lookup by path and key −3%, subtree count `path LIKE '/a/%'` ±0%, children sorted by key −58%, children with the admin's case-insensitive sort −25%, type + path + class −4%. Asset lookup by path and filename reads +17%, within the run-to-run noise (an index lookup of one row). |
+| Tests | PHP 8.4 and 8.5: 607 core, 19 admin and 4 application tests pass on MariaDB 10.11 and MySQL 9.7. PHPStan is clean. |
+
 ### Not done in this step
 
-- **Moving the path columns to utf8mb4, with a conversion migration.** Their unique indexes do not fit in utf8mb4 without a schema change. See `KNOWN_ISSUES.md` for the options; this waits for a decision.
 - **Strict SQL modes.** Connections still run with an empty `sql_mode`. With MySQL's defaults, three bugs show up (see `KNOWN_ISSUES.md`). They get fixed in their own commits before strict mode is turned on.
 
 ### Notes for UPGRADE.md (Step 7)
@@ -271,3 +283,7 @@ No case is more than 10% slower. Run-to-run noise on a laptop was up to 50%, so 
 - doctrine-bundle 3: a connection can no longer set `url` together with `host`, `port`, `user`, `password` or `dbname`.
 - MySQL 8.4 / 9.x newly reserve `MANUAL`, `PARALLEL`, `QUALIFY` and `TABLESAMPLE`. Project SQL in listing conditions must quote columns with those names.
 - Docker: an existing MariaDB 10.11 volume upgrades itself on the first start of 12.3. Take a backup first.
+- Back up the database, then run the migrations. Check the utf8mb4 conversion first with `bin/console doctrine:migrations:execute --up 'Catlyn\Bundle\CoreBundle\Migrations\Version20261206180000' --dry-run -vv`. It needs MySQL 8.0.23+ or MariaDB 10.3+.
+- Indexes renamed on `assets`, `documents` and `objects`: the unique `fullpath` is now `fullpath_hash`, and lookups use the new `path` index. Project SQL with index hints on `fullpath` must change.
+- Project SQL that casts to `CHARACTER SET utf8` or uses `utf8_*` collations turns emoji into `?`. Use `utf8mb4` and `utf8mb4_general_ci`.
+- Project tables that still use utf8mb3 are not converted.
