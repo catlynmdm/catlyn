@@ -62,6 +62,7 @@ class DefaultConfigFactory
             ],
             'filters' => $this->filters($schema, $columns),
             'search' => ['fields' => array_values(array_filter([$identifier, $title, '@key']))],
+            'detail' => ['sections' => []],
         ];
     }
 

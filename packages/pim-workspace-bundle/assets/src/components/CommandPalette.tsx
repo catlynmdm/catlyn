@@ -82,13 +82,12 @@ export function CommandPalette({ locale }: { locale: string }) {
         items.forEach((item) => {
           const title = config?.grid.titleField ? item.values[config.grid.titleField] : null;
           const ident = config?.grid.identifierField ? item.values[config.grid.identifierField] : null;
-          const lookup = String(ident ?? item.key);
           out.push({
             key: `o-${item.id}`,
             title: String(title ?? item.key),
             sub: [ident, item.path + item.key].filter(Boolean).join(' · '),
             kind: c.title,
-            go: () => navigate(`/classes/${c.name}?q=${encodeURIComponent(lookup)}`),
+            go: () => navigate(`/classes/${c.name}/${item.id}`),
           });
         });
         if ((results[i]?.data?.total ?? 0) > items.length) {

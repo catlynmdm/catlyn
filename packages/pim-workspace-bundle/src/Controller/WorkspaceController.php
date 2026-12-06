@@ -24,7 +24,7 @@ class WorkspaceController extends AbstractController
 
     #[Route('', name: 'vezo_pim_workspace', methods: ['GET'])]
     #[Route('/{path}', name: 'vezo_pim_workspace_path', requirements: ['path' => '(?!api/).*'], methods: ['GET'])]
-    public function app(Request $request, CsrfProtectionHandler $csrf, string $appTitle, string $routePrefix, int $defaultPageSize): Response
+    public function app(Request $request, CsrfProtectionHandler $csrf, string $appTitle, string $routePrefix, int $defaultPageSize, array $frontendExtensions): Response
     {
         $this->denyAccessUnlessGranted('ROLE_CATLYN_USER');
         $securityUser = $this->getUser();
@@ -57,6 +57,7 @@ class WorkspaceController extends AbstractController
                 'csrfToken' => $csrf->getCsrfToken($session),
                 'locales' => Tool::getValidLanguages(),
                 'defaultPageSize' => $defaultPageSize,
+                'extensions' => array_values($frontendExtensions),
                 'user' => [
                     'id' => $user->getId(),
                     'name' => $user->getName(),

@@ -67,6 +67,10 @@ export interface FieldSchema {
     triState?: boolean;
     labels?: { yes?: string | null; no?: string | null; empty?: string | null };
     multiple?: boolean;
+    objectsOnly?: boolean;
+    units?: FieldOption[];
+    maxLength?: number | null;
+    multiline?: boolean;
     [key: string]: unknown;
   };
 }
@@ -103,6 +107,7 @@ export interface ClassConfig {
   isDefault: boolean;
   filters: FilterConfig[];
   search: { fields: string[] };
+  detail: { sections: DetailSectionConfig[] };
   grid: {
     pageSize: number;
     titleField: string | null;
@@ -176,4 +181,66 @@ export interface ViewList {
   views: SavedView[];
   userDefault: number | null;
   defaultViewId: number | null;
+}
+
+export interface FieldAccess {
+  view: boolean;
+  edit: boolean;
+  reason: 'unsupported' | 'permission' | 'readonly' | 'language' | null;
+}
+
+export interface DetailField extends FieldSchema {
+  access: FieldAccess;
+}
+
+export interface DetailAsset {
+  id: number;
+  type: string;
+  filename: string;
+  path: string;
+  size: number;
+  mimetype: string;
+  thumbnail: string | null;
+  width?: number;
+  height?: number;
+}
+
+export interface DetailPayload {
+  object: {
+    id: number | null;
+    key: string;
+    path: string;
+    fullPath: string | null;
+    parentId: number;
+    published: boolean;
+    creationDate: number | null;
+    modificationDate: number | null;
+    modifiedBy: string | null;
+    versionCount: number;
+    classId: string;
+    className: string;
+  };
+  locale: string;
+  permissions: Record<'view' | 'save' | 'publish' | 'unpublish' | 'delete' | 'versions' | 'rename', boolean>;
+  layouts: { id: string; name: string }[];
+  layoutId: string;
+  layout: LayoutNode[];
+  fields: Record<string, DetailField>;
+  values: Record<string, unknown>;
+  header: {
+    title: string;
+    titleField: string | null;
+    identifier: string | null;
+    identifierField: string | null;
+    thumbnail: DetailAsset | null;
+  };
+  extensions: unknown[];
+  parent?: { id: number; path: string };
+}
+
+export interface DetailSectionConfig {
+  id: string;
+  title?: string;
+  hidden?: boolean;
+  columns?: 1 | 2;
 }

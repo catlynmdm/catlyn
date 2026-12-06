@@ -23,11 +23,11 @@ export async function api<T>(path: string, init: RequestInit & { query?: Query }
     credentials: 'same-origin',
     ...rest,
     headers: {
+      ...(rest.headers as Record<string, string> | undefined),
       Accept: 'application/json',
       'X-Requested-With': 'XMLHttpRequest',
       'x-catlyn-csrf-token': bootstrap.csrfToken,
-      ...(rest.body ? { 'Content-Type': 'application/json' } : {}),
-      ...rest.headers,
+      ...(rest.body && !(rest.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
     },
   });
 

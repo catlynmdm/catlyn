@@ -6,6 +6,7 @@ namespace Vezo\PimWorkspaceBundle\FieldType\Type;
 
 use Catlyn\Model\DataObject\ClassDefinition\Data;
 use Vezo\PimWorkspaceBundle\FieldType\AbstractFieldType;
+use Catlyn\Model\DataObject\Concrete;
 use Vezo\PimWorkspaceBundle\Query\Filters;
 use Vezo\PimWorkspaceBundle\Query\FilterContext;
 
@@ -33,5 +34,10 @@ class SelectType extends AbstractFieldType
         }
 
         return Filters::in($ctx, $definition->getName(), $filter);
+    }
+
+    public function setDetailValue(Concrete $object, Data $definition, mixed $value, ?string $locale): void
+    {
+        $this->write($object, $definition, is_scalar($value) && $value !== '' ? (string) $value : null, $locale);
     }
 }

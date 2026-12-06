@@ -7,10 +7,13 @@ import { I18nProvider } from './i18n';
 import { AppShell } from './layout/AppShell';
 import { HomePage } from './pages/HomePage';
 import { ObjectListPage } from './pages/ObjectListPage';
+import { ObjectDetailPage } from './pages/ObjectDetailPage';
+import { loadExtensions } from './extensions';
 import { SettingsPage } from './settings/SettingsPage';
 import { ClassSettingsPage } from './settings/ClassSettingsPage';
 import './filters/widgets';
 import './fields/types';
+import './fields/detail';
 import './design/tokens.css';
 import './design/app.css';
 
@@ -18,7 +21,8 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
 });
 
-createRoot(document.getElementById('root')!).render(
+// extensions register their field types before the first render
+loadExtensions().then(() => createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <I18nProvider language={bootstrap.user.language}>
@@ -27,6 +31,9 @@ createRoot(document.getElementById('root')!).render(
             <Route element={<AppShell />}>
               <Route index element={<HomePage />} />
               <Route path="classes/:className" element={<ObjectListPage />} />
+              <Route path="classes/:className/new" element={<ObjectDetailPage mode="create" />} />
+              <Route path="classes/:className/:id" element={<ObjectDetailPage mode="view" />} />
+              <Route path="classes/:className/:id/edit" element={<ObjectDetailPage mode="edit" />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="settings/classes/:className" element={<ClassSettingsPage />} />
               <Route path="*" element={<HomePage />} />
@@ -36,4 +43,4 @@ createRoot(document.getElementById('root')!).render(
       </I18nProvider>
     </QueryClientProvider>
   </StrictMode>,
-);
+));

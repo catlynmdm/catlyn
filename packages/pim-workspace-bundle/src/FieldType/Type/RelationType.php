@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Vezo\PimWorkspaceBundle\FieldType\Type;
 
 use Catlyn\Model\DataObject\ClassDefinition\Data;
+use Catlyn\Model\DataObject\Concrete;
+use Catlyn\Model\Element\ElementInterface;
+use Catlyn\Model\Element\Service as ElementService;
 use Vezo\PimWorkspaceBundle\FieldType\AbstractFieldType;
 use Vezo\PimWorkspaceBundle\FieldType\ReferenceMap;
 use Vezo\PimWorkspaceBundle\Query\FilterContext;
@@ -26,12 +29,18 @@ class RelationType extends AbstractFieldType
 
     public function getCapabilities(Data $definition): array
     {
-        return ['grid' => true, 'sortable' => false, 'filterable' => true, 'editable' => false];
+        // advanced relations carry per-relation metadata this UI cannot edit yet
+        $advanced = str_starts_with($definition->getFieldtype(), 'advanced');
+
+        return ['grid' => true, 'sortable' => false, 'filterable' => true, 'editable' => !$advanced];
     }
 
     public function describe(Data $definition): array
     {
-        return ['multiple' => $definition->getFieldtype() !== 'manyToOneRelation'];
+        return [
+            'multiple' => $definition->getFieldtype() !== 'manyToOneRelation',
+            'objectsOnly' => !in_array($definition->getFieldtype(), [...self::MIXED_LISTS, 'manyToOneRelation'], true),
+        ];
     }
 
     public function getQueryColumns(Data $definition): array
@@ -115,5 +124,38 @@ class RelationType extends AbstractFieldType
     private function isSingle(Data $definition): bool
     {
         return $definition->getFieldtype() === 'manyToOneRelation';
+    }
+
+    /** References like the grid value; labels are filled in by resolveReferences. */
+    public function getDetailValue(Concrete $object, Data $definition, ?string $locale): mixed
+    {
+        $data = $this->read($object, $definition, $locale);
+        $refs = [];
+        foreach (is_array($data) ? $data : [$data] as $item) {
+            $element = is_object($item) && method_exists($item, 'getElement') ? $item->getElement() : $item;
+            if ($element instanceof ElementInterface) {
+                $refs[] = ['type' => ElementService::getElementType($element), 'id' => (int) $element->getId()];
+            }
+        }
+
+        return $refs;
+    }
+
+    /** Takes a list of {type, id}; a plain id means an object. */
+    public function setDetailValue(Concrete $object, Data $definition, mixed $value, ?string $locale): void
+    {
+        $refs = [];
+        foreach ((array) $value as $ref) {
+            $ref = is_array($ref) ? $ref : ['id' => $ref];
+            if ((int) ($ref['id'] ?? 0) > 0) {
+                $refs[] = ['id' => (int) $ref['id'], 'type' => (string) ($ref['type'] ?? 'object')];
+            }
+        }
+        if ($this->isSingle($definition)) {
+            parent::setDetailValue($object, $definition, $refs[0] ?? null, $locale);
+
+            return;
+        }
+        parent::setDetailValue($object, $definition, $refs, $locale);
     }
 }

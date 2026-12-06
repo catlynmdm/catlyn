@@ -4,6 +4,8 @@ import type {
   ClassConfig,
   ClassSchema,
   ClassSummary,
+  DetailAsset,
+  DetailPayload,
   FilterState,
   ListingResult,
   RelationOption,
@@ -148,6 +150,95 @@ export function useRelationOptions(className: string, field: string, locale: str
         query: { field, locale, ids, q: ids ? undefined : opts.q },
       }).then((r) => r.options),
     staleTime: 60_000,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export interface DetailQuery {
+  locale: string;
+  layout?: string | null;
+}
+
+export function useObject(id: number | undefined, q: DetailQuery) {
+  return useQuery({
+    queryKey: ['object', id, q.locale, q.layout ?? null],
+    queryFn: () => api<DetailPayload>(`/objects/${id}`, { query: { locale: q.locale, layout: q.layout ?? undefined } }),
+    enabled: !!id,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useNewObject(className: string | undefined, q: DetailQuery & { parentId?: number }) {
+  return useQuery({
+    queryKey: ['object-new', className, q.locale, q.layout ?? null, q.parentId ?? null],
+    queryFn: () =>
+      api<DetailPayload>(`/classes/${enc(className!)}/new`, {
+        query: { locale: q.locale, layout: q.layout ?? undefined, parentId: q.parentId },
+      }),
+    enabled: !!className,
+    staleTime: Infinity,
+  });
+}
+
+export interface SaveInput {
+  values: Record<string, unknown>;
+  locale: string;
+  layout?: string | null;
+  modificationDate?: number | null;
+  published?: boolean;
+  note?: string;
+}
+
+export function useSaveObject(id: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: SaveInput) => api<DetailPayload>(`/objects/${id}`, { method: 'PUT', body: JSON.stringify(input) }),
+    onSuccess: (data, input) => {
+      qc.setQueryData(['object', id, input.locale, input.layout ?? null], data);
+      qc.invalidateQueries({ queryKey: ['object', id] });
+      qc.invalidateQueries({ queryKey: ['listing'] });
+    },
+  });
+}
+
+export function useCreateObject(className: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: SaveInput & { key: string; parentId: number }) =>
+      api<DetailPayload>(`/classes/${enc(className)}/objects`, { method: 'POST', body: JSON.stringify(input) }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['listing'] });
+      qc.invalidateQueries({ queryKey: ['classes'] });
+    },
+  });
+}
+
+export function useAssets(q: string, type: string | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: ['assets', q, type ?? null],
+    queryFn: () => api<{ assets: DetailAsset[] }>('/assets', { query: { q, type } }).then((r) => r.assets),
+    enabled,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useUploadAsset() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (file: File) => {
+      const body = new FormData();
+      body.append('file', file);
+      return api<{ asset: DetailAsset }>('/assets', { method: 'POST', body }).then((r) => r.asset);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['assets'] }),
+  });
+}
+
+export function useFolders(q: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['folders', q],
+    queryFn: () => api<{ folders: { id: number; path: string }[] }>('/folders', { query: { q } }).then((r) => r.folders),
+    enabled,
     placeholderData: keepPreviousData,
   });
 }

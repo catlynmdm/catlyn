@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Vezo\PimWorkspaceBundle\Query;
 
-use Catlyn\Model\Asset;
 use Catlyn\Model\DataObject\ClassDefinition;
 use Catlyn\Model\User;
 use Catlyn\Tool;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Query\QueryBuilder;
 use Vezo\PimWorkspaceBundle\FieldType\FieldTypeRegistry;
-use Vezo\PimWorkspaceBundle\FieldType\ReferenceMap;
+use Vezo\PimWorkspaceBundle\FieldType\ReferenceLoader;
 
 /**
  * Reads one grid page straight from the class query views, selecting only the
@@ -24,8 +23,7 @@ class DbalProductSearch implements ProductSearchInterface
     public function __construct(
         private Connection $db,
         private FieldTypeRegistry $fieldTypes,
-        private ObjectLabelResolver $labels,
-        private string $gridThumbnail,
+        private ReferenceLoader $references,
     ) {
     }
 
@@ -214,10 +212,7 @@ class DbalProductSearch implements ProductSearchInterface
             ];
         }
 
-        $map = new ReferenceMap(
-            $this->loadAssets(array_unique($refs['asset'])),
-            $this->labels->resolve($refs['object'], $locale)
-        );
+        $map = $this->references->load($refs, $locale);
         $users = $this->loadUsers(array_unique($userIds));
 
         foreach ($items as &$item) {
@@ -245,29 +240,6 @@ class DbalProductSearch implements ProductSearchInterface
             '@creationDate', '@modificationDate' => $raw ? date(DATE_ATOM, (int) $raw) : null,
             default => $raw,
         };
-    }
-
-    /** @return array<int, array> */
-    private function loadAssets(array $ids): array
-    {
-        if (!$ids) {
-            return [];
-        }
-        $listing = new Asset\Listing();
-        $listing->setCondition('id IN (' . implode(',', array_map('intval', $ids)) . ')');
-        $out = [];
-        foreach ($listing->getAssets() as $asset) {
-            $out[$asset->getId()] = [
-                'id' => $asset->getId(),
-                'filename' => $asset->getFilename(),
-                'path' => $asset->getRealFullPath(),
-                'thumbnail' => $asset instanceof Asset\Image
-                    ? $asset->getThumbnail($this->gridThumbnail)->getPath(['deferredAllowed' => true])
-                    : null,
-            ];
-        }
-
-        return $out;
     }
 
     /** @return array<int, array> */

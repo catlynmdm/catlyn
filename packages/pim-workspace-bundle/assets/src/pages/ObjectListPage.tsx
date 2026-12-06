@@ -94,6 +94,8 @@ export function ObjectListPage() {
     [t],
   );
 
+  const rowHref = useCallback((item: ListingItem) => `/classes/${className}/${item.id}?locale=${locale}`, [className, locale]);
+
   if (schemaQuery.isError) {
     const err = schemaQuery.error;
     return (
@@ -132,6 +134,12 @@ export function ObjectListPage() {
             {canConfigure && schema && (
               <Link className="btn-link" to={`/settings/classes/${schema.class.name}`}>
                 {t('settings.configure')}
+              </Link>
+            )}
+            <span className="grow" />
+            {schema && (
+              <Link className="btn btn-primary" to={`/classes/${schema.class.name}/new?locale=${locale}`}>
+                + {t('detail.add')}
               </Link>
             )}
           </div>
@@ -211,6 +219,7 @@ export function ObjectListPage() {
                 update({ sort: s ? `${s.desc ? '-' : ''}${s.id}` : null });
               }}
               rowActions={rowActions}
+              rowHref={rowHref}
               busy={listing.isFetching}
             />
           )}

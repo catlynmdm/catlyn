@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Vezo\PimWorkspaceBundle\FieldType\Type;
 
 use Catlyn\Model\DataObject\ClassDefinition\Data;
-use Catlyn\Model\DataObject\ClassDefinition\DynamicOptionsProvider\OptionsProviderResolver;
+use Catlyn\Model\DataObject\ClassDefinition\Helper\OptionsProviderResolver;
 
 final class OptionsHelper
 {
@@ -18,7 +18,7 @@ final class OptionsHelper
             try {
                 $provider = OptionsProviderResolver::resolveProvider(
                     $definition->getOptionsProviderClass(),
-                    OptionsProviderResolver::MODE_MULTISELECT
+                    $definition instanceof Data\Multiselect ? OptionsProviderResolver::MODE_MULTISELECT : OptionsProviderResolver::MODE_SELECT
                 );
                 if ($provider) {
                     $options = $provider->getOptions(['fieldname' => $definition->getName()], $definition);

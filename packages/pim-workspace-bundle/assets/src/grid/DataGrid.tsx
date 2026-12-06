@@ -3,6 +3,7 @@ import { flexRender, getCoreRowModel, useReactTable, type ColumnDef, type Sortin
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { ClassSchema, FieldSchema, GridColumnConfig, ListingItem } from '../api/types';
 import { resolveFieldUi } from '../fields/registry';
+import { Link } from 'react-router-dom';
 import { useI18n } from '../i18n';
 
 interface Props {
@@ -14,6 +15,8 @@ interface Props {
   sort: SortingState;
   onSortChange: (sort: SortingState) => void;
   rowActions?: (item: ListingItem) => React.ReactNode;
+  /** Link target of the title cell. */
+  rowHref?: (item: ListingItem) => string;
   busy?: boolean;
 }
 
@@ -40,7 +43,7 @@ function pinOrder(columns: GridColumnConfig[]): GridColumnConfig[] {
   return [...columns].sort((a, b) => rank(a) - rank(b));
 }
 
-export function DataGrid({ schema, columns: configured, groups, titleField, items, sort, onSortChange, rowActions, busy }: Props) {
+export function DataGrid({ schema, columns: configured, groups, titleField, items, sort, onSortChange, rowActions, rowHref, busy }: Props) {
   const i18n = useI18n();
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -65,7 +68,16 @@ export function DataGrid({ schema, columns: configured, groups, titleField, item
         accessorFn: (row) => row.values[col.field],
         enableSorting: meta.sortable,
         meta,
-        cell: (ctx) => ui.cell({ value: ctx.getValue(), field, i18n, row: ctx.row.original }),
+        cell: (ctx) => {
+          const content = ui.cell({ value: ctx.getValue(), field, i18n, row: ctx.row.original });
+          return meta.title && rowHref ? (
+            <Link className="cell-link" to={rowHref(ctx.row.original)}>
+              {content}
+            </Link>
+          ) : (
+            content
+          );
+        },
       };
       const group = col.group ?? '';
       const last = bands[bands.length - 1];
@@ -96,7 +108,7 @@ export function DataGrid({ schema, columns: configured, groups, titleField, item
       });
     }
     return grouped;
-  }, [schema, configured, groups, titleField, i18n, rowActions]);
+  }, [schema, configured, groups, titleField, i18n, rowActions, rowHref]);
 
   const table = useReactTable({
     data: items,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Vezo\PimWorkspaceBundle\EventSubscriber;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
@@ -16,8 +17,10 @@ use Symfony\Component\HttpKernel\KernelEvents;
  */
 class ApiExceptionSubscriber implements EventSubscriberInterface
 {
-    public function __construct(private string $routePrefix)
-    {
+    public function __construct(
+        private string $routePrefix,
+        #[Autowire('%kernel.debug%')] private bool $debug,
+    ) {
     }
 
     public static function getSubscribedEvents(): array
@@ -36,7 +39,7 @@ class ApiExceptionSubscriber implements EventSubscriberInterface
 
             return;
         }
-        if (!$event->getKernel()->isDebug()) {
+        if (!$this->debug) {
             $event->setResponse(new JsonResponse(['error' => 500, 'message' => 'Unexpected error.'], 500));
         }
     }

@@ -7,6 +7,7 @@ namespace Vezo\PimWorkspaceBundle\FieldType\Type;
 use Catlyn\Model\DataObject\ClassDefinition\Data;
 use Catlyn\Model\DataObject\QuantityValue\Unit;
 use Vezo\PimWorkspaceBundle\FieldType\AbstractFieldType;
+use Catlyn\Model\DataObject\Concrete;
 use Vezo\PimWorkspaceBundle\Query\FilterContext;
 use Vezo\PimWorkspaceBundle\Query\Filters;
 
@@ -25,6 +26,7 @@ class QuantityValueType extends AbstractFieldType
         return [
             'decimalPrecision' => method_exists($definition, 'getDecimalPrecision') ? $definition->getDecimalPrecision() : null,
             'numeric' => $definition instanceof Data\QuantityValue,
+            'units' => $this->units($definition),
         ];
     }
 
@@ -59,6 +61,19 @@ class QuantityValueType extends AbstractFieldType
         return $widget === 'text' ? Filters::text($ctx, $column, $filter) : Filters::range($ctx, $column, $filter);
     }
 
+    private function units(Data $definition): array
+    {
+        $ids = method_exists($definition, 'getValidUnits') ? ($definition->getValidUnits() ?: []) : [];
+        if (!$ids) {
+            $ids = array_map(static fn (Unit $u) => $u->getId(), (new Unit\Listing())->load());
+        }
+
+        return array_values(array_filter(array_map(
+            fn ($id) => ($label = $this->unit((string) $id)) ? ['value' => (string) $id, 'label' => $label] : null,
+            $ids
+        )));
+    }
+
     private function unit(string $id): ?string
     {
         if (!array_key_exists($id, $this->units)) {
@@ -67,5 +82,27 @@ class QuantityValueType extends AbstractFieldType
         }
 
         return $this->units[$id];
+    }
+
+    public function getDetailValue(Concrete $object, Data $definition, ?string $locale): mixed
+    {
+        $q = $this->read($object, $definition, $locale);
+        if (!$q || ($q->getValue() === null && !$q->getUnitId())) {
+            return null;
+        }
+
+        return ['value' => $q->getValue(), 'unit' => $q->getUnitId() ? (string) $q->getUnitId() : null];
+    }
+
+    public function setDetailValue(Concrete $object, Data $definition, mixed $value, ?string $locale): void
+    {
+        $value = is_array($value) ? $value : [];
+        $amount = $value['value'] ?? null;
+        if (($amount === null || $amount === '') && empty($value['unit'])) {
+            $this->write($object, $definition, null, $locale);
+
+            return;
+        }
+        parent::setDetailValue($object, $definition, ['value' => $amount, 'unit' => $value['unit'] ?? null], $locale);
     }
 }

@@ -6,6 +6,7 @@ namespace Vezo\PimWorkspaceBundle\FieldType\Type;
 
 use Catlyn\Model\DataObject\ClassDefinition\Data;
 use Vezo\PimWorkspaceBundle\FieldType\AbstractFieldType;
+use Catlyn\Model\DataObject\Concrete;
 use Vezo\PimWorkspaceBundle\Query\Filters;
 use Vezo\PimWorkspaceBundle\Query\FilterContext;
 
@@ -41,5 +42,23 @@ class DateType extends AbstractFieldType
     public function buildFilter(FilterContext $ctx, Data $definition, string $widget, array $filter): ?string
     {
         return Filters::dateRange($ctx, $definition->getName(), $filter);
+    }
+
+    public function getDetailValue(Concrete $object, Data $definition, ?string $locale): mixed
+    {
+        $value = $this->read($object, $definition, $locale);
+
+        return $value instanceof \DateTimeInterface ? $value->format(DATE_ATOM) : null;
+    }
+
+    /** Accepts Y-m-d or a full ISO 8601 string. */
+    public function setDetailValue(Concrete $object, Data $definition, mixed $value, ?string $locale): void
+    {
+        if (!is_string($value) || trim($value) === '') {
+            $this->write($object, $definition, null, $locale);
+
+            return;
+        }
+        $this->write($object, $definition, \Carbon\Carbon::parse($value), $locale);
     }
 }

@@ -5,9 +5,10 @@ import { useClassSchema, useResetConfig, useSaveConfig } from '../api/hooks';
 import type { ClassConfig, ClassSchema, FieldSchema, FilterConfig, GridColumnConfig } from '../api/types';
 import { useI18n } from '../i18n';
 import { ErrorState } from '../components/States';
+import { listSections } from '../detail/sections';
 
 const RENDERERS = ['badge', 'chip', 'mono', 'two-line', 'thumbnail', 'relative'];
-type Tab = 'grid' | 'filters' | 'search';
+type Tab = 'grid' | 'filters' | 'search' | 'detail';
 type Draft = Omit<ClassConfig, 'isDefault'>;
 
 function move<T>(list: T[], i: number, dir: -1 | 1): T[] {
@@ -105,7 +106,7 @@ export function ClassSettingsPage() {
       {saved && <div className="notice" role="status">{t('settings.saved')}</div>}
 
       <div className="tabs" role="tablist">
-        {(['grid', 'filters', 'search'] as Tab[]).map((id) => (
+        {(['grid', 'filters', 'search', 'detail'] as Tab[]).map((id) => (
           <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'is-on' : undefined} onClick={() => setTab(id)}>
             {t(`settings.tab.${id}`)}
           </button>
@@ -115,6 +116,7 @@ export function ClassSettingsPage() {
       {tab === 'grid' && <GridTab schema={schema} all={all} draft={draft} setDraft={setDraft} fieldTitle={fieldTitle} />}
       {tab === 'filters' && <FiltersTab all={all} draft={draft} setDraft={setDraft} fieldTitle={fieldTitle} />}
       {tab === 'search' && <SearchTab all={all} draft={draft} setDraft={setDraft} />}
+      {tab === 'detail' && <DetailTab schema={schema} draft={draft} setDraft={setDraft} />}
 
       <Dialog.Root open={confirmReset} onOpenChange={setConfirmReset}>
         <Dialog.Portal>
@@ -421,6 +423,65 @@ function FiltersTab({ all, draft, setDraft, fieldTitle }: TabProps) {
         options={available.map((f) => ({ value: f.name, label: f.title + (f.system ? ` (${t('settings.system')})` : '') }))}
         onAdd={(field) => setFilters([...filters, { field, widget: all[field].filterWidgets![0], more: true }])}
       />
+    </section>
+  );
+}
+
+/** Section overrides for the detail page; sections themselves come from the class layout. */
+function DetailTab({ schema, draft, setDraft }: { schema: ClassSchema; draft: Draft; setDraft: (d: Draft) => void }) {
+  const { t } = useI18n();
+  const base = useMemo(() => listSections(schema.layout), [schema.layout]);
+  const overrides = draft.detail?.sections ?? [];
+  const pos = (id: string) => {
+    const i = overrides.findIndex((o) => o.id === id);
+    return i < 0 ? overrides.length + base.findIndex((b) => b.id === id) : i;
+  };
+  const rows = [...base].sort((a, b) => pos(a.id) - pos(b.id)).map((b) => ({ ...b, ...overrides.find((o) => o.id === b.id), layoutTitle: b.title }));
+  const write = (next: typeof rows) =>
+    setDraft({ ...draft, detail: { sections: next.map((r) => clean({ id: r.id, title: r.title !== r.layoutTitle ? r.title || undefined : undefined, hidden: r.hidden || undefined, columns: r.columns === 1 ? 1 : undefined })) } });
+  const setRow = (i: number, patch: Partial<(typeof rows)[number]>) => write(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+
+  return (
+    <section className="card-block">
+      <h2>{t('detail.sections')}</h2>
+      <p className="muted">{t('detail.sectionsHint')}</p>
+      <div className="table-scroll">
+        <table className="cfg-table">
+          <thead>
+            <tr>
+              <th>{t('detail.sectionTitle')}</th>
+              <th>{t('detail.columns')}</th>
+              <th>{t('detail.hidden')}</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={r.id} className={r.hidden ? 'is-muted' : undefined}>
+                <td>
+                  <input className="input" placeholder={r.layoutTitle ?? r.id} value={r.title !== r.layoutTitle ? r.title ?? '' : ''} onChange={(e) => setRow(i, { title: e.target.value || r.layoutTitle })} />
+                  <div className="muted small mono">{r.id}</div>
+                </td>
+                <td>
+                  <select className="input" value={r.columns === 1 ? 1 : 2} onChange={(e) => setRow(i, { columns: Number(e.target.value) as 1 | 2 })}>
+                    <option value={2}>2</option>
+                    <option value={1}>1</option>
+                  </select>
+                </td>
+                <td>
+                  <input type="checkbox" aria-label={t('detail.hidden')} checked={!!r.hidden} onChange={(e) => setRow(i, { hidden: e.target.checked })} />
+                </td>
+                <td>
+                  <span className="inline">
+                    <button type="button" className="icon-btn" disabled={i === 0} aria-label="↑" onClick={() => write(move(rows, i, -1))}>↑</button>
+                    <button type="button" className="icon-btn" disabled={i === rows.length - 1} aria-label="↓" onClick={() => write(move(rows, i, 1))}>↓</button>
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }

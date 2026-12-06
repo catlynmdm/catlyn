@@ -6,6 +6,7 @@ namespace Vezo\PimWorkspaceBundle\FieldType\Type;
 
 use Catlyn\Model\DataObject\ClassDefinition\Data;
 use Vezo\PimWorkspaceBundle\FieldType\AbstractFieldType;
+use Catlyn\Model\DataObject\Concrete;
 use Vezo\PimWorkspaceBundle\Query\Filters;
 use Vezo\PimWorkspaceBundle\Query\FilterContext;
 
@@ -45,5 +46,11 @@ class WysiwygType extends AbstractFieldType
         $op = in_array($filter['op'] ?? '', ['empty', 'notEmpty'], true) ? $filter['op'] : 'contains';
 
         return Filters::text($ctx, $definition->getName(), ['op' => $op] + $filter);
+    }
+
+    public function setDetailValue(Concrete $object, Data $definition, mixed $value, ?string $locale): void
+    {
+        $value = is_string($value) ? trim($value) : null;
+        $this->write($object, $definition, $value === '' ? null : $value, $locale);
     }
 }

@@ -5,7 +5,7 @@ import { useI18n } from '../i18n';
 export function SearchBox({ value, onChange, placeholder }: { value: string; onChange: (q: string) => void; placeholder: string }) {
   const { t } = useI18n();
   const [text, setText] = useState(value);
-  const timer = useRef<number>();
+  const timer = useRef<number | undefined>(undefined);
 
   useEffect(() => setText(value), [value]);
 

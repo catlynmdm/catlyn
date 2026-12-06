@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Vezo\PimWorkspaceBundle\FieldType;
 
 use Catlyn\Model\DataObject\ClassDefinition\Data;
+use Catlyn\Model\DataObject\Concrete;
 use Vezo\PimWorkspaceBundle\Query\FilterContext;
 
 abstract class AbstractFieldType implements FieldTypeInterface
@@ -52,5 +53,29 @@ abstract class AbstractFieldType implements FieldTypeInterface
     public function getSearchColumns(Data $definition): array
     {
         return [];
+    }
+
+    /**
+     * Defaults go through the data type's own editmode conversion, the same one the
+     * classic admin uses, so simple types work without extra code.
+     */
+    public function getDetailValue(Concrete $object, Data $definition, ?string $locale): mixed
+    {
+        return $definition->getDataForEditmode($this->read($object, $definition, $locale), $object, ['language' => $locale]);
+    }
+
+    public function setDetailValue(Concrete $object, Data $definition, mixed $value, ?string $locale): void
+    {
+        $this->write($object, $definition, $definition->getDataFromEditmode($value, $object, ['language' => $locale]), $locale);
+    }
+
+    protected function read(Concrete $object, Data $definition, ?string $locale): mixed
+    {
+        return $object->get($definition->getName(), $locale);
+    }
+
+    protected function write(Concrete $object, Data $definition, mixed $data, ?string $locale): void
+    {
+        $object->set($definition->getName(), $data, $locale);
     }
 }

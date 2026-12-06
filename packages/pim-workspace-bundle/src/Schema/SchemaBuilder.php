@@ -18,7 +18,7 @@ use Vezo\PimWorkspaceBundle\Query\SystemFields;
 class SchemaBuilder
 {
     /** Bump when the schema shape changes, so cached copies are rebuilt. */
-    public const FORMAT = 3;
+    public const FORMAT = 5;
 
     public function __construct(private FieldTypeRegistry $fieldTypes)
     {
@@ -46,6 +46,20 @@ class SchemaBuilder
             'systemFields' => $system,
             'layout' => $sections,
         ];
+    }
+
+    /**
+     * Layout and field descriptions for any layout root, e.g. a custom layout,
+     * where titles and visible/editable flags can differ from the main layout.
+     *
+     * @return array{layout: array, fields: array}
+     */
+    public function describeTree(Layout $root): array
+    {
+        $fields = [];
+        $layout = $this->walk($root, $fields, false);
+
+        return ['layout' => $layout, 'fields' => $fields];
     }
 
     /**

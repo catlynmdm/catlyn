@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Vezo\PimWorkspaceBundle\FieldType;
 
 use Catlyn\Model\DataObject\ClassDefinition\Data;
+use Catlyn\Model\DataObject\Concrete;
 use Vezo\PimWorkspaceBundle\Query\FilterContext;
 
 /**
@@ -43,4 +44,10 @@ interface FieldTypeInterface
 
     /** Query view columns matched by the quick search. */
     public function getSearchColumns(Data $definition): array;
+
+    /** Value for the detail and edit pages, in the shape the frontend component for the type expects. */
+    public function getDetailValue(Concrete $object, Data $definition, ?string $locale): mixed;
+
+    /** Puts an edited value onto the object; saving happens afterwards, once for all fields. */
+    public function setDetailValue(Concrete $object, Data $definition, mixed $value, ?string $locale): void;
 }

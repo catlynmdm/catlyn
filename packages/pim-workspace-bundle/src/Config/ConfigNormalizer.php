@@ -76,6 +76,21 @@ class ConfigNormalizer
             static fn ($f) => $can($f, 'searchable')
         )));
 
+        // keyed by layout panel name, so they also apply to custom layouts using the same names
+        $sections = [];
+        foreach ($config['detail']['sections'] ?? [] as $section) {
+            $id = substr(preg_replace('/[^A-Za-z0-9_.-]/', '', (string) ($section['id'] ?? '')), 0, 100);
+            if ($id === '' || isset($sections[$id])) {
+                continue;
+            }
+            $sections[$id] = array_filter([
+                'id' => $id,
+                'title' => isset($section['title']) && $section['title'] !== '' ? $this->text($section['title'], 100) : null,
+                'hidden' => !empty($section['hidden']) ? true : null,
+                'columns' => in_array($section['columns'] ?? null, [1, 2], true) ? $section['columns'] : null,
+            ], static fn ($v) => $v !== null);
+        }
+
         $title = $grid['titleField'] ?? null;
         $identifier = $grid['identifierField'] ?? null;
 
@@ -90,6 +105,7 @@ class ConfigNormalizer
             ],
             'filters' => array_values($filters),
             'search' => ['fields' => $search],
+            'detail' => ['sections' => array_values($sections)],
         ];
     }
 

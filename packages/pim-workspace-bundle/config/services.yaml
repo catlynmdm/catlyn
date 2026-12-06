@@ -7,6 +7,9 @@ services:
             $gridThumbnail: '%vezo_pim_workspace.grid_thumbnail%'
             $appTitle: '%vezo_pim_workspace.title%'
             $routePrefix: '%vezo_pim_workspace.route_prefix%'
+            $uploadFolder: '%vezo_pim_workspace.upload_folder%'
+            $maxUploadMb: '%vezo_pim_workspace.max_upload_mb%'
+            $frontendExtensions: '%vezo_pim_workspace.frontend_extensions%'
 
     Vezo\PimWorkspaceBundle\:
         resource: '../src/'
@@ -21,6 +24,7 @@ services:
             - '../src/Query/Filters.php'
             - '../src/Query/SystemFields.php'
             - '../src/View/ViewState.php'
+            - '../src/FieldType/AssetPresenter.php'
 
     Vezo\PimWorkspaceBundle\Controller\:
         resource: '../src/Controller/'
