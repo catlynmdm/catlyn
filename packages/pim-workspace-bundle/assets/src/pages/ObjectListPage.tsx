@@ -1,15 +1,23 @@
-import { useCallback } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useCallback, useEffect, useMemo } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import type { SortingState } from '@tanstack/react-table';
 import * as Tooltip from '@radix-ui/react-tooltip';
-import { useClassSchema, useListing } from '../api/hooks';
-import type { ListingItem } from '../api/types';
+import { useClassSchema, useListing, useViews } from '../api/hooks';
+import type { GridColumnConfig, ListingItem } from '../api/types';
 import { ApiError } from '../api/client';
 import { bootstrap } from '../bootstrap';
 import { DataGrid } from '../grid/DataGrid';
+import { ColumnsMenu } from '../grid/ColumnsMenu';
+import { FilterBar } from '../filters/FilterBar';
+import { SearchBox } from '../filters/SearchBox';
+import { ViewsMenu } from '../views/ViewsMenu';
 import { useI18n } from '../i18n';
 import { useDataLocale } from '../useDataLocale';
+import { cleanFilters, toViewState, useListState } from '../listState';
 import { EmptyState, ErrorState } from '../components/States';
+
+const PAGE_SIZES = [25, 50, 100, 200];
+const OTHER_GROUP = '_other';
 
 function parseSort(value: string | null): SortingState {
   if (!value) return [];
@@ -19,36 +27,48 @@ function parseSort(value: string | null): SortingState {
 export function ObjectListPage() {
   const { className } = useParams();
   const { t, number } = useI18n();
-  const [params, setParams] = useSearchParams();
   const [locale] = useDataLocale();
   const schemaQuery = useClassSchema(className);
+  const viewsQuery = useViews(className);
+  const { state, update, setFilter, applyView, hasAnyState } = useListState();
+  const schema = schemaQuery.data?.schema;
   const config = schemaQuery.data?.config;
+
+  // first visit without any list state in the URL: open the user's or the class default view
+  const defaultView = viewsQuery.data?.views.find((v) => v.id === viewsQuery.data?.defaultViewId) ?? null;
+  useEffect(() => {
+    if (!hasAnyState && defaultView) applyView(defaultView, { replace: true });
+  }, [className, hasAnyState, defaultView]); // eslint-disable-line react-hooks/exhaustive-deps
+  const waitingForView = !hasAnyState && (viewsQuery.isLoading || !!defaultView);
 
   const fallbackSort = config?.grid.defaultSort
     ? `${config.grid.defaultSort.direction === 'desc' ? '-' : ''}${config.grid.defaultSort.field}`
     : null;
-  const sortParam = params.get('sort') ?? fallbackSort;
-  const page = Math.max(1, Number(params.get('page')) || 1);
-  const pageSize = config?.grid.pageSize ?? bootstrap.defaultPageSize ?? 50;
+  const sortParam = state.sort ?? fallbackSort;
+  const pageSize = state.pageSize ?? config?.grid.pageSize ?? bootstrap.defaultPageSize ?? 50;
+  const filters = useMemo(() => cleanFilters(state.filters), [state.filters]);
+  const filtered = Object.keys(filters).length > 0 || !!state.q;
 
-  const listing = useListing(config ? className : undefined, {
-    page,
-    pageSize,
-    sort: sortParam ?? undefined,
-    locale,
-  });
+  const listing = useListing(
+    config ? className : undefined,
+    {
+      page: state.page,
+      pageSize,
+      sort: sortParam ?? undefined,
+      locale,
+      filters,
+      q: state.q || undefined,
+      fields: state.columns ?? undefined,
+    },
+    !waitingForView,
+  );
 
-  const update = (patch: Record<string, string | null>) =>
-    setParams((prev) => {
-      const next = new URLSearchParams(prev);
-      Object.entries(patch).forEach(([k, v]) => (v === null ? next.delete(k) : next.set(k, v)));
-      return next;
-    });
-
-  const onSortChange = (sort: SortingState) => {
-    const s = sort[0];
-    update({ sort: s ? `${s.desc ? '-' : ''}${s.id}` : null, page: null });
-  };
+  const columnFields = state.columns ?? config?.grid.columns.map((c) => c.field) ?? [];
+  const gridColumns = useMemo<GridColumnConfig[]>(
+    () => columnFields.map((f) => config?.grid.columns.find((c) => c.field === f) ?? { field: f, group: OTHER_GROUP }),
+    [columnFields.join(','), config], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const groups = useMemo(() => [...(config?.grid.groups ?? []), { id: OTHER_GROUP, label: t('grid.otherFields') }], [config, t]);
 
   const rowActions = useCallback(
     (item: ListingItem) => (
@@ -87,12 +107,15 @@ export function ObjectListPage() {
     );
   }
 
-  const schema = schemaQuery.data?.schema;
   const data = listing.data;
   const total = data?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / pageSize));
-  const from = total ? (page - 1) * pageSize + 1 : 0;
-  const to = Math.min(total, page * pageSize);
+  const from = total ? (state.page - 1) * pageSize + 1 : 0;
+  const to = Math.min(total, state.page * pageSize);
+  const activeViewId = state.view && state.view !== 'default' ? Number(state.view) : null;
+  const searchTitles = (config?.search.fields ?? []).map((f) => schema?.fields[f]?.title ?? schema?.systemFields[f]?.title ?? f);
+  const canConfigure = bootstrap.user.admin || bootstrap.user.permissions.vezo_pim_configure_classes;
+  const clearAll = () => update({ filters: {}, q: '' });
 
   return (
     <Tooltip.Provider delayDuration={300}>
@@ -106,15 +129,60 @@ export function ObjectListPage() {
                 {t('list.defaultConfig')}
               </span>
             )}
+            {canConfigure && schema && (
+              <Link className="btn-link" to={`/settings/classes/${schema.class.name}`}>
+                {t('settings.configure')}
+              </Link>
+            )}
           </div>
-          <div className="muted count-line">
-            {data ? t('list.count', { from: number(from), to: number(to), total: number(total) }) : t('list.loading')}
+          <div className="muted count-line" aria-live="polite">
+            {!data
+              ? t('list.loading')
+              : filtered
+                ? t('list.matching', { count: number(total) })
+                : t('list.count', { from: number(from), to: number(to), total: number(total) })}
           </div>
         </div>
 
+        {schema && config && (
+          <div className="toolbar">
+            <SearchBox
+              value={state.q}
+              onChange={(q) => update({ q })}
+              placeholder={searchTitles.length ? t('search.placeholder', { fields: searchTitles.join(', ') }) : t('search.label')}
+            />
+            <ViewsMenu
+              className={schema.class.name}
+              views={viewsQuery.data}
+              activeId={activeViewId}
+              current={toViewState(state)}
+              onApply={(v) => applyView(v)}
+            />
+            <div className="toolbar-spacer" />
+            <ColumnsMenu
+              schema={schema}
+              config={config}
+              columns={columnFields}
+              custom={state.columns !== null}
+              onChange={(columns) => update({ columns }, { replace: false })}
+            />
+          </div>
+        )}
+
+        {schema && config && (
+          <FilterBar
+            schema={schema}
+            filters={config.filters}
+            value={state.filters}
+            onChange={setFilter}
+            onClear={() => update({ filters: {} })}
+            ctx={{ className: schema.class.name, locale }}
+          />
+        )}
+
         <div className="panel">
-          {!schema || !config || (listing.isLoading && !data) ? (
-            <div className="grid-loading">
+          {!schema || !config || (!data && !listing.isError) ? (
+            <div className="grid-loading" aria-label={t('list.loading')}>
               {Array.from({ length: 8 }).map((_, i) => (
                 <div key={i} className="skeleton-row" />
               ))}
@@ -122,26 +190,52 @@ export function ObjectListPage() {
           ) : listing.isError ? (
             <ErrorState message={listing.error.message} onRetry={() => listing.refetch()} />
           ) : data && data.items.length === 0 ? (
-            <EmptyState text={t('list.empty')} />
+            <div className="state">
+              <span>{filtered ? t('list.noMatch') : t('list.empty')}</span>
+              {filtered && (
+                <button className="btn" onClick={clearAll}>
+                  {t('filter.clearAll')}
+                </button>
+              )}
+            </div>
           ) : (
             <DataGrid
               schema={schema}
-              config={config}
+              columns={gridColumns}
+              groups={groups}
+              titleField={config.grid.titleField}
               items={data?.items ?? []}
               sort={parseSort(sortParam)}
-              onSortChange={onSortChange}
+              onSortChange={(sort) => {
+                const s = sort[0];
+                update({ sort: s ? `${s.desc ? '-' : ''}${s.id}` : null });
+              }}
               rowActions={rowActions}
               busy={listing.isFetching}
             />
           )}
 
           <div className="pager">
-            <span className="muted">{t('list.page', { page: number(page), pages: number(pages) })}</span>
+            <span className="muted">{t('list.page', { page: number(state.page), pages: number(pages) })}</span>
             <div className="pager-buttons">
-              <button className="btn" disabled={page <= 1} onClick={() => update({ page: String(page - 1) })}>
+              <label className="pager-size">
+                <span className="muted">{t('list.perPage')}</span>
+                <select
+                  className="input input-sm"
+                  value={pageSize}
+                  onChange={(e) => update({ pageSize: Number(e.target.value) === config?.grid.pageSize ? null : Number(e.target.value) })}
+                >
+                  {[...new Set([...PAGE_SIZES, pageSize])].sort((a, b) => a - b).map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button className="btn" disabled={state.page <= 1} onClick={() => update({ page: state.page - 1 })}>
                 {t('list.prev')}
               </button>
-              <button className="btn" disabled={page >= pages} onClick={() => update({ page: String(page + 1) })}>
+              <button className="btn" disabled={state.page >= pages} onClick={() => update({ page: state.page + 1 })}>
                 {t('list.next')}
               </button>
             </div>

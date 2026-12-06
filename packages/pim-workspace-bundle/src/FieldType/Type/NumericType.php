@@ -6,6 +6,8 @@ namespace Vezo\PimWorkspaceBundle\FieldType\Type;
 
 use Catlyn\Model\DataObject\ClassDefinition\Data;
 use Vezo\PimWorkspaceBundle\FieldType\AbstractFieldType;
+use Vezo\PimWorkspaceBundle\Query\Filters;
+use Vezo\PimWorkspaceBundle\Query\FilterContext;
 
 class NumericType extends AbstractFieldType
 {
@@ -32,5 +34,15 @@ class NumericType extends AbstractFieldType
         $value = $row[$definition->getName()] ?? null;
 
         return $value === null ? null : $value + 0;
+    }
+
+    public function getFilterWidgets(Data $definition): array
+    {
+        return ['range'];
+    }
+
+    public function buildFilter(FilterContext $ctx, Data $definition, string $widget, array $filter): ?string
+    {
+        return Filters::range($ctx, $definition->getName(), $filter);
     }
 }

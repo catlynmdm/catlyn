@@ -1,19 +1,15 @@
 import { useMemo, useRef } from 'react';
-import {
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-  type ColumnDef,
-  type SortingState,
-} from '@tanstack/react-table';
+import { flexRender, getCoreRowModel, useReactTable, type ColumnDef, type SortingState } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import type { ClassConfig, ClassSchema, FieldSchema, ListingItem } from '../api/types';
+import type { ClassSchema, FieldSchema, GridColumnConfig, ListingItem } from '../api/types';
 import { resolveFieldUi } from '../fields/registry';
 import { useI18n } from '../i18n';
 
 interface Props {
   schema: ClassSchema;
-  config: ClassConfig;
+  columns: GridColumnConfig[];
+  groups: { id: string; label: string }[];
+  titleField: string | null;
   items: ListingItem[];
   sort: SortingState;
   onSortChange: (sort: SortingState) => void;
@@ -25,6 +21,8 @@ interface ColumnMeta {
   width: number;
   align: 'left' | 'right' | 'center';
   sortable: boolean;
+  pinned?: 'left' | 'right';
+  title?: boolean;
 }
 
 const ACTIONS_WIDTH = 56;
@@ -32,19 +30,25 @@ const ACTIONS_WIDTH = 56;
 function defaultWidth(field: FieldSchema): number {
   if (field.type.startsWith('system.')) return 140;
   if (['checkbox', 'booleanSelect', 'image'].includes(field.type)) return 110;
-  if (['numeric', 'slider', 'date'].includes(field.type)) return 130;
+  if (['numeric', 'slider', 'date', 'quantityValue'].includes(field.type)) return 130;
   return 180;
 }
 
-export function DataGrid({ schema, config, items, sort, onSortChange, rowActions, busy }: Props) {
+/** Pinned-left columns first, pinned-right last; the relative order is kept. */
+function pinOrder(columns: GridColumnConfig[]): GridColumnConfig[] {
+  const rank = (c: GridColumnConfig) => (c.pinned === 'left' ? 0 : c.pinned === 'right' ? 2 : 1);
+  return [...columns].sort((a, b) => rank(a) - rank(b));
+}
+
+export function DataGrid({ schema, columns: configured, groups, titleField, items, sort, onSortChange, rowActions, busy }: Props) {
   const i18n = useI18n();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const columns = useMemo<ColumnDef<ListingItem>[]>(() => {
-    const byGroup = new Map<string, ColumnDef<ListingItem>[]>();
-    const order: string[] = [];
+    // consecutive columns of the same group share one band cell
+    const bands: { group: string; cols: ColumnDef<ListingItem>[] }[] = [];
 
-    for (const col of config.grid.columns) {
+    for (const col of pinOrder(configured)) {
       const field = schema.fields[col.field] ?? schema.systemFields[col.field];
       if (!field || !field.capabilities.grid) continue;
       const ui = resolveFieldUi(field, col.renderer);
@@ -52,6 +56,8 @@ export function DataGrid({ schema, config, items, sort, onSortChange, rowActions
         width: col.width ?? (typeof field.width === 'number' && field.width > 60 ? field.width : defaultWidth(field)),
         align: ui.align ?? 'left',
         sortable: (col.sortable ?? true) && field.capabilities.sortable,
+        pinned: col.pinned,
+        title: col.field === titleField,
       };
       const def: ColumnDef<ListingItem> = {
         id: col.field,
@@ -59,21 +65,19 @@ export function DataGrid({ schema, config, items, sort, onSortChange, rowActions
         accessorFn: (row) => row.values[col.field],
         enableSorting: meta.sortable,
         meta,
-        cell: (ctx) => ui.cell({ value: ctx.getValue(), field, i18n }),
+        cell: (ctx) => ui.cell({ value: ctx.getValue(), field, i18n, row: ctx.row.original }),
       };
       const group = col.group ?? '';
-      if (!byGroup.has(group)) {
-        byGroup.set(group, []);
-        order.push(group);
-      }
-      byGroup.get(group)!.push(def);
+      const last = bands[bands.length - 1];
+      if (last && last.group === group) last.cols.push(def);
+      else bands.push({ group, cols: [def] });
     }
 
-    const labels = new Map(config.grid.groups.map((g) => [g.id, g.label]));
-    const grouped: ColumnDef<ListingItem>[] = order.map((g) => ({
-      id: `group:${g || 'none'}`,
-      header: labels.get(g) ?? '',
-      columns: byGroup.get(g)!,
+    const labels = new Map(groups.map((g) => [g.id, g.label]));
+    const grouped: ColumnDef<ListingItem>[] = bands.map((b, i) => ({
+      id: `group:${i}:${b.group}`,
+      header: labels.get(b.group) ?? '',
+      columns: b.cols,
     }));
 
     if (rowActions) {
@@ -85,14 +89,14 @@ export function DataGrid({ schema, config, items, sort, onSortChange, rowActions
             id: '@actions',
             header: '',
             enableSorting: false,
-            meta: { width: ACTIONS_WIDTH, align: 'center', sortable: false } satisfies ColumnMeta,
+            meta: { width: ACTIONS_WIDTH, align: 'center', sortable: false, pinned: 'right' } satisfies ColumnMeta,
             cell: (ctx) => rowActions(ctx.row.original),
           },
         ],
       });
     }
     return grouped;
-  }, [schema, config, i18n, rowActions]);
+  }, [schema, configured, groups, titleField, i18n, rowActions]);
 
   const table = useReactTable({
     data: items,
@@ -107,8 +111,33 @@ export function DataGrid({ schema, config, items, sort, onSortChange, rowActions
   });
 
   const leafColumns = table.getVisibleLeafColumns();
+  const metaOf = (id: string) => table.getColumn(id)!.columnDef.meta as ColumnMeta;
   const template = leafColumns.map((c) => `${(c.columnDef.meta as ColumnMeta).width}px`).join(' ');
   const totalWidth = leafColumns.reduce((sum, c) => sum + (c.columnDef.meta as ColumnMeta).width, 0);
+
+  // sticky offsets for pinned columns
+  const offsets = useMemo(() => {
+    const out = new Map<string, React.CSSProperties>();
+    let left = 0;
+    for (const c of leafColumns) {
+      const m = c.columnDef.meta as ColumnMeta;
+      if (m.pinned !== 'left') break;
+      out.set(c.id, { position: 'sticky', left, zIndex: 1 });
+      left += m.width;
+    }
+    let right = 0;
+    for (const c of [...leafColumns].reverse()) {
+      const m = c.columnDef.meta as ColumnMeta;
+      if (m.pinned !== 'right') break;
+      out.set(c.id, { position: 'sticky', right, zIndex: 1 });
+      right += m.width;
+    }
+    return out;
+  }, [leafColumns]);
+  const pinClass = (id: string) => {
+    const m = metaOf(id);
+    return m.pinned ? ` pinned pinned-${m.pinned}` : '';
+  };
 
   const rows = table.getRowModel().rows;
   const virtualizer = useVirtualizer({
@@ -121,7 +150,7 @@ export function DataGrid({ schema, config, items, sort, onSortChange, rowActions
   const [groupRow, headerRow] = table.getHeaderGroups();
 
   return (
-    <div className={`grid-scroll${busy ? ' is-busy' : ''}`} ref={scrollRef} role="grid" aria-rowcount={rows.length}>
+    <div className={`grid-scroll${busy ? ' is-busy' : ''}`} ref={scrollRef} role="grid" aria-rowcount={rows.length} aria-busy={busy}>
       <div className="grid-inner" style={{ width: totalWidth, minWidth: '100%' }}>
         <div className="grid-head">
           <div className="grid-band" style={{ gridTemplateColumns: template }}>
@@ -139,13 +168,17 @@ export function DataGrid({ schema, config, items, sort, onSortChange, rowActions
             {headerRow.headers.map((h) => {
               const meta = h.column.columnDef.meta as ColumnMeta;
               const dir = h.column.getIsSorted();
+              const toggle = meta.sortable ? h.column.getToggleSortingHandler() : undefined;
               return (
                 <div
                   key={h.id}
                   role="columnheader"
                   aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : 'none'}
-                  className={`hcell align-${meta.align}${meta.sortable ? ' sortable' : ''}${dir ? ' sorted' : ''}`}
-                  onClick={meta.sortable ? h.column.getToggleSortingHandler() : undefined}
+                  tabIndex={meta.sortable ? 0 : undefined}
+                  className={`hcell align-${meta.align}${meta.sortable ? ' sortable' : ''}${dir ? ' sorted' : ''}${pinClass(h.column.id)}`}
+                  style={offsets.get(h.column.id)}
+                  onClick={toggle}
+                  onKeyDown={(e) => toggle && (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), toggle(e))}
                 >
                   <span className="hcell-label">{flexRender(h.column.columnDef.header, h.getContext())}</span>
                   {meta.sortable && <span className="sort-ind">{dir === 'asc' ? '▲' : dir === 'desc' ? '▼' : '↕'}</span>}
@@ -162,13 +195,19 @@ export function DataGrid({ schema, config, items, sort, onSortChange, rowActions
               <div
                 key={row.id}
                 role="row"
+                aria-rowindex={v.index + 1}
                 className="grid-row body-row"
                 style={{ gridTemplateColumns: template, transform: `translateY(${v.start}px)` }}
               >
                 {row.getVisibleCells().map((cell) => {
                   const meta = cell.column.columnDef.meta as ColumnMeta;
                   return (
-                    <div key={cell.id} role="gridcell" className={`cell align-${meta.align}`}>
+                    <div
+                      key={cell.id}
+                      role="gridcell"
+                      className={`cell align-${meta.align}${meta.title ? ' cell-title' : ''}${pinClass(cell.column.id)}`}
+                      style={offsets.get(cell.column.id)}
+                    >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </div>
                   );

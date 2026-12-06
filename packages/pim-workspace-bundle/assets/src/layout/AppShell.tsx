@@ -4,6 +4,7 @@ import { bootstrap } from '../bootstrap';
 import { useClasses } from '../api/hooks';
 import { useI18n } from '../i18n';
 import { useDataLocale } from '../useDataLocale';
+import { CommandPalette } from '../components/CommandPalette';
 import logo from '../design/logo-dark.svg';
 
 export function AppShell() {
@@ -13,6 +14,7 @@ export function AppShell() {
   const { search } = useLocation();
   const keep = new URLSearchParams(search).get('locale');
   const suffix = keep ? `?locale=${keep}` : '';
+  const canConfigure = bootstrap.user.admin || bootstrap.user.permissions.vezo_pim_configure_classes;
   const initials = bootstrap.user.displayName
     .split(/\s+/)
     .map((p) => p[0])
@@ -37,6 +39,16 @@ export function AppShell() {
             </NavLink>
           ))}
         </nav>
+        {canConfigure && (
+          <nav className="nav nav-bottom">
+            <NavLink to={`/settings${suffix}`} className="nav-item">
+              <span className="nav-icon nav-glyph" aria-hidden>
+                ⚙
+              </span>
+              <span className="nav-label">{t('settings.title')}</span>
+            </NavLink>
+          </nav>
+        )}
         <a className="nav-footer" href={bootstrap.adminUrl}>
           ← {t('app.openClassic')}
         </a>
@@ -44,7 +56,14 @@ export function AppShell() {
 
       <div className="main">
         <header className="topbar">
-          <div className="topbar-title">{bootstrap.title}</div>
+          <button
+            type="button"
+            className="quicksearch"
+            onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))}
+          >
+            <span aria-hidden>⌕</span> {t('palette.open')}
+            <kbd>{navigator.platform.includes('Mac') ? '⌘K' : 'Ctrl K'}</kbd>
+          </button>
           <div className="topbar-actions">
             <label className="locale">
               <span>{t('app.dataLocale')}</span>
@@ -86,6 +105,7 @@ export function AppShell() {
         <main className="content">
           <Outlet />
         </main>
+        <CommandPalette locale={locale} />
       </div>
     </div>
   );

@@ -6,6 +6,8 @@ namespace Vezo\PimWorkspaceBundle\FieldType\Type;
 
 use Catlyn\Model\DataObject\ClassDefinition\Data;
 use Vezo\PimWorkspaceBundle\FieldType\AbstractFieldType;
+use Vezo\PimWorkspaceBundle\Query\Filters;
+use Vezo\PimWorkspaceBundle\Query\FilterContext;
 use Vezo\PimWorkspaceBundle\FieldType\ReferenceMap;
 
 class ImageType extends AbstractFieldType
@@ -35,5 +37,15 @@ class ImageType extends AbstractFieldType
     public function resolveReferences(mixed $value, Data $definition, ReferenceMap $references): mixed
     {
         return $value ? $references->asset($value) : null;
+    }
+
+    public function getFilterWidgets(Data $definition): array
+    {
+        return ['presence'];
+    }
+
+    public function buildFilter(FilterContext $ctx, Data $definition, string $widget, array $filter): ?string
+    {
+        return Filters::presence($ctx, $definition->getName(), $filter);
     }
 }

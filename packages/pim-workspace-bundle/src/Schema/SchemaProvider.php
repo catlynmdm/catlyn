@@ -54,6 +54,6 @@ class SchemaProvider
 
     private static function key(string $classId): string
     {
-        return 'vezo_pim_schema_' . preg_replace('/[^A-Za-z0-9_]/', '_', $classId);
+        return 'vezo_pim_schema_' . SchemaBuilder::FORMAT . '_' . preg_replace('/[^A-Za-z0-9_]/', '_', $classId);
     }
 }

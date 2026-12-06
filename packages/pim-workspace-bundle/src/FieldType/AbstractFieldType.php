@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Vezo\PimWorkspaceBundle\FieldType;
 
 use Catlyn\Model\DataObject\ClassDefinition\Data;
+use Vezo\PimWorkspaceBundle\Query\FilterContext;
 
 abstract class AbstractFieldType implements FieldTypeInterface
 {
@@ -15,7 +16,7 @@ abstract class AbstractFieldType implements FieldTypeInterface
 
     public function getCapabilities(Data $definition): array
     {
-        return ['grid' => true, 'sortable' => true, 'filterable' => true, 'editable' => true];
+        return ['grid' => true, 'sortable' => true, 'filterable' => (bool) $this->getFilterWidgets($definition), 'editable' => true];
     }
 
     public function getQueryColumns(Data $definition): array
@@ -36,5 +37,20 @@ abstract class AbstractFieldType implements FieldTypeInterface
     public function resolveReferences(mixed $value, Data $definition, ReferenceMap $references): mixed
     {
         return $value;
+    }
+
+    public function getFilterWidgets(Data $definition): array
+    {
+        return [];
+    }
+
+    public function buildFilter(FilterContext $ctx, Data $definition, string $widget, array $filter): ?string
+    {
+        return null;
+    }
+
+    public function getSearchColumns(Data $definition): array
+    {
+        return [];
     }
 }

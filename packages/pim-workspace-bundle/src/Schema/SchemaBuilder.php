@@ -9,6 +9,7 @@ use Catlyn\Model\DataObject\ClassDefinition\Data;
 use Catlyn\Model\DataObject\ClassDefinition\Layout;
 use Catlyn\Tool;
 use Vezo\PimWorkspaceBundle\FieldType\FieldTypeRegistry;
+use Vezo\PimWorkspaceBundle\Query\SystemFields;
 
 /**
  * Turns a class definition into the normalised JSON schema the workspace works from.
@@ -16,15 +17,8 @@ use Vezo\PimWorkspaceBundle\FieldType\FieldTypeRegistry;
  */
 class SchemaBuilder
 {
-    public const SYSTEM_FIELDS = [
-        '@id' => ['type' => 'system.id', 'title' => 'ID'],
-        '@key' => ['type' => 'system.key', 'title' => 'Key'],
-        '@path' => ['type' => 'system.path', 'title' => 'Path'],
-        '@published' => ['type' => 'system.published', 'title' => 'Published'],
-        '@creationDate' => ['type' => 'system.datetime', 'title' => 'Created'],
-        '@modificationDate' => ['type' => 'system.datetime', 'title' => 'Modified'],
-        '@userModification' => ['type' => 'system.user', 'title' => 'Modified by'],
-    ];
+    /** Bump when the schema shape changes, so cached copies are rebuilt. */
+    public const FORMAT = 3;
 
     public function __construct(private FieldTypeRegistry $fieldTypes)
     {
@@ -36,11 +30,7 @@ class SchemaBuilder
         $layout = $class->getLayoutDefinitions();
         $sections = $layout ? $this->walk($layout, $fields, false) : [];
 
-        $system = [];
-        foreach (self::SYSTEM_FIELDS as $name => $info) {
-            $system[$name] = $info + ['name' => $name, 'system' => true, 'localized' => false,
-                'capabilities' => ['grid' => true, 'sortable' => true, 'filterable' => true, 'editable' => false]];
-        }
+        $system = SystemFields::schema();
 
         return [
             'class' => [
@@ -127,11 +117,12 @@ class SchemaBuilder
             'invisible' => (bool) $fd->getInvisible(),
             'width' => method_exists($fd, 'getWidth') ? ($fd->getWidth() ?: null) : null,
             'supported' => $this->fieldTypes->isSupported($fd),
-            'capabilities' => $type->getCapabilities($fd),
+            'capabilities' => $type->getCapabilities($fd) + ['searchable' => (bool) $type->getSearchColumns($fd)],
+            'filterWidgets' => $type->getFilterWidgets($fd),
             'config' => $type->describe($fd),
         ];
 
-        if ($fd instanceof Data\Relations\AbstractRelation) {
+        if ($fd instanceof Data\Relations\AbstractRelations) {
             $field['relation'] = [
                 'objects' => (bool) $fd->getObjectsAllowed(),
                 'assets' => (bool) $fd->getAssetsAllowed(),

@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
-import type { FieldSchema } from '../api/types';
+import type { FieldSchema, ListingItem } from '../api/types';
 import type { I18n } from '../i18n';
 
 export interface CellProps {
   value: unknown;
   field: FieldSchema;
   i18n: I18n;
+  row?: ListingItem;
 }
 
 /**

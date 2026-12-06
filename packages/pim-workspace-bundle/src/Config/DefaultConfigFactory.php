@@ -10,6 +10,7 @@ namespace Vezo\PimWorkspaceBundle\Config;
 class DefaultConfigFactory
 {
     private const MAX_DEFAULT_FIELDS = 6;
+    private const MAX_VISIBLE_FILTERS = 4;
 
     public function create(array $schema): array
     {
@@ -59,7 +60,35 @@ class DefaultConfigFactory
                 'columns' => $columns,
                 'defaultSort' => ['field' => '@modificationDate', 'direction' => 'desc'],
             ],
+            'filters' => $this->filters($schema, $columns),
+            'search' => ['fields' => array_values(array_filter([$identifier, $title, '@key']))],
         ];
+    }
+
+    /** Filters for the shown columns that make good facets; text fields go under "More". */
+    public function filters(array $schema, array $columns): array
+    {
+        $all = $schema['fields'] + $schema['systemFields'];
+        $facets = ['multiselect', 'select', 'boolean', 'range', 'daterange', 'relation'];
+        $filters = [];
+        $visible = 0;
+
+        foreach ($columns as $column) {
+            $field = $all[$column['field']] ?? null;
+            $widget = $field['filterWidgets'][0] ?? null;
+            if (!$widget || empty($field['capabilities']['filterable']) || $column['field'] === '@modificationDate') {
+                continue;
+            }
+            $isFacet = in_array($widget, $facets, true);
+            $filters[] = [
+                'field' => $column['field'],
+                'widget' => $widget,
+                'more' => !$isFacet || ++$visible > self::MAX_VISIBLE_FILTERS,
+            ];
+        }
+        $filters[] = ['field' => '@modificationDate', 'widget' => 'daterange', 'more' => true];
+
+        return $filters;
     }
 
     private function first(array $fields, callable $match): ?string

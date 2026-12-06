@@ -1,4 +1,4 @@
-import type { AssetRef } from '../api/types';
+import type { AssetRef, RelationRef } from '../api/types';
 import { Empty, isEmpty, optionLabel, registerFieldType, registerRenderer, type CellProps } from './registry';
 
 function Text({ value, i18n }: CellProps) {
@@ -127,5 +127,57 @@ registerRenderer('relative', {
       <Empty i18n={i18n} />
     ) : (
       <span title={i18n.date(String(value), true)}>{i18n.relative(String(value))}</span>
+    ),
+});
+
+registerFieldType(['quantityValue', 'inputQuantityValue'], {
+  align: 'right',
+  cell: ({ value, field, i18n }) => {
+    const q = value as { value: number | string; unit: string | null } | null;
+    if (!q) return <Empty i18n={i18n} />;
+    const digits = field.config?.decimalPrecision ?? undefined;
+    const n =
+      typeof q.value === 'number'
+        ? i18n.number(q.value, digits != null ? { minimumFractionDigits: digits, maximumFractionDigits: digits } : undefined)
+        : q.value;
+    return (
+      <span className="cell-num">
+        {n}
+        {q.unit && <span className="unit"> {q.unit}</span>}
+      </span>
+    );
+  },
+});
+
+registerFieldType(
+  ['manyToOneRelation', 'manyToManyObjectRelation', 'manyToManyRelation', 'advancedManyToManyObjectRelation', 'advancedManyToManyRelation'],
+  {
+    cell: ({ value, i18n }) => {
+      const refs = (value as RelationRef[] | null) ?? [];
+      if (!refs.length) return <Empty i18n={i18n} />;
+      const shown = refs.slice(0, 2);
+      return (
+        <span className="chips" title={refs.map((r) => r.path ?? r.label).join('\n')}>
+          {shown.map((r) => (
+            <span key={`${r.type}-${r.id}`} className="chip chip-rel">
+              {r.label}
+            </span>
+          ))}
+          {refs.length > shown.length && <span className="chip chip-more">+{refs.length - shown.length}</span>}
+        </span>
+      );
+    },
+  },
+);
+
+registerRenderer('two-line', {
+  cell: ({ value, row, i18n }) =>
+    isEmpty(value) ? (
+      <Empty i18n={i18n} />
+    ) : (
+      <span className="two-line">
+        <span className="cell-text">{String(value)}</span>
+        {row && <span className="two-line-sub">{row.path + row.key}</span>}
+      </span>
     ),
 });

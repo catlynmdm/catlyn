@@ -12,6 +12,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Contracts\Service\Attribute\Required;
 use Vezo\PimWorkspaceBundle\Schema\SchemaProvider;
@@ -65,6 +66,16 @@ abstract class AbstractApiController extends AbstractController
         }
 
         return $schema;
+    }
+
+    protected function body(Request $request): array
+    {
+        $data = json_decode($request->getContent(), true);
+        if (!is_array($data)) {
+            throw new BadRequestHttpException('Expected a JSON object.');
+        }
+
+        return $data;
     }
 
     protected function ok(mixed $data, int $status = 200): JsonResponse

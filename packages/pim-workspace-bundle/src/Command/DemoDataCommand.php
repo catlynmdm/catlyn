@@ -135,6 +135,22 @@ class DemoDataCommand extends Command
                 'defaultSort' => ['field' => 'sku', 'direction' => 'asc'],
                 'pageSize' => 50,
             ],
+            'filters' => [
+                ['field' => 'productType', 'widget' => 'multiselect'],
+                ['field' => 'categories', 'widget' => 'relation', 'label' => 'Category'],
+                ['field' => 'brand', 'widget' => 'text', 'placeholder' => 'e.g. Vexor'],
+                ['field' => 'price', 'widget' => 'range'],
+                ['field' => '@published', 'widget' => 'boolean'],
+                ['field' => 'discontinued', 'widget' => 'boolean', 'more' => true],
+                ['field' => 'countryOfOrigin', 'widget' => 'multiselect', 'more' => true],
+                ['field' => 'colors', 'widget' => 'multiselect', 'more' => true],
+                ['field' => 'mainImage', 'widget' => 'presence', 'label' => 'Has main image', 'more' => true],
+                ['field' => 'launchDate', 'widget' => 'daterange', 'more' => true],
+                ['field' => 'availableFrom', 'widget' => 'daterange', 'more' => true],
+                ['field' => 'sku', 'widget' => 'text', 'more' => true],
+                ['field' => '@modificationDate', 'widget' => 'daterange', 'more' => true],
+            ],
+            'search' => ['fields' => ['sku', 'ean', 'mpn', 'name', '@key']],
         ];
     }
 

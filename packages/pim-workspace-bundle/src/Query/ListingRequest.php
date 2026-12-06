@@ -16,6 +16,9 @@ final class ListingRequest
         public readonly ?string $locale = null,
         /** @var string[]|null limit to these fields; null = configured columns */
         public readonly ?array $fields = null,
+        /** @var array<string, array> field => filter value */
+        public readonly array $filters = [],
+        public readonly ?string $query = null,
     ) {
     }
 
@@ -28,6 +31,7 @@ final class ListingRequest
             $sort = substr($sort, 1);
         }
         $fields = $request->query->get('fields');
+        $filters = json_decode((string) $request->query->get('filters', ''), true);
 
         return new self(
             page: max(1, $request->query->getInt('page', 1)),
@@ -35,7 +39,9 @@ final class ListingRequest
             sortField: $sort !== '' ? $sort : null,
             sortDirection: $direction,
             locale: $request->query->get('locale') ?: null,
-            fields: $fields ? array_filter(explode(',', (string) $fields)) : null,
+            fields: $fields ? array_values(array_filter(explode(',', (string) $fields))) : null,
+            filters: is_array($filters) ? $filters : [],
+            query: mb_substr(trim((string) $request->query->get('q', '')), 0, 200) ?: null,
         );
     }
 }

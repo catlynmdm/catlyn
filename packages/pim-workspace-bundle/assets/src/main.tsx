@@ -7,6 +7,9 @@ import { I18nProvider } from './i18n';
 import { AppShell } from './layout/AppShell';
 import { HomePage } from './pages/HomePage';
 import { ObjectListPage } from './pages/ObjectListPage';
+import { SettingsPage } from './settings/SettingsPage';
+import { ClassSettingsPage } from './settings/ClassSettingsPage';
+import './filters/widgets';
 import './fields/types';
 import './design/tokens.css';
 import './design/app.css';
@@ -24,6 +27,8 @@ createRoot(document.getElementById('root')!).render(
             <Route element={<AppShell />}>
               <Route index element={<HomePage />} />
               <Route path="classes/:className" element={<ObjectListPage />} />
+              <Route path="settings" element={<SettingsPage />} />
+              <Route path="settings/classes/:className" element={<ClassSettingsPage />} />
               <Route path="*" element={<HomePage />} />
             </Route>
           </Routes>

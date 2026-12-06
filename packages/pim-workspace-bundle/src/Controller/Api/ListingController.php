@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
 use Vezo\PimWorkspaceBundle\Config\ClassConfigProvider;
 use Vezo\PimWorkspaceBundle\Query\ListingRequest;
-use Vezo\PimWorkspaceBundle\Query\ListingService;
+use Vezo\PimWorkspaceBundle\Query\ProductSearchInterface;
 
 class ListingController extends AbstractApiController
 {
@@ -18,14 +18,14 @@ class ListingController extends AbstractApiController
         string $class,
         Request $request,
         ClassConfigProvider $configs,
-        ListingService $listing,
+        ProductSearchInterface $search,
         int $defaultPageSize,
     ): JsonResponse {
         $this->guard($request);
         $schema = $this->schemaFor($class);
         $config = $configs->get($schema);
 
-        $result = $listing->fetch(
+        $result = $search->search(
             $schema,
             $config,
             ListingRequest::fromRequest($request, $config['grid']['pageSize'] ?? $defaultPageSize)

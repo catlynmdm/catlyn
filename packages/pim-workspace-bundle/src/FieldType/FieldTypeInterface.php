@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Vezo\PimWorkspaceBundle\FieldType;
 
 use Catlyn\Model\DataObject\ClassDefinition\Data;
+use Vezo\PimWorkspaceBundle\Query\FilterContext;
 
 /**
  * Maps one or more Catlyn data types to the workspace. Register your own by
@@ -33,4 +34,13 @@ interface FieldTypeInterface
 
     /** Replace references with display data once they are batch-loaded. */
     public function resolveReferences(mixed $value, Data $definition, ReferenceMap $references): mixed;
+
+    /** Filter widgets the field can use, the default first. Empty = not filterable. */
+    public function getFilterWidgets(Data $definition): array;
+
+    /** SQL condition for one filter value (see Query\Filters), or null to ignore it. */
+    public function buildFilter(FilterContext $ctx, Data $definition, string $widget, array $filter): ?string;
+
+    /** Query view columns matched by the quick search. */
+    public function getSearchColumns(Data $definition): array;
 }

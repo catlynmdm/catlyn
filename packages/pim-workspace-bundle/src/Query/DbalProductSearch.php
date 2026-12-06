@@ -17,36 +17,31 @@ use Vezo\PimWorkspaceBundle\FieldType\ReferenceMap;
  * Reads one grid page straight from the class query views, selecting only the
  * columns the grid needs. Full objects are never loaded here.
  */
-class ListingService
+class DbalProductSearch implements ProductSearchInterface
 {
-    /** system field => column in the object views */
-    private const SYSTEM_COLUMNS = [
-        '@id' => 'id',
-        '@key' => 'key',
-        '@path' => 'path',
-        '@published' => 'published',
-        '@creationDate' => 'creationDate',
-        '@modificationDate' => 'modificationDate',
-        '@userModification' => 'userModification',
-    ];
+    private const MAX_SEARCH_TERMS = 5;
 
     public function __construct(
         private Connection $db,
         private FieldTypeRegistry $fieldTypes,
+        private ObjectLabelResolver $labels,
         private string $gridThumbnail,
     ) {
     }
 
-    public function fetch(array $schema, array $config, ListingRequest $request): array
+    public function search(array $schema, array $config, ListingRequest $request): array
     {
         $class = ClassDefinition::getById($schema['class']['id']);
-        $locale = $this->locale($request->locale, $schema);
-        $fieldNames = $this->fieldNames($config, $request);
+        $locale = $this->locale($request->locale);
+        $fieldNames = $this->fieldNames($schema, $config, $request);
 
         $qb = $this->db->createQueryBuilder()
             ->from($this->db->quoteIdentifier($this->view($schema, $locale)), 'o')
-            ->where('o.type IN (:types)')
-            ->setParameter('types', ['object', 'variant'], Connection::PARAM_STR_ARRAY);
+            ->where("o.type IN ('object', 'variant')");
+
+        $ctx = new FilterContext($qb, $this->db);
+        $this->applyFilters($ctx, $schema, $config, $request->filters, $class);
+        $this->applySearch($ctx, $config, $request->query, $class);
 
         $total = (int) (clone $qb)->select('COUNT(*)')->executeQuery()->fetchOne();
 
@@ -69,29 +64,99 @@ class ListingService
             'pageSize' => $request->pageSize,
             'locale' => $locale,
             'fields' => $fieldNames,
-            'items' => $this->hydrate($rows, $fieldNames, $class),
+            'items' => $this->hydrate($rows, $fieldNames, $class, $locale),
         ];
     }
 
-    private function fieldNames(array $config, ListingRequest $request): array
+    /** Requested columns (a saved view may pick any grid field), else the configured ones. */
+    private function fieldNames(array $schema, array $config, ListingRequest $request): array
     {
-        $names = array_map(static fn (array $c) => $c['field'], $config['grid']['columns']);
+        if ($request->fields !== null) {
+            $known = $schema['fields'] + $schema['systemFields'];
+            $names = array_filter($request->fields, static fn ($f) => !empty($known[$f]['capabilities']['grid']));
+        } else {
+            $names = array_map(static fn (array $c) => $c['field'], $config['grid']['columns']);
+        }
         foreach (['titleField', 'identifierField'] as $key) {
             if (!empty($config['grid'][$key])) {
                 $names[] = $config['grid'][$key];
             }
         }
-        if ($request->fields !== null) {
-            $names = array_values(array_intersect($names, $request->fields));
-        }
 
         return array_values(array_unique($names));
     }
 
+    private function applyFilters(FilterContext $ctx, array $schema, array $config, array $filters, ClassDefinition $class): void
+    {
+        $configured = [];
+        foreach ($config['filters'] ?? [] as $f) {
+            $configured[$f['field']] = $f['widget'];
+        }
+
+        foreach ($filters as $field => $filter) {
+            $info = $schema['systemFields'][$field] ?? $schema['fields'][$field] ?? null;
+            if (!is_array($filter) || !$info || empty($info['capabilities']['filterable'])) {
+                continue;
+            }
+            $widgets = $info['filterWidgets'] ?? [];
+            $widget = $filter['widget'] ?? $configured[$field] ?? $widgets[0] ?? null;
+            if (!in_array($widget, $widgets, true)) {
+                $widget = $widgets[0] ?? null;
+            }
+            if ($widget === null) {
+                continue;
+            }
+
+            if (SystemFields::has($field)) {
+                $sql = SystemFields::buildFilter($ctx, $field, $widget, $filter);
+            } else {
+                $definition = $this->definition($class, $field);
+                $sql = $definition ? $this->fieldTypes->get($definition)->buildFilter($ctx, $definition, $widget, $filter) : null;
+            }
+            if ($sql !== null) {
+                $ctx->where($sql);
+            }
+        }
+    }
+
+    /** Every term has to match at least one of the search fields. */
+    private function applySearch(FilterContext $ctx, array $config, ?string $query, ClassDefinition $class): void
+    {
+        $query = trim((string) $query);
+        if ($query === '') {
+            return;
+        }
+
+        $columns = [];
+        foreach ($config['search']['fields'] ?? [] as $field) {
+            if (SystemFields::has($field)) {
+                if (SystemFields::FIELDS[$field]['search']) {
+                    $columns[] = SystemFields::column($field);
+                }
+                continue;
+            }
+            $definition = $this->definition($class, $field);
+            if ($definition) {
+                array_push($columns, ...$this->fieldTypes->get($definition)->getSearchColumns($definition));
+            }
+        }
+        $columns = array_unique($columns ?: ['key']);
+
+        $terms = array_slice(array_unique(preg_split('/\s+/', $query)), 0, self::MAX_SEARCH_TERMS);
+        foreach ($terms as $term) {
+            $like = $ctx->param('%' . FilterContext::like(mb_strtolower($term)) . '%');
+            $parts = array_map(static fn ($c) => 'LOWER(' . $ctx->column($c) . ') LIKE ' . $like, $columns);
+            if (ctype_digit($term)) {
+                $parts[] = $ctx->column('id') . ' = ' . $ctx->param((int) $term, \Doctrine\DBAL\ParameterType::INTEGER);
+            }
+            $ctx->where('(' . implode(' OR ', $parts) . ')');
+        }
+    }
+
     private function columnsFor(string $field, ClassDefinition $class): array
     {
-        if (isset(self::SYSTEM_COLUMNS[$field])) {
-            return [self::SYSTEM_COLUMNS[$field]];
+        if (SystemFields::has($field)) {
+            return [SystemFields::column($field)];
         }
         $definition = $this->definition($class, $field);
 
@@ -113,7 +178,7 @@ class ListingService
         $qb->orderBy('o.' . $this->db->quoteIdentifier($column), $direction)->addOrderBy('o.id', $direction);
     }
 
-    private function hydrate(array $rows, array $fieldNames, ClassDefinition $class): array
+    private function hydrate(array $rows, array $fieldNames, ClassDefinition $class, string $locale): array
     {
         $items = [];
         $refs = ['asset' => [], 'object' => []];
@@ -122,8 +187,8 @@ class ListingService
         foreach ($rows as $row) {
             $values = [];
             foreach ($fieldNames as $name) {
-                if (isset(self::SYSTEM_COLUMNS[$name])) {
-                    $values[$name] = $this->systemValue($name, $row[self::SYSTEM_COLUMNS[$name]] ?? null);
+                if (SystemFields::has($name)) {
+                    $values[$name] = $this->systemValue($name, $row[SystemFields::column($name)] ?? null);
                     if ($name === '@userModification' && $values[$name]) {
                         $userIds[] = $values[$name];
                     }
@@ -149,7 +214,10 @@ class ListingService
             ];
         }
 
-        $map = new ReferenceMap($this->loadAssets(array_unique($refs['asset'])));
+        $map = new ReferenceMap(
+            $this->loadAssets(array_unique($refs['asset'])),
+            $this->labels->resolve($refs['object'], $locale)
+        );
         $users = $this->loadUsers(array_unique($userIds));
 
         foreach ($items as &$item) {
@@ -158,7 +226,7 @@ class ListingService
                     $value = $value ? ($users[$value] ?? ['id' => $value, 'name' => '#' . $value]) : null;
                     continue;
                 }
-                if (isset(self::SYSTEM_COLUMNS[$name])) {
+                if (SystemFields::has($name)) {
                     continue;
                 }
                 $definition = $this->definition($class, $name);
@@ -232,7 +300,7 @@ class ListingService
         return $definition;
     }
 
-    private function locale(?string $requested, array $schema): string
+    private function locale(?string $requested): string
     {
         $valid = Tool::getValidLanguages();
 

@@ -11,6 +11,32 @@ export interface FieldCapabilities {
   sortable: boolean;
   filterable: boolean;
   editable: boolean;
+  searchable?: boolean;
+}
+
+export type FilterWidget = 'text' | 'range' | 'select' | 'multiselect' | 'boolean' | 'daterange' | 'relation' | 'presence' | 'user';
+
+/** Value of one active filter; the shape depends on the widget. */
+export interface FilterValue {
+  op?: 'contains' | 'eq' | 'starts' | 'empty' | 'notEmpty';
+  value?: string;
+  values?: (string | number)[];
+  min?: number | string;
+  max?: number | string;
+  is?: 'yes' | 'no' | 'empty';
+  from?: string;
+  to?: string;
+  preset?: string;
+}
+
+export type FilterState = Record<string, FilterValue>;
+
+export interface FilterConfig {
+  field: string;
+  widget: FilterWidget;
+  label?: string;
+  placeholder?: string;
+  more?: boolean;
 }
 
 export interface FieldOption {
@@ -31,6 +57,8 @@ export interface FieldSchema {
   supported?: boolean;
   system?: boolean;
   capabilities: FieldCapabilities;
+  filterWidgets?: FilterWidget[];
+  relation?: { objects: boolean; assets: boolean; documents: boolean; classes: string[] };
   config?: {
     options?: FieldOption[];
     withTime?: boolean;
@@ -38,6 +66,7 @@ export interface FieldSchema {
     decimalPrecision?: number | null;
     triState?: boolean;
     labels?: { yes?: string | null; no?: string | null; empty?: string | null };
+    multiple?: boolean;
     [key: string]: unknown;
   };
 }
@@ -72,6 +101,8 @@ export interface GridColumnConfig {
 
 export interface ClassConfig {
   isDefault: boolean;
+  filters: FilterConfig[];
+  search: { fields: string[] };
   grid: {
     pageSize: number;
     titleField: string | null;
@@ -105,4 +136,44 @@ export interface ListingResult {
   locale: string;
   fields: string[];
   items: ListingItem[];
+}
+
+export interface RelationRef {
+  type: string;
+  id: number;
+  label: string;
+  path: string | null;
+}
+
+export interface RelationOption {
+  id: number;
+  label: string;
+  path: string;
+  depth: number;
+}
+
+export interface ViewState {
+  columns?: string[];
+  filters?: FilterState;
+  sort?: string;
+  pageSize?: number;
+  q?: string;
+}
+
+export interface SavedView {
+  id: number;
+  name: string;
+  state: ViewState;
+  owner: { id: number; name: string };
+  mine: boolean;
+  sharedRoles: number[];
+  classDefault: boolean;
+  canEdit: boolean;
+  modificationDate: number;
+}
+
+export interface ViewList {
+  views: SavedView[];
+  userDefault: number | null;
+  defaultViewId: number | null;
 }

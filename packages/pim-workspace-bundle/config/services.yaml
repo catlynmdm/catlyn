@@ -17,6 +17,10 @@ services:
             - '../src/FieldType/ReferenceMap.php'
             - '../src/FieldType/FallbackFieldType.php'
             - '../src/FieldType/Type/OptionsHelper.php'
+            - '../src/Query/FilterContext.php'
+            - '../src/Query/Filters.php'
+            - '../src/Query/SystemFields.php'
+            - '../src/View/ViewState.php'
 
     Vezo\PimWorkspaceBundle\Controller\:
         resource: '../src/Controller/'
@@ -31,3 +35,6 @@ services:
     Vezo\PimWorkspaceBundle\FieldType\FieldTypeRegistry:
         arguments:
             $types: !tagged_iterator vezo_pim_workspace.field_type
+
+    Vezo\PimWorkspaceBundle\Query\ProductSearchInterface:
+        alias: Vezo\PimWorkspaceBundle\Query\DbalProductSearch
