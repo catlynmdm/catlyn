@@ -150,7 +150,7 @@
     "gotenberg/gotenberg-php": "^1.1 || ^2.4",
     "phpstan/phpstan": "^2.1",
     "phpstan/phpstan-symfony": "^2.0",
-    "phpunit/phpunit": "^12.5",
+    "phpunit/phpunit": "^13.0",
     "symfony/dotenv": "^7.4",
     "symfony/runtime": "^7.4",
     "webmozarts/console-parallelization": "^2.1"
