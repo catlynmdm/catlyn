@@ -6,9 +6,10 @@ import type { ClassConfig, ClassSchema, FieldSchema, FilterConfig, GridColumnCon
 import { useI18n } from '../i18n';
 import { ErrorState } from '../components/States';
 import { listSections } from '../detail/sections';
+import { CompletenessTab } from './CompletenessTab';
 
 const RENDERERS = ['badge', 'chip', 'mono', 'two-line', 'thumbnail', 'relative'];
-type Tab = 'grid' | 'filters' | 'search' | 'detail';
+type Tab = 'grid' | 'filters' | 'search' | 'detail' | 'completeness';
 type Draft = Omit<ClassConfig, 'isDefault'>;
 
 function move<T>(list: T[], i: number, dir: -1 | 1): T[] {
@@ -106,7 +107,7 @@ export function ClassSettingsPage() {
       {saved && <div className="notice" role="status">{t('settings.saved')}</div>}
 
       <div className="tabs" role="tablist">
-        {(['grid', 'filters', 'search', 'detail'] as Tab[]).map((id) => (
+        {(['grid', 'filters', 'search', 'detail', 'completeness'] as Tab[]).map((id) => (
           <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'is-on' : undefined} onClick={() => setTab(id)}>
             {t(`settings.tab.${id}`)}
           </button>
@@ -117,6 +118,7 @@ export function ClassSettingsPage() {
       {tab === 'filters' && <FiltersTab all={all} draft={draft} setDraft={setDraft} fieldTitle={fieldTitle} />}
       {tab === 'search' && <SearchTab all={all} draft={draft} setDraft={setDraft} />}
       {tab === 'detail' && <DetailTab schema={schema} draft={draft} setDraft={setDraft} />}
+      {tab === 'completeness' && <CompletenessTab schema={schema} />}
 
       <Dialog.Root open={confirmReset} onOpenChange={setConfirmReset}>
         <Dialog.Portal>

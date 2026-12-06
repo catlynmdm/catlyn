@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useClasses } from '../api/hooks';
 import { useI18n } from '../i18n';
+import { ChannelsCard } from './ChannelsCard';
 
 export function SettingsPage() {
   const { t, number } = useI18n();
@@ -24,6 +25,7 @@ export function SettingsPage() {
           </Link>
         ))}
       </div>
+      <ChannelsCard />
     </div>
   );
 }

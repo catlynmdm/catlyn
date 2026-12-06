@@ -1,12 +1,16 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import * as Popover from '@radix-ui/react-popover';
-import { useClassSchema, useCreateObject, useFolders, useNewObject, useObject, useSaveObject } from '../api/hooks';
+import { useChannels, useClassSchema, useCreateObject, useFolders, useNewObject, useObject, useObjectCompleteness, useSaveObject, useWorkflow } from '../api/hooks';
 import type { DetailPayload, DetailSectionConfig } from '../api/types';
 import { ApiError } from '../api/client';
 import { bootstrap } from '../bootstrap';
 import { useI18n } from '../i18n';
-import { useDataLocale } from '../useDataLocale';
+import { useChannelParam, useDataLocale } from '../useDataLocale';
+import { CompletenessRing } from '../components/CompletenessRing';
+import { WorkflowMenu } from '../detail/WorkflowMenu';
+import { CompletenessCard } from '../detail/CompletenessCard';
+import { HistoryCard } from '../detail/HistoryCard';
 import { ErrorState } from '../components/States';
 import { buildSections, type Section, type SectionItem } from '../detail/sections';
 import { FieldRow, fieldIsEmpty } from '../detail/FieldRow';
@@ -111,6 +115,15 @@ function DetailView({ mode, className, payload, sectionConfig, classTitle, local
   const [savingSection, setSavingSection] = useState<string | null>(null);
 
   const save = useSaveObject(obj.id ?? 0);
+  const channels = useChannels();
+  const [channelParam, setChannel] = useChannelParam();
+  const channel = channelParam ?? channels.data?.[0]?.code ?? '';
+  const completeness = useObjectCompleteness(mode === 'view' ? obj.id : null);
+  const workflow = useWorkflow(mode === 'view' ? obj.id : null);
+  const workflows = workflow.data ?? [];
+  const currentScore = completeness.data?.scores.find((s) => s.channel === channel && s.locale === locale);
+  const showCompleteness = mode === 'view' && !!completeness.data?.hasRules;
+  const showHistory = mode === 'view' && !!obj.id && (workflows.length > 0 || payload.permissions.versions);
   const create = useCreateObject(className);
   const dirty = Object.keys(drafts).length > 0;
 
@@ -134,6 +147,18 @@ function DetailView({ mode, className, payload, sectionConfig, classTitle, local
   const stats = (s: Section) => {
     const shown = s.fields.filter((n) => payload.fields[n]?.access.view);
     return { total: shown.length, filled: shown.filter((n) => !fieldIsEmpty(payload.fields[n], valueOf(n))).length };
+  };
+
+  const jump = (name: string) => {
+    setOnlyEmpty(false);
+    setNeedle('');
+    window.setTimeout(() => {
+      const el = document.querySelector<HTMLElement>(`[data-field="${CSS.escape(name)}"]`);
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.add('is-flash');
+      window.setTimeout(() => el.classList.remove('is-flash'), 1600);
+    }, 50);
   };
 
   const setValue = (name: string, value: unknown) => {
@@ -202,6 +227,11 @@ function DetailView({ mode, className, payload, sectionConfig, classTitle, local
           ←
         </button>
         {thumb ? <img className="detail-thumb" src={thumb} alt="" /> : <span className="detail-thumb detail-thumb-empty" aria-hidden />}
+        {showCompleteness && (
+          <button type="button" className="ring-btn" onClick={() => document.getElementById('section-_completeness')?.scrollIntoView({ behavior: 'smooth' })} title={t('completeness.title')}>
+            <CompletenessRing score={currentScore?.score} size={46} label={t('completeness.title')} />
+          </button>
+        )}
         <div className="detail-title">
           <div className="crumbs muted small">
             <Link to={listUrl}>{classTitle}</Link>
@@ -224,6 +254,7 @@ function DetailView({ mode, className, payload, sectionConfig, classTitle, local
           {headerExt.map(([name, e]) => (
             <e.component key={name} payload={payload} refresh={refresh} />
           ))}
+          {mode === 'view' && obj.id && workflows.length > 0 && <WorkflowMenu objectId={obj.id} workflows={workflows} disabled={dirty} />}
           {payload.layouts.length > 1 && (
             <select className="input input-sm" aria-label={t('detail.layout')} value={payload.layoutId} disabled={dirty} onChange={(e) => setLayout(e.target.value)}>
               {payload.layouts.map((l) => (
@@ -305,6 +336,18 @@ function DetailView({ mode, className, payload, sectionConfig, classTitle, local
             ))}
           </select>
         </label>
+        {(channels.data?.length ?? 0) > 1 && (
+          <label className="inline">
+            <span className="muted small">{t('app.channel')}</span>
+            <select className="input input-sm" value={channel} onChange={(e) => setChannel(e.target.value)}>
+              {channels.data!.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="check check-inline">
           <input type="checkbox" checked={onlyEmpty} onChange={(e) => setOnlyEmpty(e.target.checked)} />
           <span>{t('detail.onlyEmpty')}</span>
@@ -313,7 +356,14 @@ function DetailView({ mode, className, payload, sectionConfig, classTitle, local
       </div>
 
       <div className="detail-body">
-        <SectionNav sections={sections} stats={stats} />
+        <SectionNav
+          sections={sections}
+          stats={stats}
+          extra={[
+            ...(showCompleteness ? [{ id: '_completeness', title: t('completeness.title'), badge: currentScore ? `${currentScore.score}%` : undefined }] : []),
+            ...(showHistory ? [{ id: '_history', title: t('history.title') }] : []),
+          ]}
+        />
         <div className="detail-sections">
           {mode === 'create' && (
             <CreateCard
@@ -376,6 +426,20 @@ function DetailView({ mode, className, payload, sectionConfig, classTitle, local
               </section>
             );
           })}
+          {showCompleteness && completeness.data && (
+            <CompletenessCard
+              data={completeness.data}
+              payload={payload}
+              channel={channel}
+              locale={locale}
+              onPick={(c, l) => {
+                setChannel(c);
+                if (!dirty) setLocale(l);
+              }}
+              onJump={jump}
+            />
+          )}
+          {showHistory && <HistoryCard payload={payload} workflows={workflows} locale={locale} />}
           {panelExt.map(([name, e]) => (
             <e.component key={name} payload={payload} refresh={refresh} />
           ))}
@@ -403,7 +467,13 @@ function Items({ items, columns, render }: { items: SectionItem[]; columns: 1 | 
   return <div className={`field-grid cols-${columns}`}>{rows}</div>;
 }
 
-function SectionNav({ sections, stats }: { sections: Section[]; stats: (s: Section) => { total: number; filled: number } }) {
+interface ExtraNav {
+  id: string;
+  title: string;
+  badge?: string;
+}
+
+function SectionNav({ sections, stats, extra }: { sections: Section[]; stats: (s: Section) => { total: number; filled: number }; extra: ExtraNav[] }) {
   const [active, setActive] = useState<string | null>(sections[0]?.id ?? null);
   const ref = useRef<IntersectionObserver | null>(null);
 
@@ -417,15 +487,19 @@ function SectionNav({ sections, stats }: { sections: Section[]; stats: (s: Secti
       },
       { rootMargin: '-80px 0px -60% 0px' },
     );
-    sections.forEach((s) => {
+    [...sections, ...extra].forEach((s) => {
       const el = document.getElementById(`section-${s.id}`);
       if (el) io.observe(el);
     });
     ref.current = io;
     return () => io.disconnect();
-  }, [sections]);
+  }, [sections, extra.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (sections.length < 2) return null;
+  if (sections.length + extra.length < 2) return null;
+  const go = (id: string) => {
+    document.getElementById(`section-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setActive(id);
+  };
   return (
     <nav className="section-nav" aria-label="Sections">
       {sections.map((s) => {
@@ -437,8 +511,7 @@ function SectionNav({ sections, stats }: { sections: Section[]; stats: (s: Secti
             className={active === s.id ? 'is-active' : undefined}
             onClick={(e) => {
               e.preventDefault();
-              document.getElementById(`section-${s.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              setActive(s.id);
+              go(s.id);
             }}
           >
             <span>{s.title}</span>
@@ -448,6 +521,20 @@ function SectionNav({ sections, stats }: { sections: Section[]; stats: (s: Secti
           </a>
         );
       })}
+      {extra.map((x) => (
+        <a
+          key={x.id}
+          href={`#section-${x.id}`}
+          className={`nav-extra${active === x.id ? ' is-active' : ''}`}
+          onClick={(e) => {
+            e.preventDefault();
+            go(x.id);
+          }}
+        >
+          <span>{x.title}</span>
+          {x.badge && <span className="count">{x.badge}</span>}
+        </a>
+      ))}
     </nav>
   );
 }

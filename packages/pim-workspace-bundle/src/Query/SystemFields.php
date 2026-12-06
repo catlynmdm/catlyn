@@ -17,6 +17,8 @@ final class SystemFields
         '@creationDate' => ['column' => 'creationDate', 'type' => 'system.datetime', 'title' => 'Created', 'widgets' => ['daterange'], 'search' => false],
         '@modificationDate' => ['column' => 'modificationDate', 'type' => 'system.datetime', 'title' => 'Modified', 'widgets' => ['daterange'], 'search' => false],
         '@userModification' => ['column' => 'userModification', 'type' => 'system.user', 'title' => 'Modified by', 'widgets' => ['user'], 'search' => false],
+        // stored score for the requested channel and locale, joined as "c"
+        '@completeness' => ['column' => 'score', 'alias' => 'c', 'type' => 'system.completeness', 'title' => 'Completeness', 'widgets' => ['range'], 'search' => false],
     ];
 
     public static function has(string $field): bool
@@ -29,9 +31,15 @@ final class SystemFields
         return self::FIELDS[$field]['column'];
     }
 
+    public static function alias(string $field): string
+    {
+        return self::FIELDS[$field]['alias'] ?? 'o';
+    }
+
     public static function buildFilter(FilterContext $ctx, string $field, string $widget, array $filter): ?string
     {
         $column = self::column($field);
+        $ctx = $ctx->withAlias(self::alias($field));
 
         return match ($widget) {
             'text' => Filters::text($ctx, $column, $filter),

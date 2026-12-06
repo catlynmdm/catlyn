@@ -1,5 +1,6 @@
 import type { AssetRef, RelationRef } from '../api/types';
 import { Empty, isEmpty, optionLabel, registerFieldType, registerRenderer, type CellProps } from './registry';
+import { CompletenessRing } from '../components/CompletenessRing';
 
 function Text({ value, i18n }: CellProps) {
   if (isEmpty(value)) return <Empty i18n={i18n} />;
@@ -88,6 +89,10 @@ registerFieldType('system.published', {
 });
 
 registerFieldType(['system.key', 'system.path'], { cell: Text });
+registerFieldType('system.completeness', {
+  align: 'center',
+  cell: ({ value }) => <CompletenessRing score={value as number | null} />,
+});
 registerFieldType('system.id', { align: 'right', cell: ({ value }) => <span className="mono">{String(value)}</span> });
 registerFieldType('system.user', {
   cell: ({ value, i18n }) => {

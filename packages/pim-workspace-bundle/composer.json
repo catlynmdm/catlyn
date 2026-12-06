@@ -6,7 +6,7 @@
   "license": "GPL-3.0-or-later",
   "homepage": "https://github.com/catlynmdm/catlyn",
   "require": {
-    "php": "~8.1.0 || ~8.2.0 || ~8.3.0",
+    "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
     "catlyn/catlyn": "^1.0",
     "catlyn/admin-ui-classic-bundle": "^1.0"
   },

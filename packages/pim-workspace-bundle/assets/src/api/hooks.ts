@@ -1,6 +1,12 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './client';
 import type {
+  Channel,
+  CompletenessRule,
+  ObjectCompleteness,
+  VersionChange,
+  VersionEntry,
+  WorkflowInfo,
   ClassConfig,
   ClassSchema,
   ClassSummary,
@@ -41,6 +47,7 @@ export interface ListingParams {
   filters?: FilterState;
   q?: string;
   fields?: string[];
+  channel?: string;
 }
 
 export function listingQuery(className: string, params: ListingParams) {
@@ -196,6 +203,7 @@ export function useSaveObject(id: number) {
     onSuccess: (data, input) => {
       qc.setQueryData(['object', id, input.locale, input.layout ?? null], data);
       qc.invalidateQueries({ queryKey: ['object', id] });
+      qc.invalidateQueries({ queryKey: ['object-meta', id] });
       qc.invalidateQueries({ queryKey: ['listing'] });
     },
   });
@@ -240,5 +248,101 @@ export function useFolders(q: string, enabled: boolean) {
     queryFn: () => api<{ folders: { id: number; path: string }[] }>('/folders', { query: { q } }).then((r) => r.folders),
     enabled,
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useChannels() {
+  return useQuery({
+    queryKey: ['channels'],
+    queryFn: () => api<{ channels: Channel[] }>('/channels').then((r) => r.channels),
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useSaveChannels() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (channels: Omit<Channel, 'activeLocales'>[]) =>
+      api<{ channels: Channel[] }>('/channels', { method: 'PUT', body: JSON.stringify({ channels }) }).then((r) => r.channels),
+    onSuccess: (channels) => {
+      qc.setQueryData(['channels'], channels);
+      qc.invalidateQueries({ queryKey: ['completeness-rules'] });
+    },
+  });
+}
+
+export function useCompletenessRules(className: string | undefined) {
+  return useQuery({
+    queryKey: ['completeness-rules', className],
+    queryFn: () => api<{ rules: CompletenessRule[]; channels: Channel[] }>(`/classes/${enc(className!)}/completeness`),
+    enabled: !!className,
+  });
+}
+
+export function useSaveCompletenessRules(className: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (rules: CompletenessRule[]) =>
+      api<{ rules: CompletenessRule[]; channels: Channel[]; rebuilt: number | null; pending: number }>(`/classes/${enc(className)}/completeness`, {
+        method: 'PUT',
+        body: JSON.stringify({ rules }),
+      }),
+    onSuccess: (data) => {
+      qc.setQueryData(['completeness-rules', className], { rules: data.rules, channels: data.channels });
+      qc.invalidateQueries({ queryKey: ['object-meta'] });
+      qc.invalidateQueries({ queryKey: ['listing'] });
+    },
+  });
+}
+
+/* object meta: completeness, workflow and versions, refreshed after every save */
+
+export function useObjectCompleteness(id: number | null | undefined) {
+  return useQuery({
+    queryKey: ['object-meta', id, 'completeness'],
+    queryFn: () => api<ObjectCompleteness>(`/objects/${id}/completeness`),
+    enabled: !!id,
+  });
+}
+
+export function useWorkflow(id: number | null | undefined) {
+  return useQuery({
+    queryKey: ['object-meta', id, 'workflow'],
+    queryFn: () => api<{ workflows: WorkflowInfo[] }>(`/objects/${id}/workflow`).then((r) => r.workflows),
+    enabled: !!id,
+  });
+}
+
+export function useApplyTransition(id: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { workflow: string; transition: string; note?: string }) =>
+      api<{ workflows: WorkflowInfo[] }>(`/objects/${id}/workflow/${enc(input.workflow)}/${enc(input.transition)}`, {
+        method: 'POST',
+        body: JSON.stringify({ note: input.note ?? '' }),
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['object', id] });
+      qc.invalidateQueries({ queryKey: ['object-meta', id] });
+      qc.invalidateQueries({ queryKey: ['listing'] });
+    },
+  });
+}
+
+export function useVersions(id: number | null | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: ['object-meta', id, 'versions'],
+    queryFn: () => api<{ versions: VersionEntry[]; current: number }>(`/objects/${id}/versions`),
+    enabled: !!id && enabled,
+  });
+}
+
+export function useVersionDiff(id: number, from: number | null, to: number | null, locale: string) {
+  return useQuery({
+    queryKey: ['object-meta', id, 'diff', from, to, locale],
+    queryFn: () =>
+      api<{ changes: VersionChange[] }>(`/objects/${id}/versions/diff`, { query: { from: from!, to: to ?? undefined, locale } }).then((r) => r.changes),
+    enabled: !!from,
+    staleTime: Infinity,
   });
 }

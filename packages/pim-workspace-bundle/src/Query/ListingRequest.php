@@ -19,6 +19,7 @@ final class ListingRequest
         /** @var array<string, array> field => filter value */
         public readonly array $filters = [],
         public readonly ?string $query = null,
+        public readonly ?string $channel = null,
     ) {
     }
 
@@ -42,6 +43,7 @@ final class ListingRequest
             fields: $fields ? array_values(array_filter(explode(',', (string) $fields))) : null,
             filters: is_array($filters) ? $filters : [],
             query: mb_substr(trim((string) $request->query->get('q', '')), 0, 200) ?: null,
+            channel: $request->query->get('channel') ?: null,
         );
     }
 }

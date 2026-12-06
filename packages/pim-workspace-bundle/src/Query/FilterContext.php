@@ -23,6 +23,11 @@ final class FilterContext
     ) {
     }
 
+    public function withAlias(string $alias): self
+    {
+        return $alias === $this->alias ? $this : new self($this->qb, $this->db, $alias);
+    }
+
     public function column(string $name): string
     {
         return $this->alias . '.' . $this->db->quoteIdentifier($name);

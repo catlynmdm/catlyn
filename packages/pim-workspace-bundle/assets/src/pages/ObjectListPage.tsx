@@ -12,7 +12,7 @@ import { FilterBar } from '../filters/FilterBar';
 import { SearchBox } from '../filters/SearchBox';
 import { ViewsMenu } from '../views/ViewsMenu';
 import { useI18n } from '../i18n';
-import { useDataLocale } from '../useDataLocale';
+import { useChannelParam, useDataLocale } from '../useDataLocale';
 import { cleanFilters, toViewState, useListState } from '../listState';
 import { EmptyState, ErrorState } from '../components/States';
 
@@ -28,6 +28,7 @@ export function ObjectListPage() {
   const { className } = useParams();
   const { t, number } = useI18n();
   const [locale] = useDataLocale();
+  const [channel] = useChannelParam();
   const schemaQuery = useClassSchema(className);
   const viewsQuery = useViews(className);
   const { state, update, setFilter, applyView, hasAnyState } = useListState();
@@ -58,6 +59,7 @@ export function ObjectListPage() {
       locale,
       filters,
       q: state.q || undefined,
+      channel: channel ?? undefined,
       fields: state.columns ?? undefined,
     },
     !waitingForView,
@@ -94,7 +96,10 @@ export function ObjectListPage() {
     [t],
   );
 
-  const rowHref = useCallback((item: ListingItem) => `/classes/${className}/${item.id}?locale=${locale}`, [className, locale]);
+  const rowHref = useCallback(
+    (item: ListingItem) => `/classes/${className}/${item.id}?locale=${locale}${channel ? `&channel=${channel}` : ''}`,
+    [className, locale, channel],
+  );
 
   if (schemaQuery.isError) {
     const err = schemaQuery.error;

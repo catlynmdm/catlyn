@@ -8,6 +8,7 @@ use Catlyn\Db;
 use Catlyn\Extension\Bundle\Installer\SettingsStoreAwareInstaller;
 use Vezo\PimWorkspaceBundle\Migrations\Version20261206000000;
 use Vezo\PimWorkspaceBundle\Migrations\Version20261206120000;
+use Vezo\PimWorkspaceBundle\Migrations\Version20261207000000;
 use Vezo\PimWorkspaceBundle\Security\Permissions;
 
 class Installer extends SettingsStoreAwareInstaller
@@ -15,13 +16,13 @@ class Installer extends SettingsStoreAwareInstaller
     /** Migrations up to this one are covered by install(); newer ones run via doctrine:migrations:migrate. */
     public function getLastMigrationVersionClassName(): ?string
     {
-        return Version20261206120000::class;
+        return Version20261207000000::class;
     }
 
     public function install(): void
     {
         $db = Db::get();
-        foreach ([...Version20261206000000::UP, ...Version20261206120000::UP] as $sql) {
+        foreach ([...Version20261206000000::UP, ...Version20261206120000::UP, ...Version20261207000000::UP] as $sql) {
             $db->executeStatement($sql);
         }
 
@@ -38,7 +39,7 @@ class Installer extends SettingsStoreAwareInstaller
     public function uninstall(): void
     {
         $db = Db::get();
-        foreach ([...Version20261206120000::DOWN, ...Version20261206000000::DOWN] as $sql) {
+        foreach ([...Version20261207000000::DOWN, ...Version20261206120000::DOWN, ...Version20261206000000::DOWN] as $sql) {
             $db->executeStatement($sql);
         }
         foreach (Permissions::ALL as $key) {

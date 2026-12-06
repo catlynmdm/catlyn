@@ -9,6 +9,8 @@ use Catlyn\Model\User;
 use Catlyn\Tool;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Query\QueryBuilder;
+use Vezo\PimWorkspaceBundle\Completeness\ChannelRepository;
+use Vezo\PimWorkspaceBundle\Completeness\CompletenessStore;
 use Vezo\PimWorkspaceBundle\FieldType\FieldTypeRegistry;
 use Vezo\PimWorkspaceBundle\FieldType\ReferenceLoader;
 
@@ -24,6 +26,7 @@ class DbalProductSearch implements ProductSearchInterface
         private Connection $db,
         private FieldTypeRegistry $fieldTypes,
         private ReferenceLoader $references,
+        private ChannelRepository $channels,
     ) {
     }
 
@@ -37,6 +40,12 @@ class DbalProductSearch implements ProductSearchInterface
             ->from($this->db->quoteIdentifier($this->view($schema, $locale)), 'o')
             ->where("o.type IN ('object', 'variant')");
 
+        // the primary key makes this join at most one row per object
+        $channel = $this->channels->resolve($request->channel);
+        $qb->leftJoin('o', CompletenessStore::TABLE, 'c', 'c.object_id = o.id AND c.channel = :c_channel AND c.locale = :c_locale')
+            ->setParameter('c_channel', $channel['code'] ?? '')
+            ->setParameter('c_locale', $locale);
+
         $ctx = new FilterContext($qb, $this->db);
         $this->applyFilters($ctx, $schema, $config, $request->filters, $class);
         $this->applySearch($ctx, $config, $request->query, $class);
@@ -46,7 +55,7 @@ class DbalProductSearch implements ProductSearchInterface
         $select = ['o.id', 'o.`key`', 'o.path', 'o.published', 'o.modificationDate'];
         foreach ($fieldNames as $name) {
             foreach ($this->columnsFor($name, $class) as $column) {
-                $select[] = 'o.' . $this->db->quoteIdentifier($column);
+                $select[] = $this->qualified($name, $column);
             }
         }
         $qb->select(...array_unique($select));
@@ -61,6 +70,7 @@ class DbalProductSearch implements ProductSearchInterface
             'page' => $request->page,
             'pageSize' => $request->pageSize,
             'locale' => $locale,
+            'channel' => $channel['code'] ?? null,
             'fields' => $fieldNames,
             'items' => $this->hydrate($rows, $fieldNames, $class, $locale),
         ];
@@ -161,6 +171,13 @@ class DbalProductSearch implements ProductSearchInterface
         return $definition ? $this->fieldTypes->get($definition)->getQueryColumns($definition) : [];
     }
 
+    private function qualified(string $field, string $column): string
+    {
+        $alias = SystemFields::has($field) ? SystemFields::alias($field) : 'o';
+
+        return $alias . '.' . $this->db->quoteIdentifier($column);
+    }
+
     private function applySort(QueryBuilder $qb, array $schema, array $config, ListingRequest $request, ClassDefinition $class): void
     {
         $field = $request->sortField ?? $config['grid']['defaultSort']['field'] ?? '@modificationDate';
@@ -173,7 +190,7 @@ class DbalProductSearch implements ProductSearchInterface
         }
         $column = $this->columnsFor($field, $class)[0] ?? 'modificationDate';
 
-        $qb->orderBy('o.' . $this->db->quoteIdentifier($column), $direction)->addOrderBy('o.id', $direction);
+        $qb->orderBy($this->qualified($field, $column), $direction)->addOrderBy('o.id', $direction);
     }
 
     private function hydrate(array $rows, array $fieldNames, ClassDefinition $class, string $locale): array
@@ -235,7 +252,7 @@ class DbalProductSearch implements ProductSearchInterface
     private function systemValue(string $name, mixed $raw): mixed
     {
         return match ($name) {
-            '@id', '@userModification' => $raw === null ? null : (int) $raw,
+            '@id', '@userModification', '@completeness' => $raw === null ? null : (int) $raw,
             '@published' => (bool) $raw,
             '@creationDate', '@modificationDate' => $raw ? date(DATE_ATOM, (int) $raw) : null,
             default => $raw,

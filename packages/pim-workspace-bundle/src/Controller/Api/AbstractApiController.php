@@ -6,6 +6,7 @@ namespace Vezo\PimWorkspaceBundle\Controller\Api;
 
 use Catlyn\Bundle\AdminBundle\Security\CsrfProtectionHandler;
 use Catlyn\Model\DataObject;
+use Catlyn\Model\DataObject\Concrete;
 use Catlyn\Model\User;
 use Catlyn\Security\User\User as SecurityUser;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -56,6 +57,20 @@ abstract class AbstractApiController extends AbstractController
         DataObject::setHideUnpublished(false);
 
         return $user;
+    }
+
+    /** Object the user may at least view. */
+    protected function load(int $id, User $user): Concrete
+    {
+        $object = DataObject\Concrete::getById($id);
+        if (!$object instanceof Concrete) {
+            throw new NotFoundHttpException('Object not found.');
+        }
+        if (!$object->isAllowed('view', $user)) {
+            throw new AccessDeniedHttpException('You cannot view this object.');
+        }
+
+        return $object;
     }
 
     protected function schemaFor(string $class): array

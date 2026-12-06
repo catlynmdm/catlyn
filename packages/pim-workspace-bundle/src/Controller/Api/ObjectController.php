@@ -138,19 +138,6 @@ class ObjectController extends AbstractApiController
         return $this->ok(['folders' => $out]);
     }
 
-    private function load(int $id, User $user): Concrete
-    {
-        $object = DataObject\Concrete::getById($id);
-        if (!$object instanceof Concrete) {
-            throw new NotFoundHttpException('Object not found.');
-        }
-        if (!$object->isAllowed('view', $user)) {
-            throw new AccessDeniedHttpException('You cannot view this object.');
-        }
-
-        return $object;
-    }
-
     private function classFor(string $class): ClassDefinition
     {
         $definition = ClassDefinition::getByName($class) ?? ClassDefinition::getById($class);

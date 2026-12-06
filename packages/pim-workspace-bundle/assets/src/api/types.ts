@@ -244,3 +244,72 @@ export interface DetailSectionConfig {
   hidden?: boolean;
   columns?: 1 | 2;
 }
+
+export interface Channel {
+  code: string;
+  name: string;
+  icon: string | null;
+  /** Configured locales; empty means every locale. */
+  locales: string[];
+  activeLocales: string[];
+}
+
+export interface CompletenessScore {
+  channel: string;
+  locale: string;
+  score: number;
+  missing: string[];
+}
+
+export interface ObjectCompleteness {
+  channels: Channel[];
+  scores: CompletenessScore[];
+  hasRules: boolean;
+}
+
+export interface CompletenessRule {
+  channel: string;
+  /** "*" applies to every locale without its own rule. */
+  locale: string;
+  fields: { field: string; weight: number }[];
+}
+
+export interface WorkflowPlace {
+  place: string;
+  label: string;
+  title: string | null;
+  color: string | null;
+  active: boolean;
+}
+
+export interface WorkflowTransition {
+  name: string;
+  label: string;
+  to: string[];
+  commentRequired: boolean;
+  commentEnabled: boolean;
+}
+
+export interface WorkflowInfo {
+  name: string;
+  label: string;
+  places: WorkflowPlace[];
+  transitions: WorkflowTransition[];
+}
+
+export interface VersionEntry {
+  id: number;
+  date: number;
+  user: string | null;
+  note: string | null;
+  public: boolean;
+  autoSave: boolean;
+  versionCount: number;
+}
+
+export interface VersionChange {
+  field: string;
+  locale: string | null;
+  from: unknown;
+  to: unknown;
+}
