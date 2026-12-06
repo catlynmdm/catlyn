@@ -102,6 +102,19 @@ docker compose logs -f php supervisord
 
 </details>
 
+### Running tests
+
+Tests use [Codeception](https://codeception.com/) and run in the Docker `test` profile, against their own database:
+
+```bash
+# core suites: Unit, Model, Cache, Service, Twig
+docker compose --profile test run --rm -e CATLYN_PROJECT_ROOT=/var/www/html test-php \
+    vendor/bin/codecept run -c packages/catlyn
+
+# application tests in tests/
+docker compose --profile test run --rm test-php vendor/bin/codecept run
+```
+
 ### Repository layout
 
 | Path | What it is |

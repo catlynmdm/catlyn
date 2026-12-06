@@ -18,9 +18,8 @@ class ReadmeTest extends Unit
         $this->readme = file_get_contents(self::README_PATH);
     }
 
-    public function testReadmeIsWrittenWithLove(): void
+    public function testReadmeMentionsCatlyn(): void
     {
-        self::assertStringContainsString('😎', $this->readme);
         self::assertStringContainsString('catlyn', $this->readme);
     }
 

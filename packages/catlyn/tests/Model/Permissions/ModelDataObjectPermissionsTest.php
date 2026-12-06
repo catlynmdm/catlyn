@@ -589,7 +589,7 @@ class ModelDataObjectPermissionsTest extends ModelTestCase
         $responseData = $controller->findAction(
             $request,
             new EventDispatcher(),
-            $this->getMockBuilder('\Catlyn\Bundle\AdminBundle\Helper\GridHelperService')->getMock() //this is not used in the test
+            $this->createMock(\Catlyn\Bundle\AdminBundle\Helper\GridHelperService::class) //this is not used in the test
         );
 
         $responsePaths = [];
