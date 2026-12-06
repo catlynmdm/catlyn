@@ -33,13 +33,13 @@ final class OpenApiTest extends TestCase
             }
             $prefix = '';
             foreach ($class->getAttributes(Route::class) as $attribute) {
-                $prefix = $attribute->newInstance()->getPath() ?? '';
+                $prefix = $attribute->newInstance()->path ?? '';
             }
             foreach ($class->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
                 foreach ($method->getAttributes(Route::class) as $attribute) {
                     $route = $attribute->newInstance();
-                    foreach ($route->getMethods() as $verb) {
-                        $out[] = strtoupper($verb) . ' ' . (rtrim($prefix . $route->getPath(), '/') ?: '/');
+                    foreach ($route->methods as $verb) {
+                        $out[] = strtoupper($verb) . ' ' . (rtrim($prefix . $route->path, '/') ?: '/');
                     }
                 }
             }
