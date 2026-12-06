@@ -2493,16 +2493,17 @@ catlyn.helpers.showAbout = function () {
     }
 
 
-    html += '<br><br>&copy; by pimcore GmbH (<a href="https://pimcore.com/" target="_blank">pimcore.com</a>)';
-    html += '<br><br><a href="https://github.com/pimcore/pimcore/blob/11.x/LICENSE.md" target="_blank">License</a> | ';
-    html += '<a href="https://pimcore.com/en/about/contact" target="_blank">Contact</a>';
-    html += '<img src="/bundles/catlynadmin/img/austria-heart.svg" style="position:absolute;top:172px;right:45px;width:32px;">';
+    html += '<br><br>&copy; ' + new Date().getFullYear() + ' Catlyn Contributors';
+    html += '<br><span style="font-size: 11px; color: #888;">Includes open-source software &copy; Pimcore GmbH (<a href="https://pimcore.com/" target="_blank" rel="noopener">pimcore.com</a>)</span>';
+    html += '<br><br><a href="https://github.com/catlynmdm/catlyn/blob/main/LICENSE.md" target="_blank" rel="noopener">License (GPLv3)</a> | ';
+    html += '<a href="https://github.com/catlynmdm/catlyn" target="_blank" rel="noopener">Website</a> | ';
+    html += '<a href="https://github.com/catlynmdm/catlyn/issues" target="_blank" rel="noopener">Support</a>';
     html += '</div>';
 
     var win = new Ext.Window({
         title: t("about"),
         width: 500,
-        height: 300,
+        height: 320,
         bodyStyle: "padding: 10px;",
         modal: true,
         html: html
