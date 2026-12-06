@@ -31,3 +31,9 @@ CI checks Packagist for new advisories against our upstream base (`.github/scrip
 A workflow transition configured without an `options` key stops the container from compiling, with `Undefined array key "options"` in `CoreBundle/src/DependencyInjection/Compiler/WorkflowPass.php`. As a workaround, give every transition an `options` block, for example `options: { label: 'Submit' }`.
 
 **Why open:** this is an upstream bug, found while writing the workflow tests in Step 1 of the upgrade. It needs a fix in the config tree (a default for `options`), which is a behaviour change. It will get its own commit, not one mixed into the upgrade steps.
+
+## `doctrine/annotations` is abandoned
+
+`composer audit` reports `doctrine/annotations` as abandoned. The core and admin bundles still use annotation routes, so the package cannot be removed yet. CI runs the audit with `--abandoned=report`, so the package is still listed, and advisories still fail the build.
+
+**Why open:** the routes move to PHP attributes in Step 3 (Symfony 7.4). After that the package is removed and the flag goes too.

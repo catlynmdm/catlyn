@@ -187,3 +187,15 @@ OpenDXP's migration guide points out that Pimcore hashes passwords with a hardco
 | Deprecations | 67 unique deprecation messages in the test run on Symfony 6.4: 45 annotation routes, 12 deprecated services, 6 `symfony/templating`, 4 others. This is the baseline Step 3 brings to zero. Runtime paths without tests may add more. |
 
 Step 2 must also switch the PHP 8.4 and 8.5 cells in CI from allowed-to-fail to required.
+
+## 8. Step 2 results (2026-12-06)
+
+| Item | Result |
+| --- | --- |
+| PHP range | `~8.4.0 \|\| ~8.5.0 \|\| ~8.6.0` in every package. The Docker image defaults to PHP 8.5; set `CATLYN_PHP_VERSION=8.4` to run on 8.4. |
+| Code changes | Rector made nullable parameter types explicit (296 files). `PDO::MYSQL_ATTR_*` became `Pdo\Mysql::ATTR_*`. The GD adapter no longer calls `imagedestroy()`. |
+| Tests | Clean checkout, PHP 8.4 and 8.5: 607 core, 19 admin and 4 application tests pass. |
+| CI | Required: PHP 8.4 and 8.5 × MySQL 8.4 / 9.7 and MariaDB 11.4 / 11.8 / 12.3. PHP 8.6 is allowed to fail. The PHP 8.3 cell was removed. |
+| Deprecations | 0 PHP 8.5 deprecations from our code at compile time. The test run has 68 unique messages: the 67 Symfony 6.4 ones from Step 1, plus `symfony/var-exporter`'s `LazyGhostTrait` on PHP 8.5, which goes away with Symfony 7.4. |
+| Left for review | 45 classes use `__sleep` / `__wakeup` (soft-deprecated in 8.5). Stored serialized data depends on them, so each one gets reviewed by hand rather than rewritten by a tool. |
+| Audit | `composer audit` now reports the abandoned `doctrine/annotations` instead of failing on it (see `KNOWN_ISSUES.md`). |
