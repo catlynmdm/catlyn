@@ -29,6 +29,39 @@ catlyn:
         return:
             name: Catlyn Tests
             email: catlyn-test@example.com
+    workflows:
+        catlyn_test_review:
+            label: 'Test review'
+            type: 'state_machine'
+            supports:
+                - 'Catlyn\Model\Asset'
+            initial_markings: draft
+            marking_store:
+                type: state_table
+            places:
+                draft:
+                    label: 'Draft'
+                review:
+                    label: 'In review'
+                approved:
+                    label: 'Approved'
+            transitions:
+                submit:
+                    from: draft
+                    to: review
+                    options:
+                        label: 'Submit'
+                approve:
+                    from: review
+                    to: approved
+                    options:
+                        label: 'Approve'
+                reject:
+                    from: review
+                    to: draft
+                    options:
+                        label: 'Reject'
+
     # tests change these settings at runtime, so keep them in the database
     config_location:
         image_thumbnails:
