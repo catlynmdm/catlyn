@@ -387,11 +387,11 @@ class LoginController extends AdminAbstractController implements KernelControlle
 
         $url = $twoFactor->getQRContent($proxyUser);
 
-        $result = Builder::create()
-            ->writer(new PngWriter())
-            ->data($url)
-            ->size(200)
-            ->build();
+        $result = (new Builder(
+            writer: new PngWriter(),
+            data: $url,
+            size: 200,
+        ))->build();
 
         $params['image'] = $result->getDataUri();
 

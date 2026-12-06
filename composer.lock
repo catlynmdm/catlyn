@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a7cd625e018d8c5ba82a7a32f245f0ec",
+    "content-hash": "6a7dc9a897d3758bdccd9fe125871000",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -143,12 +143,12 @@
             "dist": {
                 "type": "path",
                 "url": "packages/admin-ui-classic-bundle",
-                "reference": "54f4c620624eb462900cf3886e39e7b891bd502b"
+                "reference": "5fd7d856e15ae75bcd7daf5b3b8936f84b660b24"
             },
             "require": {
                 "catlyn/catlyn": "^1.0",
                 "cbschuld/browser.php": "^1.9.6",
-                "endroid/qr-code": "^4 || ^5.1",
+                "endroid/qr-code": "^6.1",
                 "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
                 "phpoffice/phpspreadsheet": "^5.0",
                 "symfony/webpack-encore-bundle": "^2.0"
@@ -213,7 +213,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/catlyn",
-                "reference": "f7c99244e79e8c0702473121554deb60179aabf2"
+                "reference": "635cc1da1ed410fcbb54d25795815058646734cc"
             },
             "require": {
                 "composer-runtime-api": "^2.0",
@@ -226,7 +226,7 @@
                 "doctrine/orm": "^3.8",
                 "doctrine/persistence": "^4.2",
                 "egulias/email-validator": "^3.0 || ^4.0",
-                "endroid/qr-code": "^4 || ^5.1",
+                "endroid/qr-code": "^6.1",
                 "ext-curl": "*",
                 "ext-dom": "*",
                 "ext-exif": "*",
@@ -2036,26 +2036,26 @@
         },
         {
             "name": "endroid/qr-code",
-            "version": "5.1.0",
+            "version": "6.1.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/endroid/qr-code.git",
-                "reference": "393fec6c4cbdc1bd65570ac9d245704428010122"
+                "reference": "5fa534856ed95649d67c0eab0cabc03ab1d8e0e2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/endroid/qr-code/zipball/393fec6c4cbdc1bd65570ac9d245704428010122",
-                "reference": "393fec6c4cbdc1bd65570ac9d245704428010122",
+                "url": "https://api.github.com/repos/endroid/qr-code/zipball/5fa534856ed95649d67c0eab0cabc03ab1d8e0e2",
+                "reference": "5fa534856ed95649d67c0eab0cabc03ab1d8e0e2",
                 "shasum": ""
             },
             "require": {
                 "bacon/bacon-qr-code": "^3.0",
-                "php": "^8.1"
+                "php": "^8.4"
             },
             "require-dev": {
                 "endroid/quality": "dev-main",
                 "ext-gd": "*",
-                "khanamiryan/qrcode-detector-decoder": "^2.0.2",
+                "khanamiryan/qrcode-detector-decoder": "^2.0.3",
                 "setasign/fpdf": "^1.8.2"
             },
             "suggest": {
@@ -2067,7 +2067,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "5.x-dev"
+                    "dev-main": "6.x-dev"
                 }
             },
             "autoload": {
@@ -2096,7 +2096,7 @@
             ],
             "support": {
                 "issues": "https://github.com/endroid/qr-code/issues",
-                "source": "https://github.com/endroid/qr-code/tree/5.1.0"
+                "source": "https://github.com/endroid/qr-code/tree/6.1.3"
             },
             "funding": [
                 {
@@ -2104,8 +2104,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-09-08T08:52:55+00:00",
-            "published-time": "2024-09-08T08:53:21+00:00"
+            "time": "2026-02-05T07:01:58+00:00",
+            "published-time": "2026-02-05T07:02:58+00:00"
         },
         {
             "name": "friendsofsymfony/jsrouting-bundle",
@@ -15263,5 +15263,8 @@
     "prefer-lowest": false,
     "platform": {},
     "platform-dev": {},
+    "platform-overrides": {
+        "php": "8.4.1"
+    },
     "plugin-api-version": "2.11.0"
 }

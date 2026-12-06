@@ -29,7 +29,7 @@
   "require": {
     "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
     "cbschuld/browser.php": "^1.9.6",
-    "endroid/qr-code": "^4 || ^5.1",
+    "endroid/qr-code": "^6.1",
     "phpoffice/phpspreadsheet": "^5.0",
     "catlyn/catlyn": "^1.0",
     "symfony/webpack-encore-bundle": "^2.0"

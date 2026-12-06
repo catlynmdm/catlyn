@@ -318,11 +318,11 @@ class PageController extends DocumentControllerBase
 
         $url = $page->getUrl();
 
-        $result = Builder::create()
-            ->writer(new PngWriter())
-            ->data($url)
-            ->size($request->query->get('download') ? 4000 : 500)
-            ->build();
+        $result = (new Builder(
+            writer: new PngWriter(),
+            data: $url,
+            size: $request->query->get('download') ? 4000 : 500,
+        ))->build();
 
         $tmpFile = CATLYN_SYSTEM_TEMP_DIRECTORY . '/qr-code-' . uniqid() . '.png';
         $result->saveToFile($tmpFile);

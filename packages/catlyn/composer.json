@@ -53,7 +53,7 @@
     "doctrine/orm": "^3.8",
     "doctrine/persistence": "^4.2",
     "egulias/email-validator": "^3.0 || ^4.0",
-    "endroid/qr-code": "^4 || ^5.1",
+    "endroid/qr-code": "^6.1",
     "friendsofsymfony/jsrouting-bundle": "^3.2.1",
     "guzzlehttp/guzzle": "^8.6",
     "knplabs/knp-paginator-bundle": "^6.0.0",

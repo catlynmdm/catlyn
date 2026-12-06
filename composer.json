@@ -19,6 +19,9 @@
     "process-timeout": 0,
     "allow-plugins": {
       "symfony/runtime": true
+    },
+    "platform": {
+      "php": "8.4.1"
     }
   },
   "prefer-stable": true,
