@@ -147,7 +147,10 @@ final class Filters
                 return null;
             }
 
-            return \DateTimeImmutable::createFromFormat('!Y-m-d', $value) ?: null;
+            $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+
+            // createFromFormat rolls 2024-13-45 over into 2025; treat it as no date
+            return $date && $date->format('Y-m-d') === $value ? $date : null;
         };
         $from = $parse($filter['from'] ?? null);
         $to = $parse($filter['to'] ?? null);

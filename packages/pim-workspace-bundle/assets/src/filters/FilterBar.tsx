@@ -19,7 +19,8 @@ export function FilterBar({ schema, filters, value, onChange, onClear, ctx }: Pr
   const { t } = useI18n();
   const [extra, setExtra] = useState<string[]>([]);
   const [open, setOpen] = useState<string | null>(null);
-  const fieldOf = (name: string): FieldSchema | undefined => schema.fields[name] ?? schema.systemFields[name];
+  const fieldOf = (name: string): FieldSchema | undefined =>
+    schema.fields[name] ?? schema.systemFields[name] ?? schema.filterFields?.[name];
 
   // filters that came in through a link or view but are not configured still need a button
   const configured = new Set(filters.map((f) => f.field));
@@ -61,7 +62,7 @@ export function FilterBar({ schema, filters, value, onChange, onClear, ctx }: Pr
                     setTimeout(() => setOpen(f.field), 0);
                   }}
                 >
-                  {f.label || fieldOf(f.field)!.title}
+                  {f.label || fieldLabel(fieldOf(f.field)!)}
                 </Dropdown.Item>
               ))}
             </Dropdown.Content>
@@ -75,6 +76,11 @@ export function FilterBar({ schema, filters, value, onChange, onClear, ctx }: Pr
       )}
     </div>
   );
+}
+
+/** Nested fields carry the item type, e.g. "Battery › Capacity", since titles repeat across types. */
+export function fieldLabel(field: FieldSchema): string {
+  return field.group ? `${field.group.split(' › ').pop()} › ${field.title}` : field.title;
 }
 
 function FilterButton({
@@ -102,7 +108,7 @@ function FilterButton({
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const active = isActive(value);
-  const label = filter.label || field.title;
+  const label = filter.label || fieldLabel(field);
   const apply = (v?: FilterValue) => {
     onChange(v ?? draft);
     onOpenChange(false);

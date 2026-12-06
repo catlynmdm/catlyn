@@ -18,7 +18,8 @@ class ConfigNormalizer
 
     public function normalize(array $schema, array $config): array
     {
-        $all = $schema['fields'] + $schema['systemFields'];
+        // nested filter fields only ever pass the filterable check
+        $all = $schema['fields'] + $schema['systemFields'] + ($schema['filterFields'] ?? []);
         $can = static fn (string $field, string $what) => !empty($all[$field]['capabilities'][$what]);
         $grid = $config['grid'] ?? [];
 

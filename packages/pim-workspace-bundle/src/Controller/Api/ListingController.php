@@ -6,7 +6,7 @@ namespace Vezo\PimWorkspaceBundle\Controller\Api;
 
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Vezo\PimWorkspaceBundle\Config\ClassConfigProvider;
 use Vezo\PimWorkspaceBundle\Query\ListingRequest;
 use Vezo\PimWorkspaceBundle\Query\ProductSearchInterface;
@@ -21,14 +21,14 @@ class ListingController extends AbstractApiController
         ProductSearchInterface $search,
         int $defaultPageSize,
     ): JsonResponse {
-        $this->guard($request);
+        $user = $this->guard($request);
         $schema = $this->schemaFor($class);
         $config = $configs->get($schema);
 
         $result = $search->search(
             $schema,
             $config,
-            ListingRequest::fromRequest($request, $config['grid']['pageSize'] ?? $defaultPageSize)
+            ListingRequest::fromRequest($request, $config['grid']['pageSize'] ?? $defaultPageSize)->with(['userId' => $user->getId()])
         );
 
         return $this->ok($result);

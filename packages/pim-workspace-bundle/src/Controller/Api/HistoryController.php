@@ -8,7 +8,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Vezo\PimWorkspaceBundle\Detail\ObjectPresenter;
 use Vezo\PimWorkspaceBundle\Version\VersionService;
 use Vezo\PimWorkspaceBundle\Workflow\WorkflowService;

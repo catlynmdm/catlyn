@@ -22,6 +22,8 @@ final class ListingRequest
         public readonly ?string $channel = null,
         /** @var int[]|null limit to these object ids */
         public readonly ?array $ids = null,
+        /** only objects this user may view; null for internal callers that check elsewhere */
+        public readonly ?int $userId = null,
     ) {
     }
 

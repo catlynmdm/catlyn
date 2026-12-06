@@ -60,6 +60,7 @@ class JobService
             query: isset($selection['q']) ? (string) $selection['q'] : null,
             channel: $selection['channel'] ?? null,
             ids: empty($selection['all']) ? array_values(array_map('intval', (array) ($selection['ids'] ?? []))) : null,
+            userId: $user->getId(),
         );
         $ids = $this->search->ids($schema, $config, $request, self::MAX_OBJECTS + 1);
         if (!$ids) {

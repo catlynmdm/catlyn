@@ -7,7 +7,9 @@ namespace Vezo\PimWorkspaceBundle\FieldType\Container;
 use Catlyn\Model\DataObject\ClassDefinition\Data;
 use Catlyn\Model\DataObject\Classificationstore;
 use Catlyn\Model\DataObject\Concrete;
+use Vezo\PimWorkspaceBundle\FieldType\NestedFilterInterface;
 use Vezo\PimWorkspaceBundle\FieldType\ReferenceMap;
+use Vezo\PimWorkspaceBundle\Query\FilterContext;
 use Vezo\PimWorkspaceBundle\Schema\FieldDescriber;
 
 /**
@@ -17,7 +19,7 @@ use Vezo\PimWorkspaceBundle\Schema\FieldDescriber;
  * Edit:  {groups: [{id, values: {keyId: value}}]} or the read shape with keys[].value;
  *        groups left out are deactivated.
  */
-class ClassificationstoreType extends AbstractContainerType
+class ClassificationstoreType extends AbstractContainerType implements NestedFilterInterface
 {
     private const MAX_GROUPS = 500;
 
@@ -94,6 +96,69 @@ class ClassificationstoreType extends AbstractContainerType
         }
         $store->setActiveGroups($active);
         $this->write($object, $definition, $store, $locale);
+    }
+
+    /** Every key of the allowed groups, once, under "field.keyId". */
+    public function filterFields(Data $definition, FieldDescriber $describer): array
+    {
+        $group = $definition->getTitle() ?: $definition->getName();
+        $localized = $definition instanceof Data\Classificationstore && $definition->isLocalized();
+        $out = [];
+        foreach ($this->availableGroups($definition) as $config) {
+            foreach ($this->relations($config) as $keyId => $relation) {
+                $path = $definition->getName() . '.' . $keyId;
+                $fd = isset($out[$path]) ? null : Classificationstore\Service::getFieldDefinitionFromKeyConfig($relation);
+                if ($fd && ($field = $this->filterField($fd, $localized, $path, $group, $describer))) {
+                    $out[$path] = $field;
+                }
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * All keys share one data table with a string value column, so the inner type's columns are
+     * mapped onto it: cast for numbers and dates, comma-wrapped for multiselects. Only keys in
+     * active groups count.
+     */
+    public function buildNestedFilter(FilterContext $ctx, Data $definition, string $path, string $widget, array $filter, int|string $classId, string $locale): ?string
+    {
+        $keyId = ctype_digit($path) ? (int) $path : 0;
+        $fd = null;
+        foreach ($this->availableGroups($definition) as $config) {
+            if ($relation = $this->relations($config)[$keyId] ?? null) {
+                $fd = Classificationstore\Service::getFieldDefinitionFromKeyConfig($relation);
+                break;
+            }
+        }
+        if (!$fd) {
+            return null;
+        }
+
+        $a = FilterContext::alias();
+        $numeric = in_array($fd->getFieldtype(), ['numeric', 'slider', 'date', 'datetime', 'quantityValue'], true);
+        $multi = in_array($fd->getFieldtype(), ['multiselect', 'countrymultiselect', 'languagemultiselect'], true);
+        $columns = static fn (string $name): string => match (true) {
+            str_ends_with($name, '__unit') => "$a.value2",
+            $numeric => "CAST($a.value AS DECIMAL(65,10))",
+            $multi => "CONCAT(',', $a.value, ',')",
+            default => "$a.value",
+        };
+        $condition = $this->innerCondition($ctx, $fd, $a, $widget, $filter, $columns);
+        if ($condition === null) {
+            return null;
+        }
+
+        $data = $ctx->quote("object_classificationstore_data_{$classId}");
+        $groups = $ctx->quote("object_classificationstore_groups_{$classId}");
+        $g = FilterContext::alias();
+        $languages = $this->language($definition, $locale) === 'default' ? ['default'] : [$locale, 'default'];
+
+        return "EXISTS (SELECT 1 FROM $data $a JOIN $groups $g ON $g.id = $a.id AND $g.groupId = $a.groupId AND $g.fieldname = $a.fieldname"
+            . " WHERE $a.id = o.id AND $a.fieldname = " . $ctx->param($definition->getName())
+            . " AND $a.keyId = " . $ctx->param($keyId, \Doctrine\DBAL\ParameterType::INTEGER)
+            . " AND $a.language IN (" . $ctx->listParam($languages) . ") AND $condition)";
     }
 
     // keys hold scalar-like values only, so there is nothing to batch-load

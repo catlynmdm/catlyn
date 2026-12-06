@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Vezo\PimWorkspaceBundle\Security\Permissions;
 use Vezo\PimWorkspaceBundle\View\ViewRepository;
 use Vezo\PimWorkspaceBundle\View\ViewState;

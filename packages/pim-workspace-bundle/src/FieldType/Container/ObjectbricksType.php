@@ -7,10 +7,12 @@ namespace Vezo\PimWorkspaceBundle\FieldType\Container;
 use Catlyn\Model\DataObject\ClassDefinition\Data;
 use Catlyn\Model\DataObject\Concrete;
 use Catlyn\Model\DataObject\Objectbrick;
+use Vezo\PimWorkspaceBundle\FieldType\NestedFilterInterface;
+use Vezo\PimWorkspaceBundle\Query\FilterContext;
 use Vezo\PimWorkspaceBundle\Schema\FieldDescriber;
 
 /** Object bricks: at most one brick per allowed type, each with its own fields. */
-class ObjectbricksType extends AbstractContainerType
+class ObjectbricksType extends AbstractContainerType implements NestedFilterInterface
 {
     public function getTypes(): array
     {
@@ -70,6 +72,54 @@ class ObjectbricksType extends AbstractContainerType
             }
         }
         $this->write($object, $definition, $container, $locale);
+    }
+
+    public function filterFields(Data $definition, FieldDescriber $describer): array
+    {
+        $out = [];
+        foreach ($this->allowed($definition) as $key => $brick) {
+            $group = ($definition->getTitle() ?: $definition->getName()) . ' › ' . ($brick->getTitle() ?: $key);
+            foreach ($this->definitionsFor($definition, $key) as $name => [$fd, $localized]) {
+                $path = $definition->getName() . '.' . $key . '.' . $name;
+                if ($field = $this->filterField($fd, $localized, $path, $group, $describer)) {
+                    $out[$path] = $field;
+                }
+            }
+        }
+
+        return $out;
+    }
+
+    /** Brick values sit in per-brick query tables; localized ones in a table per language. */
+    public function buildNestedFilter(FilterContext $ctx, Data $definition, string $path, string $widget, array $filter, int|string $classId, string $locale): ?string
+    {
+        [$key, $name] = array_pad(explode('.', $path, 2), 2, '');
+        if (!isset($this->allowed($definition)[$key])) {
+            return null;
+        }
+        [$fd, $localized] = $this->definitionsFor($definition, $key)[$name] ?? [null, false];
+        if (!$fd) {
+            return null;
+        }
+        $a = FilterContext::alias();
+        $condition = $this->innerCondition($ctx, $fd, $a, $widget, $filter);
+        if ($condition === null) {
+            return null;
+        }
+
+        if ($localized) {
+            $table = $ctx->quote("object_brick_localized_query_{$key}_{$classId}_{$locale}");
+            // the localized table has no fieldname; the store table tells which brick field owns the row
+            $owner = $ctx->quote("object_brick_query_{$key}_{$classId}");
+            $b = FilterContext::alias();
+
+            return "EXISTS (SELECT 1 FROM $table $a JOIN $owner $b ON $b.id = $a.ooo_id AND $b.fieldname = "
+                . $ctx->param($definition->getName()) . " WHERE $a.ooo_id = o.id AND $condition)";
+        }
+
+        $table = $ctx->quote("object_brick_query_{$key}_{$classId}");
+
+        return "EXISTS (SELECT 1 FROM $table $a WHERE $a.id = o.id AND $a.fieldname = " . $ctx->param($definition->getName()) . " AND $condition)";
     }
 
     protected function definitionsFor(Data $definition, ?string $type): array

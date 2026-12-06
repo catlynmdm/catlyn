@@ -43,11 +43,12 @@ registerFieldType('wysiwyg', {
   isEmpty: (v) => isEmpty(v) || String(v).replace(/<[^>]*>/g, '').trim() === '',
   view: ({ value, i18n }) =>
     isEmpty(value) ? <Empty i18n={i18n} /> : <div className="view-html" dangerouslySetInnerHTML={{ __html: sanitizeHtml(String(value)) }} />,
-  editor: ({ id, value, onChange, invalid }) => <RichText id={id} value={(value as string) ?? ''} onChange={onChange} invalid={invalid} />,
+  editor: ({ id, value, onChange, invalid, field }) => <RichText id={id} label={field.title} value={(value as string) ?? ''} onChange={onChange} invalid={invalid} />,
 });
 
 /** Small contentEditable editor; the HTML is cleaned the same way as for display. */
-function RichText({ id, value, onChange, invalid }: { id: string; value: string; onChange: (v: string) => void; invalid?: boolean }) {
+// a <label for> can't name a contenteditable box, so it gets the field title directly
+function RichText({ id, label, value, onChange, invalid }: { id: string; label: string; value: string; onChange: (v: string) => void; invalid?: boolean }) {
   const { t } = useI18n();
   const [source, setSource] = useState(false);
   const cmd = (name: string) => document.execCommand(name);
@@ -62,13 +63,14 @@ function RichText({ id, value, onChange, invalid }: { id: string; value: string;
         </button>
       </div>
       {source ? (
-        <textarea id={id} className="input textarea mono" rows={6} value={value} onChange={(e) => onChange(e.target.value)} />
+        <textarea id={id} aria-label={label} className="input textarea mono" rows={6} value={value} onChange={(e) => onChange(e.target.value)} />
       ) : (
         <div
           id={id}
           className="richtext-area"
           contentEditable
           role="textbox"
+          aria-label={label}
           aria-multiline
           suppressContentEditableWarning
           dangerouslySetInnerHTML={{ __html: sanitizeHtml(value) }}

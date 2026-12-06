@@ -7,6 +7,7 @@ import { useI18n } from '../i18n';
 import { ErrorState } from '../components/States';
 import { listSections } from '../detail/sections';
 import { CompletenessTab } from './CompletenessTab';
+import { fieldLabel } from '../filters/FilterBar';
 
 const RENDERERS = ['badge', 'chip', 'mono', 'two-line', 'thumbnail', 'relative'];
 type Tab = 'grid' | 'filters' | 'search' | 'detail' | 'completeness';
@@ -68,7 +69,8 @@ export function ClassSettingsPage() {
   const schema = query.data.schema;
   const dirty = JSON.stringify(draft) !== JSON.stringify(original);
   const all: Record<string, FieldSchema> = { ...schema.fields, ...schema.systemFields };
-  const fieldTitle = (name: string) => all[name]?.title ?? name;
+  const withNested: Record<string, FieldSchema> = { ...all, ...schema.filterFields };
+  const fieldTitle = (name: string) => (withNested[name] ? fieldLabel(withNested[name]) : name);
 
   const onSave = async () => {
     const { config } = await save.mutateAsync(draft);
@@ -115,7 +117,7 @@ export function ClassSettingsPage() {
       </div>
 
       {tab === 'grid' && <GridTab schema={schema} all={all} draft={draft} setDraft={setDraft} fieldTitle={fieldTitle} />}
-      {tab === 'filters' && <FiltersTab all={all} draft={draft} setDraft={setDraft} fieldTitle={fieldTitle} />}
+      {tab === 'filters' && <FiltersTab all={withNested} draft={draft} setDraft={setDraft} fieldTitle={fieldTitle} />}
       {tab === 'search' && <SearchTab all={all} draft={draft} setDraft={setDraft} />}
       {tab === 'detail' && <DetailTab schema={schema} draft={draft} setDraft={setDraft} />}
       {tab === 'completeness' && <CompletenessTab schema={schema} />}
@@ -285,16 +287,17 @@ function GridTab({ schema, all, draft, setDraft, fieldTitle }: TabProps & { sche
                       <div className="muted small">{f?.type}{f?.localized ? ` · ${t('columns.localized')}` : ''}</div>
                     </td>
                     <td>
-                      <select className="input" value={c.group} onChange={(e) => setColumn(i, { group: e.target.value })}>
+                      <select className="input" aria-label={`${fieldTitle(c.field)}: ${t('settings.group')}`} value={c.group} onChange={(e) => setColumn(i, { group: e.target.value })}>
                         {grid.groups.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
                       </select>
                     </td>
                     <td>
-                      <input className="input" placeholder={f?.title} value={c.label ?? ''} onChange={(e) => setColumn(i, { label: e.target.value || undefined })} />
+                      <input className="input" aria-label={`${fieldTitle(c.field)}: ${t('settings.label')}`} placeholder={f?.title} value={c.label ?? ''} onChange={(e) => setColumn(i, { label: e.target.value || undefined })} />
                     </td>
                     <td>
                       <input
                         className="input input-num"
+                        aria-label={`${fieldTitle(c.field)}: ${t('settings.width')}`}
                         type="number"
                         min={40}
                         max={800}
@@ -304,7 +307,7 @@ function GridTab({ schema, all, draft, setDraft, fieldTitle }: TabProps & { sche
                       />
                     </td>
                     <td>
-                      <select className="input" value={c.renderer ?? ''} onChange={(e) => setColumn(i, { renderer: e.target.value || undefined })}>
+                      <select className="input" aria-label={`${fieldTitle(c.field)}: ${t('settings.renderer')}`} value={c.renderer ?? ''} onChange={(e) => setColumn(i, { renderer: e.target.value || undefined })}>
                         <option value="">{t('settings.rendererDefault')}</option>
                         {RENDERERS.map((r) => <option key={r} value={r}>{t(`settings.renderer.${r}` as never)}</option>)}
                       </select>
@@ -312,14 +315,14 @@ function GridTab({ schema, all, draft, setDraft, fieldTitle }: TabProps & { sche
                     <td>
                       <input
                         type="checkbox"
-                        aria-label={t('settings.sortable')}
+                        aria-label={`${fieldTitle(c.field)}: ${t('settings.sortable')}`}
                         disabled={!f?.capabilities.sortable}
                         checked={!!f?.capabilities.sortable && c.sortable !== false}
                         onChange={(e) => setColumn(i, { sortable: e.target.checked ? undefined : false })}
                       />
                     </td>
                     <td>
-                      <select className="input" value={c.pinned ?? ''} onChange={(e) => setColumn(i, { pinned: (e.target.value || undefined) as GridColumnConfig['pinned'] })}>
+                      <select className="input" aria-label={`${fieldTitle(c.field)}: ${t('settings.pinned')}`} value={c.pinned ?? ''} onChange={(e) => setColumn(i, { pinned: (e.target.value || undefined) as GridColumnConfig['pinned'] })}>
                         <option value="">—</option>
                         <option value="left">{t('settings.left')}</option>
                         <option value="right">{t('settings.right')}</option>
@@ -342,7 +345,7 @@ function GridTab({ schema, all, draft, setDraft, fieldTitle }: TabProps & { sche
         </div>
         <AddSelect
           label={t('settings.addColumn')}
-          options={available.map((f) => ({ value: f.name, label: f.title + (f.system ? ` (${t('settings.system')})` : '') }))}
+          options={available.map((f) => ({ value: f.name, label: fieldLabel(f) + (f.system ? ` (${t('settings.system')})` : '') }))}
           onAdd={(field) => setGrid({ columns: [...grid.columns, { field, group: grid.groups[grid.groups.length - 1].id }] })}
         />
         <p className="muted small">{t('settings.unsupportedHint', { count: Object.values(schema.fields).filter((f) => !f.supported).length })}</p>
@@ -384,23 +387,24 @@ function FiltersTab({ all, draft, setDraft, fieldTitle }: TabProps) {
                     <div className="muted small">{field?.type}</div>
                   </td>
                   <td>
-                    <select className="input" value={f.widget} onChange={(e) => setFilter(i, { widget: e.target.value as FilterConfig['widget'] })}>
+                    <select className="input" aria-label={`${fieldTitle(f.field)}: ${t('settings.widget')}`} value={f.widget} onChange={(e) => setFilter(i, { widget: e.target.value as FilterConfig['widget'] })}>
                       {(field?.filterWidgets ?? []).map((w) => <option key={w} value={w}>{t(`settings.widget.${w}` as never)}</option>)}
                     </select>
                   </td>
                   <td>
-                    <input className="input" placeholder={field?.title} value={f.label ?? ''} onChange={(e) => setFilter(i, { label: e.target.value || undefined })} />
+                    <input className="input" aria-label={`${fieldTitle(f.field)}: ${t('settings.label')}`} placeholder={field?.title} value={f.label ?? ''} onChange={(e) => setFilter(i, { label: e.target.value || undefined })} />
                   </td>
                   <td>
                     <input
                       className="input"
+                      aria-label={`${fieldTitle(f.field)}: ${t('settings.placeholder')}`}
                       disabled={f.widget !== 'text'}
                       value={f.placeholder ?? ''}
                       onChange={(e) => setFilter(i, { placeholder: e.target.value || undefined })}
                     />
                   </td>
                   <td>
-                    <select className="input" value={f.more ? 'more' : 'bar'} onChange={(e) => setFilter(i, { more: e.target.value === 'more' })}>
+                    <select className="input" aria-label={`${fieldTitle(f.field)}: ${t('settings.position')}`} value={f.more ? 'more' : 'bar'} onChange={(e) => setFilter(i, { more: e.target.value === 'more' })}>
                       <option value="bar">{t('settings.inBar')}</option>
                       <option value="more">{t('settings.inMore')}</option>
                     </select>
@@ -422,7 +426,7 @@ function FiltersTab({ all, draft, setDraft, fieldTitle }: TabProps) {
       </div>
       <AddSelect
         label={t('settings.addFilter')}
-        options={available.map((f) => ({ value: f.name, label: f.title + (f.system ? ` (${t('settings.system')})` : '') }))}
+        options={available.map((f) => ({ value: f.name, label: fieldLabel(f) + (f.system ? ` (${t('settings.system')})` : '') }))}
         onAdd={(field) => setFilters([...filters, { field, widget: all[field].filterWidgets![0], more: true }])}
       />
     </section>
@@ -461,17 +465,17 @@ function DetailTab({ schema, draft, setDraft }: { schema: ClassSchema; draft: Dr
             {rows.map((r, i) => (
               <tr key={r.id} className={r.hidden ? 'is-muted' : undefined}>
                 <td>
-                  <input className="input" placeholder={r.layoutTitle ?? r.id} value={r.title !== r.layoutTitle ? r.title ?? '' : ''} onChange={(e) => setRow(i, { title: e.target.value || r.layoutTitle })} />
+                  <input className="input" aria-label={`${r.layoutTitle ?? r.id}: ${t('detail.sectionTitle')}`} placeholder={r.layoutTitle ?? r.id} value={r.title !== r.layoutTitle ? r.title ?? '' : ''} onChange={(e) => setRow(i, { title: e.target.value || r.layoutTitle })} />
                   <div className="muted small mono">{r.id}</div>
                 </td>
                 <td>
-                  <select className="input" value={r.columns === 1 ? 1 : 2} onChange={(e) => setRow(i, { columns: Number(e.target.value) as 1 | 2 })}>
+                  <select className="input" aria-label={`${r.layoutTitle ?? r.id}: ${t('detail.columns')}`} value={r.columns === 1 ? 1 : 2} onChange={(e) => setRow(i, { columns: Number(e.target.value) as 1 | 2 })}>
                     <option value={2}>2</option>
                     <option value={1}>1</option>
                   </select>
                 </td>
                 <td>
-                  <input type="checkbox" aria-label={t('detail.hidden')} checked={!!r.hidden} onChange={(e) => setRow(i, { hidden: e.target.checked })} />
+                  <input type="checkbox" aria-label={`${r.layoutTitle ?? r.id}: ${t('detail.hidden')}`} checked={!!r.hidden} onChange={(e) => setRow(i, { hidden: e.target.checked })} />
                 </td>
                 <td>
                   <span className="inline">

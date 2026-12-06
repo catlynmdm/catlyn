@@ -7,13 +7,15 @@ namespace Vezo\PimWorkspaceBundle\FieldType\Container;
 use Catlyn\Model\DataObject\ClassDefinition\Data;
 use Catlyn\Model\DataObject\Concrete;
 use Catlyn\Model\DataObject\Fieldcollection;
+use Vezo\PimWorkspaceBundle\FieldType\NestedFilterInterface;
+use Vezo\PimWorkspaceBundle\Query\FilterContext;
 use Vezo\PimWorkspaceBundle\Schema\FieldDescriber;
 
 /**
  * Field collections: an ordered list of items of the allowed types. Items keep their
  * original index so values in other languages survive an edit in one language.
  */
-class FieldcollectionsType extends AbstractContainerType
+class FieldcollectionsType extends AbstractContainerType implements NestedFilterInterface
 {
     public function getTypes(): array
     {
@@ -78,6 +80,51 @@ class FieldcollectionsType extends AbstractContainerType
         }
 
         $this->write($object, $definition, new Fieldcollection($items, $definition->getName()), $locale);
+    }
+
+    public function filterFields(Data $definition, FieldDescriber $describer): array
+    {
+        $out = [];
+        foreach ($this->allowed($definition) as $key => $collection) {
+            $group = ($definition->getTitle() ?: $definition->getName()) . ' › ' . ($collection->getTitle() ?: $key);
+            foreach ($this->definitionsFor($definition, $key) as $name => [$fd, $localized]) {
+                $path = $definition->getName() . '.' . $key . '.' . $name;
+                if ($field = $this->filterField($fd, $localized, $path, $group, $describer)) {
+                    $out[$path] = $field;
+                }
+            }
+        }
+
+        return $out;
+    }
+
+    /** Matches objects where at least one item of the type satisfies the filter. */
+    public function buildNestedFilter(FilterContext $ctx, Data $definition, string $path, string $widget, array $filter, int|string $classId, string $locale): ?string
+    {
+        [$key, $name] = array_pad(explode('.', $path, 2), 2, '');
+        if (!isset($this->allowed($definition)[$key])) {
+            return null;
+        }
+        [$fd, $localized] = $this->definitionsFor($definition, $key)[$name] ?? [null, false];
+        if (!$fd) {
+            return null;
+        }
+        $a = FilterContext::alias();
+        $condition = $this->innerCondition($ctx, $fd, $a, $widget, $filter);
+        if ($condition === null) {
+            return null;
+        }
+        $field = $ctx->param($definition->getName());
+
+        if ($localized) {
+            $table = $ctx->quote("object_collection_{$key}_localized_{$classId}");
+
+            return "EXISTS (SELECT 1 FROM $table $a WHERE $a.ooo_id = o.id AND $a.fieldname = $field AND $a.language = "
+                . $ctx->param($locale) . " AND $condition)";
+        }
+        $table = $ctx->quote("object_collection_{$key}_{$classId}");
+
+        return "EXISTS (SELECT 1 FROM $table $a WHERE $a.id = o.id AND $a.fieldname = $field AND $condition)";
     }
 
     protected function definitionsFor(Data $definition, ?string $type): array

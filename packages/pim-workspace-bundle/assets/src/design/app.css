@@ -1335,7 +1335,10 @@ a {
 }
 .crumbs a {
   color: var(--link);
-  text-decoration: none;
+  /* underlined so the links don't rely on colour alone */
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--link) 40%, transparent);
+  text-underline-offset: 2px;
 }
 .detail-meta {
   display: flex;
@@ -1423,7 +1426,7 @@ a {
   font-weight: 600;
 }
 .section-nav .count {
-  color: var(--c-success);
+  color: var(--c-success-text);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
 }

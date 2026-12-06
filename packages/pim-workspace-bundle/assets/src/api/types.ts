@@ -58,6 +58,9 @@ export interface FieldSchema {
   width?: number | string | null;
   supported?: boolean;
   system?: boolean;
+  /** Set on filterFields: the container (and item type) the field sits in. */
+  nested?: boolean;
+  group?: string;
   capabilities: FieldCapabilities;
   filterWidgets?: FilterWidget[];
   relation?: { objects: boolean; assets: boolean; documents: boolean; classes: string[] };
@@ -92,6 +95,8 @@ export interface ClassSchema {
   locales: string[];
   fields: Record<string, FieldSchema>;
   systemFields: Record<string, FieldSchema>;
+  /** Fields inside bricks, collections and the classification store, keyed by path. Filter only. */
+  filterFields?: Record<string, FieldSchema>;
   layout: LayoutNode[];
 }
 

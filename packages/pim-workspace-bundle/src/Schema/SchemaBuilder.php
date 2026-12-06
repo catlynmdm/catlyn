@@ -7,6 +7,8 @@ namespace Vezo\PimWorkspaceBundle\Schema;
 use Catlyn\Model\DataObject\ClassDefinition;
 use Catlyn\Model\DataObject\ClassDefinition\Layout;
 use Catlyn\Tool;
+use Vezo\PimWorkspaceBundle\FieldType\FieldTypeRegistry;
+use Vezo\PimWorkspaceBundle\FieldType\NestedFilterInterface;
 use Vezo\PimWorkspaceBundle\Query\SystemFields;
 
 /**
@@ -16,9 +18,9 @@ use Vezo\PimWorkspaceBundle\Query\SystemFields;
 class SchemaBuilder
 {
     /** Bump when the schema shape changes, so cached copies are rebuilt. */
-    public const FORMAT = 6;
+    public const FORMAT = 7;
 
-    public function __construct(private FieldDescriber $describer)
+    public function __construct(private FieldDescriber $describer, private FieldTypeRegistry $fieldTypes)
     {
     }
 
@@ -41,8 +43,23 @@ class SchemaBuilder
             'locales' => Tool::getValidLanguages(),
             'fields' => $fields,
             'systemFields' => $system,
+            // fields inside bricks, collections and the classification store; filter only
+            'filterFields' => $layout ? $this->filterFields($layout) : [],
             'layout' => $sections,
         ];
+    }
+
+    private function filterFields(Layout $layout): array
+    {
+        $out = [];
+        foreach (FieldDescriber::definitions($layout) as [$fd]) {
+            $type = $this->fieldTypes->get($fd);
+            if ($type instanceof NestedFilterInterface) {
+                $out += $type->filterFields($fd, $this->describer);
+            }
+        }
+
+        return $out;
     }
 
     /**

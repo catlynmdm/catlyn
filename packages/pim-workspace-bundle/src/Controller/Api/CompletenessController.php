@@ -10,7 +10,7 @@ use Catlyn\Tool;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Vezo\PimWorkspaceBundle\Completeness\ChannelRepository;
 use Vezo\PimWorkspaceBundle\Completeness\CompletenessStore;
 use Vezo\PimWorkspaceBundle\Completeness\RuleRepository;

@@ -12,6 +12,7 @@ use Doctrine\DBAL\Query\QueryBuilder;
 use Vezo\PimWorkspaceBundle\Completeness\ChannelRepository;
 use Vezo\PimWorkspaceBundle\Completeness\CompletenessStore;
 use Vezo\PimWorkspaceBundle\FieldType\FieldTypeRegistry;
+use Vezo\PimWorkspaceBundle\FieldType\NestedFilterInterface;
 use Vezo\PimWorkspaceBundle\FieldType\ReferenceLoader;
 
 /**
@@ -88,8 +89,11 @@ class DbalProductSearch implements ProductSearchInterface
             ->setParameter('c_locale', $locale);
 
         $ctx = new FilterContext($qb, $this->db);
-        $this->applyFilters($ctx, $schema, $config, $request->filters, $class);
+        $this->applyFilters($ctx, $schema, $config, $request->filters, $class, $locale);
         $this->applySearch($ctx, $config, $request->query, $class);
+        if ($request->userId !== null) {
+            $this->applyWorkspaces($ctx, $request->userId);
+        }
         if ($request->ids !== null) {
             $ctx->where($request->ids ? 'o.id IN (' . $ctx->listParam(array_map('intval', $request->ids), true) . ')' : '1 = 0');
         }
@@ -115,7 +119,7 @@ class DbalProductSearch implements ProductSearchInterface
         return array_values(array_unique($names));
     }
 
-    private function applyFilters(FilterContext $ctx, array $schema, array $config, array $filters, ClassDefinition $class): void
+    private function applyFilters(FilterContext $ctx, array $schema, array $config, array $filters, ClassDefinition $class, string $locale): void
     {
         $configured = [];
         foreach ($config['filters'] ?? [] as $f) {
@@ -123,7 +127,7 @@ class DbalProductSearch implements ProductSearchInterface
         }
 
         foreach ($filters as $field => $filter) {
-            $info = $schema['systemFields'][$field] ?? $schema['fields'][$field] ?? null;
+            $info = $schema['systemFields'][$field] ?? $schema['fields'][$field] ?? $schema['filterFields'][$field] ?? null;
             if (!is_array($filter) || !$info || empty($info['capabilities']['filterable'])) {
                 continue;
             }
@@ -138,6 +142,13 @@ class DbalProductSearch implements ProductSearchInterface
 
             if (SystemFields::has($field)) {
                 $sql = SystemFields::buildFilter($ctx, $field, $widget, $filter);
+            } elseif (!empty($info['nested'])) {
+                [$container, $path] = explode('.', $field, 2);
+                $definition = $this->definition($class, $container);
+                $type = $definition ? $this->fieldTypes->get($definition) : null;
+                $sql = $type instanceof NestedFilterInterface
+                    ? $type->buildNestedFilter($ctx, $definition, $path, $widget, $filter, $class->getId(), $locale)
+                    : null;
             } else {
                 $definition = $this->definition($class, $field);
                 $sql = $definition ? $this->fieldTypes->get($definition)->buildFilter($ctx, $definition, $widget, $filter) : null;
@@ -146,6 +157,29 @@ class DbalProductSearch implements ProductSearchInterface
                 $ctx->where($sql);
             }
         }
+    }
+
+    /**
+     * Objects the user may view, the way Catlyn decides it for one object: the workspace entry
+     * with the longest path above the object wins, the user's own before its roles'.
+     */
+    private function applyWorkspaces(FilterContext $ctx, int $userId): void
+    {
+        $user = User::getById($userId);
+        if (!$user instanceof User) {
+            $ctx->where('1 = 0');
+
+            return;
+        }
+        if ($user->isAdmin()) {
+            return;
+        }
+        $ids = array_map('intval', [$user->getId(), ...$user->getRoles()]);
+        $full = 'CONCAT(o.path, o.`key`)';
+        $ctx->where('COALESCE((SELECT w.`view` FROM users_workspaces_object w'
+            . ' WHERE w.userId IN (' . $ctx->listParam($ids, true) . ')'
+            . " AND (w.cpath = '/' OR w.cpath = $full OR LEFT($full, CHAR_LENGTH(w.cpath) + 1) = CONCAT(w.cpath, '/'))"
+            . ' ORDER BY CHAR_LENGTH(w.cpath) DESC, w.userId = ' . $ctx->param($user->getId(), \Doctrine\DBAL\ParameterType::INTEGER) . ' DESC, w.`view` DESC LIMIT 1), 0) = 1');
     }
 
     /** Every term has to match at least one of the search fields. */

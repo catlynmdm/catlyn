@@ -116,7 +116,7 @@ export function CompletenessTab({ schema }: { schema: ClassSchema }) {
                     </div>
                   </td>
                   <td>
-                    <select className="input input-sm" disabled={!rule} value={rule?.weight ?? 1} onChange={(e) => weight(f.name, Number(e.target.value))}>
+                    <select className="input input-sm" aria-label={`${f.title}: ${t('completeness.weight')}`} disabled={!rule} value={rule?.weight ?? 1} onChange={(e) => weight(f.name, Number(e.target.value))}>
                       {[1, 2, 3, 4, 5, 10].map((w) => (
                         <option key={w} value={w}>
                           {w}

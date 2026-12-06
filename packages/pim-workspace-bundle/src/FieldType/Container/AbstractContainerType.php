@@ -11,6 +11,8 @@ use Vezo\PimWorkspaceBundle\FieldType\ContainerFieldTypeInterface;
 use Vezo\PimWorkspaceBundle\FieldType\FieldTypeRegistry;
 use Vezo\PimWorkspaceBundle\FieldType\ReferenceMap;
 use Vezo\PimWorkspaceBundle\FieldType\RegistryAwareInterface;
+use Vezo\PimWorkspaceBundle\Query\FilterContext;
+use Vezo\PimWorkspaceBundle\Schema\FieldDescriber;
 
 /**
  * Shared code for fields that hold other fields. Inner values are read and written by the
@@ -112,6 +114,40 @@ abstract class AbstractContainerType extends AbstractFieldType implements Contai
                 }
             }
         });
+    }
+
+    /**
+     * Filter-only description of an inner field, or null when it can't be filtered inside a
+     * container. Relations are left out: in collections and the classification store they
+     * live in the relations table, not in a column.
+     */
+    protected function filterField(Data $fd, bool $localized, string $path, string $group, FieldDescriber $describer): ?array
+    {
+        if (!$this->registry->isSupported($fd) || $fd instanceof Data\Relations\AbstractRelations || $fd->getInvisible()) {
+            return null;
+        }
+        $type = $this->registry->get($fd);
+        if (empty($type->getCapabilities($fd)['filterable']) || !$type->getFilterWidgets($fd)) {
+            return null;
+        }
+        $field = $describer->field($fd, $localized);
+        $field['name'] = $path;
+        $field['group'] = $group;
+        $field['nested'] = true;
+        $field['capabilities'] = ['grid' => false, 'sortable' => false, 'filterable' => true, 'editable' => false, 'searchable' => false];
+
+        return $field;
+    }
+
+    /** The inner type's condition against a subquery alias, or null for an empty filter. */
+    protected function innerCondition(FilterContext $ctx, Data $fd, string $alias, string $widget, array $filter, ?\Closure $columns = null): ?string
+    {
+        $inner = $ctx->withAlias($alias);
+        if ($columns) {
+            $inner = $inner->withColumns($columns);
+        }
+
+        return $this->registry->get($fd)->buildFilter($inner, $fd, $widget, $filter);
     }
 
     /** Submitted items, keeping only arrays. */

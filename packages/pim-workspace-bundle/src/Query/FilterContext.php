@@ -16,21 +16,44 @@ final class FilterContext
 {
     private static int $counter = 0;
 
+    /**
+     * @param ?\Closure(string $name, string $default): string $columns maps column names, for
+     *        storage where a field's value is not in a column of its own name
+     */
     public function __construct(
         private QueryBuilder $qb,
         private Connection $db,
         private string $alias = 'o',
+        private ?\Closure $columns = null,
     ) {
     }
 
     public function withAlias(string $alias): self
     {
-        return $alias === $this->alias ? $this : new self($this->qb, $this->db, $alias);
+        return $alias === $this->alias ? $this : new self($this->qb, $this->db, $alias, $this->columns);
+    }
+
+    public function withColumns(?\Closure $columns): self
+    {
+        return new self($this->qb, $this->db, $this->alias, $columns);
     }
 
     public function column(string $name): string
     {
-        return $this->alias . '.' . $this->db->quoteIdentifier($name);
+        $default = $this->alias . '.' . $this->db->quoteIdentifier($name);
+
+        return $this->columns ? ($this->columns)($name, $default) : $default;
+    }
+
+    public function quote(string $identifier): string
+    {
+        return $this->db->quoteIdentifier($identifier);
+    }
+
+    /** A fresh alias for a subquery, so several nested filters can sit side by side. */
+    public static function alias(string $prefix = 'n'): string
+    {
+        return $prefix . (++self::$counter);
     }
 
     public function param(mixed $value, ParameterType|int $type = ParameterType::STRING): string
