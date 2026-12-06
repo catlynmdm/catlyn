@@ -143,11 +143,11 @@
             "dist": {
                 "type": "path",
                 "url": "packages/admin-ui-classic-bundle",
-                "reference": "5fd7d856e15ae75bcd7daf5b3b8936f84b660b24"
+                "reference": "999cbb3439d33aab14925025e66d24e641a9681b"
             },
             "require": {
                 "catlyn/catlyn": "^1.0",
-                "cbschuld/browser.php": "^1.9.6",
+                "cbschuld/browser.php": "^2.0",
                 "endroid/qr-code": "^6.1",
                 "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
                 "phpoffice/phpspreadsheet": "^5.0",
@@ -507,34 +507,32 @@
         },
         {
             "name": "cbschuld/browser.php",
-            "version": "v1.9.6",
+            "version": "v2.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/cbschuld/Browser.php.git",
-                "reference": "9d07d6410977d494d7b8ecc2f3c877645c5477d9"
+                "reference": "bf4be5f0b2d4d6d4bc328be58b1d9d7397561f82"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/cbschuld/Browser.php/zipball/9d07d6410977d494d7b8ecc2f3c877645c5477d9",
-                "reference": "9d07d6410977d494d7b8ecc2f3c877645c5477d9",
+                "url": "https://api.github.com/repos/cbschuld/Browser.php/zipball/bf4be5f0b2d4d6d4bc328be58b1d9d7397561f82",
+                "reference": "bf4be5f0b2d4d6d4bc328be58b1d9d7397561f82",
                 "shasum": ""
             },
             "require": {
-                "php": ">=7.2"
+                "php": ">=8.0"
             },
             "require-dev": {
-                "phpunit/phpunit": "^8"
+                "phpunit/phpunit": "^9.6"
             },
             "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-master": "1.9.x-dev"
-                }
-            },
             "autoload": {
-                "classmap": [
-                    "src/Browser.php"
-                ]
+                "files": [
+                    "legacy/Browser.php"
+                ],
+                "psr-4": {
+                    "cbschuld\\": "src/"
+                }
             },
             "notification-url": "https://packagist.org/downloads/",
             "license": [
@@ -556,10 +554,10 @@
             ],
             "support": {
                 "issues": "https://github.com/cbschuld/Browser.php/issues",
-                "source": "https://github.com/cbschuld/Browser.php/tree/master"
+                "source": "https://github.com/cbschuld/Browser.php"
             },
-            "time": "2020-04-14T18:46:44+00:00",
-            "published-time": "2020-04-14T18:48:22+00:00"
+            "time": "2025-09-04T16:15:06+00:00",
+            "published-time": "2025-09-04T16:17:14+00:00"
         },
         {
             "name": "composer/ca-bundle",

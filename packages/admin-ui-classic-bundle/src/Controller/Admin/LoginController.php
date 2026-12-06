@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace Catlyn\Bundle\AdminBundle\Controller\Admin;
 
 use Catlyn\Http\RequestParams;
+use cbschuld\Browser;
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Writer\PngWriter;
 use Catlyn\Bundle\AdminBundle\Controller\AdminAbstractController;
@@ -406,19 +407,19 @@ class LoginController extends AdminAbstractController implements KernelControlle
     public function detectBrowser(): bool
     {
         $supported = false;
-        $browser = new \Browser();
+        $browser = new Browser();
         $browserVersion = (int)$browser->getVersion();
 
-        if ($browser->getBrowser() == \Browser::BROWSER_FIREFOX && $browserVersion >= 72) {
+        if ($browser->getBrowser() == Browser::BROWSER_FIREFOX && $browserVersion >= 72) {
             $supported = true;
         }
-        if ($browser->getBrowser() == \Browser::BROWSER_CHROME && $browserVersion >= 84) {
+        if ($browser->getBrowser() == Browser::BROWSER_CHROME && $browserVersion >= 84) {
             $supported = true;
         }
-        if ($browser->getBrowser() == \Browser::BROWSER_SAFARI && $browserVersion >= 13.1) {
+        if ($browser->getBrowser() == Browser::BROWSER_SAFARI && $browserVersion >= 13.1) {
             $supported = true;
         }
-        if ($browser->getBrowser() == \Browser::BROWSER_EDGE && $browserVersion >= 90) {
+        if ($browser->getBrowser() == Browser::BROWSER_EDGE && $browserVersion >= 90) {
             $supported = true;
         }
 
