@@ -91,12 +91,15 @@ services:
         environment:
             APP_ENV: test
             CATLYN_TEST_DB_DSN: ${CATLYN_TEST_DB_DSN:-mysql://catlyn:catlyn@test-db/catlyn}
+            CATLYN_TEST_REDIS_DSN: ${CATLYN_TEST_REDIS_DSN:-redis://redis/15}
             CATLYN_INSTALL_ADMIN_USERNAME: catlyn
             CATLYN_INSTALL_ADMIN_PASSWORD: catlyn
             CATLYN_INSTALL_MYSQL_HOST_SOCKET: test-db
         depends_on:
             test-db:
                 condition: service_healthy
+            redis:
+                condition: service_started
         volumes:
             - catlyn-test-var:/var/www/html/var
             - catlyn-test-public-var:/var/www/html/public/var
