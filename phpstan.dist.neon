@@ -1,0 +1,30 @@
+includes:
+    - vendor/phpstan/phpstan-symfony/extension.neon
+    - phpstan-baseline.neon
+
+parameters:
+    level: 6
+    tmpDir: var/cache/phpstan
+    paths:
+        - src
+        - packages/catlyn/lib
+        - packages/catlyn/models
+        - packages/catlyn/bundles
+        - packages/admin-ui-classic-bundle/src
+        - packages/quill-bundle/src
+    excludePaths:
+        - packages/catlyn/bundles/*/tests/*
+        - packages/catlyn/bundles/*/node_modules/*
+        - packages/catlyn/bundles/InstallBundle/dump/*
+    scanDirectories:
+        - var/classes/DataObject
+    bootstrapFiles:
+        - packages/catlyn/stubs/dynamic-constants.php
+    symfony:
+        containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
+    treatPhpDocTypesAsCertain: false
+    # upstream has stale inline @phpstan-ignore comments; switch back on once they are cleaned up
+    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        # docblock-only noise; raise once the code base has proper array shapes
+        - identifier: missingType.iterableValue

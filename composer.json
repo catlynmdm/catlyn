@@ -33,7 +33,11 @@
   },
   "require-dev": {
     "codeception/codeception": "^5.0.3",
-    "codeception/module-symfony": "^3.1.0"
+    "codeception/module-symfony": "^3.1.0",
+    "phpstan/phpstan": "^2.1",
+    "phpstan/phpstan-symfony": "^2.0",
+    "rector/rector": "^2.0",
+    "webmozarts/console-parallelization": "^2.1"
   },
   "autoload": {
     "psr-4": {
