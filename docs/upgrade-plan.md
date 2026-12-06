@@ -1,6 +1,6 @@
 # Platform upgrade plan
 
-**Status:** Step 0 is done and approved (2026-12-06). Step 1 is in progress.
+**Status:** Steps 0 and 1 are done (2026-12-06). Step 2 is next.
 
 **Goal:** move Catlyn from PHP 8.3, Symfony 6.4, DBAL 3 and MariaDB 10.11 to PHP 8.5, Symfony 7.4 LTS, DBAL 4, MySQL 9.7 and MariaDB 12.3, with the code free of deprecations. Target versions and their support dates are in [platform-support.md](platform-support.md).
 
@@ -172,3 +172,18 @@ OpenDXP's migration guide points out that Pimcore hashes passwords with a hardco
 6. **Editors:** keep both Quill and TinyMCE for now.
 7. **Password salt:** fixed before Step 1. It's now the `catlyn.security.password.salt` option. The default is `catlyn`; databases migrated from Pimcore must set it to `pimcore`. `UPGRADE.md` must say so.
 8. **Workspace bundle frontend:** upgraded in Step 6.
+
+## 7. Step 1 results (2026-12-06)
+
+| Item | Result |
+| --- | --- |
+| Existing tests | Green on PHP 8.3 / MariaDB 10.11: 607 core tests (2 skipped upstream) and 4 application tests. Fixing them needed the upstream CI test config ported over, PHPUnit 12 API updates and two fixes for rename side effects. |
+| New tests | Admin HTTP suite (19 tests: login, main screens and trees, search, folder create actions with and without CSRF). Workflow tests (4). |
+| Already covered upstream | Class definitions, DataObject save/load (localized fields, bricks, field collections, classification store, relations), assets and thumbnails, versions, listings, permissions. The schema install runs at the start of every DB suite. |
+| Not covered yet | REST endpoints: Datahub is not installed, and the workspace API is still changing. Add workspace API smoke tests once it settles. |
+| CI | `.github/workflows/ci.yaml`. Required: PHP 8.3 × MariaDB 10.11. Allowed to fail until Step 2: PHP 8.4 / 8.5 / 8.6 × MySQL 8.4 / 9.7 and MariaDB 11.4 / 11.8 / 12.3. Each cell runs a fresh `catlyn-install`, then the core, admin and application suites. |
+| Static analysis | PHPStan level 6 with a baseline of 329 findings, excluding docblock-only `missingType.iterableValue`. Rector limited to PHP 8.4/8.5 deprecation rules: 291 files to change in Step 2 (290 explicit nullable, 1 CSV escape argument). |
+| Audits | `composer audit` passes but cannot see upstream advisories. The new upstream check finds 13 that affect our base; all are listed in `KNOWN_ISSUES.md`. |
+| Deprecations | 67 unique deprecation messages in the test run on Symfony 6.4: 45 annotation routes, 12 deprecated services, 6 `symfony/templating`, 4 others. This is the baseline Step 3 brings to zero. Runtime paths without tests may add more. |
+
+Step 2 must also switch the PHP 8.4 and 8.5 cells in CI from allowed-to-fail to required.

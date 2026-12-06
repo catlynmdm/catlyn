@@ -56,3 +56,4 @@ nbproject
 /packages/*/tests/_output/
 /tests/_output/
 /tests/Support/_generated/
+test-output.log
