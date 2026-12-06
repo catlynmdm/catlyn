@@ -122,6 +122,8 @@ jobs:
                     --health-cmd="${{ matrix.db.health }}"
                     --health-interval=5s --health-timeout=5s --health-retries=30
         env:
+            # the test env needs CATLYN_TEST_DB_DSN, which only the integration step sets
+            APP_ENV: dev
             CATLYN_INSTALL_MYSQL_HOST_SOCKET: 127.0.0.1
             CATLYN_INSTALL_MYSQL_PORT: 3306
             CATLYN_INSTALL_MYSQL_USERNAME: root
@@ -144,15 +146,16 @@ jobs:
             # the integration tests read the demo data from the installed database
             - name: Install with demo data
               run: |
-                  vendor/bin/catlyn-install -n --env=dev
-                  bin/console vezo:pim:demo --env=dev
-                  bin/console vezo:pim:demo:devices --env=dev
+                  vendor/bin/catlyn-install -n
+                  bin/console vezo:pim:demo
+                  bin/console vezo:pim:demo:devices
 
             - name: Unit tests
               run: vendor/bin/phpunit -c packages/pim-workspace-bundle/phpunit.xml.dist --testsuite unit
 
             - name: Integration tests
               env:
+                  APP_ENV: test
                   CATLYN_TEST_DB_DSN: mysql://root:root@127.0.0.1:3306/catlyn
               run: vendor/bin/phpunit -c packages/pim-workspace-bundle/phpunit.xml.dist --testsuite integration
 
