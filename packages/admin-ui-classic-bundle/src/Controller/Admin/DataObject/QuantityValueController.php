@@ -98,10 +98,10 @@ class QuantityValueController extends AdminAbstractController
             $db = \Catlyn\Db::get();
             foreach ($filters as $f) {
                 if ($f->type == 'string') {
-                    $condition .= ' AND ' . $db->quoteIdentifier($f->property) . ' LIKE ' . $db->quote('%' . $f->value . '%');
+                    $condition .= ' AND ' . \Catlyn\Db\Helper::quoteIdentifier($db, $f->property) . ' LIKE ' . $db->quote('%' . $f->value . '%');
                 } elseif ($f->type == 'numeric') {
                     $operator = $this->getOperator($f->comparison);
-                    $condition .= ' AND ' . $db->quoteIdentifier($f->property) . ' ' . $operator . ' ' . $db->quote((string) $f->value);
+                    $condition .= ' AND ' . \Catlyn\Db\Helper::quoteIdentifier($db, $f->property) . ' ' . $operator . ' ' . $db->quote((string) $f->value);
                 }
             }
             $list->setCondition($condition);

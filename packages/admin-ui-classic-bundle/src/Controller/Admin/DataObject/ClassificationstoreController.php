@@ -269,7 +269,7 @@ class ClassificationstoreController extends AdminAbstractController implements K
                     continue;
                 }
 
-                $conditionParts[] = $db->quoteIdentifier($f->property) . ' LIKE ' . $db->quote('%' . $f->value . '%');
+                $conditionParts[] = \Catlyn\Db\Helper::quoteIdentifier($db, $f->property) . ' LIKE ' . $db->quote('%' . $f->value . '%');
             }
         }
 
@@ -412,7 +412,7 @@ class ClassificationstoreController extends AdminAbstractController implements K
                     continue;
                 }
 
-                $conditionParts[] = $db->quoteIdentifier($f->property) . ' LIKE ' . $db->quote('%' . $f->value . '%');
+                $conditionParts[] = \Catlyn\Db\Helper::quoteIdentifier($db, $f->property) . ' LIKE ' . $db->quote('%' . $f->value . '%');
             }
         }
 
@@ -550,7 +550,7 @@ class ClassificationstoreController extends AdminAbstractController implements K
                 }
                 $count++;
                 $fieldname = $mapping[$f->field];
-                $condition .= $db->quoteIdentifier($fieldname) . ' LIKE ' . $db->quote('%' . $f->value . '%');
+                $condition .= \Catlyn\Db\Helper::quoteIdentifier($db, $fieldname) . ' LIKE ' . $db->quote('%' . $f->value . '%');
             }
         }
 
@@ -812,7 +812,7 @@ class ClassificationstoreController extends AdminAbstractController implements K
                 }
 
                 $fieldname = $mapping[$f->field];
-                $conditionParts[] = $db->quoteIdentifier($fieldname) . ' LIKE ' . $db->quote('%' . $f->value . '%');
+                $conditionParts[] = \Catlyn\Db\Helper::quoteIdentifier($db, $fieldname) . ' LIKE ' . $db->quote('%' . $f->value . '%');
             }
         }
 
@@ -1181,7 +1181,7 @@ class ClassificationstoreController extends AdminAbstractController implements K
                     continue;
                 }
 
-                $conditionParts[] = $db->quoteIdentifier($f->property) . ' LIKE ' . $db->quote('%' . $f->value . '%');
+                $conditionParts[] = \Catlyn\Db\Helper::quoteIdentifier($db, $f->property) . ' LIKE ' . $db->quote('%' . $f->value . '%');
             }
         }
         $condition = implode(' AND ', $conditionParts);
@@ -1198,7 +1198,7 @@ class ClassificationstoreController extends AdminAbstractController implements K
                 $col = 'id';
             }
 
-            $condition = $db->quoteIdentifier($col) . ' IN (';
+            $condition = \Catlyn\Db\Helper::quoteIdentifier($db, $col) . ' IN (';
             $count = 0;
             foreach ($ids as $theId) {
                 if ($count > 0) {

@@ -83,7 +83,7 @@ class Dao extends Model\Dao\AbstractDao
                     $value = json_encode($preparedData);
                 }
 
-                $key = $this->db->quoteIdentifier($key);
+                $key = \Catlyn\Db\Helper::quoteIdentifier($this->db, $key);
                 $data[$key] = $value;
             }
         }

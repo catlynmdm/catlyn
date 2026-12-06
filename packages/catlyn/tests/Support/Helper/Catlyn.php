@@ -258,11 +258,11 @@ class Catlyn extends Module\Symfony
         $databases = $schemaManager->listDatabases();
         if (in_array($dbName, $databases)) {
             $this->debug(sprintf('[DB] Dropping DB %s', $dbName));
-            $schemaManager->dropDatabase($connection->quoteIdentifier($dbName));
+            $schemaManager->dropDatabase(\Catlyn\Db\Helper::quoteIdentifier($connection, $dbName));
         }
 
         $this->debug(sprintf('[DB] Creating DB %s', $dbName));
-        $schemaManager->createDatabase($connection->quoteIdentifier($dbName) . ' charset=utf8mb4');
+        $schemaManager->createDatabase(\Catlyn\Db\Helper::quoteIdentifier($connection, $dbName) . ' charset=utf8mb4');
     }
 
     /**

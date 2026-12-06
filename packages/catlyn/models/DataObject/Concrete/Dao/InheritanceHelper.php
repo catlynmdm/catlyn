@@ -237,8 +237,8 @@ class InheritanceHelper
                 $originalEntry = Helper::quoteDataIdentifiers($this->db, $this->db->fetchAssociative('SELECT * FROM ' . $this->querytable . ' WHERE ' . $this->idField . ' = ?', [$oo_id]));
 
                 foreach ($missingIds as $id) {
-                    $originalEntry[$this->db->quoteIdentifier($this->idField)] = $id;
-                    $this->db->insert($this->db->quoteIdentifier($this->querytable), $originalEntry);
+                    $originalEntry[\Catlyn\Db\Helper::quoteIdentifier($this->db, $this->idField)] = $id;
+                    $this->db->insert(\Catlyn\Db\Helper::quoteIdentifier($this->db, $this->querytable), $originalEntry);
                 }
             }
         }
@@ -460,7 +460,7 @@ class InheritanceHelper
 
         if (isset($params['inheritanceRelationContext'])) {
             foreach ($params['inheritanceRelationContext'] as $key => $value) {
-                $parts[] = $this->db->quoteIdentifier($key) . ' = ' . $this->db->quote((string) $value);
+                $parts[] = \Catlyn\Db\Helper::quoteIdentifier($this->db, $key) . ' = ' . $this->db->quote((string) $value);
             }
             $condition = implode(' AND ', $parts);
         }
@@ -580,7 +580,7 @@ class InheritanceHelper
     {
         if (!empty($ids)) {
             $value = $this->db->fetchOne("SELECT `$fieldname` FROM " . $this->querytable . ' WHERE ' . $this->idField . ' = ?', [$oo_id]);
-            $this->db->executeStatement('UPDATE ' . $this->querytable .' SET ' . $this->db->quoteIdentifier($fieldname) . '=? WHERE ' . $this->db->quoteIdentifier($this->idField) . ' IN (' . implode(',', $ids) . ')', [$value]);
+            $this->db->executeStatement('UPDATE ' . $this->querytable .' SET ' . \Catlyn\Db\Helper::quoteIdentifier($this->db, $fieldname) . '=? WHERE ' . \Catlyn\Db\Helper::quoteIdentifier($this->db, $this->idField) . ' IN (' . implode(',', $ids) . ')', [$value]);
         }
     }
 
@@ -588,7 +588,7 @@ class InheritanceHelper
     {
         if (!empty($ids)) {
             $value = null;
-            $this->db->executeStatement('UPDATE ' . $this->querytable .' SET ' . $this->db->quoteIdentifier($fieldname) . '=? WHERE ' . $this->db->quoteIdentifier($this->idField) . ' IN (' . implode(',', $ids) . ')', [$value]);
+            $this->db->executeStatement('UPDATE ' . $this->querytable .' SET ' . \Catlyn\Db\Helper::quoteIdentifier($this->db, $fieldname) . '=? WHERE ' . \Catlyn\Db\Helper::quoteIdentifier($this->db, $this->idField) . ' IN (' . implode(',', $ids) . ')', [$value]);
         }
     }
 }

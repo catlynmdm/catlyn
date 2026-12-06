@@ -320,7 +320,7 @@ class Select extends Data implements
         $name = $params['name'] ?: $this->name;
 
         $db = \Catlyn\Db::get();
-        $key = $db->quoteIdentifier($name);
+        $key = \Catlyn\Db\Helper::quoteIdentifier($db, $name);
         if (!empty($params['brickPrefix'])) {
             $key = $params['brickPrefix'].$key;
         }

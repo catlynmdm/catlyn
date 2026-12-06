@@ -42,7 +42,7 @@ class Helper
         } catch (\Doctrine\DBAL\Exception\UniqueConstraintViolationException $exception) {
             $critera = [];
             foreach ($keys as $key) {
-                $key = $quoteIdentifiers ? $connection->quoteIdentifier($key) : $key;
+                $key = $quoteIdentifiers ? self::quoteIdentifier($connection, $key) : $key;
                 $critera[$key] = $data[$key] ?? throw new LogicException(sprintf('Key "%s" passed for upsert not found in data', $key));
             }
 
@@ -65,7 +65,7 @@ class Helper
 
     public static function selectAndDeleteWhere(Connection $db, string $table, string $idColumn = 'id', string $where = ''): void
     {
-        $sql = 'SELECT ' . $db->quoteIdentifier($idColumn) . '  FROM ' . $table;
+        $sql = 'SELECT ' . self::quoteIdentifier($db, $idColumn) . '  FROM ' . $table;
 
         if ($where) {
             $sql .= ' WHERE ' . $where;
@@ -124,6 +124,14 @@ class Helper
         return $db->quote((string) $value);
     }
 
+    /**
+     * Quotes a name that may be qualified, like "table.column", one part at a time.
+     */
+    public static function quoteIdentifier(Connection $db, string $identifier): string
+    {
+        return implode('.', array_map($db->quoteSingleIdentifier(...), explode('.', $identifier)));
+    }
+
     public static function escapeLike(string $like): string
     {
         return str_replace(['_', '%'], ['\\_', '\\%'], $like);
@@ -133,7 +141,7 @@ class Helper
     {
         $newData = [];
         foreach ($data as $key => $value) {
-            $newData[$db->quoteIdentifier($key)] = $value;
+            $newData[self::quoteIdentifier($db, $key)] = $value;
         }
 
         return $newData;

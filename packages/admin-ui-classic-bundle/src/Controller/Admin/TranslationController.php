@@ -591,7 +591,7 @@ class TranslationController extends AdminAbstractController
                 }
 
                 if ($field && $value) {
-                    $condition = $db->quoteIdentifier($field) . ' ' . $operator . ' ' . $db->quote((string) $value);
+                    $condition = \Catlyn\Db\Helper::quoteIdentifier($db, $field) . ' ' . $operator . ' ' . $db->quote((string) $value);
 
                     if ($languageMode) {
                         $conditions[$fieldname] = $condition;

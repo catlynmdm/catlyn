@@ -54,9 +54,9 @@ final class Version20230321133700 extends AbstractMigration
         if (!$usePhpFallback) {
             $this->addSql(sprintf(
                 'UPDATE %s SET %s = CONVERT_TZ(%s, %s, %s)',
-                $db->quoteIdentifier($table),
-                $db->quoteIdentifier($timeStampColumn),
-                $db->quoteIdentifier($timeStampColumn),
+                \Catlyn\Db\Helper::quoteIdentifier($db, $table),
+                \Catlyn\Db\Helper::quoteIdentifier($db, $timeStampColumn),
+                \Catlyn\Db\Helper::quoteIdentifier($db, $timeStampColumn),
                 $db->quote($fromTimeZone),
                 $db->quote($toTimeZone)
             ));
@@ -71,9 +71,9 @@ final class Version20230321133700 extends AbstractMigration
         // First pass: distinct timestamps only, as many entries could have the same timestamp
         $sql = sprintf(
             'SELECT DISTINCT %s FROM %s WHERE %s IS NOT NULL',
-            $db->quoteIdentifier($timeStampColumn),
-            $db->quoteIdentifier($table),
-            $db->quoteIdentifier($timeStampColumn)
+            \Catlyn\Db\Helper::quoteIdentifier($db, $timeStampColumn),
+            \Catlyn\Db\Helper::quoteIdentifier($db, $table),
+            \Catlyn\Db\Helper::quoteIdentifier($db, $timeStampColumn)
         );
 
         $convertedMap = [];
@@ -113,9 +113,9 @@ final class Version20230321133700 extends AbstractMigration
 
             $sql = sprintf(
                 'SELECT id, %s FROM %s WHERE %s IN (%s)',
-                $db->quoteIdentifier($timeStampColumn),
-                $db->quoteIdentifier($table),
-                $db->quoteIdentifier($timeStampColumn),
+                \Catlyn\Db\Helper::quoteIdentifier($db, $timeStampColumn),
+                \Catlyn\Db\Helper::quoteIdentifier($db, $table),
+                \Catlyn\Db\Helper::quoteIdentifier($db, $timeStampColumn),
                 $collidingTimestamps
             );
             $collidingResults = $db->fetchAllAssociative($sql);
@@ -126,9 +126,9 @@ final class Version20230321133700 extends AbstractMigration
             if (!isset($collisions[$old])) {
                 $db->executeStatement(sprintf(
                     'UPDATE %s SET %s = ? WHERE %s = ?',
-                    $db->quoteIdentifier($table),
-                    $db->quoteIdentifier($timeStampColumn),
-                    $db->quoteIdentifier($timeStampColumn)
+                    \Catlyn\Db\Helper::quoteIdentifier($db, $table),
+                    \Catlyn\Db\Helper::quoteIdentifier($db, $timeStampColumn),
+                    \Catlyn\Db\Helper::quoteIdentifier($db, $timeStampColumn)
                 ), [$new, $old]);
             }
         }

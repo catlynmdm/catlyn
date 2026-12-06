@@ -124,7 +124,7 @@ class Dao extends Model\Dao\AbstractDao
      */
     public function delete(): void
     {
-        $this->db->delete($this->getDatabaseTableName(), [$this->db->quoteIdentifier('key') => $this->model->getKey()]);
+        $this->db->delete($this->getDatabaseTableName(), [$this->db->quoteSingleIdentifier('key') => $this->model->getKey()]);
     }
 
     /**

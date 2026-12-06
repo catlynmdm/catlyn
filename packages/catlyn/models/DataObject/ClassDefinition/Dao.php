@@ -304,7 +304,7 @@ class Dao extends Model\Dao\AbstractDao
     {
         $this->db->update('objects', ['className' => $newName], ['classId' => $this->model->getId()]);
 
-        $this->db->executeStatement('update ' . $this->db->quoteIdentifier('object_query_' . $this->model->getId()) .
+        $this->db->executeStatement('update ' . \Catlyn\Db\Helper::quoteIdentifier($this->db, 'object_query_' . $this->model->getId()) .
         ' set oo_classname = :className', ['className' => $newName]);
     }
 

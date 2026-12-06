@@ -276,9 +276,9 @@ class Consent extends Data implements ResourcePersistenceAwareInterface, QueryRe
     {
         $db = \Catlyn\Db::get();
         $value = $db->quote((string) $value);
-        $key = $db->quoteIdentifier($this->name);
+        $key = \Catlyn\Db\Helper::quoteIdentifier($db, $this->name);
 
-        $brickPrefix = $params['brickPrefix'] ? $db->quoteIdentifier($params['brickPrefix']) . '.' : '';
+        $brickPrefix = $params['brickPrefix'] ? \Catlyn\Db\Helper::quoteIdentifier($db, $params['brickPrefix']) . '.' : '';
 
         return 'IFNULL(' . $brickPrefix . $key . ', 0) = ' . $value . ' ';
     }

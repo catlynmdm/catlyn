@@ -322,12 +322,12 @@ class GridHelperService
                         $db = Db::get();
 
                         if ($isLocalized) {
-                            $brickPrefix = $db->quoteIdentifier($brickType . '_localized') . '.';
+                            $brickPrefix = \Catlyn\Db\Helper::quoteIdentifier($db, $brickType . '_localized') . '.';
                         } else {
                             if ($brickField instanceof ClassDefinition\Data\UrlSlug) {
-                                $brickPrefix = $db->quoteIdentifier($brickKey) . '.';
+                                $brickPrefix = \Catlyn\Db\Helper::quoteIdentifier($db, $brickKey) . '.';
                             } else {
-                                $brickPrefix = $db->quoteIdentifier($brickType) . '.';
+                                $brickPrefix = \Catlyn\Db\Helper::quoteIdentifier($db, $brickType) . '.';
                             }
                         }
 
@@ -349,7 +349,7 @@ class GridHelperService
                             $conditionPartsFilters[] = $brickCondition;
                         }
                     } elseif ($field instanceof ClassDefinition\Data\UrlSlug) {
-                        $conditionPartsFilters[] = $db->quoteIdentifier($field->getName()) . '.' . $field->getFilterCondition($filter['value'], $operator);
+                        $conditionPartsFilters[] = \Catlyn\Db\Helper::quoteIdentifier($db, $field->getName()) . '.' . $field->getFilterCondition($filter['value'], $operator);
                     } elseif ($field instanceof ClassDefinition\Data) {
                         // custom field
                         if (is_array($filter['value'] ?? false)) {
@@ -377,7 +377,7 @@ class GridHelperService
                         } elseif ($filterField == 'id' && $operator === 'in') {
                             $conditionPartsFilters[] = 'oo_id ' . $operator . ' (' . $filter['value'] . ')';
                         } else {
-                            $filterField = $db->quoteIdentifier($filterField);
+                            $filterField = \Catlyn\Db\Helper::quoteIdentifier($db, $filterField);
                             if ($filter['type'] == 'date' && $operator == '=') {
                                 //if the equal operator is chosen with the date type, condition has to be changed
                                 $maxTime = $filter['value'] + (86400 - 1); //specifies the top point of the range used in the condition
@@ -393,8 +393,8 @@ class GridHelperService
                     }
                 } elseif ($filter['property'] !== 'fullpath') {
                     $conditionPartsFilters[] = '( ' .
-                        $db->quoteIdentifier($filter['property']) . ' IS NULL OR ' .
-                        $db->quoteIdentifier($filter['property']) . " = '' )";
+                        \Catlyn\Db\Helper::quoteIdentifier($db, $filter['property']) . ' IS NULL OR ' .
+                        \Catlyn\Db\Helper::quoteIdentifier($db, $filter['property']) . " = '' )";
                 }
             }
         }
@@ -875,7 +875,7 @@ class GridHelperService
                     if ($filterField == 'fullpath') {
                         $filterField = 'CONCAT(`path`,filename)';
                     } else {
-                        $filterField = $db->quoteIdentifier($filterField);
+                        $filterField = \Catlyn\Db\Helper::quoteIdentifier($db, $filterField);
                     }
                     $conditionFilters[] = $filterField . ' ' . $operator . ' ' . $value;
                 } else {

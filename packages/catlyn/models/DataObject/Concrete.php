@@ -562,7 +562,7 @@ class Concrete extends DataObject implements LazyLoadedFieldsInterface
                     throw new Exception("Static getter '::getBy".ucfirst($realPropertyName)."' is not allowed for fieldtype '" . $localizedField->getFieldType() . "'");
                 }
 
-                $defaultCondition = $db->quoteIdentifier($localizedPropertyName) . ' = ' . $db->quote((string) $value) . ' ';
+                $defaultCondition = \Catlyn\Db\Helper::quoteIdentifier($db, $localizedPropertyName) . ' = ' . $db->quote((string) $value) . ' ';
                 $listConfig = [
                     'condition' => $defaultCondition,
                 ];
@@ -575,7 +575,7 @@ class Concrete extends DataObject implements LazyLoadedFieldsInterface
                 $objectTypes = $arguments[3] ?? null;
 
                 if (!$field instanceof AbstractRelations) {
-                    $defaultCondition = $db->quoteIdentifier($realPropertyName) . ' = ' . $db->quote((string) $value) . ' ';
+                    $defaultCondition = \Catlyn\Db\Helper::quoteIdentifier($db, $realPropertyName) . ' = ' . $db->quote((string) $value) . ' ';
                 }
                 $listConfig = [
                     'condition' => $defaultCondition,

@@ -293,7 +293,7 @@ class Date extends Data implements ResourcePersistenceAwareInterface, QueryResou
             $db = Db::get();
 
             if ($this->getColumnType() == 'date') {
-                $condition = $db->quoteIdentifier($params['name']) . ' = '. $db->quote((string) $value);
+                $condition = \Catlyn\Db\Helper::quoteIdentifier($db, $params['name']) . ' = '. $db->quote((string) $value);
 
                 return $condition;
             } else {

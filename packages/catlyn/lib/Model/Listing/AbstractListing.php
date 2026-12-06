@@ -354,7 +354,7 @@ abstract class AbstractListing extends AbstractModel implements Iterator, Counta
     {
         $db = Db::get();
 
-        return $db->quoteIdentifier($value);
+        return \Catlyn\Db\Helper::quoteIdentifier($db, $value);
     }
 
     public function quote(mixed $value, int|ParameterType|null $type = null): string

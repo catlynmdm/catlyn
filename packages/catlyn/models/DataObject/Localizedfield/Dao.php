@@ -726,7 +726,7 @@ class Dao extends Model\Dao\AbstractDao
 
             return $fallback !== 'null'
                 ? $sql
-                : $db->quoteIdentifier($lang).'.'.$db->quoteIdentifier($field);
+                : \Catlyn\Db\Helper::quoteIdentifier($db, $lang).'.'.\Catlyn\Db\Helper::quoteIdentifier($db, $field);
         };
 
         foreach ($languages as $language) {
@@ -743,7 +743,7 @@ class Dao extends Model\Dao\AbstractDao
                 // get view fields
                 $viewFields = [];
                 foreach ($viewColumns as $row) {
-                    $viewFields[] = $this->db->quoteIdentifier($row['Field']);
+                    $viewFields[] = \Catlyn\Db\Helper::quoteIdentifier($this->db, $row['Field']);
                 }
 
                 // create fallback select
@@ -752,7 +752,7 @@ class Dao extends Model\Dao\AbstractDao
                 array_unshift($fallbackLanguages, $language);
                 foreach ($localizedColumns as $row) {
                     if ($row['Field'] == 'language' || $row['Field'] == 'ooo_id') {
-                        $localizedFields[] = $db->quoteIdentifier($language).'.'.$db->quoteIdentifier($row['Field']);
+                        $localizedFields[] = \Catlyn\Db\Helper::quoteIdentifier($db, $language).'.'.\Catlyn\Db\Helper::quoteIdentifier($db, $row['Field']);
                     } else {
                         $localizedFields[] = $getFallbackValue($row['Field'], $fallbackLanguages).sprintf(
                             ' as "%s"',

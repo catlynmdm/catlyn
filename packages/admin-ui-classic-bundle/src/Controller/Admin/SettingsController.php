@@ -1248,11 +1248,11 @@ class SettingsController extends AdminAbstractController
     protected function deleteViews(string $language, string $dbName): void
     {
         $db = \Catlyn\Db::get();
-        $views = $db->fetchAllAssociative('SHOW FULL TABLES IN ' . $db->quoteIdentifier($dbName) . " WHERE TABLE_TYPE LIKE 'VIEW'");
+        $views = $db->fetchAllAssociative('SHOW FULL TABLES IN ' . \Catlyn\Db\Helper::quoteIdentifier($db, $dbName) . " WHERE TABLE_TYPE LIKE 'VIEW'");
 
         foreach ($views as $view) {
             if (preg_match('/^object_localized_[0-9]+_' . $language . '$/', $view['Tables_in_' . $dbName])) {
-                $sql = 'DROP VIEW ' . $db->quoteIdentifier($view['Tables_in_' . $dbName]);
+                $sql = 'DROP VIEW ' . \Catlyn\Db\Helper::quoteIdentifier($db, $view['Tables_in_' . $dbName]);
                 $db->executeQuery($sql);
             }
         }

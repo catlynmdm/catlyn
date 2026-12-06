@@ -79,7 +79,7 @@ class DbalProductSearch implements ProductSearchInterface
     private function baseQuery(array $schema, array $config, ListingRequest $request, ClassDefinition $class, string $locale): array
     {
         $qb = $this->db->createQueryBuilder()
-            ->from($this->db->quoteIdentifier($this->view($schema, $locale)), 'o')
+            ->from(\Catlyn\Db\Helper::quoteIdentifier($this->db, $this->view($schema, $locale)), 'o')
             ->where("o.type IN ('object', 'variant')");
 
         // the primary key makes this join at most one row per object
@@ -230,7 +230,7 @@ class DbalProductSearch implements ProductSearchInterface
     {
         $alias = SystemFields::has($field) ? SystemFields::alias($field) : 'o';
 
-        return $alias . '.' . $this->db->quoteIdentifier($column);
+        return $alias . '.' . \Catlyn\Db\Helper::quoteIdentifier($this->db, $column);
     }
 
     private function applySort(QueryBuilder $qb, array $schema, array $config, ListingRequest $request, ClassDefinition $class): void

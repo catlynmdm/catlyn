@@ -53,7 +53,7 @@ class LogArchiveTask implements TaskInterface
         $tablename = ApplicationLoggerDb::TABLE_ARCHIVE_PREFIX.'_'.$date->format('Y').'_'.$date->format('m');
 
         if (!empty($this->config['applicationlog']['archive_alternative_database'])) {
-            $tablename = $db->quoteIdentifier($this->config['applicationlog']['archive_alternative_database']).'.'.$tablename;
+            $tablename = \Catlyn\Db\Helper::quoteIdentifier($db, $this->config['applicationlog']['archive_alternative_database']).'.'.$tablename;
         }
 
         $archive_threshold = (int) ($this->config['applicationlog']['archive_treshold'] ?? 30);

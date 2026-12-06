@@ -238,7 +238,7 @@ class ElementController extends AdminAbstractController
                         $dateCondition = '`' . $filter[$propertyKey] . '` ' . ' BETWEEN ' . $db->quote((string) $value) . ' AND ' . $db->quote((string) $maxTime);
                         $conditions[] = $dateCondition;
                     } else {
-                        $conditions[] = $db->quoteIdentifier($filter[$propertyKey]).' '.$operator.' '.$db->quote((string) $value);
+                        $conditions[] = \Catlyn\Db\Helper::quoteIdentifier($db, $filter[$propertyKey]).' '.$operator.' '.$db->quote((string) $value);
                     }
                 }
             }

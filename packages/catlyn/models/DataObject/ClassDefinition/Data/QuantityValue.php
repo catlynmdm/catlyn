@@ -402,13 +402,13 @@ class QuantityValue extends AbstractQuantityValue
     {
         $db = \Catlyn\Db::get();
         $name = $params['name'] ?: $this->name;
-        $key = $db->quoteIdentifier($name);
+        $key = \Catlyn\Db\Helper::quoteIdentifier($db, $name);
 
         if (!empty($params['brickPrefix'])) {
             $key = $params['brickPrefix'].$key;
         }
         if (str_starts_with($name, 'cskey_')) {
-            return $key .'.'. $db->quoteIdentifier('value') . ' ' . $operator . ' ' . $value[0][0].' ';
+            return $key .'.'. $db->quoteSingleIdentifier('value') . ' ' . $operator . ' ' . $value[0][0].' ';
         }
 
         return $key . ' ' . $operator . ' ' . (is_string($value) ? $db->quote($value) : $value) . ' ';

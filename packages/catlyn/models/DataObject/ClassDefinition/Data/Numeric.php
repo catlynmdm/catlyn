@@ -397,7 +397,7 @@ class Numeric extends Data implements ResourcePersistenceAwareInterface, QueryRe
     {
         $db = \Catlyn\Db::get();
         $name = $params['name'] ?: $this->name;
-        $key = $db->quoteIdentifier($name);
+        $key = \Catlyn\Db\Helper::quoteIdentifier($db, $name);
         if (!empty($params['brickPrefix'])) {
             $key = $params['brickPrefix'].$key;
         }

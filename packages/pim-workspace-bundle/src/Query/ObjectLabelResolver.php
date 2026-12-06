@@ -80,7 +80,7 @@ class ObjectLabelResolver
         $view = $schema['class']['hasLocalizedFields'] ? "object_localized_{$classId}_{$locale}" : "object_{$classId}";
 
         return $this->db->fetchAllKeyValue(
-            sprintf('SELECT id, %s FROM %s WHERE id IN (?)', $this->db->quoteIdentifier($title), $this->db->quoteIdentifier($view)),
+            sprintf('SELECT id, %s FROM %s WHERE id IN (?)', \Catlyn\Db\Helper::quoteIdentifier($this->db, $title), \Catlyn\Db\Helper::quoteIdentifier($this->db, $view)),
             [$ids],
             [ArrayParameterType::INTEGER]
         );

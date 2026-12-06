@@ -83,9 +83,9 @@ class QueryParams
         foreach ($filters as $f) {
             if ($f->type == 'string') {
                 if (in_array($f->property, $matchExact)) {
-                    $conditions[$f->property][] = ' ' . $db->quoteIdentifier($f->property) . ' = ' . $db->quote((string) $f->value) . ' ';
+                    $conditions[$f->property][] = ' ' . \Catlyn\Db\Helper::quoteIdentifier($db, $f->property) . ' = ' . $db->quote((string) $f->value) . ' ';
                 } else {
-                    $conditions[$f->property][] = ' ' . $db->quoteIdentifier($f->property) . ' LIKE ' . $db->quote('%' . $f->value . '%') . ' ';
+                    $conditions[$f->property][] = ' ' . \Catlyn\Db\Helper::quoteIdentifier($db, $f->property) . ' LIKE ' . $db->quote('%' . $f->value . '%') . ' ';
                 }
             } elseif ($f->type == 'numeric') {
                 $symbol = null;
@@ -96,7 +96,7 @@ class QueryParams
                 } elseif ($f->operator == 'gt') {
                     $symbol = ' > ';
                 }
-                $conditions[$f->property][] = ' ' . $db->quoteIdentifier($f->property)  . ' ' . $symbol . $db->quote((string) $f->value) . ' ';
+                $conditions[$f->property][] = ' ' . \Catlyn\Db\Helper::quoteIdentifier($db, $f->property)  . ' ' . $symbol . $db->quote((string) $f->value) . ' ';
             } elseif ($f->type == 'date') {
                 /**
                  * make sure you pass the date as timestamp

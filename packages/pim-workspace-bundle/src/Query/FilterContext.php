@@ -41,14 +41,14 @@ final class FilterContext
 
     public function column(string $name): string
     {
-        $default = $this->alias . '.' . $this->db->quoteIdentifier($name);
+        $default = $this->alias . '.' . \Catlyn\Db\Helper::quoteIdentifier($this->db, $name);
 
         return $this->columns ? ($this->columns)($name, $default) : $default;
     }
 
     public function quote(string $identifier): string
     {
-        return $this->db->quoteIdentifier($identifier);
+        return \Catlyn\Db\Helper::quoteIdentifier($this->db, $identifier);
     }
 
     /** A fresh alias for a subquery, so several nested filters can sit side by side. */

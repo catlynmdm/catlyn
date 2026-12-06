@@ -312,7 +312,7 @@ class Datetime extends Data implements ResourcePersistenceAwareInterface, QueryR
             $db = Db::get();
 
             if ($this->getColumnType() == 'datetime') {
-                $brickPrefix = $params['brickPrefix'] ? $db->quoteIdentifier($params['brickPrefix']) . '.' : '';
+                $brickPrefix = $params['brickPrefix'] ? \Catlyn\Db\Helper::quoteIdentifier($db, $params['brickPrefix']) . '.' : '';
                 $condition = 'DATE(' . $brickPrefix . '`' . $params['name'] . '`) = ' . $db->quote((string) $value);
 
                 return $condition;

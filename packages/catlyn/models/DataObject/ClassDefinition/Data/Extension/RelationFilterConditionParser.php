@@ -30,18 +30,18 @@ trait RelationFilterConditionParser
     public function getRelationFilterCondition(?string $value, string $operator, string $name): string
     {
         $db = \Catlyn\Db::get();
-        $result = $db->quoteIdentifier($name) . ' IS NULL';
+        $result = \Catlyn\Db\Helper::quoteIdentifier($db, $name) . ' IS NULL';
         if ($value === null || $value === 'null') {
             return $result;
         }
         if ($operator === '=') {
-            return $db->quoteIdentifier($name) . ' = ' . $db->quote($value);
+            return \Catlyn\Db\Helper::quoteIdentifier($db, $name) . ' = ' . $db->quote($value);
         }
         $values = explode(',', $value);
         $fieldConditions = array_map(function ($value) use ($name, $db) {
             $quotedValue = $db->quote('%,' . Helper::escapeLike($value) . ',%');
 
-            return $db->quoteIdentifier($name) . ' LIKE ' . $quotedValue . ' ';
+            return \Catlyn\Db\Helper::quoteIdentifier($db, $name) . ' LIKE ' . $quotedValue . ' ';
         }, array_filter($values));
         if (!empty($fieldConditions)) {
             $result = '(' . implode(' AND ', $fieldConditions) . ')';

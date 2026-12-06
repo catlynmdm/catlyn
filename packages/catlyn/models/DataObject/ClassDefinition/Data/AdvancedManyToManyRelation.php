@@ -254,7 +254,7 @@ class AdvancedManyToManyRelation extends ManyToManyRelation implements IdRewrite
                     'SELECT '
                     . $identifier . ' id, '
                     . $typeCol . ' type' . $className
-                    . ' ,concat(' . $db->quoteIdentifier($pathCol) . ',' . $db->quoteIdentifier($keyCol) . ') fullpath FROM ' . $targetType . 's'
+                    . ' ,concat(' . \Catlyn\Db\Helper::quoteIdentifier($db, $pathCol) . ',' . \Catlyn\Db\Helper::quoteIdentifier($db, $keyCol) . ') fullpath FROM ' . $targetType . 's'
                     . ' WHERE ' . $identifier . ' IN (' . implode(',', $targetIds) . ')'
                 );
 

@@ -84,7 +84,7 @@ class LogController extends UserAwareController implements KernelControllerEvent
             ));
 
             if ($sortingSettings['orderKey']) {
-                $qb->orderBy($db->quoteIdentifier($sortingSettings['orderKey']), $sortingSettings['order']);
+                $qb->orderBy(\Catlyn\Db\Helper::quoteIdentifier($db, $sortingSettings['orderKey']), $sortingSettings['order']);
             }
         }
 

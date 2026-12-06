@@ -38,7 +38,7 @@ class Sql extends AbstractAdapter
             $order = '';
             if ($sort && $dir) {
                 $dir = ((strtoupper($dir) === 'ASC') ? 'ASC' : 'DESC');
-                $order = ' ORDER BY ' . $db->quoteIdentifier($sort) . ' ' .$dir;
+                $order = ' ORDER BY ' . \Catlyn\Db\Helper::quoteIdentifier($db, $sort) . ' ' .$dir;
             }
 
             $sql = $baseQuery['data'] . $order;
@@ -84,7 +84,7 @@ class Sql extends AbstractAdapter
             $sql .= "\n" . $config['sql'];
         } elseif ($selectField) {
             $db = Db::get();
-            $sql .= 'SELECT ' . $db->quoteIdentifier($selectField);
+            $sql .= 'SELECT ' . \Catlyn\Db\Helper::quoteIdentifier($db, $selectField);
         } else {
             $sql .= 'SELECT *';
         }
@@ -114,7 +114,7 @@ class Sql extends AbstractAdapter
             $db = Db::get();
             foreach ($drillDownFilters as $field => $value) {
                 if ($value !== '' && $value !== null) {
-                    $havingParts[] = ($db->quoteIdentifier($field) .' = ' . $db->quote((string) $value));
+                    $havingParts[] = (\Catlyn\Db\Helper::quoteIdentifier($db, $field) .' = ' . $db->quote((string) $value));
                 }
             }
 
@@ -149,7 +149,7 @@ class Sql extends AbstractAdapter
             switch ($operator) {
                 case 'like':
                     $fields[] = $filter['property'];
-                    $condition[] = $db->quoteIdentifier($filter['property']) . ' LIKE ' . $db->quote('%' . $value. '%');
+                    $condition[] = \Catlyn\Db\Helper::quoteIdentifier($db, $filter['property']) . ' LIKE ' . $db->quote('%' . $value. '%');
 
                     break;
                 case 'lt':
@@ -163,18 +163,18 @@ class Sql extends AbstractAdapter
 
                     if ($type == 'date') {
                         if ($operator == 'eq') {
-                            $condition[] = $db->quoteIdentifier($filter['property']) . ' BETWEEN ' . $db->quote((string) $value) . ' AND ' . $db->quote((string) $maxValue);
+                            $condition[] = \Catlyn\Db\Helper::quoteIdentifier($db, $filter['property']) . ' BETWEEN ' . $db->quote((string) $value) . ' AND ' . $db->quote((string) $maxValue);
 
                             break;
                         }
                     }
                     $fields[] = $filter['property'];
-                    $condition[] = $db->quoteIdentifier($filter['property']) . ' ' . $compMapping[$operator] . ' ' . $db->quote((string) $value);
+                    $condition[] = \Catlyn\Db\Helper::quoteIdentifier($db, $filter['property']) . ' ' . $compMapping[$operator] . ' ' . $db->quote((string) $value);
 
                     break;
                 case '=':
                     $fields[] = $filter['property'];
-                    $condition[] = $db->quoteIdentifier($filter['property']) . ' = ' . $db->quote((string) $value);
+                    $condition[] = \Catlyn\Db\Helper::quoteIdentifier($db, $filter['property']) . ' = ' . $db->quote((string) $value);
 
                     break;
             }
@@ -206,7 +206,7 @@ class Sql extends AbstractAdapter
         $baseQuery = $this->getBaseQuery($filters, [$field], false, $drillDownFilters);
         $data = [];
         if ($baseQuery) {
-            $sql = $baseQuery['data'] . ' GROUP BY ' . $db->quoteIdentifier($field);
+            $sql = $baseQuery['data'] . ' GROUP BY ' . \Catlyn\Db\Helper::quoteIdentifier($db, $field);
             $data = $db->fetchAllAssociative($sql);
         }
 

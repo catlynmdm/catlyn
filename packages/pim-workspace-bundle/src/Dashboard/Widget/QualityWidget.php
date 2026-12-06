@@ -89,7 +89,7 @@ class QualityWidget extends AbstractWidget
         $count = $this->objects($context)
             ->select('COUNT(*)')
             ->innerJoin('o', 'object_query_' . $context->classId(), 'q', 'q.oo_id = o.id')
-            ->andWhere('q.' . $this->db->quoteIdentifier($column) . ' IS NULL')
+            ->andWhere('q.' . \Catlyn\Db\Helper::quoteIdentifier($this->db, $column) . ' IS NULL')
             ->fetchOne();
 
         return ['count' => (int) $count, 'field' => $field['name'], 'fieldTitle' => $field['title']];

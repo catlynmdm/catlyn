@@ -878,7 +878,7 @@ class Installer
 
         foreach ($userPermissions as $permission) {
             $db->insert('users_permission_definitions', [
-                $db->quoteIdentifier('key') => $permission,
+                $db->quoteSingleIdentifier('key') => $permission,
             ]);
         }
     }

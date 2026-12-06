@@ -60,7 +60,7 @@ class Installer extends SettingsStoreAwareInstaller
     {
         $db = \Catlyn\Db::get();
 
-        $existingKeys = $db->fetchFirstColumn('SELECT ' . $db->quoteIdentifier('key') . ' FROM users_permission_definitions');
+        $existingKeys = $db->fetchFirstColumn('SELECT ' . $db->quoteSingleIdentifier('key') . ' FROM users_permission_definitions');
 
         foreach (self::USER_PERMISSIONS as $permission) {
             if (in_array($permission, $existingKeys)) {
@@ -68,8 +68,8 @@ class Installer extends SettingsStoreAwareInstaller
             }
 
             $db->insert('users_permission_definitions', [
-                $db->quoteIdentifier('key') => $permission,
-                $db->quoteIdentifier('category') => self::USER_PERMISSIONS_CATEGORY,
+                $db->quoteSingleIdentifier('key') => $permission,
+                $db->quoteSingleIdentifier('category') => self::USER_PERMISSIONS_CATEGORY,
             ]);
         }
     }
@@ -80,7 +80,7 @@ class Installer extends SettingsStoreAwareInstaller
 
         foreach (self::USER_PERMISSIONS as $permission) {
             $db->delete('users_permission_definitions', [
-                $db->quoteIdentifier('key') => $permission,
+                $db->quoteSingleIdentifier('key') => $permission,
             ]);
         }
     }

@@ -104,7 +104,7 @@ class RecyclebinController extends AdminAbstractController implements KernelCont
                         $value = '%' . $value . '%';
                     }
 
-                    $field = $db->quoteIdentifier($filterField);
+                    $field = \Catlyn\Db\Helper::quoteIdentifier($db, $filterField);
                     if (($filter['field'] ?? false) == 'fullpath') {
                         $field = 'CONCAT(`path`,filename)';
                     }

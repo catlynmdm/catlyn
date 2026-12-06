@@ -213,8 +213,8 @@ final class Installer extends SettingsStoreAwareInstaller
                 $queryBuilder
                     ->insert(TableConstants::USER_PERMISSION_DEF_TABLE)
                     ->values([
-                        $this->db->quoteIdentifier('key') => ':key',
-                        $this->db->quoteIdentifier('category') => ':category',
+                        $this->db->quoteSingleIdentifier('key') => ':key',
+                        $this->db->quoteSingleIdentifier('category') => ':category',
                     ])
                     ->setParameters([
                         'key' => $permission,
@@ -236,7 +236,7 @@ final class Installer extends SettingsStoreAwareInstaller
                 $queryBuilder = $this->db->createQueryBuilder();
                 $queryBuilder
                     ->delete(TableConstants::USER_PERMISSION_DEF_TABLE)
-                    ->where($this->db->quoteIdentifier('key') . ' = :key')
+                    ->where($this->db->quoteSingleIdentifier('key') . ' = :key')
                     ->setParameter('key', $permission);
 
                 $queryBuilder->executeStatement();

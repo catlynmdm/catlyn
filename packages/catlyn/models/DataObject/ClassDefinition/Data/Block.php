@@ -744,7 +744,7 @@ class Block extends Data implements CustomResourcePersistingInterface, ResourceP
         $data = null;
 
         if ($object instanceof DataObject\Concrete) {
-            $query = 'select ' . $db->quoteIdentifier($field) . ' from object_store_' . $object->getClassId() . ' where oo_id  = ' . $object->getId();
+            $query = 'select ' . \Catlyn\Db\Helper::quoteIdentifier($db, $field) . ' from object_store_' . $object->getClassId() . ' where oo_id  = ' . $object->getId();
             $data = $db->fetchOne($query);
             $data = $this->getDataFromResource($data, $object, $params);
         } elseif ($object instanceof DataObject\Localizedfield) {
@@ -753,11 +753,11 @@ class Block extends Data implements CustomResourcePersistingInterface, ResourceP
             $containerType = $context['containerType'] ?? null;
 
             if ($containerType === 'fieldcollection') {
-                $query = 'select ' . $db->quoteIdentifier($field) . ' from object_collection_' . $context['containerKey'] . '_localized_' . $object->getClassId() . ' where language = ' . $db->quote((string) $params['language']) . ' and  ooo_id  = ' . $object->getId() . ' and fieldname = ' . $db->quote((string) $context['fieldname']) . ' and `index` =  ' . $context['index'];
+                $query = 'select ' . \Catlyn\Db\Helper::quoteIdentifier($db, $field) . ' from object_collection_' . $context['containerKey'] . '_localized_' . $object->getClassId() . ' where language = ' . $db->quote((string) $params['language']) . ' and  ooo_id  = ' . $object->getId() . ' and fieldname = ' . $db->quote((string) $context['fieldname']) . ' and `index` =  ' . $context['index'];
             } elseif ($containerType === 'objectbrick') {
-                $query = 'select ' . $db->quoteIdentifier($field) . ' from object_brick_localized_' . $context['containerKey'] . '_' . $object->getClassId() . ' where language = ' . $db->quote((string) $params['language']) . ' and  ooo_id  = ' . $object->getId() . ' and fieldname = ' . $db->quote((string) $context['fieldname']);
+                $query = 'select ' . \Catlyn\Db\Helper::quoteIdentifier($db, $field) . ' from object_brick_localized_' . $context['containerKey'] . '_' . $object->getClassId() . ' where language = ' . $db->quote((string) $params['language']) . ' and  ooo_id  = ' . $object->getId() . ' and fieldname = ' . $db->quote((string) $context['fieldname']);
             } else {
-                $query = 'select ' . $db->quoteIdentifier($field) . ' from object_localized_data_' . $object->getClassId() . ' where language = ' . $db->quote((string) $params['language']) . ' and  ooo_id  = ' . $object->getId();
+                $query = 'select ' . \Catlyn\Db\Helper::quoteIdentifier($db, $field) . ' from object_localized_data_' . $object->getClassId() . ' where language = ' . $db->quote((string) $params['language']) . ' and  ooo_id  = ' . $object->getId();
             }
             $data = $db->fetchOne($query);
             $data = $this->getDataFromResource($data, $object, $params);
@@ -768,7 +768,7 @@ class Block extends Data implements CustomResourcePersistingInterface, ResourceP
             $brickType = $context['containerKey'];
             $brickField = $context['brickField'];
             $fieldname = $context['fieldname'];
-            $query = 'select ' . $db->quoteIdentifier($brickField) . ' from object_brick_store_' . $brickType . '_' . $object->getClassId()
+            $query = 'select ' . \Catlyn\Db\Helper::quoteIdentifier($db, $brickField) . ' from object_brick_store_' . $brickType . '_' . $object->getClassId()
                 . ' where  id  = ' . $object->getId() . ' and fieldname = ' . $db->quote((string) $fieldname);
             $data = $db->fetchOne($query);
             $data = $this->getDataFromResource($data, $object, $params);
@@ -780,7 +780,7 @@ class Block extends Data implements CustomResourcePersistingInterface, ResourceP
 
             //TODO index!!!!!!!!!!!!!!
 
-            $query = 'select ' . $db->quoteIdentifier($field) . ' from object_collection_' . $collectionType . '_' . $object->getClassId()
+            $query = 'select ' . \Catlyn\Db\Helper::quoteIdentifier($db, $field) . ' from object_collection_' . $collectionType . '_' . $object->getClassId()
                 . ' where  id  = ' . $object->getId() . ' and fieldname = ' . $db->quote((string) $fcField) . ' and `index` = ' . $context['index'];
             $data = $db->fetchOne($query);
             $data = $this->getDataFromResource($data, $object, $params);

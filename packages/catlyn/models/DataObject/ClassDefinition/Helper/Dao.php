@@ -149,7 +149,7 @@ trait Dao
     protected function encryptTables(array $tables): void
     {
         foreach ($tables as $table) {
-            $this->db->executeQuery('ALTER TABLE ' . $this->db->quoteIdentifier($table) . ' ENCRYPTED=YES;');
+            $this->db->executeQuery('ALTER TABLE ' . \Catlyn\Db\Helper::quoteIdentifier($this->db, $table) . ' ENCRYPTED=YES;');
         }
     }
 
@@ -160,7 +160,7 @@ trait Dao
     {
         foreach ($tables as $table) {
             if ($classDefinition->isEncryptedTable($table)) {
-                $this->db->executeQuery('ALTER TABLE ' . $this->db->quoteIdentifier($table) . ' ENCRYPTED=NO;');
+                $this->db->executeQuery('ALTER TABLE ' . \Catlyn\Db\Helper::quoteIdentifier($this->db, $table) . ' ENCRYPTED=NO;');
             }
         }
     }
