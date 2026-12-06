@@ -55,7 +55,8 @@ final class ListingFilterTest extends IntegrationTestCase
     public function testLocalizedTextUsesTheRequestedLanguage(): void
     {
         $this->assertFilter('Product', 'PROD', ['shortDescription' => ['value' => 'für']], 'o.shortDescription LIKE ?', ['%für%'], 'de');
-        $this->db->executeStatement("UPDATE object_localized_query_PROD_de SET name = NULL WHERE ooo_id IN (SELECT * FROM (SELECT ooo_id FROM object_localized_query_PROD_de ORDER BY ooo_id LIMIT 7) x)");
+        $ids = array_map('intval', $this->db->fetchFirstColumn('SELECT ooo_id FROM object_localized_query_PROD_de ORDER BY ooo_id LIMIT 7'));
+        self::assertSame(7, $this->db->executeStatement('UPDATE object_localized_query_PROD_de SET name = NULL WHERE ooo_id IN (' . implode(',', $ids) . ')'));
         $this->assertFilter('Product', 'PROD', ['name' => ['op' => 'empty']], "o.name IS NULL OR o.name = ''", [], 'de');
         self::assertSame(0, $this->total('Product', ['name' => ['op' => 'empty']], 'en'));
         self::assertSame(0, $this->total('Product', ['shortDescription' => ['value' => 'für']], 'en'));
