@@ -42,7 +42,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
-use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
@@ -194,7 +194,7 @@ class LoginController extends AdminAbstractController implements KernelControlle
         Request $request,
         CsrfProtectionHandler $csrfProtection,
         Config $config,
-        RateLimiterFactory $resetPasswordLimiter,
+        RateLimiterFactoryInterface $resetPasswordLimiter,
         RouterInterface $router
     ): Response {
         $params = $this->buildLoginPageViewParams($config);

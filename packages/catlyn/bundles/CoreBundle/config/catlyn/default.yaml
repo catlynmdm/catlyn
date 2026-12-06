@@ -7,6 +7,8 @@ framework:
     secret: "%secret%"
     serializer:
         enabled: true
+    property_info:
+        with_constructor_extractor: false
     router:
         strict_requirements: ~
         utf8: true

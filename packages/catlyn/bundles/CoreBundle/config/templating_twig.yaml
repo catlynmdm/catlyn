@@ -81,5 +81,3 @@ services:
     Twig\Extension\SandboxExtension:
         arguments:
             $policy: '@Catlyn\Twig\Sandbox\SecurityPolicy'
-
-    Catlyn\Twig\Extension\AdminExtension: ~

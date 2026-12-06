@@ -18,6 +18,7 @@ namespace Catlyn\Security\User;
 
 use Catlyn\Security\User\Exception\InvalidUserException;
 use Catlyn\Tool\Authentication;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\User\InMemoryUserChecker;
 use Symfony\Component\Security\Core\User\UserInterface;
 
@@ -34,7 +35,7 @@ class UserChecker extends InMemoryUserChecker
         parent::checkPreAuth($user);
     }
 
-    public function checkPostAuth(UserInterface $user): void
+    public function checkPostAuth(UserInterface $user, ?TokenInterface $token = null): void
     {
         $this->checkValidUser($user);
 

@@ -73,10 +73,9 @@ class User implements UserInterface, EquatableInterface, GoogleTwoFactorInterfac
         return $this->user->getPassword();
     }
 
+    #[\Deprecated]
     public function eraseCredentials(): void
     {
-        // TODO: Implement eraseCredentials() method.
-        // TODO: anything to do here?
     }
 
     public function isEqualTo(UserInterface $user): bool
