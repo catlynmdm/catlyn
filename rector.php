@@ -24,10 +24,15 @@ return RectorConfig::configure()
         __DIR__ . '/packages/catlyn/bundles',
         __DIR__ . '/packages/admin-ui-classic-bundle/src',
         __DIR__ . '/packages/quill-bundle/src',
+        __DIR__ . '/packages/catlyn/tests',
+        __DIR__ . '/packages/admin-ui-classic-bundle/tests',
+        __DIR__ . '/tests',
     ])
     ->withSkip([
         __DIR__ . '/packages/catlyn/bundles/*/node_modules',
         __DIR__ . '/packages/catlyn/bundles/InstallBundle/dump',
+        '*/tests/Support/_generated/*',
+        '*/tests/_output/*',
     ])
     ->withCache(__DIR__ . '/var/cache/rector')
     ->withPhpVersion(PhpVersion::PHP_84)

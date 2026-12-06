@@ -161,7 +161,7 @@ abstract class PageSnippet extends Model\Document
      *
      * @throws Exception
      */
-    public function saveVersion(bool $setModificationDate = true, bool $saveOnlyVersion = true, string $versionNote = null, bool $isAutoSave = false): ?Model\Version
+    public function saveVersion(bool $setModificationDate = true, bool $saveOnlyVersion = true, ?string $versionNote = null, bool $isAutoSave = false): ?Model\Version
     {
         try {
             // hook should be also called if "save only new version" is selected
@@ -538,7 +538,7 @@ abstract class PageSnippet extends Model\Document
      *
      * @throws Exception
      */
-    public function getUrl(string $hostname = null, string $scheme = null): string
+    public function getUrl(?string $hostname = null, ?string $scheme = null): string
     {
         if (!$scheme) {
             $scheme = 'http://';

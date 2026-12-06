@@ -54,7 +54,7 @@ class MaintenanceModeHelper implements MaintenanceModeHelperInterface
         Catlyn::getEventDispatcher()->dispatch(new GenericEvent(), SystemEvents::MAINTENANCE_MODE_DEACTIVATE);
     }
 
-    public function isActive(string $matchSessionId = null): bool
+    public function isActive(?string $matchSessionId = null): bool
     {
         try {
             if (!$this->db->isConnected()) {

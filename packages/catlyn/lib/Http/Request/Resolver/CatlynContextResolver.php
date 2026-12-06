@@ -46,7 +46,7 @@ class CatlynContextResolver extends AbstractRequestResolver
      *
      *
      */
-    public function getCatlynContext(Request $request = null): ?string
+    public function getCatlynContext(?Request $request = null): ?string
     {
         if (null === $request) {
             $request = $this->getCurrentRequest();

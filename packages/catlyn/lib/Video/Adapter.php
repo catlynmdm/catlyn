@@ -66,7 +66,7 @@ abstract class Adapter
 
     abstract public function save(): bool;
 
-    abstract public function saveImage(string $file, int $timeOffset = null): bool;
+    abstract public function saveImage(string $file, ?int $timeOffset = null): bool;
 
     abstract public function destroy(): void;
 

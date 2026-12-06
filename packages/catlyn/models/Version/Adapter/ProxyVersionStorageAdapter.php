@@ -26,7 +26,7 @@ class ProxyVersionStorageAdapter implements VersionStorageAdapterInterface
         $this->storageAdapter = $storageAdapter;
     }
 
-    public function getStorageType(int $metaDataSize = null, int $binaryDataSize = null): string
+    public function getStorageType(?int $metaDataSize = null, ?int $binaryDataSize = null): string
     {
         return $this->storageAdapter->getStorageType($metaDataSize, $binaryDataSize);
     }

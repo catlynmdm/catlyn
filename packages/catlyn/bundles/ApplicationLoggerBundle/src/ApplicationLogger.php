@@ -291,7 +291,7 @@ class ApplicationLogger implements LoggerInterface
         $this->log($level, $message, $context);
     }
 
-    public function logException(string $message, Throwable $exceptionObject, ?string $priority = 'alert', \Catlyn\Model\DataObject\AbstractObject $relatedObject = null, string $component = null): void
+    public function logException(string $message, Throwable $exceptionObject, ?string $priority = 'alert', ?\Catlyn\Model\DataObject\AbstractObject $relatedObject = null, ?string $component = null): void
     {
         if (is_null($priority)) {
             $priority = 'alert';
@@ -317,7 +317,7 @@ class ApplicationLogger implements LoggerInterface
         string $message,
         Throwable $exception,
         int|string|Level $level = Level::Alert,
-        \Catlyn\Model\DataObject\AbstractObject $relatedObject = null,
+        ?\Catlyn\Model\DataObject\AbstractObject $relatedObject = null,
         array $context = []
     ): void {
         $message .= ' : ' . $exception->getMessage();
