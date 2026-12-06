@@ -1,0 +1,46 @@
+import { bootstrap } from '../bootstrap';
+
+export class ApiError extends Error {
+  constructor(public status: number, message: string, public body?: unknown) {
+    super(message);
+  }
+}
+
+type Query = Record<string, string | number | boolean | undefined | null>;
+
+function url(path: string, query?: Query): string {
+  const params = new URLSearchParams();
+  Object.entries(query ?? {}).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '') params.set(k, String(v));
+  });
+  const qs = params.toString();
+  return `${bootstrap.apiBase}${path}${qs ? `?${qs}` : ''}`;
+}
+
+export async function api<T>(path: string, init: RequestInit & { query?: Query } = {}): Promise<T> {
+  const { query, ...rest } = init;
+  const response = await fetch(url(path, query), {
+    credentials: 'same-origin',
+    ...rest,
+    headers: {
+      Accept: 'application/json',
+      'X-Requested-With': 'XMLHttpRequest',
+      'x-catlyn-csrf-token': bootstrap.csrfToken,
+      ...(rest.body ? { 'Content-Type': 'application/json' } : {}),
+      ...rest.headers,
+    },
+  });
+
+  if (response.status === 401) {
+    // session expired: back to the shared admin login
+    window.location.href = `${bootstrap.adminUrl}/login`;
+    throw new ApiError(401, 'Session expired');
+  }
+
+  const body = response.headers.get('content-type')?.includes('json') ? await response.json() : null;
+  if (!response.ok) {
+    const message = (body && (body.message || body.error)) || response.statusText;
+    throw new ApiError(response.status, String(message), body);
+  }
+  return body as T;
+}

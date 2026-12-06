@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Vezo\PimWorkspaceBundle\FieldType\Type;
+
+use Catlyn\Model\DataObject\ClassDefinition\Data;
+use Vezo\PimWorkspaceBundle\FieldType\AbstractFieldType;
+
+class BooleanType extends AbstractFieldType
+{
+    public function getTypes(): array
+    {
+        return ['checkbox', 'booleanSelect'];
+    }
+
+    public function describe(Data $definition): array
+    {
+        $labels = [];
+        if ($definition instanceof Data\BooleanSelect) {
+            // the label properties are left uninitialised when never set
+            $labels = (fn () => [
+                'yes' => $this->yesLabel ?? null,
+                'no' => $this->noLabel ?? null,
+                'empty' => $this->emptyLabel ?? null,
+            ])->call($definition);
+        }
+
+        return ['triState' => $definition instanceof Data\BooleanSelect, 'labels' => $labels];
+    }
+
+    public function toGridValue(array $row, Data $definition): mixed
+    {
+        $value = $row[$definition->getName()] ?? null;
+        if ($value === null) {
+            return null;
+        }
+        // booleanSelect stores 1 / -1, checkbox 1 / 0
+        return (int) $value === 1;
+    }
+}

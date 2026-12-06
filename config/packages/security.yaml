@@ -19,6 +19,9 @@ security:
         # Catlyn Admin Bundle firewall
         catlyn_admin: '%catlyn_admin_bundle.firewall_settings%'
 
+        # Product workspace (shares the admin session)
+        vezo_pim_workspace: '%vezo_pim_workspace.firewall_settings%'
+
     access_control:
         # Catlyn admin ACl  // DO NOT CHANGE!
         - { path: ^/admin/settings/display-custom-logo, roles: PUBLIC_ACCESS }
