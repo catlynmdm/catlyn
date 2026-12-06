@@ -14,6 +14,7 @@
 
 namespace Catlyn\Model\Asset\Listing;
 
+use Catlyn\Db\QueryBuilder;
 use Doctrine\DBAL\Query\QueryBuilder as DoctrineQueryBuilder;
 use Catlyn\Model;
 use Catlyn\Model\Listing\Dao\QueryBuilderHelperTrait;
@@ -57,7 +58,7 @@ class Dao extends Model\Listing\Dao\AbstractDao
      */
     public function getQueryBuilder(...$columns): DoctrineQueryBuilder
     {
-        $queryBuilder = $this->db->createQueryBuilder();
+        $queryBuilder = new QueryBuilder($this->db);
         $queryBuilder->select(...$columns)->from('assets');
 
         $this->applyListingParametersToQueryBuilder($queryBuilder);

@@ -14,6 +14,7 @@
 
 namespace Catlyn\Model\DataObject\Listing;
 
+use Catlyn\Db\QueryBuilder;
 use Doctrine\DBAL\Query\QueryBuilder as DoctrineQueryBuilder;
 use Exception;
 use Catlyn\Model;
@@ -41,7 +42,7 @@ class Dao extends Model\Listing\Dao\AbstractDao
      */
     public function getQueryBuilder(...$columns): DoctrineQueryBuilder
     {
-        $queryBuilder = $this->db->createQueryBuilder();
+        $queryBuilder = new QueryBuilder($this->db);
         $queryBuilder->select(...$columns)->from($this->getTableName());
 
         // apply joins

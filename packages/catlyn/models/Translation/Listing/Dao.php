@@ -14,6 +14,7 @@
 
 namespace Catlyn\Model\Translation\Listing;
 
+use Catlyn\Db\QueryBuilder;
 use Doctrine\DBAL\Query\QueryBuilder as DoctrineQueryBuilder;
 use Catlyn\Cache;
 use Catlyn\Model;
@@ -154,7 +155,7 @@ class Dao extends Model\Listing\Dao\AbstractDao
         if ($keysToDelete) {
             $preparedKeys = [];
             foreach ($keysToDelete as $value) {
-                $preparedKeys[] = $this->db->quote($value);
+                $preparedKeys[] = $this->db->quote((string) $value);
             }
 
             $this->db->executeStatement('DELETE FROM ' . $this->getDatabaseTableName() . ' WHERE ' . '`key` IN (' . implode(',', $preparedKeys) . ')');
@@ -167,7 +168,7 @@ class Dao extends Model\Listing\Dao\AbstractDao
      */
     public function getQueryBuilder(...$columns): DoctrineQueryBuilder
     {
-        $queryBuilder = $this->db->createQueryBuilder();
+        $queryBuilder = new QueryBuilder($this->db);
         $queryBuilder->select(...$columns)->from($this->getDatabaseTableName());
 
         $this->applyListingParametersToQueryBuilder($queryBuilder);

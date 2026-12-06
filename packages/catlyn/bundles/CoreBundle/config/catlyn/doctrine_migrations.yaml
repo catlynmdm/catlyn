@@ -6,7 +6,8 @@ doctrine_migrations:
         table_storage:
             table_name: 'migration_versions'
             version_column_name: 'version'
-            version_column_length: 1024
+            # DBAL 4 creates this table as utf8mb4, and its primary key must fit in 3072 bytes
+            version_column_length: 255
             executed_at_column_name: 'executed_at'
             execution_time_column_name: 'execution_time'
     all_or_nothing: false

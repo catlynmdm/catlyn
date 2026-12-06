@@ -22,6 +22,7 @@ use DeepCopy\Filter\SetNullFilter;
 use DeepCopy\Matcher\PropertyNameMatcher;
 use DeepCopy\Matcher\PropertyTypeMatcher;
 use Doctrine\Common\Collections\Collection;
+use Catlyn\Db\QueryBuilder as CatlynQueryBuilder;
 use Doctrine\DBAL\Query\QueryBuilder as DoctrineQueryBuilder;
 use Exception;
 use League\Csv\EscapeFormula;
@@ -906,7 +907,8 @@ class Service extends Model\AbstractModel
                     $select->andWhere($where);
                 }
 
-                $fromAlias = $select->getQueryPart('from')[0]['alias'] ?? $select->getQueryPart('from')[0]['table'] ;
+                $from = $select instanceof CatlynQueryBuilder ? ($select->getFromParts()[0] ?? []) : [];
+                $fromAlias = $from['alias'] ?? $from['table'] ?? '';
 
                 $customViewJoins = $cv['joins'] ?? null;
                 if ($customViewJoins) {
@@ -920,7 +922,9 @@ class Service extends Model\AbstractModel
 
                         $condition = $joinConfig['condition'];
                         $columns = $joinConfig['columns'];
-                        $select->add('select', $columns, true);
+                        if ($columns) {
+                            $select->addSelect(...(array) $columns);
+                        }
                         $select->$method($fromAlias, $joinTable, $joinAlias, $condition);
                     }
                 }

@@ -15,9 +15,10 @@ declare(strict_types=1);
 
 namespace Catlyn\Model\Listing\Dao;
 
-use Doctrine\DBAL\Query\QueryBuilder;
-use Exception;
+use Catlyn\Db\QueryBuilder as CatlynQueryBuilder;
 use Catlyn\Model\DataObject;
+use Doctrine\DBAL\Query\QueryBuilder;
+use LogicException;
 
 trait QueryBuilderHelperTrait
 {
@@ -128,7 +129,11 @@ trait QueryBuilderHelperTrait
 
     protected function prepareQueryBuilderForTotalCount(QueryBuilder $queryBuilder, string $identifierColumn): void
     {
-        $originalSelect = $queryBuilder->getQueryPart('select');
+        if (!$queryBuilder instanceof CatlynQueryBuilder) {
+            throw new LogicException(sprintf('Listing count queries need a %s, use it in getQueryBuilder().', CatlynQueryBuilder::class));
+        }
+
+        $originalSelect = $queryBuilder->getSelectParts();
         $queryBuilder->select('COUNT(*)');
         $queryBuilder->resetOrderBy();
         $queryBuilder->setMaxResults(null);
@@ -138,32 +143,27 @@ trait QueryBuilderHelperTrait
             $queryBuilder->distinct();
         }
 
-        if ($this->isQueryBuilderPartInUse($queryBuilder, 'groupBy') || $this->isQueryBuilderPartInUse($queryBuilder, 'having')) {
-            $queryBuilder->select(!empty($originalSelect) ? $originalSelect : $identifierColumn);
-
-            // Rewrite to 'SELECT COUNT(*) FROM (' . $queryBuilder . ') XYZ'
-            $innerQuery = (string)$queryBuilder;
-            $queryBuilder
-                ->resetQueryParts()
-                ->select('COUNT(*)')
-                ->from('(' . $innerQuery . ')', 'XYZ')
-            ;
-        } elseif ($this->isQueryBuilderPartInUse($queryBuilder, 'distinct')) {
-            $countIdentifier = 'DISTINCT ' . $identifierColumn;
-            $queryBuilder->select('COUNT(' . $countIdentifier . ') AS totalCount');
+        if ($queryBuilder->hasGroupBy() || $queryBuilder->hasHaving()) {
+            $queryBuilder->select(...($originalSelect ?: [$identifierColumn]));
+            $queryBuilder->wrapInCount();
+        } elseif ($queryBuilder->isDistinct()) {
+            $queryBuilder->select('COUNT(DISTINCT ' . $identifierColumn . ') AS totalCount');
         }
     }
 
     protected function isQueryBuilderPartInUse(QueryBuilder $query, string $part): bool
     {
-        try {
-            if ($query->getQueryPart($part)) {
-                return true;
-            }
-        } catch (Exception $e) {
-            // do nothing
+        if (!$query instanceof CatlynQueryBuilder) {
+            return false;
         }
 
-        return false;
+        return match ($part) {
+            'select' => (bool) $query->getSelectParts(),
+            'from' => (bool) $query->getFromParts(),
+            'distinct' => $query->isDistinct(),
+            'groupBy' => $query->hasGroupBy(),
+            'having' => $query->hasHaving(),
+            default => false,
+        };
     }
 }

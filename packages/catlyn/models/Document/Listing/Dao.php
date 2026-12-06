@@ -14,6 +14,7 @@
 
 namespace Catlyn\Model\Document\Listing;
 
+use Catlyn\Db\QueryBuilder;
 use Doctrine\DBAL\Query\QueryBuilder as DoctrineQueryBuilder;
 use Catlyn\Model;
 use Catlyn\Model\Document;
@@ -59,7 +60,7 @@ class Dao extends Model\Listing\Dao\AbstractDao
      */
     public function getQueryBuilder(...$columns): DoctrineQueryBuilder
     {
-        $queryBuilder = $this->db->createQueryBuilder();
+        $queryBuilder = new QueryBuilder($this->db);
         $queryBuilder->select(...$columns)->from('documents');
 
         $this->applyListingParametersToQueryBuilder($queryBuilder);
