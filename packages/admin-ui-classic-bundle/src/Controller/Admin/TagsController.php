@@ -17,6 +17,7 @@ namespace Catlyn\Bundle\AdminBundle\Controller\Admin;
 
 use Catlyn\Bundle\AdminBundle\Controller\AdminAbstractController;
 use Catlyn\Bundle\AdminBundle\Event\AdminEvents;
+use Catlyn\Http\RequestParams;
 use Catlyn\Model\Element\Tag;
 use Symfony\Component\EventDispatcher\GenericEvent;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -38,8 +39,8 @@ class TagsController extends AdminAbstractController
 
         try {
             $tag = new Tag();
-            $tag->setName(strip_tags($request->get('text', '')));
-            $tag->setParentId((int)$request->get('parentId'));
+            $tag->setName(strip_tags(RequestParams::get($request, 'text', '')));
+            $tag->setParentId((int)RequestParams::get($request, 'parentId'));
             $tag->save();
 
             return $this->adminJson(['success' => true, 'id' => $tag->getId()]);
@@ -57,13 +58,13 @@ class TagsController extends AdminAbstractController
     {
         $this->checkPermission('tags_configuration');
 
-        $tag = Tag::getById((int) $request->get('id'));
+        $tag = Tag::getById((int) RequestParams::get($request, 'id'));
         if ($tag) {
             $tag->delete();
 
             return $this->adminJson(['success' => true]);
         } else {
-            throw $this->createNotFoundException('Tag with ID ' . $request->get('id') . ' not found.');
+            throw $this->createNotFoundException('Tag with ID ' . RequestParams::get($request, 'id') . ' not found.');
         }
     }
 
@@ -76,30 +77,30 @@ class TagsController extends AdminAbstractController
     {
         $this->checkPermission('tags_configuration');
 
-        $tag = Tag::getById((int) $request->get('id'));
+        $tag = Tag::getById((int) RequestParams::get($request, 'id'));
         if ($tag) {
-            $parentId = $request->get('parentId');
+            $parentId = RequestParams::get($request, 'parentId');
             if ($parentId || $parentId === '0') {
                 $tag->setParentId((int)$parentId);
             }
-            if ($request->get('text')) {
-                $tag->setName(strip_tags($request->get('text', '')));
+            if (RequestParams::get($request, 'text')) {
+                $tag->setName(strip_tags(RequestParams::get($request, 'text', '')));
             }
 
             $tag->save();
 
             return $this->adminJson(['success' => true]);
         } else {
-            throw $this->createNotFoundException('Tag with ID ' . $request->get('id') . ' not found.');
+            throw $this->createNotFoundException('Tag with ID ' . RequestParams::get($request, 'id') . ' not found.');
         }
     }
 
     #[Route(path: '/tree-get-children-by-id', name: 'catlyn_admin_tags_treegetchildrenbyid', methods: ['GET'])]
     public function treeGetChildrenByIdAction(Request $request): JsonResponse
     {
-        $showSelection = $request->get('showSelection') == 'true';
-        $assignmentCId = (int)$request->get('assignmentCId');
-        $assignmentCType = strip_tags($request->get('assignmentCType', ''));
+        $showSelection = RequestParams::get($request, 'showSelection') == 'true';
+        $assignmentCId = (int)RequestParams::get($request, 'assignmentCId');
+        $assignmentCType = strip_tags(RequestParams::get($request, 'assignmentCType', ''));
 
         $recursiveChildren = false;
         $assignedTagIds = [];
@@ -112,17 +113,17 @@ class TagsController extends AdminAbstractController
         }
 
         $tagList = new Tag\Listing();
-        if ($request->get('node')) {
-            $tagList->setCondition('parentId = ?', (int)$request->get('node'));
+        if (RequestParams::get($request, 'node')) {
+            $tagList->setCondition('parentId = ?', (int)RequestParams::get($request, 'node'));
         } else {
             $tagList->setCondition('ISNULL(parentId) OR parentId = 0');
         }
         $tagList->setOrderKey('name');
 
-        if (!empty($request->get('filter'))) {
+        if (!empty(RequestParams::get($request, 'filter'))) {
             $filterIds = [0];
             $filterTagList = new Tag\Listing();
-            $filterTagList->setCondition('LOWER(`name`) LIKE ?', ['%' . $filterTagList->escapeLike(mb_strtolower($request->get('filter'))) . '%']);
+            $filterTagList->setCondition('LOWER(`name`) LIKE ?', ['%' . $filterTagList->escapeLike(mb_strtolower(RequestParams::get($request, 'filter'))) . '%']);
             foreach ($filterTagList->load() as $filterTag) {
                 if ($filterTag->getParentId() === 0) {
                     $filterIds[] = $filterTag->getId();
@@ -181,8 +182,8 @@ class TagsController extends AdminAbstractController
     #[Route(path: '/load-tags-for-element', name: 'catlyn_admin_tags_loadtagsforelement', methods: ['GET'])]
     public function loadTagsForElementAction(Request $request): JsonResponse
     {
-        $assginmentCId = (int)$request->get('assignmentCId');
-        $assginmentCType = strip_tags($request->get('assignmentCType', ''));
+        $assginmentCId = (int)RequestParams::get($request, 'assignmentCId');
+        $assginmentCType = strip_tags(RequestParams::get($request, 'assignmentCType', ''));
 
         $assignedTagArray = [];
         if ($assginmentCId && $assginmentCType) {
@@ -199,9 +200,9 @@ class TagsController extends AdminAbstractController
     #[Route(path: '/add-tag-to-element', name: 'catlyn_admin_tags_addtagtoelement', methods: ['PUT'])]
     public function addTagToElementAction(Request $request): JsonResponse
     {
-        $assginmentCId = (int)$request->get('assignmentElementId');
-        $assginmentCType = strip_tags($request->get('assignmentElementType', ''));
-        $tagId = (int)$request->get('tagId');
+        $assginmentCId = (int)RequestParams::get($request, 'assignmentElementId');
+        $assginmentCType = strip_tags(RequestParams::get($request, 'assignmentElementType', ''));
+        $tagId = (int)RequestParams::get($request, 'tagId');
 
         $tag = Tag::getById($tagId);
         if ($tag) {
@@ -216,9 +217,9 @@ class TagsController extends AdminAbstractController
     #[Route(path: '/remove-tag-from-element', name: 'catlyn_admin_tags_removetagfromelement', methods: ['DELETE'])]
     public function removeTagFromElementAction(Request $request): JsonResponse
     {
-        $assginmentCId = (int)$request->get('assignmentElementId');
-        $assginmentCType = strip_tags($request->get('assignmentElementType', ''));
-        $tagId = (int)$request->get('tagId');
+        $assginmentCId = (int)RequestParams::get($request, 'assignmentElementId');
+        $assginmentCType = strip_tags(RequestParams::get($request, 'assignmentElementType', ''));
+        $tagId = (int)RequestParams::get($request, 'tagId');
 
         $tag = Tag::getById($tagId);
         if ($tag) {
@@ -233,8 +234,8 @@ class TagsController extends AdminAbstractController
     #[Route(path: '/get-batch-assignment-jobs', name: 'catlyn_admin_tags_getbatchassignmentjobs', methods: ['GET'])]
     public function getBatchAssignmentJobsAction(Request $request, EventDispatcherInterface $eventDispatcher): JsonResponse
     {
-        $elementId = (int)$request->get('elementId');
-        $elementType = strip_tags($request->get('elementType', ''));
+        $elementId = (int)RequestParams::get($request, 'elementId');
+        $elementType = strip_tags(RequestParams::get($request, 'elementType', ''));
 
         $idList = [];
         switch ($elementType) {
@@ -365,10 +366,10 @@ class TagsController extends AdminAbstractController
     #[Route(path: '/do-batch-assignment', name: 'catlyn_admin_tags_dobatchassignment', methods: ['PUT'])]
     public function doBatchAssignmentAction(Request $request): JsonResponse
     {
-        $cType = strip_tags($request->get('elementType', ''));
-        $assignedTags = json_decode($request->get('assignedTags'));
-        $elementIds = json_decode($request->get('childrenIds'));
-        $doCleanupTags = $request->get('removeAndApply') == 'true';
+        $cType = strip_tags(RequestParams::get($request, 'elementType', ''));
+        $assignedTags = json_decode(RequestParams::get($request, 'assignedTags'));
+        $elementIds = json_decode(RequestParams::get($request, 'childrenIds'));
+        $doCleanupTags = RequestParams::get($request, 'removeAndApply') == 'true';
 
         Tag::batchAssignTagsToElement($cType, $elementIds, $assignedTags, $doCleanupTags);
 

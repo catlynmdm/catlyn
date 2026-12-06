@@ -19,6 +19,7 @@ namespace Catlyn\Bundle\AdminBundle\Controller\Admin\Document;
 use Catlyn\Bundle\AdminBundle\Controller\AdminAbstractController;
 use Catlyn\Document\Editable\EditableHandler;
 use Catlyn\Event\DocumentEvents;
+use Catlyn\Http\RequestParams;
 use Catlyn\Localization\LocaleServiceInterface;
 use Catlyn\Model\Document;
 use Catlyn\Model\Element\ElementInterface;
@@ -59,10 +60,10 @@ class RenderletController extends AdminAbstractController
         ]);
         $eventDispatcher->dispatch($event, DocumentEvents::EDITABLE_RENDERLET_PRE_RENDER);
 
-        $controller = $request->get('controller');
+        $controller = RequestParams::get($request, 'controller');
 
         // set document if set in request
-        if ($documentId = $request->get('catlyn_parentDocument')) {
+        if ($documentId = RequestParams::get($request, 'catlyn_parentDocument')) {
             $document = Document\PageSnippet::getById((int) $documentId);
             if ($document) {
                 $attributes = $actionRenderer->addDocumentAttributes($document, $attributes);
@@ -71,7 +72,7 @@ class RenderletController extends AdminAbstractController
         }
 
         // override template if set
-        if ($template = $request->get('template')) {
+        if ($template = RequestParams::get($request, 'template')) {
             $attributes[DynamicRouter::CONTENT_TEMPLATE] = $template;
         }
 
@@ -96,8 +97,8 @@ class RenderletController extends AdminAbstractController
     {
         $element = null;
 
-        $id = $request->get('id');
-        $type = $request->get('type');
+        $id = RequestParams::get($request, 'id');
+        $type = RequestParams::get($request, 'type');
 
         if ($id && $type) {
             $element = Service::getElementById($type, (int)$id);

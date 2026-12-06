@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace Catlyn\Bundle\AdminBundle\Controller\Admin\Document;
 
+use Catlyn\Http\RequestParams;
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Writer\PngWriter;
 use Catlyn\Document\Editable\Block\BlockStateStack;
@@ -56,7 +57,7 @@ class PageController extends DocumentControllerBase
     #[Route(path: '/get-data-by-id', name: 'getdatabyid', methods: ['GET'])]
     public function getDataByIdAction(Request $request, StaticPageGenerator $staticPageGenerator): JsonResponse
     {
-        $page = Document\Page::getById((int)$request->get('id'));
+        $page = Document\Page::getById((int)RequestParams::get($request, 'id'));
 
         if (!$page) {
             throw $this->createNotFoundException('Page not found');
@@ -111,7 +112,7 @@ class PageController extends DocumentControllerBase
     #[Route(path: '/save', name: 'save', methods: ['PUT', 'POST'])]
     public function saveAction(Request $request, StaticPageGenerator $staticPageGenerator): JsonResponse
     {
-        $oldPage = Document\Page::getById((int) $request->get('id'));
+        $oldPage = Document\Page::getById((int) RequestParams::get($request, 'id'));
         if (!$oldPage) {
             throw $this->createNotFoundException('Page not found');
         }
@@ -125,13 +126,13 @@ class PageController extends DocumentControllerBase
             $page = $this->getLatestVersion($oldPage);
         }
 
-        if ($request->get('missingRequiredEditable') !== null) {
-            $page->setMissingRequiredEditable(($request->get('missingRequiredEditable') == 'true') ? true : false);
+        if (RequestParams::get($request, 'missingRequiredEditable') !== null) {
+            $page->setMissingRequiredEditable((RequestParams::get($request, 'missingRequiredEditable') == 'true') ? true : false);
         }
 
         $settings = [];
-        if ($request->get('settings')) {
-            $settings = $this->decodeJson($request->get('settings'));
+        if (RequestParams::get($request, 'settings')) {
+            $settings = $this->decodeJson(RequestParams::get($request, 'settings'));
             if ($settings['published'] ?? false) {
                 $page->setMissingRequiredEditable(null);
             }
@@ -200,7 +201,7 @@ class PageController extends DocumentControllerBase
     #[Route(path: '/display-preview-image', name: 'display_preview_image', methods: ['GET'])]
     public function displayPreviewImageAction(Request $request): BinaryFileResponse
     {
-        $document = Document\Page::getById((int) $request->get('id'));
+        $document = Document\Page::getById((int) RequestParams::get($request, 'id'));
         if ($document instanceof Document\Page) {
             return new BinaryFileResponse($document->getPreviewImageFilesystemPath(), 200, [
                 'Content-Type' => 'image/jpg',
@@ -352,10 +353,10 @@ class PageController extends DocumentControllerBase
         DocumentResolver $documentResolver,
         LocaleServiceInterface $localeService
     ): JsonResponse {
-        $blockStateStackData = json_decode($request->get('blockStateStack'), true);
+        $blockStateStackData = json_decode(RequestParams::get($request, 'blockStateStack'), true);
         $blockStateStack->loadArray($blockStateStackData);
 
-        $document = Document\PageSnippet::getById((int) $request->get('documentId'));
+        $document = Document\PageSnippet::getById((int) RequestParams::get($request, 'documentId'));
         if (!$document) {
             throw $this->createNotFoundException();
         }
@@ -374,14 +375,14 @@ class PageController extends DocumentControllerBase
         // setting locale manually here before rendering, to make sure editables use the right locale from document
         $localeService->setLocale($document->getProperty('language'));
 
-        $areaBlockConfig = json_decode($request->get('areablockConfig'), true);
+        $areaBlockConfig = json_decode(RequestParams::get($request, 'areablockConfig'), true);
         /** @var Document\Editable\Areablock $areablock */
-        $areablock = $editableRenderer->getEditable($document, 'areablock', $request->get('realName'), $areaBlockConfig, true);
-        $areablock->setRealName($request->get('realName'));
+        $areablock = $editableRenderer->getEditable($document, 'areablock', RequestParams::get($request, 'realName'), $areaBlockConfig, true);
+        $areablock->setRealName(RequestParams::get($request, 'realName'));
         $areablock->setEditmode(true);
-        $areaBrickData = json_decode($request->get('areablockData'), true);
+        $areaBrickData = json_decode(RequestParams::get($request, 'areablockData'), true);
         $areablock->setDataFromEditmode($areaBrickData);
-        $htmlCode = trim($areablock->renderIndex((int) $request->get('index'), true));
+        $htmlCode = trim($areablock->renderIndex((int) RequestParams::get($request, 'index'), true));
 
         return new JsonResponse([
             'editableDefinitions' => $definitionCollector->getDefinitions(),

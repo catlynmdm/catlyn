@@ -18,6 +18,7 @@ namespace Catlyn\Bundle\AdminBundle\Controller\Admin\DataObject;
 use Catlyn\Bundle\AdminBundle\Controller\AdminAbstractController;
 use Catlyn\Controller\KernelControllerEventInterface;
 use Catlyn\Db;
+use Catlyn\Http\RequestParams;
 use Catlyn\Model\DataObject;
 use Catlyn\Model\DataObject\ClassDefinition\Data\LayoutDefinitionEnrichmentInterface;
 use Catlyn\Model\DataObject\Classificationstore;
@@ -80,8 +81,8 @@ class ClassificationstoreController extends AdminAbstractController implements K
     {
         $this->checkPermission('classificationstore');
 
-        $keyId = (int) $request->get('keyId');
-        $groupId = (int) $request->get('groupId');
+        $keyId = (int) RequestParams::get($request, 'keyId');
+        $groupId = (int) RequestParams::get($request, 'groupId');
 
         $config = new Classificationstore\KeyGroupRelation();
         $config->setKeyId($keyId);
@@ -114,8 +115,8 @@ class ClassificationstoreController extends AdminAbstractController implements K
     {
         $this->checkPermission('classificationstore');
 
-        $name = SecurityHelper::convertHtmlSpecialChars($request->get('name'));
-        $storeId = (int) $request->get('storeId');
+        $name = SecurityHelper::convertHtmlSpecialChars(RequestParams::get($request, 'name'));
+        $storeId = (int) RequestParams::get($request, 'storeId');
         $config = Classificationstore\GroupConfig::getByName($name, $storeId);
 
         if (!$config) {
@@ -139,7 +140,7 @@ class ClassificationstoreController extends AdminAbstractController implements K
     {
         $this->checkPermission('classificationstore');
 
-        $name = SecurityHelper::convertHtmlSpecialChars($request->get('name'));
+        $name = SecurityHelper::convertHtmlSpecialChars(RequestParams::get($request, 'name'));
 
         $config = Classificationstore\StoreConfig::getByName($name);
 
@@ -163,8 +164,8 @@ class ClassificationstoreController extends AdminAbstractController implements K
     {
         $this->checkPermission('classificationstore');
 
-        $name = SecurityHelper::convertHtmlSpecialChars($request->get('name'));
-        $storeId = (int) $request->get('storeId');
+        $name = SecurityHelper::convertHtmlSpecialChars(RequestParams::get($request, 'name'));
+        $storeId = (int) RequestParams::get($request, 'storeId');
         $config = Classificationstore\CollectionConfig::getByName($name, $storeId);
 
         if (!$config) {
@@ -183,17 +184,17 @@ class ClassificationstoreController extends AdminAbstractController implements K
         $this->checkPermission('objects');
 
         $start = 0;
-        $limit = $request->get('limit') ? (int) $request->get('limit') : 15;
+        $limit = RequestParams::get($request, 'limit') ? (int) RequestParams::get($request, 'limit') : 15;
 
         $orderKey = 'name';
         $order = 'ASC';
 
-        if ($request->get('dir')) {
-            $order = $request->get('dir');
+        if (RequestParams::get($request, 'dir')) {
+            $order = RequestParams::get($request, 'dir');
         }
 
-        if ($request->get('start')) {
-            $start = (int) $request->get('start');
+        if (RequestParams::get($request, 'start')) {
+            $start = (int) RequestParams::get($request, 'start');
         }
 
         $allParams = array_merge($request->request->all(), $request->query->all());
@@ -210,11 +211,11 @@ class ClassificationstoreController extends AdminAbstractController implements K
 
         $storeIdFromDefinition = 0;
         $allowedCollectionIds = [];
-        if ($oid = $request->get('oid')) {
+        if ($oid = RequestParams::get($request, 'oid')) {
             $object = DataObject\Concrete::getById((int) $oid);
             $class = $object->getClass();
             /** @var DataObject\ClassDefinition\Data\Classificationstore $fd */
-            $fd = $class->getFieldDefinition($request->get('fieldname'));
+            $fd = $class->getFieldDefinition(RequestParams::get($request, 'fieldname'));
             $allowedGroupIds = $fd->getAllowedGroupIds();
 
             if ($allowedGroupIds) {
@@ -242,7 +243,7 @@ class ClassificationstoreController extends AdminAbstractController implements K
         $conditionParts = [];
         $db = Db::get();
 
-        $searchfilter = $request->get('searchfilter');
+        $searchfilter = RequestParams::get($request, 'searchfilter');
         if ($searchfilter) {
             $searchFilterConditions = [];
 
@@ -254,13 +255,13 @@ class ClassificationstoreController extends AdminAbstractController implements K
             $conditionParts[] = '('.implode(' OR ', $searchFilterConditions).')';
         }
 
-        $storeId = $request->get('storeId');
+        $storeId = RequestParams::get($request, 'storeId');
         $storeId = $storeId ? (int) $storeId : $storeIdFromDefinition;
 
         $conditionParts[] = ' (storeId = ' . $db->quote($storeId) . ')';
 
-        if ($request->get('filter')) {
-            $filterString = $request->get('filter');
+        if (RequestParams::get($request, 'filter')) {
+            $filterString = RequestParams::get($request, 'filter');
             $filters = json_decode($filterString);
             /** @var \stdClass $f */
             foreach ($filters as $f) {
@@ -317,8 +318,8 @@ class ClassificationstoreController extends AdminAbstractController implements K
     #[Route(path: '/collections', name: 'collections', methods: ['POST', 'PUT'])]
     public function collectionsAction(Request $request): JsonResponse
     {
-        if ($request->get('data')) {
-            $dataParam = $request->get('data');
+        if (RequestParams::get($request, 'data')) {
+            $dataParam = RequestParams::get($request, 'data');
             $data = $this->decodeJson($dataParam);
 
             $id = $data['id'];
@@ -349,19 +350,19 @@ class ClassificationstoreController extends AdminAbstractController implements K
         $orderKey = 'name';
         $order = 'ASC';
 
-        if ($request->get('dir')) {
-            $order = $request->get('dir');
+        if (RequestParams::get($request, 'dir')) {
+            $order = RequestParams::get($request, 'dir');
         }
 
-        if ($request->get('sort')) {
-            $orderKey = $request->get('sort');
+        if (RequestParams::get($request, 'sort')) {
+            $orderKey = RequestParams::get($request, 'sort');
         }
 
-        if ($request->get('limit')) {
-            $limit = (int) $request->get('limit');
+        if (RequestParams::get($request, 'limit')) {
+            $limit = (int) RequestParams::get($request, 'limit');
         }
-        if ($request->get('start')) {
-            $start = (int) $request->get('start');
+        if (RequestParams::get($request, 'start')) {
+            $start = (int) RequestParams::get($request, 'start');
         }
 
         $allParams = array_merge($request->request->all(), $request->query->all());
@@ -386,7 +387,7 @@ class ClassificationstoreController extends AdminAbstractController implements K
         $conditionParts = [];
         $db = Db::get();
 
-        $searchfilter = $request->get('searchfilter');
+        $searchfilter = RequestParams::get($request, 'searchfilter');
         if ($searchfilter) {
             $searchFilterConditions = [];
 
@@ -402,8 +403,8 @@ class ClassificationstoreController extends AdminAbstractController implements K
             $conditionParts[] = '(storeId = ' . $db->quote($storeId) . ')';
         }
 
-        if ($request->get('filter')) {
-            $filterString = $request->get('filter');
+        if (RequestParams::get($request, 'filter')) {
+            $filterString = RequestParams::get($request, 'filter');
             $filters = json_decode($filterString);
             /** @var \stdClass $f */
             foreach ($filters as $f) {
@@ -415,11 +416,11 @@ class ClassificationstoreController extends AdminAbstractController implements K
             }
         }
 
-        if ($oid = $request->get('oid')) {
+        if ($oid = RequestParams::get($request, 'oid')) {
             $object = DataObject\Concrete::getById((int) $oid);
             $class = $object->getClass();
             /** @var DataObject\ClassDefinition\Data\Classificationstore $fd */
-            $fd = $class->getFieldDefinition($request->get('fieldname'));
+            $fd = $class->getFieldDefinition(RequestParams::get($request, 'fieldname'));
             $allowedGroupIds = $fd->getAllowedGroupIds();
 
             if ($allowedGroupIds) {
@@ -467,8 +468,8 @@ class ClassificationstoreController extends AdminAbstractController implements K
     #[Route(path: '/groups', name: 'groupsaction', methods: ['POST', 'PUT'])]
     public function groupsAction(Request $request): JsonResponse
     {
-        if ($request->get('data')) {
-            $dataParam = $request->get('data');
+        if (RequestParams::get($request, 'data')) {
+            $dataParam = RequestParams::get($request, 'data');
             $data = $this->decodeJson($dataParam);
 
             $id = $data['id'];
@@ -499,8 +500,8 @@ class ClassificationstoreController extends AdminAbstractController implements K
         $orderKey = 'sorter';
         $order = 'ASC';
 
-        if ($request->get('dir')) {
-            $order = $request->get('dir');
+        if (RequestParams::get($request, 'dir')) {
+            $order = RequestParams::get($request, 'dir');
         }
 
         $allParams = array_merge($request->request->all(), $request->query->all());
@@ -515,11 +516,11 @@ class ClassificationstoreController extends AdminAbstractController implements K
             $order = 'DESC';
         }
 
-        if ($request->get('limit')) {
-            $limit = (int) $request->get('limit');
+        if (RequestParams::get($request, 'limit')) {
+            $limit = (int) RequestParams::get($request, 'limit');
         }
-        if ($request->get('start')) {
-            $start = (int) $request->get('start');
+        if (RequestParams::get($request, 'start')) {
+            $start = (int) RequestParams::get($request, 'start');
         }
 
         $list = new Classificationstore\CollectionGroupRelation\Listing();
@@ -532,9 +533,9 @@ class ClassificationstoreController extends AdminAbstractController implements K
         $list->setOrderKey($mapping[$orderKey] ?? $orderKey);
         $condition = '';
 
-        if ($request->get('filter')) {
+        if (RequestParams::get($request, 'filter')) {
             $db = Db::get();
-            $filterString = $request->get('filter');
+            $filterString = RequestParams::get($request, 'filter');
             $filters = json_decode($filterString);
 
             $count = 0;
@@ -587,8 +588,8 @@ class ClassificationstoreController extends AdminAbstractController implements K
     #[Route(path: '/collection-relations', name: 'collectionrelations', methods: ['POST', 'PUT'])]
     public function collectionRelationsAction(Request $request): JsonResponse
     {
-        if ($request->get('data')) {
-            $dataParam = $request->get('data');
+        if (RequestParams::get($request, 'data')) {
+            $dataParam = RequestParams::get($request, 'data');
             $data = $this->decodeJson($dataParam);
 
             if (count($data) == count($data, 1)) {
@@ -635,7 +636,7 @@ class ClassificationstoreController extends AdminAbstractController implements K
     {
         $db = Db::get();
 
-        $storeId = $request->get('storeId');
+        $storeId = RequestParams::get($request, 'storeId');
 
         $mapping = [
             'groupName' => DataObject\Classificationstore\GroupConfig\Dao::TABLE_NAME_GROUPS .'.name',
@@ -648,8 +649,8 @@ class ClassificationstoreController extends AdminAbstractController implements K
         $orderKey = 'name';
         $order = 'ASC';
 
-        if ($request->get('dir')) {
-            $order = $request->get('dir');
+        if (RequestParams::get($request, 'dir')) {
+            $order = RequestParams::get($request, 'dir');
         }
 
         $allParams = array_merge($request->request->all(), $request->query->all());
@@ -667,11 +668,11 @@ class ClassificationstoreController extends AdminAbstractController implements K
             $order = 'DESC';
         }
 
-        if ($request->get('limit')) {
-            $limit = (int) $request->get('limit');
+        if (RequestParams::get($request, 'limit')) {
+            $limit = (int) RequestParams::get($request, 'limit');
         }
-        if ($request->get('start')) {
-            $start = (int) $request->get('start');
+        if (RequestParams::get($request, 'start')) {
+            $start = (int) RequestParams::get($request, 'start');
         }
 
         $list = new Classificationstore\KeyGroupRelation\Listing();
@@ -685,9 +686,9 @@ class ClassificationstoreController extends AdminAbstractController implements K
 
         $conditionParts = [];
 
-        if ($request->get('filter')) {
+        if (RequestParams::get($request, 'filter')) {
             $db = Db::get();
-            $filterString = $request->get('filter');
+            $filterString = RequestParams::get($request, 'filter');
             $filters = json_decode($filterString);
             /** @var \stdClass $f */
             foreach ($filters as $f) {
@@ -702,7 +703,7 @@ class ClassificationstoreController extends AdminAbstractController implements K
 
         $conditionParts[] = '  groupId IN (select id from classificationstore_groups where storeId = ' . $db->quote($storeId) . ')';
 
-        $searchfilter = $request->get('searchfilter');
+        $searchfilter = RequestParams::get($request, 'searchfilter');
         if ($searchfilter) {
             $searchFilterConditions = [];
 
@@ -756,14 +757,14 @@ class ClassificationstoreController extends AdminAbstractController implements K
         $limit = 15;
         $orderKey = 'name';
         $order = 'ASC';
-        $relationIds = $request->get('relationIds');
+        $relationIds = RequestParams::get($request, 'relationIds');
 
         if ($relationIds) {
             $relationIds = json_decode($relationIds, true);
         }
 
-        if ($request->get('dir')) {
-            $order = $request->get('dir');
+        if (RequestParams::get($request, 'dir')) {
+            $order = RequestParams::get($request, 'dir');
         }
 
         $allParams = array_merge($request->request->all(), $request->query->all());
@@ -779,14 +780,14 @@ class ClassificationstoreController extends AdminAbstractController implements K
             $order = 'DESC';
         }
 
-        if ($request->get('limit')) {
-            $limit = (int) $request->get('limit');
+        if (RequestParams::get($request, 'limit')) {
+            $limit = (int) RequestParams::get($request, 'limit');
         } elseif (is_array($relationIds)) {
             $limit = count($relationIds);
         }
 
-        if ($request->get('start')) {
-            $start = (int) $request->get('start');
+        if (RequestParams::get($request, 'start')) {
+            $start = (int) RequestParams::get($request, 'start');
         }
 
         $list = new Classificationstore\KeyGroupRelation\Listing();
@@ -800,9 +801,9 @@ class ClassificationstoreController extends AdminAbstractController implements K
         $list->setOrderKey($orderKey);
         $conditionParts = [];
 
-        if ($request->get('filter')) {
+        if (RequestParams::get($request, 'filter')) {
             $db = Db::get();
-            $filterString = $request->get('filter');
+            $filterString = RequestParams::get($request, 'filter');
             $filters = json_decode($filterString);
             /** @var \stdClass $f */
             foreach ($filters as $f) {
@@ -815,8 +816,8 @@ class ClassificationstoreController extends AdminAbstractController implements K
             }
         }
 
-        if (!$request->get('relationIds')) {
-            $groupId = $request->get('groupId');
+        if (!RequestParams::get($request, 'relationIds')) {
+            $groupId = RequestParams::get($request, 'groupId');
             $conditionParts[] = ' groupId = ' . $list->quote($groupId);
         }
 
@@ -870,8 +871,8 @@ class ClassificationstoreController extends AdminAbstractController implements K
     #[Route(path: '/relations', name: 'relations', methods: ['POST', 'PUT'])]
     public function relationsAction(Request $request): JsonResponse
     {
-        if ($request->get('data')) {
-            $dataParam = $request->get('data');
+        if (RequestParams::get($request, 'data')) {
+            $dataParam = RequestParams::get($request, 'data');
             $data = $this->decodeJson($dataParam);
 
             $keyId = $data['keyId'];
@@ -903,7 +904,7 @@ class ClassificationstoreController extends AdminAbstractController implements K
     {
         $this->checkPermission('objects');
 
-        $ids = $this->decodeJson($request->get('collectionIds'));
+        $ids = $this->decodeJson(RequestParams::get($request, 'collectionIds'));
         $data = [];
 
         if ($ids) {
@@ -927,7 +928,7 @@ class ClassificationstoreController extends AdminAbstractController implements K
             if ($object) {
                 $class = $object->getClass();
                 /** @var DataObject\ClassDefinition\Data\Classificationstore $fd */
-                $fd = $class->getFieldDefinition($request->get('fieldname'));
+                $fd = $class->getFieldDefinition(RequestParams::get($request, 'fieldname'));
                 $allowedGroupIds = $fd->getAllowedGroupIds();
             }
 
@@ -939,7 +940,7 @@ class ClassificationstoreController extends AdminAbstractController implements K
             }
 
             if ($groupIdList) {
-                $fieldname = $request->get('fieldname');
+                $fieldname = RequestParams::get($request, 'fieldname');
                 $groupList = new Classificationstore\GroupConfig\Listing();
                 $groupCondition = 'id in (' . implode(',', $groupIdList) . ')';
                 $groupList->setCondition($groupCondition);
@@ -1012,10 +1013,10 @@ class ClassificationstoreController extends AdminAbstractController implements K
     {
         $this->checkPermission('objects');
 
-        $ids = $this->decodeJson($request->get('groupIds'));
+        $ids = $this->decodeJson(RequestParams::get($request, 'groupIds'));
         $oid = $request->request->getInt('oid');
         $object = DataObject\Concrete::getById($oid);
-        $fieldname = $request->get('fieldname');
+        $fieldname = RequestParams::get($request, 'fieldname');
 
         $keyCondition = 'groupId in (' . implode(',', array_fill(0, count($ids), '?')) . ')';
 
@@ -1087,8 +1088,8 @@ class ClassificationstoreController extends AdminAbstractController implements K
     #[Route(path: '/properties', name: 'propertiesget', methods: ['GET'])]
     public function propertiesGetAction(Request $request): JsonResponse
     {
-        $storeId = (int) $request->get('storeId');
-        $frameName = $request->get('frameName');
+        $storeId = (int) RequestParams::get($request, 'storeId');
+        $frameName = RequestParams::get($request, 'frameName');
         $db = \Catlyn\Db::get();
 
         $conditionParts = [];
@@ -1130,8 +1131,8 @@ class ClassificationstoreController extends AdminAbstractController implements K
         $orderKey = 'name';
         $order = 'ASC';
 
-        if ($request->get('dir')) {
-            $order = $request->get('dir');
+        if (RequestParams::get($request, 'dir')) {
+            $order = RequestParams::get($request, 'dir');
         }
 
         $allParams = array_merge($request->request->all(), $request->query->all());
@@ -1146,23 +1147,23 @@ class ClassificationstoreController extends AdminAbstractController implements K
             $order = 'DESC';
         }
 
-        if ($request->get('limit')) {
-            $limit = (int) $request->get('limit');
+        if (RequestParams::get($request, 'limit')) {
+            $limit = (int) RequestParams::get($request, 'limit');
         }
-        if ($request->get('start')) {
-            $start = (int) $request->get('start');
+        if (RequestParams::get($request, 'start')) {
+            $start = (int) RequestParams::get($request, 'start');
         }
 
         $list = new Classificationstore\KeyConfig\Listing();
 
-        if ($limit > 0 && !$request->get('groupIds') && !$request->get('keyIds')) {
+        if ($limit > 0 && !RequestParams::get($request, 'groupIds') && !RequestParams::get($request, 'keyIds')) {
             $list->setLimit($limit);
         }
         $list->setOffset($start);
         $list->setOrder($order);
         $list->setOrderKey($orderKey);
 
-        $searchfilter = $request->get('searchfilter');
+        $searchfilter = RequestParams::get($request, 'searchfilter');
         if ($searchfilter) {
             $conditionParts[] = '(name LIKE ' . $db->quote('%' . $searchfilter . '%') . ' OR description LIKE ' . $db->quote('%'. $searchfilter . '%') . ')';
         }
@@ -1171,8 +1172,8 @@ class ClassificationstoreController extends AdminAbstractController implements K
             $conditionParts[] = '(storeId = '. $db->quote($storeId) . ')';
         }
 
-        if ($request->get('filter')) {
-            $filterString = $request->get('filter');
+        if (RequestParams::get($request, 'filter')) {
+            $filterString = RequestParams::get($request, 'filter');
             $filters = json_decode($filterString);
             /** @var \stdClass $f */
             foreach ($filters as $f) {
@@ -1186,14 +1187,14 @@ class ClassificationstoreController extends AdminAbstractController implements K
         $condition = implode(' AND ', $conditionParts);
         $list->setCondition($condition);
 
-        if ($request->get('groupIds') || $request->get('keyIds')) {
+        if (RequestParams::get($request, 'groupIds') || RequestParams::get($request, 'keyIds')) {
             $db = Db::get();
 
-            if ($request->get('groupIds')) {
-                $ids = $this->decodeJson($request->get('groupIds'));
+            if (RequestParams::get($request, 'groupIds')) {
+                $ids = $this->decodeJson(RequestParams::get($request, 'groupIds'));
                 $col = 'group';
             } else {
-                $ids = $this->decodeJson($request->get('keyIds'));
+                $ids = $this->decodeJson(RequestParams::get($request, 'keyIds'));
                 $col = 'id';
             }
 
@@ -1231,8 +1232,8 @@ class ClassificationstoreController extends AdminAbstractController implements K
     #[Route(path: '/properties', name: 'properties', methods: ['POST', 'PUT'])]
     public function propertiesAction(Request $request): JsonResponse
     {
-        if ($request->get('data')) {
-            $dataParam = $request->get('data');
+        if (RequestParams::get($request, 'data')) {
+            $dataParam = RequestParams::get($request, 'data');
             $data = $this->decodeJson($dataParam);
 
             $id = $data['id'];
@@ -1298,8 +1299,8 @@ class ClassificationstoreController extends AdminAbstractController implements K
     #[Route(path: '/add-property', name: 'addproperty', methods: ['POST'])]
     public function addPropertyAction(Request $request): JsonResponse
     {
-        $name = $request->get('name');
-        $storeId = (int) $request->get('storeId');
+        $name = RequestParams::get($request, 'name');
+        $storeId = (int) RequestParams::get($request, 'storeId');
 
         $definition = [
             'fieldtype' => 'input',
@@ -1397,20 +1398,20 @@ class ClassificationstoreController extends AdminAbstractController implements K
     #[Route(path: '/get-page', name: 'getpage', methods: ['GET'])]
     public function getPageAction(Request $request): JsonResponse
     {
-        $tableSuffix = $request->get('table');
+        $tableSuffix = RequestParams::get($request, 'table');
         if (!in_arrayi($tableSuffix, ['keys', 'groups'])) {
             $tableSuffix = 'keys';
         }
 
         $table = 'classificationstore_' . $tableSuffix;
         $db = \Catlyn\Db::get();
-        $id = (int) $request->get('id');
-        $storeId = (int) $request->get('storeId');
-        $pageSize = (int) $request->get('pageSize');
+        $id = (int) RequestParams::get($request, 'id');
+        $storeId = (int) RequestParams::get($request, 'storeId');
+        $pageSize = (int) RequestParams::get($request, 'pageSize');
 
-        if ($request->get('sortKey')) {
-            $sortKey = $request->get('sortKey');
-            $sortDir = $request->get('sortDir');
+        if (RequestParams::get($request, 'sortKey')) {
+            $sortKey = RequestParams::get($request, 'sortKey');
+            $sortDir = RequestParams::get($request, 'sortDir');
         } else {
             $sortKey = 'name';
             $sortDir = 'ASC';

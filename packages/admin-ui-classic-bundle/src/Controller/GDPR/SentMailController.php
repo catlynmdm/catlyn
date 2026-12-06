@@ -17,6 +17,7 @@ namespace Catlyn\Bundle\AdminBundle\Controller\GDPR;
 
 use Catlyn\Bundle\AdminBundle\Controller\AdminAbstractController;
 use Catlyn\Controller\KernelControllerEventInterface;
+use Catlyn\Http\RequestParams;
 use Catlyn\Model\Tool\Email\Log;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -46,7 +47,7 @@ class SentMailController extends AdminAbstractController implements KernelContro
     {
         $this->checkPermission('emails');
 
-        $sentMail = Log::getById((int) $request->get('id'));
+        $sentMail = Log::getById((int) RequestParams::get($request, 'id'));
         if (!$sentMail) {
             throw $this->createNotFoundException();
         }

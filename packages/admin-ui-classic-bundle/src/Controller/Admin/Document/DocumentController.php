@@ -14,6 +14,7 @@
 
 namespace Catlyn\Bundle\AdminBundle\Controller\Admin\Document;
 
+use Catlyn\Http\RequestParams;
 use function base64_encode;
 use function basename;
 use function date;
@@ -89,7 +90,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
     #[Route(path: '/get-data-by-id', name: 'catlyn_admin_document_document_getdatabyid', methods: ['GET'])]
     public function getDataByIdAction(Request $request, EventDispatcherInterface $eventDispatcher): JsonResponse
     {
-        $document = Document::getById((int) $request->get('id'));
+        $document = Document::getById((int) RequestParams::get($request, 'id'));
 
         if (!$document) {
             throw $this->createNotFoundException('Document not found');
@@ -132,7 +133,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
     {
         $allParams = array_merge($request->request->all(), $request->query->all());
 
-        $filter = $request->get('filter');
+        $filter = RequestParams::get($request, 'filter');
         $limit = (int)($allParams['limit'] ?? 100000000);
         $offset = (int)($allParams['start'] ?? 0);
 
@@ -224,8 +225,8 @@ class DocumentController extends ElementControllerBase implements KernelControll
                 'limit' => $limit,
                 'total' => $document->getChildAmount($this->getAdminUser()),
                 'nodes' => $documents,
-                'filter' => $request->get('filter') ? $request->get('filter') : '',
-                'inSearch' => (int)$request->get('inSearch'),
+                'filter' => RequestParams::get($request, 'filter') ? RequestParams::get($request, 'filter') : '',
+                'inSearch' => (int)RequestParams::get($request, 'inSearch'),
             ]);
         } else {
             return $this->adminJson($documents);
@@ -239,10 +240,10 @@ class DocumentController extends ElementControllerBase implements KernelControll
         $errorMessage = '';
 
         // check for permission
-        $parentDocument = Document::getById((int)$request->get('parentId'));
+        $parentDocument = Document::getById((int)RequestParams::get($request, 'parentId'));
         $document = null;
         if ($parentDocument->isAllowed('create')) {
-            $intendedPath = $parentDocument->getRealFullPath() . '/' . $request->get('key');
+            $intendedPath = $parentDocument->getRealFullPath() . '/' . RequestParams::get($request, 'key');
 
             if (!Document\Service::pathExists($intendedPath)) {
                 $createValues = [
@@ -251,34 +252,34 @@ class DocumentController extends ElementControllerBase implements KernelControll
                     'published' => false,
                 ];
 
-                $createValues['key'] = Service::getValidKey($request->get('key'), 'document');
+                $createValues['key'] = Service::getValidKey(RequestParams::get($request, 'key'), 'document');
 
                 // check for a docType
-                $docType = Document\DocType::getById($request->get('docTypeId', ''));
+                $docType = Document\DocType::getById(RequestParams::get($request, 'docTypeId', ''));
 
                 if ($docType) {
                     $createValues['template'] = $docType->getTemplate();
                     $createValues['controller'] = $docType->getController();
                     $createValues['staticGeneratorEnabled'] = $docType->getStaticGeneratorEnabled();
-                } elseif ($translationsBaseDocumentId = $request->get('translationsBaseDocument')) {
+                } elseif ($translationsBaseDocumentId = RequestParams::get($request, 'translationsBaseDocument')) {
                     $translationsBaseDocument = Document::getById((int) $translationsBaseDocumentId);
                     if ($translationsBaseDocument instanceof Document\PageSnippet) {
                         $createValues['template'] = $translationsBaseDocument->getTemplate();
                         $createValues['controller'] = $translationsBaseDocument->getController();
                     }
-                } elseif ($request->get('type') == 'page' || $request->get('type') == 'snippet' || $request->get('type') == 'email') {
+                } elseif (RequestParams::get($request, 'type') == 'page' || RequestParams::get($request, 'type') == 'snippet' || RequestParams::get($request, 'type') == 'email') {
                     $createValues['controller'] = $this->getParameter('catlyn.documents.default_controller');
                 }
 
-                if ($request->get('inheritanceSource')) {
-                    $createValues['contentMainDocumentId'] = $request->get('inheritanceSource');
+                if (RequestParams::get($request, 'inheritanceSource')) {
+                    $createValues['contentMainDocumentId'] = RequestParams::get($request, 'inheritanceSource');
                 }
 
-                switch ($request->get('type')) {
+                switch (RequestParams::get($request, 'type')) {
                     case 'page':
                         $document = Document\Page::create($parentDocument->getId(), $createValues, false);
-                        $document->setTitle($request->get('title', null));
-                        $document->setProperty('navigation_name', 'text', $request->get('name', null), false, false);
+                        $document->setTitle(RequestParams::get($request, 'title', null));
+                        $document->setProperty('navigation_name', 'text', RequestParams::get($request, 'name', null), false, false);
                         $document->save();
                         $success = true;
 
@@ -316,7 +317,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
 
                         break;
                     default:
-                        $classname = \Catlyn::getContainer()->get('catlyn.class.resolver.document')->resolve($request->get('type'));
+                        $classname = \Catlyn::getContainer()->get('catlyn.class.resolver.document')->resolve(RequestParams::get($request, 'type'));
 
                         if (Tool::classExists($classname)) {
                             $document = $classname::create($parentDocument->getId(), $createValues);
@@ -330,7 +331,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
 
                             break;
                         } else {
-                            Logger::debug("Unknown document type, can't add [ " . $request->get('type') . ' ] ');
+                            Logger::debug("Unknown document type, can't add [ " . RequestParams::get($request, 'type') . ' ] ');
                         }
 
                         break;
@@ -345,13 +346,13 @@ class DocumentController extends ElementControllerBase implements KernelControll
         }
 
         if ($success && $document instanceof Document) {
-            if ($translationsBaseDocumentId = $request->get('translationsBaseDocument')) {
+            if ($translationsBaseDocumentId = RequestParams::get($request, 'translationsBaseDocument')) {
                 $translationsBaseDocument = Document::getById((int) $translationsBaseDocumentId);
 
                 $properties = $translationsBaseDocument->getProperties();
                 $properties = array_merge($properties, $document->getProperties());
                 $document->setProperties($properties);
-                $document->setProperty('language', 'text', $request->get('language'), false, true);
+                $document->setProperty('language', 'text', RequestParams::get($request, 'language'), false, true);
                 $document->save();
 
                 $service = new Document\Service();
@@ -374,14 +375,14 @@ class DocumentController extends ElementControllerBase implements KernelControll
     #[Route(path: '/delete', name: 'catlyn_admin_document_document_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request): JsonResponse
     {
-        $type = $request->get('type');
+        $type = RequestParams::get($request, 'type');
 
         if ($type === 'children') {
-            $parentDocument = Document::getById((int) $request->get('id'));
+            $parentDocument = Document::getById((int) RequestParams::get($request, 'id'));
 
             $list = new Document\Listing();
             $list->setCondition('`path` LIKE ?', [$list->escapeLike($parentDocument->getRealFullPath()) . '/%']);
-            $list->setLimit((int)$request->get('amount'));
+            $list->setLimit((int)RequestParams::get($request, 'amount'));
             $list->setOrderKey('LENGTH(`path`)', false);
             $list->setOrder('DESC');
 
@@ -397,7 +398,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
 
             return $this->adminJson(['success' => true, 'deleted' => $deletedItems]);
         }
-        if ($id = $request->get('id')) {
+        if ($id = RequestParams::get($request, 'id')) {
             $document = Document::getById((int) $id);
             if ($document && $document->isAllowed('delete')) {
                 try {
@@ -429,7 +430,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
         $data = ['success' => false];
         $allowUpdate = true;
 
-        $document = Document::getById((int) $request->get('id'));
+        $document = Document::getById((int) RequestParams::get($request, 'id'));
 
         $oldPath = $document->getDao()->getCurrentFullPath();
         $oldDocument = Document::getById($document->getId(), ['force' => true]);
@@ -451,7 +452,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
 
         if ($document->isAllowed('settings')) {
             // if the position is changed the path must be changed || also from the children
-            if ($parentId = $request->get('parentId')) {
+            if ($parentId = RequestParams::get($request, 'parentId')) {
                 $parentDocument = Document::getById((int) $parentId);
 
                 //check if parent is changed
@@ -481,7 +482,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
             if ($allowUpdate) {
                 $blockedVars = ['controller', 'action', 'module'];
 
-                if (!$document->isAllowed('rename') && $request->get('key')) {
+                if (!$document->isAllowed('rename') && RequestParams::get($request, 'key')) {
                     $blockedVars[] = 'key';
                     Logger::debug('prevented renaming document because of missing permissions ');
                 }
@@ -499,8 +500,8 @@ class DocumentController extends ElementControllerBase implements KernelControll
                 try {
                     $document->save();
 
-                    if ($request->get('index') !== null) {
-                        $this->updateIndexesOfDocumentSiblings($document, $request->get('index'));
+                    if (RequestParams::get($request, 'index') !== null) {
+                        $this->updateIndexesOfDocumentSiblings($document, RequestParams::get($request, 'index'));
                     }
 
                     $data = [
@@ -520,10 +521,10 @@ class DocumentController extends ElementControllerBase implements KernelControll
 
                 return $this->adminJson(['success' => false, 'message' => $msg]);
             }
-        } elseif ($document->isAllowed('rename') && $request->get('key')) {
+        } elseif ($document->isAllowed('rename') && RequestParams::get($request, 'key')) {
             //just rename
             try {
-                $document->setKey($request->get('key'));
+                $document->setKey(RequestParams::get($request, 'key'));
                 $document->setUserModification($this->getAdminUser()->getId());
                 $document->save();
                 $data = [
@@ -606,12 +607,12 @@ class DocumentController extends ElementControllerBase implements KernelControll
     #[Route(path: '/doc-types', name: 'catlyn_admin_document_document_doctypes', methods: ['PUT', 'POST', 'DELETE'])]
     public function docTypesAction(Request $request): JsonResponse
     {
-        if ($request->get('data')) {
+        if (RequestParams::get($request, 'data')) {
             $this->checkPermission('document_types');
 
-            $data = $this->decodeJson($request->get('data'));
+            $data = $this->decodeJson(RequestParams::get($request, 'data'));
 
-            if ($request->get('xaction') === 'destroy') {
+            if (RequestParams::get($request, 'xaction') === 'destroy') {
                 $type = Document\DocType::getById($data['id']);
                 if (!$type->isWriteable()) {
                     throw new ConfigWriteException();
@@ -619,7 +620,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
                 $type->delete();
 
                 return $this->adminJson(['success' => true, 'data' => []]);
-            } elseif ($request->get('xaction') === 'update') {
+            } elseif (RequestParams::get($request, 'xaction') === 'update') {
                 // save type
                 $type = Document\DocType::getById($data['id']);
 
@@ -634,7 +635,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
                 $responseData['writeable'] = $type->isWriteable();
 
                 return $this->adminJson(['data' => $responseData, 'success' => true]);
-            } elseif ($request->get('xaction') === 'create') {
+            } elseif (RequestParams::get($request, 'xaction') === 'create') {
                 if (!(new DocType())->isWriteable()) {
                     throw new ConfigWriteException();
                 }
@@ -665,7 +666,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
     public function getDocTypesAction(Request $request): JsonResponse
     {
         $list = new DocType\Listing();
-        if ($type = $request->get('type')) {
+        if ($type = RequestParams::get($request, 'type')) {
             if (!Document\Service::isValidType($type)) {
                 throw new BadRequestHttpException('Invalid type: ' . $type);
             }
@@ -685,7 +686,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
     #[Route(path: '/version-to-session', name: 'catlyn_admin_document_document_versiontosession', methods: ['POST'])]
     public function versionToSessionAction(Request $request): Response
     {
-        $id = (int)$request->get('id');
+        $id = (int)RequestParams::get($request, 'id');
         $version = Version::getById($id);
         $document = $version?->loadData();
         if (!$document) {
@@ -701,7 +702,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
     {
         $this->versionToSessionAction($request);
 
-        $id = (int)$request->get('id');
+        $id = (int)RequestParams::get($request, 'id');
         $version = Version::getById($id);
         $document = $version?->loadData();
         if (!$document) {
@@ -769,7 +770,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
     #[Route(path: '/remove-site', name: 'catlyn_admin_document_document_removesite', methods: ['DELETE'])]
     public function removeSiteAction(Request $request): JsonResponse
     {
-        $site = Site::getByRootId((int)$request->get('id'));
+        $site = Site::getByRootId((int)RequestParams::get($request, 'id'));
         $site->delete();
 
         return $this->adminJson(['success' => true]);
@@ -785,19 +786,19 @@ class DocumentController extends ElementControllerBase implements KernelControll
             $session->set((string) $transactionId, ['idMapping' => []]);
         }, 'catlyn_copy');
 
-        if ($request->get('type') == 'recursive' || $request->get('type') == 'recursive-update-references') {
-            $document = Document::getById((int) $request->get('sourceId'));
+        if (RequestParams::get($request, 'type') == 'recursive' || RequestParams::get($request, 'type') == 'recursive-update-references') {
+            $document = Document::getById((int) RequestParams::get($request, 'sourceId'));
 
             // first of all the new parent
             $pasteJobs[] = [[
                 'url' => $this->generateUrl('catlyn_admin_document_document_copy'),
                 'method' => 'POST',
                 'params' => [
-                    'sourceId' => $request->get('sourceId'),
-                    'targetId' => $request->get('targetId'),
+                    'sourceId' => RequestParams::get($request, 'sourceId'),
+                    'targetId' => RequestParams::get($request, 'targetId'),
                     'type' => 'child',
-                    'language' => $request->get('language'),
-                    'enableInheritance' => $request->get('enableInheritance'),
+                    'language' => RequestParams::get($request, 'language'),
+                    'enableInheritance' => RequestParams::get($request, 'enableInheritance'),
                     'transactionId' => $transactionId,
                     'saveParentId' => true,
                     'resetIndex' => true,
@@ -820,11 +821,11 @@ class DocumentController extends ElementControllerBase implements KernelControll
                             'method' => 'POST',
                             'params' => [
                                 'sourceId' => $id,
-                                'targetParentId' => $request->get('targetId'),
-                                'sourceParentId' => $request->get('sourceId'),
+                                'targetParentId' => RequestParams::get($request, 'targetId'),
+                                'sourceParentId' => RequestParams::get($request, 'sourceId'),
                                 'type' => 'child',
-                                'language' => $request->get('language'),
-                                'enableInheritance' => $request->get('enableInheritance'),
+                                'language' => RequestParams::get($request, 'language'),
+                                'enableInheritance' => RequestParams::get($request, 'enableInheritance'),
                                 'transactionId' => $transactionId,
                             ],
                         ]];
@@ -833,32 +834,32 @@ class DocumentController extends ElementControllerBase implements KernelControll
             }
 
             // add id-rewrite steps
-            if ($request->get('type') == 'recursive-update-references') {
+            if (RequestParams::get($request, 'type') == 'recursive-update-references') {
                 for ($i = 0; $i < (count($childIds) + 1); $i++) {
                     $pasteJobs[] = [[
                         'url' => $this->generateUrl('catlyn_admin_document_document_copyrewriteids'),
                         'method' => 'PUT',
                         'params' => [
                             'transactionId' => $transactionId,
-                            'enableInheritance' => $request->get('enableInheritance'),
+                            'enableInheritance' => RequestParams::get($request, 'enableInheritance'),
                             '_dc' => uniqid(),
                         ],
                     ]];
                 }
             }
-        } elseif ($request->get('type') == 'child' || $request->get('type') == 'replace') {
+        } elseif (RequestParams::get($request, 'type') == 'child' || RequestParams::get($request, 'type') == 'replace') {
             // the object itself is the last one
             $pasteJobs[] = [[
                 'url' => $this->generateUrl('catlyn_admin_document_document_copy'),
                 'method' => 'POST',
                 'params' => [
-                    'sourceId' => $request->get('sourceId'),
-                    'targetId' => $request->get('targetId'),
-                    'type' => $request->get('type'),
-                    'language' => $request->get('language'),
-                    'enableInheritance' => $request->get('enableInheritance'),
+                    'sourceId' => RequestParams::get($request, 'sourceId'),
+                    'targetId' => RequestParams::get($request, 'targetId'),
+                    'type' => RequestParams::get($request, 'type'),
+                    'language' => RequestParams::get($request, 'language'),
+                    'enableInheritance' => RequestParams::get($request, 'enableInheritance'),
                     'transactionId' => $transactionId,
-                    'resetIndex' => ($request->get('type') == 'child'),
+                    'resetIndex' => (RequestParams::get($request, 'type') == 'child'),
                 ],
             ]];
         }
@@ -871,7 +872,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
     #[Route(path: '/copy-rewrite-ids', name: 'catlyn_admin_document_document_copyrewriteids', methods: ['PUT'])]
     public function copyRewriteIdsAction(Request $request): JsonResponse
     {
-        $transactionId = $request->get('transactionId');
+        $transactionId = RequestParams::get($request, 'transactionId');
 
         $idStore = Session::useBag($request->getSession(), function (AttributeBagInterface $session) use ($transactionId) {
             return $session->get($transactionId);
@@ -889,7 +890,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
             $rewriteConfig = ['document' => $idStore['idMapping']];
 
             $document = Document\Service::rewriteIds($document, $rewriteConfig, [
-                'enableInheritance' => ($request->get('enableInheritance') == 'true') ? true : false,
+                'enableInheritance' => (RequestParams::get($request, 'enableInheritance') == 'true') ? true : false,
             ]);
 
             $document->setUserModification($this->getAdminUser()->getId());
@@ -911,22 +912,22 @@ class DocumentController extends ElementControllerBase implements KernelControll
     public function copyAction(Request $request): JsonResponse
     {
         $success = false;
-        $sourceId = (int)$request->get('sourceId');
+        $sourceId = (int)RequestParams::get($request, 'sourceId');
         $source = Document::getById($sourceId);
         $session = Session::getSessionBag($request->getSession(), 'catlyn_copy');
 
-        $targetId = (int)$request->get('targetId');
+        $targetId = (int)RequestParams::get($request, 'targetId');
 
-        $sessionBag = $session->get($request->get('transactionId'));
+        $sessionBag = $session->get(RequestParams::get($request, 'transactionId'));
 
-        if ($request->get('targetParentId')) {
-            $sourceParent = Document::getById((int) $request->get('sourceParentId'));
+        if (RequestParams::get($request, 'targetParentId')) {
+            $sourceParent = Document::getById((int) RequestParams::get($request, 'sourceParentId'));
 
             // this is because the key can get the prefix "_copy" if the target does already exists
             if ($sessionBag['parentId']) {
                 $targetParent = Document::getById($sessionBag['parentId']);
             } else {
-                $targetParent = Document::getById((int) $request->get('targetParentId'));
+                $targetParent = Document::getById((int) RequestParams::get($request, 'targetParentId'));
             }
 
             $targetPath = preg_replace('@^' . $sourceParent->getRealFullPath() . '@', $targetParent . '/', $source->getRealPath());
@@ -943,26 +944,26 @@ class DocumentController extends ElementControllerBase implements KernelControll
                         $source->setPublished(false); //as latest version is used which is not published
                     }
 
-                    if ($request->get('type') == 'child') {
-                        $enableInheritance = ($request->get('enableInheritance') == 'true') ? true : false;
+                    if (RequestParams::get($request, 'type') == 'child') {
+                        $enableInheritance = (RequestParams::get($request, 'enableInheritance') == 'true') ? true : false;
 
                         $language = (string) $request->request->get('language') ?: null;
                         if ($language && !Tool::isValidLanguage($language)) {
                             throw new BadRequestHttpException('Invalid language: ' . $language);
                         }
 
-                        $resetIndex = ($request->get('resetIndex') == 'true') ? true : false;
+                        $resetIndex = (RequestParams::get($request, 'resetIndex') == 'true') ? true : false;
 
                         $newDocument = $this->_documentService->copyAsChild($target, $source, $enableInheritance, $resetIndex, $language);
 
                         $sessionBag['idMapping'][(int)$source->getId()] = (int)$newDocument->getId();
 
                         // this is because the key can get the prefix "_copy" if the target does already exists
-                        if ($request->get('saveParentId')) {
+                        if (RequestParams::get($request, 'saveParentId')) {
                             $sessionBag['parentId'] = $newDocument->getId();
                         }
-                        $session->set($request->get('transactionId'), $sessionBag);
-                    } elseif ($request->get('type') == 'replace') {
+                        $session->set(RequestParams::get($request, 'transactionId'), $sessionBag);
+                    } elseif (RequestParams::get($request, 'type') == 'replace') {
                         $this->_documentService->copyContents($target, $source);
                     }
 
@@ -1066,7 +1067,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
 
     public function diffVersionsHtmlAction(Request $request): BinaryFileResponse
     {
-        $file = CATLYN_SYSTEM_TEMP_DIRECTORY . '/' . basename($request->get('id'));
+        $file = CATLYN_SYSTEM_TEMP_DIRECTORY . '/' . basename(RequestParams::get($request, 'id'));
         if (file_exists($file)) {
             $response = new BinaryFileResponse($file);
 
@@ -1079,7 +1080,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
     #[Route(path: '/get-id-for-path', name: 'catlyn_admin_document_document_getidforpath', methods: ['GET'])]
     public function getIdForPathAction(Request $request): JsonResponse
     {
-        if ($doc = Document::getByPath($request->get('path'))) {
+        if ($doc = Document::getByPath(RequestParams::get($request, 'path'))) {
             return $this->adminJson([
                 'id' => $doc->getId(),
                 'type' => $doc->getType(),
@@ -1094,7 +1095,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
     {
         $document = Document::getById((int) $request->query->get('node'));
 
-        $languages = explode(',', $request->get('languages'));
+        $languages = explode(',', RequestParams::get($request, 'languages'));
 
         $result = [];
         foreach ($document->getChildren() as $child) {
@@ -1201,12 +1202,12 @@ class DocumentController extends ElementControllerBase implements KernelControll
     #[Route(path: '/convert', name: 'catlyn_admin_document_document_convert', methods: ['PUT'])]
     public function convertAction(Request $request): JsonResponse
     {
-        $document = Document::getById((int) $request->get('id'));
+        $document = Document::getById((int) RequestParams::get($request, 'id'));
         if (!$document) {
             throw $this->createNotFoundException();
         }
 
-        $type = $request->get('type');
+        $type = RequestParams::get($request, 'type');
         $class = '\\Catlyn\\Model\\Document\\' . ucfirst($type);
         if (Tool::classExists($class)) {
             $new = new $class;
@@ -1242,14 +1243,14 @@ class DocumentController extends ElementControllerBase implements KernelControll
         $success = false;
         $targetDocument = null;
 
-        $document = Document::getById((int) $request->get('id'));
+        $document = Document::getById((int) RequestParams::get($request, 'id'));
         if ($document) {
             $service = new Document\Service();
             $document = $document->getId() === 1 ? $document : $document->getParent();
 
             $translations = $service->getTranslations($document);
-            if (isset($translations[$request->get('language')])) {
-                $targetDocument = Document::getById($translations[$request->get('language')]);
+            if (isset($translations[RequestParams::get($request, 'language')])) {
+                $targetDocument = Document::getById($translations[RequestParams::get($request, 'language')]);
                 $success = true;
             }
         }
@@ -1264,8 +1265,8 @@ class DocumentController extends ElementControllerBase implements KernelControll
     #[Route(path: '/translation-add', name: 'catlyn_admin_document_document_translationadd', methods: ['POST'])]
     public function translationAddAction(Request $request): JsonResponse
     {
-        $sourceDocument = Document::getById((int) $request->get('sourceId'));
-        $targetDocument = Document::getByPath($request->get('targetPath'));
+        $sourceDocument = Document::getById((int) RequestParams::get($request, 'sourceId'));
+        $targetDocument = Document::getByPath(RequestParams::get($request, 'targetPath'));
 
         if ($sourceDocument && $targetDocument) {
             if (empty($sourceDocument->getProperty('language'))) {
@@ -1291,8 +1292,8 @@ class DocumentController extends ElementControllerBase implements KernelControll
     #[Route(path: '/translation-remove', name: 'catlyn_admin_document_document_translationremove', methods: ['DELETE'])]
     public function translationRemoveAction(Request $request): JsonResponse
     {
-        $sourceDocument = Document::getById((int) $request->get('sourceId'));
-        $targetDocument = Document::getById((int) $request->get('targetId'));
+        $sourceDocument = Document::getById((int) RequestParams::get($request, 'sourceId'));
+        $targetDocument = Document::getById((int) RequestParams::get($request, 'targetId'));
         if ($sourceDocument && $targetDocument) {
             $service = new Document\Service;
             $service->removeTranslationLink($sourceDocument, $targetDocument);
@@ -1310,7 +1311,7 @@ class DocumentController extends ElementControllerBase implements KernelControll
         $language = null;
         $translationLinks = null;
 
-        $document = Document::getByPath($request->get('path'));
+        $document = Document::getByPath(RequestParams::get($request, 'path'));
         if ($document) {
             $language = $document->getProperty('language');
             if ($language) {

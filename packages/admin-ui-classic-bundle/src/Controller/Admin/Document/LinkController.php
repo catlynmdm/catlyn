@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace Catlyn\Bundle\AdminBundle\Controller\Admin\Document;
 
+use Catlyn\Http\RequestParams;
 use Catlyn\Model\Asset;
 use Catlyn\Model\DataObject\Concrete;
 use Catlyn\Model\Document;
@@ -39,7 +40,7 @@ class LinkController extends DocumentControllerBase
     #[Route(path: '/get-data-by-id', name: 'getdatabyid', methods: ['GET'])]
     public function getDataByIdAction(Request $request, SerializerInterface $serializer): JsonResponse
     {
-        $link = Document\Link::getById((int)$request->get('id'));
+        $link = Document\Link::getById((int)RequestParams::get($request, 'id'));
 
         if (!$link) {
             throw $this->createNotFoundException('Link not found');
@@ -79,7 +80,7 @@ class LinkController extends DocumentControllerBase
     #[Route(path: '/save', name: 'save', methods: ['POST', 'PUT'])]
     public function saveAction(Request $request): JsonResponse
     {
-        $link = Document\Link::getById((int) $request->get('id'));
+        $link = Document\Link::getById((int) RequestParams::get($request, 'id'));
         if (!$link) {
             throw $this->createNotFoundException('Link not found');
         }
@@ -105,8 +106,8 @@ class LinkController extends DocumentControllerBase
     protected function setValuesToDocument(Request $request, Document $document): void
     {
         // data
-        if ($request->get('data')) {
-            $data = $this->decodeJson($request->get('data'));
+        if (RequestParams::get($request, 'data')) {
+            $data = $this->decodeJson(RequestParams::get($request, 'data'));
 
             $path = $data['path'];
 

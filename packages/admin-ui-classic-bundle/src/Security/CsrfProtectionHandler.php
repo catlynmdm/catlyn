@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace Catlyn\Bundle\AdminBundle\Security;
 
+use Catlyn\Http\RequestParams;
 use Catlyn\Tool\Session;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
@@ -48,7 +49,7 @@ class CsrfProtectionHandler implements LoggerAwareInterface
         $csrfToken = $this->getCsrfToken($request->getSession());
         $requestCsrfToken = $request->headers->get('x_catlyn_csrf_token');
         if (!$requestCsrfToken) {
-            $requestCsrfToken = $request->get('csrfToken');
+            $requestCsrfToken = RequestParams::get($request, 'csrfToken');
         }
 
         if (!$csrfToken || $csrfToken !== $requestCsrfToken) {

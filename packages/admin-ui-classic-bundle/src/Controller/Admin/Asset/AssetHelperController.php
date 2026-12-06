@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace Catlyn\Bundle\AdminBundle\Controller\Admin\Asset;
 
+use Catlyn\Http\RequestParams;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\UnableToReadFile;
 use Catlyn\Bundle\AdminBundle\Controller\AdminAbstractController;
@@ -125,7 +126,7 @@ class AssetHelperController extends AdminAbstractController
     #[Route(path: '/grid-delete-column-config', name: 'catlyn_admin_asset_assethelper_griddeletecolumnconfig', methods: ['DELETE'])]
     public function gridDeleteColumnConfigAction(Request $request): JsonResponse
     {
-        $gridConfigId = (int) $request->get('gridConfigId');
+        $gridConfigId = (int) RequestParams::get($request, 'gridConfigId');
         $gridConfig = GridConfig::getById($gridConfigId);
         $success = false;
         if ($gridConfig) {
@@ -155,23 +156,23 @@ class AssetHelperController extends AdminAbstractController
     {
         $gridConfigId = null;
 
-        $classId = $request->get('id');
-        $type = $request->get('type');
+        $classId = RequestParams::get($request, 'id');
+        $type = RequestParams::get($request, 'type');
 
         $context = ['purpose' => 'gridconfig'];
 
         $types = [];
-        if ($request->get('types')) {
-            $types = explode(',', $request->get('types'));
+        if (RequestParams::get($request, 'types')) {
+            $types = explode(',', RequestParams::get($request, 'types'));
         }
 
         $userId = $this->getAdminUser()->getId();
 
-        $requestedGridConfigId = $isDelete ? '' : $request->get('gridConfigId', '');
+        $requestedGridConfigId = $isDelete ? '' : RequestParams::get($request, 'gridConfigId', '');
 
         // grid config
         $gridConfig = [];
-        $searchType = $request->get('searchType');
+        $searchType = RequestParams::get($request, 'searchType');
 
         if (strlen($requestedGridConfigId) == 0) {
             // check if there is a favourite view
@@ -355,7 +356,7 @@ class AssetHelperController extends AdminAbstractController
     {
         $helperColumns = [];
         $newData = [];
-        $data = json_decode($request->get('columns'));
+        $data = json_decode(RequestParams::get($request, 'columns'));
         /** @var \stdClass $item */
         foreach ($data as $item) {
             if (!empty($item->isOperator)) {
@@ -381,13 +382,13 @@ class AssetHelperController extends AdminAbstractController
     #[Route(path: '/grid-mark-favourite-column-config', name: 'catlyn_admin_asset_assethelper_gridmarkfavouritecolumnconfig', methods: ['POST'])]
     public function gridMarkFavouriteColumnConfigAction(Request $request): JsonResponse
     {
-        $classId = $request->get('classId');
+        $classId = RequestParams::get($request, 'classId');
         $asset = Asset::getById($classId);
 
         if ($asset->isAllowed('list')) {
-            $gridConfigId = (int) $request->get('gridConfigId');
-            $searchType = $request->get('searchType');
-            $type = $request->get('type');
+            $gridConfigId = (int) RequestParams::get($request, 'gridConfigId');
+            $searchType = RequestParams::get($request, 'searchType');
+            $type = RequestParams::get($request, 'type');
             $user = $this->getAdminUser();
 
             $favourite = new GridConfigFavourite();
@@ -445,7 +446,7 @@ class AssetHelperController extends AdminAbstractController
     #[Route(path: '/grid-save-column-config', name: 'catlyn_admin_asset_assethelper_gridsavecolumnconfig', methods: ['POST'])]
     public function gridSaveColumnConfigAction(Request $request): JsonResponse
     {
-        $asset = Asset::getById((int) $request->get('id'));
+        $asset = Asset::getById((int) RequestParams::get($request, 'id'));
 
         if (!$asset) {
             throw $this->createNotFoundException();
@@ -453,20 +454,20 @@ class AssetHelperController extends AdminAbstractController
 
         if ($asset->isAllowed('list')) {
             try {
-                $classId = $request->get('class_id');
-                $context = $request->get('context');
+                $classId = RequestParams::get($request, 'class_id');
+                $context = RequestParams::get($request, 'context');
 
-                $searchType = $request->get('searchType');
-                $type = $request->get('type');
+                $searchType = RequestParams::get($request, 'searchType');
+                $type = RequestParams::get($request, 'type');
 
                 // grid config
-                $gridConfigData = $this->decodeJson($request->get('gridconfig'));
+                $gridConfigData = $this->decodeJson(RequestParams::get($request, 'gridconfig'));
                 $gridConfigData['catlyn_version'] = Version::getVersion();
                 $gridConfigData['catlyn_revision'] = Version::getRevision();
                 $gridConfigData['context'] = $context;
                 unset($gridConfigData['settings']['isShared']);
 
-                $metadata = $request->get('settings');
+                $metadata = RequestParams::get($request, 'settings');
                 $metadata = json_decode($metadata, true);
 
                 $gridConfigId = $metadata['gridConfigId'];
@@ -668,11 +669,11 @@ class AssetHelperController extends AdminAbstractController
     #[Route(path: '/do-export', name: 'catlyn_admin_asset_assethelper_doexport', methods: ['POST'])]
     public function doExportAction(Request $request): JsonResponse
     {
-        $fileHandle = File::getValidFilename($request->get('fileHandle'));
-        $ids = $request->get('ids');
-        $settings = json_decode($request->get('settings'), true);
+        $fileHandle = File::getValidFilename(RequestParams::get($request, 'fileHandle'));
+        $ids = RequestParams::get($request, 'ids');
+        $settings = json_decode(RequestParams::get($request, 'settings'), true);
         $delimiter = $settings['delimiter'] ?? ';';
-        $language = str_replace('default', '', $request->get('language'));
+        $language = str_replace('default', '', RequestParams::get($request, 'language'));
         $header = $settings['header'] ?? 'title';
 
         $list = new Asset\Listing();
@@ -685,9 +686,9 @@ class AssetHelperController extends AdminAbstractController
         $list->setCondition('id IN (' . implode(',', $quotedIds) . ')');
         $list->setOrderKey(' FIELD(id, ' . implode(',', $quotedIds) . ')', false);
 
-        $fields = json_decode($request->get('fields')[0], true);
+        $fields = json_decode(RequestParams::get($request, 'fields')[0], true);
 
-        $addTitles = (bool) $request->get('initial');
+        $addTitles = (bool) RequestParams::get($request, 'initial');
 
         $csv = $this->getCsvData($language, $list, $fields, $header, $addTitles);
 
@@ -702,7 +703,7 @@ class AssetHelperController extends AdminAbstractController
             stream_copy_to_stream($fileStream, $temp, null, 0);
 
             $firstLine = true;
-            if ($request->get('initial') && $header === 'no_header') {
+            if (RequestParams::get($request, 'initial') && $header === 'no_header') {
                 $firstLine = false;
             }
 
@@ -802,7 +803,7 @@ class AssetHelperController extends AdminAbstractController
 
     protected function extractLanguage(Request $request): string
     {
-        $requestedLanguage = $request->get('language');
+        $requestedLanguage = RequestParams::get($request, 'language');
         if ($requestedLanguage) {
             if ($requestedLanguage != 'default') {
                 $request->setLocale($requestedLanguage);
@@ -823,7 +824,7 @@ class AssetHelperController extends AdminAbstractController
     public function downloadCsvFileAction(Request $request): Response
     {
         $storage = Storage::get('temp');
-        $fileHandle = File::getValidFilename($request->get('fileHandle'));
+        $fileHandle = File::getValidFilename(RequestParams::get($request, 'fileHandle'));
         $csvFile = $this->getCsvFile($fileHandle);
 
         try {
@@ -849,7 +850,7 @@ class AssetHelperController extends AdminAbstractController
     public function downloadXlsxFileAction(Request $request, GridHelperService $gridHelperService): BinaryFileResponse
     {
         $storage = Storage::get('temp');
-        $fileHandle = File::getValidFilename($request->get('fileHandle'));
+        $fileHandle = File::getValidFilename(RequestParams::get($request, 'fileHandle'));
         $csvFile = $this->getCsvFile($fileHandle);
 
         try {
@@ -916,8 +917,8 @@ class AssetHelperController extends AdminAbstractController
     #[Route(path: '/get-batch-jobs', name: 'catlyn_admin_asset_assethelper_getbatchjobs', methods: ['POST'])]
     public function getBatchJobsAction(Request $request, GridHelperService $gridHelperService): JsonResponse
     {
-        if ($request->get('language')) {
-            $request->setLocale($request->get('language'));
+        if (RequestParams::get($request, 'language')) {
+            $request->setLocale(RequestParams::get($request, 'language'));
         }
 
         $allParams = array_merge($request->request->all(), $request->query->all());
@@ -932,10 +933,10 @@ class AssetHelperController extends AdminAbstractController
     public function batchAction(Request $request, EventDispatcherInterface $eventDispatcher): JsonResponse
     {
         try {
-            if ($request->get('data')) {
+            if (RequestParams::get($request, 'data')) {
                 $loader = \Catlyn::getContainer()->get('catlyn.implementation_loader.asset.metadata.data');
 
-                $data = $this->decodeJson($request->get('data'), true);
+                $data = $this->decodeJson(RequestParams::get($request, 'data'), true);
 
                 $updateEvent = new GenericEvent($this, [
                     'data' => $data,

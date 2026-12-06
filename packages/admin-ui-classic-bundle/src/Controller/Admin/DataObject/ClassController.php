@@ -19,6 +19,7 @@ use Catlyn\Bundle\AdminBundle\Controller\AdminAbstractController;
 use Catlyn\Bundle\AdminBundle\Event\AdminEvents;
 use Catlyn\Controller\KernelControllerEventInterface;
 use Catlyn\Db;
+use Catlyn\Http\RequestParams;
 use Catlyn\Logger;
 use Catlyn\Model\Asset;
 use Catlyn\Model\DataObject;
@@ -94,7 +95,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
         $classes = $classesList->load();
 
         // filter classes
-        if ($request->get('createAllowed')) {
+        if (RequestParams::get($request, 'createAllowed')) {
             $tmpClasses = [];
             foreach ($classes as $class) {
                 if ($this->getAdminUser()->isAllowed($class->getId(), 'class')) {
@@ -104,8 +105,8 @@ class ClassController extends AdminAbstractController implements KernelControlle
             $classes = $tmpClasses;
         }
 
-        $withId = $request->get('withId');
-        $useTitle = $request->get('useTitle');
+        $withId = RequestParams::get($request, 'withId');
+        $useTitle = RequestParams::get($request, 'useTitle');
         $getClassConfig = function ($class) use ($defaultIcon, $withId, $useTitle) {
             $text = $class->getName();
             if ($useTitle) {
@@ -173,7 +174,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
             array_multisort($types, SORT_ASC, array_keys($groups), SORT_ASC, $groups);
         }
 
-        if (!$request->get('grouped')) {
+        if (!RequestParams::get($request, 'grouped')) {
             // list output
             foreach ($groups as $groupName => $groupData) {
                 foreach ($groupData['classes'] as $class) {
@@ -217,7 +218,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
     #[Route(path: '/get', name: 'get', methods: ['GET'])]
     public function getAction(Request $request): JsonResponse
     {
-        $class = DataObject\ClassDefinition::getById($request->get('id'));
+        $class = DataObject\ClassDefinition::getById(RequestParams::get($request, 'id'));
         if (!$class) {
             throw $this->createNotFoundException();
         }
@@ -232,21 +233,21 @@ class ClassController extends AdminAbstractController implements KernelControlle
     #[Route(path: '/get-custom-layout', name: 'getcustomlayout', methods: ['GET'])]
     public function getCustomLayoutAction(Request $request): JsonResponse
     {
-        $customLayout = DataObject\ClassDefinition\CustomLayout::getById($request->get('id'));
+        $customLayout = DataObject\ClassDefinition\CustomLayout::getById(RequestParams::get($request, 'id'));
         if (!$customLayout) {
-            $brickLayoutSeparator = strpos($request->get('id'), '.brick.');
+            $brickLayoutSeparator = strpos(RequestParams::get($request, 'id'), '.brick.');
             if ($brickLayoutSeparator !== false) {
-                $customLayout = DataObject\ClassDefinition\CustomLayout::getById(substr($request->get('id'), 0, $brickLayoutSeparator));
+                $customLayout = DataObject\ClassDefinition\CustomLayout::getById(substr(RequestParams::get($request, 'id'), 0, $brickLayoutSeparator));
                 if ($customLayout instanceof DataObject\ClassDefinition\CustomLayout) {
                     $customLayout = DataObject\ClassDefinition\CustomLayout::create(
                         [
-                            'name' => $customLayout->getName().' '.substr($request->get('id'), $brickLayoutSeparator+strlen('.brick.')),
+                            'name' => $customLayout->getName().' '.substr(RequestParams::get($request, 'id'), $brickLayoutSeparator+strlen('.brick.')),
                             'userOwner' => $this->getAdminUser()->getId(),
                             'classId' => $customLayout->getClassId(),
                         ]
                     );
 
-                    $customLayout->setId($request->get('id'));
+                    $customLayout->setId(RequestParams::get($request, 'id'));
                     if (!$customLayout->isWriteable()) {
                         throw new ConfigWriteException();
                     }
@@ -268,10 +269,10 @@ class ClassController extends AdminAbstractController implements KernelControlle
     #[Route(path: '/add', name: 'add', methods: ['POST'])]
     public function addAction(Request $request): JsonResponse
     {
-        $className = $request->get('className');
+        $className = RequestParams::get($request, 'className');
         $className = $this->correctClassname($className);
 
-        $classId = $request->get('classIdentifier');
+        $classId = RequestParams::get($request, 'classIdentifier');
         $existingClass = DataObject\ClassDefinition::getById($classId);
         if ($existingClass) {
             throw new \Exception('Class identifier already exists');
@@ -292,7 +293,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
     #[Route(path: '/add-custom-layout', name: 'addcustomlayout', methods: ['POST'])]
     public function addCustomLayoutAction(Request $request): JsonResponse
     {
-        $layoutId = $request->get('layoutIdentifier');
+        $layoutId = RequestParams::get($request, 'layoutIdentifier');
         $existingLayout = DataObject\ClassDefinition\CustomLayout::getById($layoutId);
         if ($existingLayout) {
             throw new \Exception('Custom Layout identifier already exists');
@@ -300,9 +301,9 @@ class ClassController extends AdminAbstractController implements KernelControlle
 
         $customLayout = DataObject\ClassDefinition\CustomLayout::create(
             [
-                'name' => $request->get('layoutName'),
+                'name' => RequestParams::get($request, 'layoutName'),
                 'userOwner' => $this->getAdminUser()->getId(),
-                'classId' => $request->get('classId'),
+                'classId' => RequestParams::get($request, 'classId'),
             ]
         );
 
@@ -323,7 +324,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
     #[Route(path: '/delete', name: 'delete', methods: ['DELETE'])]
     public function deleteAction(Request $request): Response
     {
-        $class = DataObject\ClassDefinition::getById($request->get('id'));
+        $class = DataObject\ClassDefinition::getById(RequestParams::get($request, 'id'));
         if ($class) {
             $class->delete();
         }
@@ -335,7 +336,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
     public function deleteCustomLayoutAction(Request $request): JsonResponse
     {
         $customLayouts = new DataObject\ClassDefinition\CustomLayout\Listing();
-        $id = $request->get('id');
+        $id = RequestParams::get($request, 'id');
         $customLayouts->setFilter(function (DataObject\ClassDefinition\CustomLayout $layout) use ($id) {
             $currentLayoutId = $layout->getId();
 
@@ -352,13 +353,13 @@ class ClassController extends AdminAbstractController implements KernelControlle
     #[Route(path: '/save-custom-layout', name: 'savecustomlayout', methods: ['PUT'])]
     public function saveCustomLayoutAction(Request $request): JsonResponse
     {
-        $customLayout = DataObject\ClassDefinition\CustomLayout::getById($request->get('id'));
+        $customLayout = DataObject\ClassDefinition\CustomLayout::getById(RequestParams::get($request, 'id'));
         if (!$customLayout) {
             throw $this->createNotFoundException();
         }
 
-        $configuration = $this->decodeJson($request->get('configuration'));
-        $values = $this->decodeJson($request->get('values'));
+        $configuration = $this->decodeJson(RequestParams::get($request, 'configuration'));
+        $values = $this->decodeJson(RequestParams::get($request, 'values'));
 
         $modificationDate = (int)$values['modificationDate'];
         if ($modificationDate < $customLayout->getModificationDate()) {
@@ -395,13 +396,13 @@ class ClassController extends AdminAbstractController implements KernelControlle
     #[Route(path: '/save', name: 'save', methods: ['PUT'])]
     public function saveAction(Request $request): JsonResponse
     {
-        $class = DataObject\ClassDefinition::getById($request->get('id'));
+        $class = DataObject\ClassDefinition::getById(RequestParams::get($request, 'id'));
         if (!$class) {
             throw $this->createNotFoundException();
         }
 
-        $configuration = $this->decodeJson($request->get('configuration'));
-        $values = $this->decodeJson($request->get('values'));
+        $configuration = $this->decodeJson(RequestParams::get($request, 'configuration'));
+        $values = $this->decodeJson(RequestParams::get($request, 'values'));
 
         // check if the class was changed during editing in the frontend
         if ($class->getModificationDate() != $values['modificationDate']) {
@@ -483,7 +484,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
     #[Route(path: '/import-class', name: 'importclass', methods: ['POST', 'PUT'])]
     public function importClassAction(Request $request): Response
     {
-        $class = DataObject\ClassDefinition::getById($request->get('id'));
+        $class = DataObject\ClassDefinition::getById(RequestParams::get($request, 'id'));
         if (!$class) {
             throw $this->createNotFoundException();
         }
@@ -519,7 +520,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
         }
 
         if (!$existingLayout instanceof DataObject\ClassDefinition\CustomLayout) {
-            $customLayoutId = $request->get('id');
+            $customLayoutId = RequestParams::get($request, 'id');
             $customLayout = DataObject\ClassDefinition\CustomLayout::getById($customLayoutId);
             if ($customLayout) {
                 try {
@@ -554,7 +555,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
     #[Route(path: '/get-custom-layout-definitions', name: 'getcustomlayoutdefinitions', methods: ['GET'])]
     public function getCustomLayoutDefinitionsAction(Request $request): JsonResponse
     {
-        $classIds = explode(',', $request->get('classId'));
+        $classIds = explode(',', RequestParams::get($request, 'classId'));
         $list = new DataObject\ClassDefinition\CustomLayout\Listing();
 
         $list->setFilter(function (DataObject\ClassDefinition\CustomLayout $layout) use ($classIds) {
@@ -623,7 +624,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
     #[Route(path: '/export-class', name: 'exportclass', methods: ['GET'])]
     public function exportClassAction(Request $request): Response
     {
-        $id = $request->get('id');
+        $id = RequestParams::get($request, 'id');
         $class = DataObject\ClassDefinition::getById($id);
 
         if (!$class instanceof DataObject\ClassDefinition) {
@@ -645,7 +646,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
     #[Route(path: '/export-custom-layout-definition', name: 'exportcustomlayoutdefinition', methods: ['GET'])]
     public function exportCustomLayoutDefinitionAction(Request $request): Response
     {
-        $id = $request->get('id');
+        $id = RequestParams::get($request, 'id');
 
         if ($id) {
             $customLayout = DataObject\ClassDefinition\CustomLayout::getById($id);
@@ -673,7 +674,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
     #[Route(path: '/fieldcollection-get', name: 'fieldcollectionget', methods: ['GET'])]
     public function fieldcollectionGetAction(Request $request): JsonResponse
     {
-        $fc = DataObject\Fieldcollection\Definition::getByKey($request->get('id'));
+        $fc = DataObject\Fieldcollection\Definition::getByKey(RequestParams::get($request, 'id'));
 
         $isWriteable = $fc->isWritable();
         $fc = $fc->getObjectVars();
@@ -686,11 +687,11 @@ class ClassController extends AdminAbstractController implements KernelControlle
     public function fieldcollectionUpdateAction(Request $request): JsonResponse
     {
         try {
-            $key = $request->get('key');
-            $title = $request->get('title');
-            $group = $request->get('group');
+            $key = RequestParams::get($request, 'key');
+            $title = RequestParams::get($request, 'title');
+            $group = RequestParams::get($request, 'group');
 
-            if ($request->get('task') == 'add') {
+            if (RequestParams::get($request, 'task') == 'add') {
                 // check for existing fieldcollection with same name with different lower/upper cases
                 $list = new DataObject\Fieldcollection\Definition\Listing();
                 $list = $list->loadNames();
@@ -707,14 +708,14 @@ class ClassController extends AdminAbstractController implements KernelControlle
             $fcDef->setTitle($title);
             $fcDef->setGroup($group);
 
-            if ($request->get('values')) {
-                $values = $this->decodeJson($request->get('values'));
+            if (RequestParams::get($request, 'values')) {
+                $values = $this->decodeJson(RequestParams::get($request, 'values'));
                 $fcDef->setParentClass($values['parentClass']);
                 $fcDef->setImplementsInterfaces($values['implementsInterfaces']);
             }
 
-            if ($request->get('configuration')) {
-                $configuration = $this->decodeJson($request->get('configuration'));
+            if (RequestParams::get($request, 'configuration')) {
+                $configuration = $this->decodeJson(RequestParams::get($request, 'configuration'));
 
                 $configuration['datatype'] = 'layout';
                 $configuration['fieldtype'] = 'panel';
@@ -738,7 +739,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
     {
         $this->checkPermission('fieldcollections');
 
-        $fieldCollection = DataObject\Fieldcollection\Definition::getByKey($request->get('id'));
+        $fieldCollection = DataObject\Fieldcollection\Definition::getByKey(RequestParams::get($request, 'id'));
 
         $data = file_get_contents($_FILES['Filedata']['tmp_name']);
 
@@ -760,10 +761,10 @@ class ClassController extends AdminAbstractController implements KernelControlle
     {
         $this->checkPermission('fieldcollections');
 
-        $fieldCollection = DataObject\Fieldcollection\Definition::getByKey($request->get('id'));
+        $fieldCollection = DataObject\Fieldcollection\Definition::getByKey(RequestParams::get($request, 'id'));
 
         if (!$fieldCollection instanceof DataObject\Fieldcollection\Definition) {
-            $errorMessage = ': Field-Collection with id [ ' . $request->get('id') . ' not found. ]';
+            $errorMessage = ': Field-Collection with id [ ' . RequestParams::get($request, 'id') . ' not found. ]';
             Logger::error($errorMessage);
 
             throw $this->createNotFoundException($errorMessage);
@@ -782,7 +783,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
     {
         $this->checkPermission('fieldcollections');
 
-        $fc = DataObject\Fieldcollection\Definition::getByKey($request->get('id'));
+        $fc = DataObject\Fieldcollection\Definition::getByKey(RequestParams::get($request, 'id'));
         $fc->delete();
 
         return $this->adminJson(['success' => true]);
@@ -794,7 +795,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
         $list = new DataObject\Fieldcollection\Definition\Listing();
         $list = $list->load();
 
-        $forObjectEditor = $request->get('forObjectEditor');
+        $forObjectEditor = RequestParams::get($request, 'forObjectEditor');
 
         $layoutDefinitions = [];
 
@@ -802,11 +803,11 @@ class ClassController extends AdminAbstractController implements KernelControlle
 
         $allowedTypes = null;
         if ($request->query->has('allowedTypes')) {
-            $allowedTypes = explode(',', $request->get('allowedTypes'));
+            $allowedTypes = explode(',', RequestParams::get($request, 'allowedTypes'));
         }
-        $object = DataObject\Concrete::getById((int) $request->get('object_id'));
+        $object = DataObject\Concrete::getById((int) RequestParams::get($request, 'object_id'));
 
-        $currentLayoutId = $request->get('layoutId', null);
+        $currentLayoutId = RequestParams::get($request, 'layoutId', null);
         $user = \Catlyn\Tool\Admin::getCurrentUser();
 
         $groups = [];
@@ -874,7 +875,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
 
         $event = new GenericEvent($this, [
             'list' => $definitions,
-            'objectId' => $request->get('object_id'),
+            'objectId' => RequestParams::get($request, 'object_id'),
             'layoutDefinitions' => $layoutDefinitions,
         ]);
         $eventDispatcher->dispatch($event, AdminEvents::CLASS_FIELDCOLLECTION_LIST_PRE_SEND_DATA);
@@ -892,14 +893,14 @@ class ClassController extends AdminAbstractController implements KernelControlle
     public function fieldcollectionListAction(Request $request, EventDispatcherInterface $eventDispatcher): JsonResponse
     {
         $user = \Catlyn\Tool\Admin::getCurrentUser();
-        $currentLayoutId = $request->get('layoutId');
+        $currentLayoutId = RequestParams::get($request, 'layoutId');
 
         $list = new DataObject\Fieldcollection\Definition\Listing();
         $list = $list->load();
 
         if ($request->query->has('allowedTypes')) {
             $filteredList = [];
-            $allowedTypes = explode(',', $request->get('allowedTypes'));
+            $allowedTypes = explode(',', RequestParams::get($request, 'allowedTypes'));
             foreach ($list as $type) {
                 if (in_array($type->getKey(), $allowedTypes)) {
                     $filteredList[] = $type;
@@ -909,10 +910,10 @@ class ClassController extends AdminAbstractController implements KernelControlle
                     $context = [
                         'containerType' => 'fieldcollection',
                         'containerKey' => $type->getKey(),
-                        'outerFieldname' => $request->get('field_name'),
+                        'outerFieldname' => RequestParams::get($request, 'field_name'),
                     ];
 
-                    $object = DataObject\Concrete::getById((int) $request->get('object_id'));
+                    $object = DataObject\Concrete::getById((int) RequestParams::get($request, 'object_id'));
 
                     DataObject\Service::enrichLayoutDefinition($layoutDefinitions, $object, $context);
 
@@ -927,7 +928,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
 
         $event = new GenericEvent($this, [
             'list' => $list,
-            'objectId' => $request->get('object_id'),
+            'objectId' => RequestParams::get($request, 'object_id'),
         ]);
         $eventDispatcher->dispatch($event, AdminEvents::CLASS_FIELDCOLLECTION_LIST_PRE_SEND_DATA);
         $list = $event->getArgument('list');
@@ -938,11 +939,11 @@ class ClassController extends AdminAbstractController implements KernelControlle
     #[Route(path: '/get-class-definition-for-column-config', name: 'getclassdefinitionforcolumnconfig', methods: ['GET'])]
     public function getClassDefinitionForColumnConfigAction(Request $request): JsonResponse
     {
-        $class = DataObject\ClassDefinition::getById($request->get('id'));
+        $class = DataObject\ClassDefinition::getById(RequestParams::get($request, 'id'));
         if (!$class) {
             throw $this->createNotFoundException();
         }
-        $objectId = (int)$request->get('oid');
+        $objectId = (int)RequestParams::get($request, 'oid');
 
         $filteredDefinitions = DataObject\Service::getCustomLayoutDefinitionForGridColumnConfig($class, $objectId);
 
@@ -1013,7 +1014,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
     #[Route(path: '/objectbrick-get', name: 'objectbrickget', methods: ['GET'])]
     public function objectbrickGetAction(Request $request): JsonResponse
     {
-        $fc = DataObject\Objectbrick\Definition::getByKey($request->get('id'));
+        $fc = DataObject\Objectbrick\Definition::getByKey(RequestParams::get($request, 'id'));
 
         $isWriteable = $fc->isWritable();
         $fc = $fc->getObjectVars();
@@ -1026,11 +1027,11 @@ class ClassController extends AdminAbstractController implements KernelControlle
     public function objectbrickUpdateAction(Request $request, EventDispatcherInterface $eventDispatcher): JsonResponse
     {
         try {
-            $key = $request->get('key');
-            $title = $request->get('title');
-            $group = $request->get('group');
+            $key = RequestParams::get($request, 'key');
+            $title = RequestParams::get($request, 'title');
+            $group = RequestParams::get($request, 'group');
 
-            if ($request->get('task') == 'add') {
+            if (RequestParams::get($request, 'task') == 'add') {
                 // check for existing brick with same name with different lower/upper cases
                 $list = new DataObject\Objectbrick\Definition\Listing();
                 $list = $list->loadNames();
@@ -1048,16 +1049,16 @@ class ClassController extends AdminAbstractController implements KernelControlle
             $brickDef->setTitle($title);
             $brickDef->setGroup($group);
 
-            if ($request->get('values')) {
-                $values = $this->decodeJson($request->get('values'));
+            if (RequestParams::get($request, 'values')) {
+                $values = $this->decodeJson(RequestParams::get($request, 'values'));
 
                 $brickDef->setParentClass($values['parentClass']);
                 $brickDef->setImplementsInterfaces($values['implementsInterfaces']);
                 $brickDef->setClassDefinitions($values['classDefinitions']);
             }
 
-            if ($request->get('configuration')) {
-                $configuration = $this->decodeJson($request->get('configuration'));
+            if (RequestParams::get($request, 'configuration')) {
+                $configuration = $this->decodeJson(RequestParams::get($request, 'configuration'));
 
                 $configuration['datatype'] = 'layout';
                 $configuration['fieldtype'] = 'panel';
@@ -1087,7 +1088,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
     {
         $this->checkPermission('objectbricks');
 
-        $objectBrick = DataObject\Objectbrick\Definition::getByKey($request->get('id'));
+        $objectBrick = DataObject\Objectbrick\Definition::getByKey(RequestParams::get($request, 'id'));
 
         $data = file_get_contents($_FILES['Filedata']['tmp_name']);
         $success = DataObject\ClassDefinition\Service::importObjectBrickFromJson($objectBrick, $data);
@@ -1108,10 +1109,10 @@ class ClassController extends AdminAbstractController implements KernelControlle
     {
         $this->checkPermission('objectbricks');
 
-        $objectBrick = DataObject\Objectbrick\Definition::getByKey($request->get('id'));
+        $objectBrick = DataObject\Objectbrick\Definition::getByKey(RequestParams::get($request, 'id'));
 
         if (!$objectBrick instanceof DataObject\Objectbrick\Definition) {
-            $errorMessage = ': Object-Brick with id [ ' . $request->get('id') . ' not found. ]';
+            $errorMessage = ': Object-Brick with id [ ' . RequestParams::get($request, 'id') . ' not found. ]';
             Logger::error($errorMessage);
 
             throw $this->createNotFoundException($errorMessage);
@@ -1130,7 +1131,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
     {
         $this->checkPermission('objectbricks');
 
-        $fc = DataObject\Objectbrick\Definition::getByKey($request->get('id'));
+        $fc = DataObject\Objectbrick\Definition::getByKey(RequestParams::get($request, 'id'));
         $fc->delete();
 
         return $this->adminJson(['success' => true]);
@@ -1142,7 +1143,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
         $list = new DataObject\Objectbrick\Definition\Listing();
         $list = $list->load();
 
-        $forObjectEditor = $request->get('forObjectEditor');
+        $forObjectEditor = RequestParams::get($request, 'forObjectEditor');
 
         $context = [];
         $layoutDefinitions = [];
@@ -1151,11 +1152,11 @@ class ClassController extends AdminAbstractController implements KernelControlle
         $fieldname = null;
         $className = null;
 
-        $object = DataObject\Concrete::getById((int) $request->get('object_id'));
+        $object = DataObject\Concrete::getById((int) RequestParams::get($request, 'object_id'));
 
         if ($request->query->has('class_id') && $request->query->has('field_name')) {
-            $classId = $request->get('class_id');
-            $fieldname = $request->get('field_name');
+            $classId = RequestParams::get($request, 'class_id');
+            $fieldname = RequestParams::get($request, 'field_name');
             $classDefinition = DataObject\ClassDefinition::getById($classId);
             $className = $classDefinition->getName();
         }
@@ -1199,7 +1200,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
                     ];
                 }
                 if ($forObjectEditor) {
-                    $layoutId = $request->get('layoutId');
+                    $layoutId = RequestParams::get($request, 'layoutId');
                     $itemLayoutDefinitions = null;
                     if ($layoutId) {
                         $layout = DataObject\ClassDefinition\CustomLayout::getById($layoutId.'.brick.'.$item->getKey());
@@ -1229,7 +1230,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
                 if ($forObjectEditor) {
                     $layout = $item->getLayoutDefinitions();
 
-                    $currentLayoutId = $request->get('layoutId', null);
+                    $currentLayoutId = RequestParams::get($request, 'layoutId', null);
 
                     $user = $this->getAdminUser();
                     if ($currentLayoutId == -1 && $user->isAdmin()) {
@@ -1262,10 +1263,10 @@ class ClassController extends AdminAbstractController implements KernelControlle
 
         $event = new GenericEvent($this, [
             'list' => $definitions,
-            'objectId' => $request->get('object_id'),
+            'objectId' => RequestParams::get($request, 'object_id'),
             'forObjectEditor' => $forObjectEditor,
             'layoutDefinitions' => $layoutDefinitions,
-            'fieldName' => $request->get('field_name'),
+            'fieldName' => RequestParams::get($request, 'field_name'),
             'object' => $object,
         ]);
         $eventDispatcher->dispatch($event, AdminEvents::CLASS_OBJECTBRICK_LIST_PRE_SEND_DATA);
@@ -1287,8 +1288,8 @@ class ClassController extends AdminAbstractController implements KernelControlle
 
         if ($request->query->has('class_id') && $request->query->has('field_name')) {
             $filteredList = [];
-            $classId = $request->get('class_id');
-            $fieldname = $request->get('field_name');
+            $classId = RequestParams::get($request, 'class_id');
+            $fieldname = RequestParams::get($request, 'field_name');
             $classDefinition = DataObject\ClassDefinition::getById($classId);
             $className = $classDefinition->getName();
 
@@ -1306,7 +1307,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
 
                 $layout = $type->getLayoutDefinitions();
 
-                $currentLayoutId = $request->get('layoutId', null);
+                $currentLayoutId = RequestParams::get($request, 'layoutId', null);
 
                 $user = $this->getAdminUser();
                 if ($currentLayoutId == -1 && $user->isAdmin()) {
@@ -1317,10 +1318,10 @@ class ClassController extends AdminAbstractController implements KernelControlle
                 $context = [
                     'containerType' => 'objectbrick',
                     'containerKey' => $type->getKey(),
-                    'outerFieldname' => $request->get('field_name'),
+                    'outerFieldname' => RequestParams::get($request, 'field_name'),
                 ];
 
-                $object = DataObject\Concrete::getById((int) $request->get('object_id'));
+                $object = DataObject\Concrete::getById((int) RequestParams::get($request, 'object_id'));
 
                 DataObject\Service::enrichLayoutDefinition($layout, $object, $context);
                 $type->setLayoutDefinitions($layout);
@@ -1331,7 +1332,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
 
         $event = new GenericEvent($this, [
             'list' => $list,
-            'objectId' => $request->get('object_id'),
+            'objectId' => RequestParams::get($request, 'object_id'),
         ]);
         $eventDispatcher->dispatch($event, AdminEvents::CLASS_OBJECTBRICK_LIST_PRE_SEND_DATA);
         $list = $event->getArgument('list');
@@ -1408,7 +1409,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
     #[Route(path: '/bulk-commit', name: 'bulkcommit', methods: ['POST'])]
     public function bulkCommitAction(Request $request): JsonResponse
     {
-        $data = json_decode($request->get('data'), true);
+        $data = json_decode(RequestParams::get($request, 'data'), true);
 
         $session = Session::getSessionBag($request->getSession(), 'catlyn_objects');
         $filename = $session->get('class_bulk_import_file');
@@ -1510,7 +1511,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
     #[Route(path: '/bulk-export-prepare', name: 'bulkexportprepare', methods: ['POST'])]
     public function bulkExportPrepareAction(Request $request): Response
     {
-        $data = $request->get('data');
+        $data = RequestParams::get($request, 'data');
 
         Session::useBag($request->getSession(), function (AttributeBagInterface $session) use ($data) {
             $session->set('class_bulk_export_settings', $data);
@@ -1658,7 +1659,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
     #[Route(path: '/get-fieldcollection-usages', name: 'getfieldcollectionusages', methods: ['GET'])]
     public function getFieldcollectionUsagesAction(Request $request): Response
     {
-        $key = $request->get('key');
+        $key = RequestParams::get($request, 'key');
         $result = [];
 
         $classes = new DataObject\ClassDefinition\Listing();
@@ -1684,7 +1685,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
     #[Route(path: '/get-bricks-usages', name: 'getbrickusages', methods: ['GET'])]
     public function getBrickUsagesAction(Request $request): Response
     {
-        $classId = $request->get('classId');
+        $classId = RequestParams::get($request, 'classId');
         $myclass = DataObject\ClassDefinition::getById($classId);
 
         $result = [];
@@ -1710,7 +1711,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
     public function getSelectOptionsUsagesAction(Request $request): Response
     {
         $usages = [];
-        $id = $request->get(DataObject\SelectOptions\Config::PROPERTY_ID);
+        $id = RequestParams::get($request, DataObject\SelectOptions\Config::PROPERTY_ID);
         $selectOptionsConfiguration = $this->getSelectOptionsConfig($id);
         foreach ($selectOptionsConfiguration->getFieldsUsedIn() as $className => $fieldNames) {
             foreach ($fieldNames as $fieldName) {
@@ -1838,7 +1839,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
     #[Route(path: '/suggest-custom-layout-identifier', name: 'suggestcustomlayoutidentifier')]
     public function suggestCustomLayoutIdentifierAction(Request $request): Response
     {
-        $classId = $request->get('classId');
+        $classId = RequestParams::get($request, 'classId');
 
         $identifier = DataObject\ClassDefinition\CustomLayout::getIdentifier($classId);
 
@@ -1867,23 +1868,23 @@ class ClassController extends AdminAbstractController implements KernelControlle
     #[Route(path: '/text-layout-preview', name: 'textlayoutpreview')]
     public function textLayoutPreviewAction(Request $request): Response
     {
-        $objPath = $request->get('previewObject', '');
-        $className = '\\Catlyn\\Model\\DataObject\\' . $request->get('className');
+        $objPath = RequestParams::get($request, 'previewObject', '');
+        $className = '\\Catlyn\\Model\\DataObject\\' . RequestParams::get($request, 'className');
         $obj = DataObject::getByPath($objPath) ?? new $className();
 
         $textLayout = new DataObject\ClassDefinition\Layout\Text();
         $textLayout->setName('textLayoutPreview' . $className);
 
         $context = [
-          'data' => $request->get('renderingData'),
+          'data' => RequestParams::get($request, 'renderingData'),
         ];
 
-        if ($renderingClass = $request->get('renderingClass')) {
+        if ($renderingClass = RequestParams::get($request, 'renderingClass')) {
             $textLayout->setRenderingClass($renderingClass);
-            $textLayout->setRenderingData($request->get('renderingData', ''));
+            $textLayout->setRenderingData(RequestParams::get($request, 'renderingData', ''));
         }
 
-        if ($staticHtml = $request->get('html')) {
+        if ($staticHtml = RequestParams::get($request, 'html')) {
             $textLayout->setHtml($staticHtml);
         }
 
@@ -1930,7 +1931,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
     public function selectOptionsGetAction(Request $request): JsonResponse
     {
         $this->checkPermission('selectoptions');
-        $id = $request->get(DataObject\SelectOptions\Config::PROPERTY_ID);
+        $id = RequestParams::get($request, DataObject\SelectOptions\Config::PROPERTY_ID);
         $selectOptionsConfiguration = $this->getSelectOptionsConfig($id);
 
         $data = $selectOptionsConfiguration->getObjectVars();
@@ -1946,18 +1947,18 @@ class ClassController extends AdminAbstractController implements KernelControlle
         $this->checkPermission('selectoptions');
 
         try {
-            $id = $request->get(DataObject\SelectOptions\Config::PROPERTY_ID);
+            $id = RequestParams::get($request, DataObject\SelectOptions\Config::PROPERTY_ID);
 
-            if ($request->get('task') === 'add') {
+            if (RequestParams::get($request, 'task') === 'add') {
                 if ((new DataObject\SelectOptions\Config\Listing())->hasConfig($id)) {
                     throw new \Exception('Select options with the same ID already exists (lower/upper cases may be different)');
                 }
             }
 
-            $group = $request->get(DataObject\SelectOptions\Config::PROPERTY_GROUP);
-            $useTraits = $request->get(DataObject\SelectOptions\Config::PROPERTY_USE_TRAITS, '');
-            $implementsInterfaces = $request->get(DataObject\SelectOptions\Config::PROPERTY_IMPLEMENTS_INTERFACES, '');
-            $selectOptionsData = $request->get(DataObject\SelectOptions\Config::PROPERTY_SELECT_OPTIONS, 'null');
+            $group = RequestParams::get($request, DataObject\SelectOptions\Config::PROPERTY_GROUP);
+            $useTraits = RequestParams::get($request, DataObject\SelectOptions\Config::PROPERTY_USE_TRAITS, '');
+            $implementsInterfaces = RequestParams::get($request, DataObject\SelectOptions\Config::PROPERTY_IMPLEMENTS_INTERFACES, '');
+            $selectOptionsData = RequestParams::get($request, DataObject\SelectOptions\Config::PROPERTY_SELECT_OPTIONS, 'null');
             $selectOptionsConfiguration = DataObject\SelectOptions\Config::createFromData(
                 [
                     DataObject\SelectOptions\Config::PROPERTY_ID => $id,
@@ -2001,7 +2002,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
                 'iconCls' => 'catlyn_icon_select',
             ];
 
-            if ((int)$request->get('grouped', 0) === 0 || !$selectOptionConfig->hasGroup()) {
+            if ((int)RequestParams::get($request, 'grouped', 0) === 0 || !$selectOptionConfig->hasGroup()) {
                 $configurations[] = $configurationData;
 
                 continue;
@@ -2041,7 +2042,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
         $this->checkPermission('selectoptions');
 
         try {
-            $id = $request->get(DataObject\SelectOptions\Config::PROPERTY_ID);
+            $id = RequestParams::get($request, DataObject\SelectOptions\Config::PROPERTY_ID);
             $this->getSelectOptionsConfig($id)->delete();
 
             return $this->adminJson(['success' => true]);

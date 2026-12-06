@@ -24,6 +24,7 @@ use Catlyn\Bundle\AdminBundle\Event\Model\ElementDeleteInfoEventInterface;
 use Catlyn\Bundle\AdminBundle\Service\ElementServiceInterface;
 use Catlyn\Event\DataObjectEvents;
 use Catlyn\Event\DocumentEvents;
+use Catlyn\Http\RequestParams;
 use Catlyn\Logger;
 use Catlyn\Model\Asset;
 use Catlyn\Model\DataObject\AbstractObject;
@@ -56,12 +57,12 @@ abstract class ElementControllerBase extends AdminAbstractController
     #[Route(path: '/tree-get-root', name: 'treegetroot', methods: ['GET'])]
     public function treeGetRootAction(Request $request): JsonResponse
     {
-        $type = $request->get('elementType');
+        $type = RequestParams::get($request, 'elementType');
         $allowedTypes = ['asset', 'document', 'object'];
 
         $id = 1;
-        if ($request->get('id')) {
-            $id = (int)$request->get('id');
+        if (RequestParams::get($request, 'id')) {
+            $id = (int)RequestParams::get($request, 'id');
         }
 
         if (in_array($type, $allowedTypes)) {
@@ -90,9 +91,9 @@ abstract class ElementControllerBase extends AdminAbstractController
 
         $totalChildren = 0;
 
-        $ids = $request->get('id');
+        $ids = RequestParams::get($request, 'id');
         $ids = explode(',', $ids);
-        $type = $request->get('type');
+        $type = RequestParams::get($request, 'type');
 
         foreach ($ids as $id) {
             try {

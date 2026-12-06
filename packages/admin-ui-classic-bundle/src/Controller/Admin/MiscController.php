@@ -20,6 +20,7 @@ use Catlyn\Bundle\AdminBundle\System\AdminConfig;
 use Catlyn\Bundle\AdminBundle\Tool as AdminTool;
 use Catlyn\Config;
 use Catlyn\Controller\Config\ControllerDataProvider;
+use Catlyn\Http\RequestParams;
 use Catlyn\Localization\LocaleServiceInterface;
 use Catlyn\Tool;
 use Catlyn\Tool\Storage;
@@ -78,7 +79,7 @@ class MiscController extends AdminAbstractController
     #[Route(path: '/json-translations-system', name: 'catlyn_admin_misc_jsontranslationssystem', methods: ['GET'])]
     public function jsonTranslationsSystemAction(Request $request, TranslatorInterface $translator): Response
     {
-        $language = $request->get('language');
+        $language = RequestParams::get($request, 'language');
 
         /** @var Translator $translator */
         $translator->lazyInitialize('admin', $language);
@@ -121,7 +122,7 @@ class MiscController extends AdminAbstractController
     #[Route(path: '/script-proxy', name: 'catlyn_admin_misc_scriptproxy', methods: ['GET'])]
     public function scriptProxyAction(Request $request): Response
     {
-        $storageFile = $request->get('storageFile');
+        $storageFile = RequestParams::get($request, 'storageFile');
         if (!$storageFile) {
             throw new \InvalidArgumentException('The parameter storageFile is required');
         }
@@ -195,7 +196,7 @@ class MiscController extends AdminAbstractController
     public function getValidFilenameAction(Request $request): JsonResponse
     {
         return $this->adminJson([
-            'filename' => \Catlyn\Model\Element\Service::getValidKey($request->get('value'), $request->get('type')),
+            'filename' => \Catlyn\Model\Element\Service::getValidKey(RequestParams::get($request, 'value'), RequestParams::get($request, 'type')),
         ]);
     }
 
@@ -204,11 +205,11 @@ class MiscController extends AdminAbstractController
     {
         $this->checkPermission('maintenance_mode');
 
-        if ($request->get('activate')) {
+        if (RequestParams::get($request, 'activate')) {
             $maintenanceModeHelper->activate($request->getSession()->getId());
         }
 
-        if ($request->get('deactivate')) {
+        if (RequestParams::get($request, 'deactivate')) {
             if (Tool\Admin::isInMaintenanceMode()) {
                 Tool\Admin::deactivateMaintenanceMode();
             }
@@ -258,7 +259,7 @@ class MiscController extends AdminAbstractController
     #[Route(path: '/get-language-flag', name: 'catlyn_admin_misc_getlanguageflag', methods: ['GET'])]
     public function getLanguageFlagAction(Request $request): BinaryFileResponse
     {
-        $iconPath = AdminTool::getLanguageFlagFile($request->get('language'));
+        $iconPath = AdminTool::getLanguageFlagFile(RequestParams::get($request, 'language'));
         $response = new BinaryFileResponse($iconPath);
         $response->headers->set('Content-Type', 'image/svg+xml');
 
@@ -272,7 +273,7 @@ class MiscController extends AdminAbstractController
             $profiler->disable();
         }
 
-        $type = $request->get('type');
+        $type = RequestParams::get($request, 'type');
         $publicDir = CATLYN_WEB_ROOT . '/bundles/catlynadmin';
         $iconDir = $publicDir . '/img';
         $extraInfo = null;

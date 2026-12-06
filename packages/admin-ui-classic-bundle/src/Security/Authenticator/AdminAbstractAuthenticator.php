@@ -17,6 +17,7 @@ namespace Catlyn\Bundle\AdminBundle\Security\Authenticator;
 
 use Catlyn\Bundle\AdminBundle\Security\Authentication\Token\TwoFactorRequiredToken;
 use Catlyn\Cache\RuntimeCache;
+use Catlyn\Http\RequestParams;
 use Catlyn\Model\User as UserModel;
 use Catlyn\Security\User\User;
 use Catlyn\Tool\Admin;
@@ -111,13 +112,13 @@ abstract class AdminAbstractAuthenticator extends AbstractAuthenticator implemen
             return null;
         }
 
-        if ($request->get('deeplink') && $request->get('deeplink') !== 'true') {
+        if (RequestParams::get($request, 'deeplink') && RequestParams::get($request, 'deeplink') !== 'true') {
             $url = $this->router->generate('catlyn_admin_login_deeplink');
-            $url .= '?' . $request->get('deeplink');
+            $url .= '?' . RequestParams::get($request, 'deeplink');
         } else {
             $url = $this->router->generate('catlyn_admin_index', [
                 '_dc' => time(),
-                'perspective' => strip_tags($request->get('perspective', '')),
+                'perspective' => strip_tags(RequestParams::get($request, 'perspective', '')),
             ]);
         }
 

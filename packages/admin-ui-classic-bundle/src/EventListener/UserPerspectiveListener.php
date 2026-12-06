@@ -17,6 +17,7 @@ namespace Catlyn\Bundle\AdminBundle\EventListener;
 
 use Catlyn\Bundle\CoreBundle\EventListener\Traits\CatlynContextAwareTrait;
 use Catlyn\Http\Request\Resolver\CatlynContextResolver;
+use Catlyn\Http\RequestParams;
 use Catlyn\Model\User;
 use Catlyn\Security\User\TokenStorageUserResolver;
 use Psr\Log\LoggerAwareInterface;
@@ -68,7 +69,7 @@ class UserPerspectiveListener implements EventSubscriberInterface, LoggerAwareIn
     protected function setRequestedPerspective(User $user, Request $request): void
     {
         // update perspective settings
-        $requestedPerspective = $request->get('perspective');
+        $requestedPerspective = RequestParams::get($request, 'perspective');
 
         if ($requestedPerspective) {
             if ($requestedPerspective !== $user->getActivePerspective()) {

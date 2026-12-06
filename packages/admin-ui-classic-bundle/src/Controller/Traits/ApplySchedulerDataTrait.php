@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace Catlyn\Bundle\AdminBundle\Controller\Traits;
 
 use Catlyn\Bundle\AdminBundle\Controller\AdminAbstractController;
+use Catlyn\Http\RequestParams;
 use Catlyn\Model\Element\ElementInterface;
 use Catlyn\Model\Schedule\Task;
 use Symfony\Component\HttpFoundation\Request;
@@ -30,9 +31,9 @@ trait ApplySchedulerDataTrait
         /** @var AdminAbstractController $this */
 
         // scheduled tasks
-        if ($request->get('scheduler')) {
+        if (RequestParams::get($request, 'scheduler')) {
             $tasks = [];
-            $tasksData = $this->decodeJson($request->get('scheduler'));
+            $tasksData = $this->decodeJson(RequestParams::get($request, 'scheduler'));
 
             if (!empty($tasksData)) {
                 foreach ($tasksData as $taskData) {

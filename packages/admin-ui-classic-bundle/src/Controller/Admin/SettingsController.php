@@ -23,6 +23,7 @@ use Catlyn\Cache\Symfony\CacheClearer;
 use Catlyn\Db;
 use Catlyn\Event\SystemEvents;
 use Catlyn\Helper\StopMessengerWorkersTrait;
+use Catlyn\Http\RequestParams;
 use Catlyn\Localization\LocaleServiceInterface;
 use Catlyn\Logger;
 use Catlyn\Model;
@@ -68,7 +69,7 @@ class SettingsController extends AdminAbstractController
     public function displayCustomLogoAction(Request $request): StreamedResponse
     {
         $mime = 'image/svg+xml';
-        if ($request->get('white')) {
+        if (RequestParams::get($request, 'white')) {
             $logo = CATLYN_WEB_ROOT . '/bundles/catlynadmin/img/logo-claim-white.svg';
         } else {
             $logo = CATLYN_WEB_ROOT . '/bundles/catlynadmin/img/logo-claim-gray.svg';
@@ -139,9 +140,9 @@ class SettingsController extends AdminAbstractController
     {
         $this->checkPermission('asset_metadata');
 
-        if ($request->get('data')) {
-            if ($request->get('xaction') == 'destroy') {
-                $data = $this->decodeJson($request->get('data'));
+        if (RequestParams::get($request, 'data')) {
+            if (RequestParams::get($request, 'xaction') == 'destroy') {
+                $data = $this->decodeJson(RequestParams::get($request, 'data'));
                 $id = $data['id'];
                 $metadata = Metadata\Predefined::getById($id);
                 if (!$metadata->isWriteable()) {
@@ -150,8 +151,8 @@ class SettingsController extends AdminAbstractController
                 $metadata->delete();
 
                 return $this->adminJson(['success' => true, 'data' => []]);
-            } elseif ($request->get('xaction') == 'update') {
-                $data = $this->decodeJson($request->get('data'));
+            } elseif (RequestParams::get($request, 'xaction') == 'update') {
+                $data = $this->decodeJson(RequestParams::get($request, 'data'));
 
                 // save type
                 $metadata = Metadata\Predefined::getById($data['id']);
@@ -173,11 +174,11 @@ class SettingsController extends AdminAbstractController
                 $responseData['writeable'] = $metadata->isWriteable();
 
                 return $this->adminJson(['data' => $responseData, 'success' => true]);
-            } elseif ($request->get('xaction') == 'create') {
+            } elseif (RequestParams::get($request, 'xaction') == 'create') {
                 if (!(new Metadata\Predefined())->isWriteable()) {
                     throw new ConfigWriteException();
                 }
-                $data = $this->decodeJson($request->get('data'));
+                $data = $this->decodeJson(RequestParams::get($request, 'data'));
                 unset($data['id']);
 
                 // save type
@@ -201,7 +202,7 @@ class SettingsController extends AdminAbstractController
             // get list of types
             $list = new Metadata\Predefined\Listing();
 
-            if ($filter = $request->get('filter')) {
+            if ($filter = RequestParams::get($request, 'filter')) {
                 $list->setFilter(function (Metadata\Predefined $predefined) use ($filter) {
                     foreach ($predefined->getObjectVars() as $value) {
                         if (stripos((string)$value, $filter) !== false) {
@@ -230,9 +231,9 @@ class SettingsController extends AdminAbstractController
     #[Route(path: '/get-predefined-metadata', name: 'catlyn_admin_settings_getpredefinedmetadata', methods: ['GET'])]
     public function getPredefinedMetadataAction(Request $request): JsonResponse
     {
-        $type = $request->get('type');
-        $subType = $request->get('subType');
-        $group = $request->get('group');
+        $type = RequestParams::get($request, 'type');
+        $subType = RequestParams::get($request, 'subType');
+        $group = RequestParams::get($request, 'group');
         $list = Metadata\Predefined\Listing::getByTargetType($type, [$subType]);
         $result = [];
         foreach ($list as $item) {
@@ -253,9 +254,9 @@ class SettingsController extends AdminAbstractController
     {
         $this->checkPermission('predefined_properties');
 
-        if ($request->get('data')) {
-            if ($request->get('xaction') == 'destroy') {
-                $data = $this->decodeJson($request->get('data'));
+        if (RequestParams::get($request, 'data')) {
+            if (RequestParams::get($request, 'xaction') == 'destroy') {
+                $data = $this->decodeJson(RequestParams::get($request, 'data'));
                 $id = $data['id'];
                 $property = Property\Predefined::getById($id);
                 if (!$property->isWriteable()) {
@@ -264,8 +265,8 @@ class SettingsController extends AdminAbstractController
                 $property->delete();
 
                 return $this->adminJson(['success' => true, 'data' => []]);
-            } elseif ($request->get('xaction') == 'update') {
-                $data = $this->decodeJson($request->get('data'));
+            } elseif (RequestParams::get($request, 'xaction') == 'update') {
+                $data = $this->decodeJson(RequestParams::get($request, 'data'));
 
                 // save type
                 $property = Property\Predefined::getById($data['id']);
@@ -283,11 +284,11 @@ class SettingsController extends AdminAbstractController
                 $responseData['writeable'] = $property->isWriteable();
 
                 return $this->adminJson(['data' => $responseData, 'success' => true]);
-            } elseif ($request->get('xaction') == 'create') {
+            } elseif (RequestParams::get($request, 'xaction') == 'create') {
                 if (!(new Property\Predefined())->isWriteable()) {
                     throw new ConfigWriteException();
                 }
-                $data = $this->decodeJson($request->get('data'));
+                $data = $this->decodeJson(RequestParams::get($request, 'data'));
                 unset($data['id']);
 
                 // save type
@@ -305,7 +306,7 @@ class SettingsController extends AdminAbstractController
             // get list of types
             $list = new Property\Predefined\Listing();
 
-            if ($filter = $request->get('filter')) {
+            if ($filter = RequestParams::get($request, 'filter')) {
                 $list->setFilter(function (Property\Predefined $predefined) use ($filter) {
                     foreach ($predefined->getObjectVars() as $value) {
                         if ($value) {
@@ -415,7 +416,7 @@ class SettingsController extends AdminAbstractController
     ): JsonResponse {
         $this->checkPermission('system_appearance_settings');
 
-        $values = $this->decodeJson($request->get('data'));
+        $values = $this->decodeJson(RequestParams::get($request, 'data'));
 
         $config->save($values);
 
@@ -447,7 +448,7 @@ class SettingsController extends AdminAbstractController
     ): JsonResponse {
         $this->checkPermission('system_settings');
 
-        $values = $this->decodeJson($request->get('data'));
+        $values = $this->decodeJson(RequestParams::get($request, 'data'));
 
         $config->save($values);
 
@@ -482,8 +483,8 @@ class SettingsController extends AdminAbstractController
             'success' => true,
         ];
 
-        $clearCatlynCache = !(bool)$request->get('only_symfony_cache');
-        $clearSymfonyCache = !(bool)$request->get('only_catlyn_cache');
+        $clearCatlynCache = !(bool)RequestParams::get($request, 'only_symfony_cache');
+        $clearSymfonyCache = !(bool)RequestParams::get($request, 'only_catlyn_cache');
 
         if ($clearCatlynCache) {
             $this->clearCatlynCache($cache, $eventDispatcher, $filesystem);
@@ -532,7 +533,7 @@ class SettingsController extends AdminAbstractController
     ): void {
         // pass one or move env parameters to clear multiple envs
         // if no env is passed it will use the current one
-        $environments = $request->get('env', $kernel->getEnvironment());
+        $environments = RequestParams::get($request, 'env', $kernel->getEnvironment());
 
         if (!is_array($environments)) {
             $environments = trim((string)$environments);
@@ -648,7 +649,7 @@ class SettingsController extends AdminAbstractController
             return $this->adminJson([]);
         }
 
-        $excludeMainSite = $request->get('excludeMainSite');
+        $excludeMainSite = RequestParams::get($request, 'excludeMainSite');
 
         $sitesList = new Model\Site\Listing();
         $sitesObjects = $sitesList->load();
@@ -799,7 +800,7 @@ class SettingsController extends AdminAbstractController
 
         $success = false;
 
-        $pipe = Asset\Image\Thumbnail\Config::getByName($request->get('name'));
+        $pipe = Asset\Image\Thumbnail\Config::getByName(RequestParams::get($request, 'name'));
 
         if (!$pipe) {
             $pipe = new Asset\Image\Thumbnail\Config();
@@ -807,7 +808,7 @@ class SettingsController extends AdminAbstractController
                 throw new ConfigWriteException();
             }
 
-            $pipe->setName($request->get('name'));
+            $pipe->setName(RequestParams::get($request, 'name'));
             $pipe->save();
 
             $success = true;
@@ -825,7 +826,7 @@ class SettingsController extends AdminAbstractController
     {
         $this->checkPermission('thumbnails');
 
-        $pipe = Asset\Image\Thumbnail\Config::getByName($request->get('name'));
+        $pipe = Asset\Image\Thumbnail\Config::getByName(RequestParams::get($request, 'name'));
 
         if (!$pipe->isWriteable()) {
             throw new ConfigWriteException();
@@ -841,7 +842,7 @@ class SettingsController extends AdminAbstractController
     {
         $this->checkPermission('thumbnails');
 
-        $pipe = Asset\Image\Thumbnail\Config::getByName($request->get('name'));
+        $pipe = Asset\Image\Thumbnail\Config::getByName(RequestParams::get($request, 'name'));
         $data = $pipe->getObjectVars();
         $data['writeable'] = $pipe->isWriteable();
 
@@ -853,15 +854,15 @@ class SettingsController extends AdminAbstractController
     {
         $this->checkPermission('thumbnails');
 
-        $pipe = Asset\Image\Thumbnail\Config::getByName($request->get('name'));
+        $pipe = Asset\Image\Thumbnail\Config::getByName(RequestParams::get($request, 'name'));
 
         if (!$pipe->isWriteable()) {
             throw new ConfigWriteException();
         }
 
-        $settingsData = $this->decodeJson($request->get('settings'));
-        $mediaData = $this->decodeJson($request->get('medias'));
-        $mediaOrder = $this->decodeJson($request->get('mediaOrder'));
+        $settingsData = $this->decodeJson(RequestParams::get($request, 'settings'));
+        $mediaData = $this->decodeJson(RequestParams::get($request, 'medias'));
+        $mediaOrder = $this->decodeJson(RequestParams::get($request, 'mediaOrder'));
 
         foreach ($settingsData as $key => $value) {
             $setter = 'set' . ucfirst($key);
@@ -989,7 +990,7 @@ class SettingsController extends AdminAbstractController
 
         $success = false;
 
-        $pipe = Asset\Video\Thumbnail\Config::getByName($request->get('name'));
+        $pipe = Asset\Video\Thumbnail\Config::getByName(RequestParams::get($request, 'name'));
 
         if (!$pipe) {
             $pipe = new Asset\Video\Thumbnail\Config();
@@ -997,7 +998,7 @@ class SettingsController extends AdminAbstractController
                 throw new ConfigWriteException();
             }
 
-            $pipe->setName($request->get('name'));
+            $pipe->setName(RequestParams::get($request, 'name'));
             $pipe->save();
 
             $success = true;
@@ -1015,7 +1016,7 @@ class SettingsController extends AdminAbstractController
     {
         $this->checkPermission('thumbnails');
 
-        $pipe = Asset\Video\Thumbnail\Config::getByName($request->get('name'));
+        $pipe = Asset\Video\Thumbnail\Config::getByName(RequestParams::get($request, 'name'));
 
         if (!$pipe->isWriteable()) {
             throw new ConfigWriteException();
@@ -1031,7 +1032,7 @@ class SettingsController extends AdminAbstractController
     {
         $this->checkPermission('thumbnails');
 
-        $pipe = Asset\Video\Thumbnail\Config::getByName($request->get('name'));
+        $pipe = Asset\Video\Thumbnail\Config::getByName(RequestParams::get($request, 'name'));
 
         $data = $pipe->getObjectVars();
         $data['writeable'] = $pipe->isWriteable();
@@ -1044,15 +1045,15 @@ class SettingsController extends AdminAbstractController
     {
         $this->checkPermission('thumbnails');
 
-        $pipe = Asset\Video\Thumbnail\Config::getByName($request->get('name'));
+        $pipe = Asset\Video\Thumbnail\Config::getByName(RequestParams::get($request, 'name'));
 
         if (!$pipe->isWriteable()) {
             throw new ConfigWriteException();
         }
 
-        $settingsData = $this->decodeJson($request->get('settings'));
-        $mediaData = $this->decodeJson($request->get('medias'));
-        $mediaOrder = $this->decodeJson($request->get('mediaOrder'));
+        $settingsData = $this->decodeJson(RequestParams::get($request, 'settings'));
+        $mediaData = $this->decodeJson(RequestParams::get($request, 'medias'));
+        $mediaOrder = $this->decodeJson(RequestParams::get($request, 'mediaOrder'));
 
         foreach ($settingsData as $key => $value) {
             $setter = 'set' . ucfirst($key);
@@ -1094,8 +1095,8 @@ class SettingsController extends AdminAbstractController
     {
         $this->checkPermission('website_settings');
 
-        if ($request->get('data')) {
-            $data = $this->decodeJson($request->get('data'));
+        if (RequestParams::get($request, 'data')) {
+            $data = $this->decodeJson(RequestParams::get($request, 'data'));
 
             if (is_array($data)) {
                 foreach ($data as &$value) {
@@ -1105,7 +1106,7 @@ class SettingsController extends AdminAbstractController
                 }
             }
 
-            if ($request->get('xaction') == 'destroy') {
+            if (RequestParams::get($request, 'xaction') == 'destroy') {
                 $id = $data['id'];
                 $setting = WebsiteSetting::getById($id);
                 if ($setting instanceof WebsiteSetting) {
@@ -1113,7 +1114,7 @@ class SettingsController extends AdminAbstractController
 
                     return $this->adminJson(['success' => true, 'data' => []]);
                 }
-            } elseif ($request->get('xaction') == 'update') {
+            } elseif (RequestParams::get($request, 'xaction') == 'update') {
                 // save routes
                 $setting = WebsiteSetting::getById($data['id']);
                 if ($setting instanceof WebsiteSetting) {
@@ -1136,7 +1137,7 @@ class SettingsController extends AdminAbstractController
 
                     return $this->adminJson(['data' => $data, 'success' => true]);
                 }
-            } elseif ($request->get('xaction') == 'create') {
+            } elseif (RequestParams::get($request, 'xaction') == 'create') {
                 unset($data['id']);
 
                 // save route
@@ -1150,8 +1151,8 @@ class SettingsController extends AdminAbstractController
         } else {
             $list = new WebsiteSetting\Listing();
 
-            $list->setLimit((int) $request->get('limit', 50));
-            $list->setOffset((int) $request->get('start', 0));
+            $list->setLimit((int) RequestParams::get($request, 'limit', 50));
+            $list->setOffset((int) RequestParams::get($request, 'start', 0));
 
             $sortingSettings = \Catlyn\Bundle\AdminBundle\Helper\QueryParams::extractSortingSettings(array_merge($request->request->all(), $request->query->all()));
             if ($sortingSettings['orderKey']) {
@@ -1162,8 +1163,8 @@ class SettingsController extends AdminAbstractController
                 $list->setOrder('asc');
             }
 
-            if ($request->get('filter')) {
-                $list->setCondition('`name` LIKE ' . $list->quote('%'.$request->get('filter').'%'));
+            if (RequestParams::get($request, 'filter')) {
+                $list->setCondition('`name` LIKE ' . $list->quote('%'.RequestParams::get($request, 'filter').'%'));
             }
 
             $totalCount = $list->getTotalCount();

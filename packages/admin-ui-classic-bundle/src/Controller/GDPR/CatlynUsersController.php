@@ -18,6 +18,7 @@ namespace Catlyn\Bundle\AdminBundle\Controller\GDPR;
 use Catlyn\Bundle\AdminBundle\Controller\AdminAbstractController;
 use Catlyn\Bundle\AdminBundle\GDPR\DataProvider\CatlynUsers;
 use Catlyn\Controller\KernelControllerEventInterface;
+use Catlyn\Http\RequestParams;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
@@ -63,7 +64,7 @@ class CatlynUsersController extends AdminAbstractController implements KernelCon
     public function exportUserDataAction(Request $request, CatlynUsers $catlynUsers): JsonResponse
     {
         $this->checkPermission('users');
-        $userData = $catlynUsers->getExportData((int)$request->get('id'));
+        $userData = $catlynUsers->getExportData((int)RequestParams::get($request, 'id'));
 
         $json = $this->encodeJson($userData, [], JsonResponse::DEFAULT_ENCODING_OPTIONS | JSON_PRETTY_PRINT);
         $jsonResponse = new JsonResponse($json, 200, [

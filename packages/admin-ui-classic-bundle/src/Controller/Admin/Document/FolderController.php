@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace Catlyn\Bundle\AdminBundle\Controller\Admin\Document;
 
+use Catlyn\Http\RequestParams;
 use Catlyn\Model\Document;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -34,7 +35,7 @@ class FolderController extends DocumentControllerBase
     #[Route(path: '/get-data-by-id', name: 'getdatabyid', methods: ['GET'])]
     public function getDataByIdAction(Request $request): JsonResponse
     {
-        $folder = Document\Folder::getById((int)$request->get('id'));
+        $folder = Document\Folder::getById((int)RequestParams::get($request, 'id'));
         if (!$folder) {
             throw $this->createNotFoundException('Folder not found');
         }
@@ -59,7 +60,7 @@ class FolderController extends DocumentControllerBase
     #[Route(path: '/save', name: 'save', methods: ['PUT', 'POST'])]
     public function saveAction(Request $request): JsonResponse
     {
-        $folder = Document\Folder::getById((int) $request->get('id'));
+        $folder = Document\Folder::getById((int) RequestParams::get($request, 'id'));
         if (!$folder) {
             throw $this->createNotFoundException('Folder not found');
         }

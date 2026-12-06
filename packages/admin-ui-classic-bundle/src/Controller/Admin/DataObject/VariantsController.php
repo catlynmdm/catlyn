@@ -18,6 +18,7 @@ namespace Catlyn\Bundle\AdminBundle\Controller\Admin\DataObject;
 use Catlyn\Bundle\AdminBundle\Controller\AdminAbstractController;
 use Catlyn\Bundle\AdminBundle\Helper\GridHelperService;
 use Catlyn\Bundle\AdminBundle\Security\CsrfProtectionHandler;
+use Catlyn\Http\RequestParams;
 use Catlyn\Localization\LocaleServiceInterface;
 use Catlyn\Model\DataObject;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -56,9 +57,9 @@ class VariantsController extends AdminAbstractController
         LocaleServiceInterface $localeService,
         CsrfProtectionHandler $csrfProtection
     ): JsonResponse {
-        $parentObject = DataObject\Concrete::getById((int) $request->get('objectId'));
+        $parentObject = DataObject\Concrete::getById((int) RequestParams::get($request, 'objectId'));
         if (empty($parentObject)) {
-            throw new \Exception('No Object found with id ' . $request->get('objectId'));
+            throw new \Exception('No Object found with id ' . RequestParams::get($request, 'objectId'));
         }
 
         if (!$parentObject->isAllowed('view')) {

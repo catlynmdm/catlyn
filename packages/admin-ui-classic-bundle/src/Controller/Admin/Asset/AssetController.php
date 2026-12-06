@@ -14,6 +14,7 @@
 
 namespace Catlyn\Bundle\AdminBundle\Controller\Admin\Asset;
 
+use Catlyn\Http\RequestParams;
 use function is_callable;
 use Catlyn\Bundle\AdminBundle\Controller\Admin\ElementControllerBase;
 use Catlyn\Bundle\AdminBundle\Controller\Traits\AdminStyleTrait;
@@ -249,7 +250,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
         $cv = [];
         $asset = Asset::getById((int) $allParams['node']);
 
-        $filter = $request->get('filter');
+        $filter = RequestParams::get($request, 'filter');
         $limit = (int)$allParams['limit'];
         if (!is_null($filter)) {
             if (substr($filter, -1) != '*') {
@@ -321,8 +322,8 @@ class AssetController extends ElementControllerBase implements KernelControllerE
                 'total' => $asset->getChildAmount($this->getAdminUser()),
                 'overflow' => !is_null($filter) && ($filteredTotalCount > $limit),
                 'nodes' => $assets,
-                'filter' => $request->get('filter') ? $request->get('filter') : '',
-                'inSearch' => (int)$request->get('inSearch'),
+                'filter' => RequestParams::get($request, 'filter') ? RequestParams::get($request, 'filter') : '',
+                'inSearch' => (int)RequestParams::get($request, 'inSearch'),
             ]);
         } else {
             return $this->adminJson($assets);
@@ -388,9 +389,9 @@ class AssetController extends ElementControllerBase implements KernelControllerE
     #[Route(path: '/exists', name: 'catlyn_admin_asset_exists', methods: ['GET'])]
     public function existsAction(Request $request): JsonResponse
     {
-        $parentAsset = \Catlyn\Model\Asset::getById((int)$request->get('parentId'));
+        $parentAsset = \Catlyn\Model\Asset::getById((int)RequestParams::get($request, 'parentId'));
 
-        $dir = $request->get('dir', '');
+        $dir = RequestParams::get($request, 'dir', '');
         if ($dir) {
             // this is for uploading folders with Drag&Drop
             // param "dir" contains the relative path of the file
@@ -400,7 +401,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
             $dir =  '/' . trim($dir, '/ ');
         }
 
-        $assetPath = $parentAsset->getRealFullPath() . $dir . '/' . $request->get('filename');
+        $assetPath = $parentAsset->getRealFullPath() . $dir . '/' . RequestParams::get($request, 'filename');
 
         return new JsonResponse([
             'exists' => Asset\Service::pathExists($assetPath),
@@ -419,10 +420,10 @@ class AssetController extends ElementControllerBase implements KernelControllerE
         if (array_key_exists('Filedata', $_FILES)) {
             $filename = $_FILES['Filedata']['name'];
             $sourcePath = $_FILES['Filedata']['tmp_name'];
-        } elseif ($request->get('type') == 'base64') {
-            $filename = $request->get('filename');
+        } elseif (RequestParams::get($request, 'type') == 'base64') {
+            $filename = RequestParams::get($request, 'filename');
             $sourcePath = CATLYN_SYSTEM_TEMP_DIRECTORY . '/upload-base64' . uniqid() . '.tmp';
-            $data = preg_replace('@^data:[^,]+;base64,@', '', $request->get('data'));
+            $data = preg_replace('@^data:[^,]+;base64,@', '', RequestParams::get($request, 'data'));
             $filesystem = new Filesystem();
             $filesystem->dumpFile($sourcePath, base64_decode($data));
         } else {
@@ -432,11 +433,11 @@ class AssetController extends ElementControllerBase implements KernelControllerE
         $parentId = $request->query->getInt('parentId');
         $parentPath = $request->query->get('parentPath');
 
-        if ($request->get('dir') && $request->get('parentId')) {
+        if (RequestParams::get($request, 'dir') && RequestParams::get($request, 'parentId')) {
             // this is for uploading folders with Drag&Drop
             // param "dir" contains the relative path of the file
-            $parent = Asset::getById((int) $request->get('parentId'));
-            $dir = $request->get('dir');
+            $parent = Asset::getById((int) RequestParams::get($request, 'parentId'));
+            $dir = RequestParams::get($request, 'dir');
             if (strpos($dir, '..') !== false) {
                 throw new \Exception('not allowed');
             }
@@ -463,7 +464,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
             if ($newParent) {
                 $parentId = $newParent->getId();
             }
-        } elseif (!$request->get('parentId') && $parentPath) {
+        } elseif (!RequestParams::get($request, 'parentId') && $parentPath) {
             $parent = Asset::getByPath($parentPath);
             if ($parent instanceof Asset\Folder) {
                 $parentId = $parent->getId();
@@ -477,7 +478,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
             throw new \Exception('The filename of the asset is empty');
         }
 
-        $context = $request->get('context');
+        $context = RequestParams::get($request, 'context');
         if ($context) {
             $context = json_decode($context, true);
             $context = $context ?: [];
@@ -498,7 +499,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
 
         $parentAsset = Asset::getById((int)$parentId);
 
-        if (!$request->get('allowOverwrite')) {
+        if (!RequestParams::get($request, 'allowOverwrite')) {
             // check for duplicate filename
             $filename = $this->getSafeFilename($parentAsset->getRealFullPath(), $filename);
         }
@@ -516,7 +517,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
         }
 
         // check if there is a requested type and if matches the asset type of the uploaded file
-        $uploadAssetType = $request->get('uploadAssetType');
+        $uploadAssetType = RequestParams::get($request, 'uploadAssetType');
         if ($uploadAssetType) {
             $mimetype = MimeTypes::getDefault()->guessMimeType($sourcePath);
             $assetType = Asset::getTypeFromMimeMapping($mimetype, $filename);
@@ -526,7 +527,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
             }
         }
 
-        if ($request->get('allowOverwrite') && Asset\Service::pathExists($parentAsset->getRealFullPath().'/'.$filename)) {
+        if (RequestParams::get($request, 'allowOverwrite') && Asset\Service::pathExists($parentAsset->getRealFullPath().'/'.$filename)) {
             $asset = Asset::getByPath($parentAsset->getRealFullPath().'/'.$filename);
             $asset->setStream(fopen($sourcePath, 'rb', false, File::getContext()));
             $asset->save();
@@ -575,7 +576,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
     #[Route(path: '/replace-asset', name: 'catlyn_admin_asset_replaceasset', methods: ['POST', 'PUT'])]
     public function replaceAssetAction(Request $request, TranslatorInterface $translator): JsonResponse
     {
-        $asset = Asset::getById((int) $request->get('id'));
+        $asset = Asset::getById((int) RequestParams::get($request, 'id'));
 
         $newFilename = Element\Service::getValidKey($_FILES['Filedata']['name'], 'asset');
         $mimetype = MimeTypes::getDefault()->guessMimeType($_FILES['Filedata']['tmp_name']);
@@ -627,13 +628,13 @@ class AssetController extends ElementControllerBase implements KernelControllerE
     public function addFolderAction(Request $request): JsonResponse
     {
         $success = false;
-        $parentAsset = Asset::getById((int)$request->get('parentId'));
-        $equalAsset = Asset::getByPath($parentAsset->getRealFullPath() . '/' . $request->get('name'));
+        $parentAsset = Asset::getById((int)RequestParams::get($request, 'parentId'));
+        $equalAsset = Asset::getByPath($parentAsset->getRealFullPath() . '/' . RequestParams::get($request, 'name'));
 
         if ($parentAsset->isAllowed('create')) {
             if (!$equalAsset) {
-                $asset = Asset::create($request->get('parentId'), [
-                    'filename' => $request->get('name'),
+                $asset = Asset::create(RequestParams::get($request, 'parentId'), [
+                    'filename' => RequestParams::get($request, 'name'),
                     'type' => 'folder',
                     'userOwner' => $this->getAdminUser()->getId(),
                     'userModification' => $this->getAdminUser()->getId(),
@@ -650,14 +651,14 @@ class AssetController extends ElementControllerBase implements KernelControllerE
     #[Route(path: '/delete', name: 'catlyn_admin_asset_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request): JsonResponse
     {
-        $type = $request->get('type');
+        $type = RequestParams::get($request, 'type');
 
         if ($type === 'children') {
-            $parentAsset = Asset::getById((int) $request->get('id'));
+            $parentAsset = Asset::getById((int) RequestParams::get($request, 'id'));
 
             $list = new Asset\Listing();
             $list->setCondition('`path` LIKE ?', [Helper::escapeLike($parentAsset->getRealFullPath()) . '/%']);
-            $list->setLimit((int)$request->get('amount'));
+            $list->setLimit((int)RequestParams::get($request, 'amount'));
             $list->setOrderKey('LENGTH(`path`)', false);
             $list->setOrder('DESC');
 
@@ -671,8 +672,8 @@ class AssetController extends ElementControllerBase implements KernelControllerE
 
             return $this->adminJson(['success' => true, 'deleted' => $deletedItems]);
         }
-        if ($request->get('id')) {
-            $asset = Asset::getById((int) $request->get('id'));
+        if (RequestParams::get($request, 'id')) {
+            $asset = Asset::getById((int) RequestParams::get($request, 'id'));
             if ($asset && $asset->isAllowed('delete')) {
                 if ($asset->isLocked()) {
                     return $this->adminJson([
@@ -711,12 +712,12 @@ class AssetController extends ElementControllerBase implements KernelControllerE
 
         $updateData = array_merge($request->request->all(), $request->query->all());
 
-        $asset = Asset::getById((int) $request->get('id'));
+        $asset = Asset::getById((int) RequestParams::get($request, 'id'));
         if ($asset->isAllowed('settings')) {
             $asset->setUserModification($this->getAdminUser()->getId());
 
             // if the position is changed the path must be changed || also from the children
-            if ($parentId = $request->get('parentId')) {
+            if ($parentId = RequestParams::get($request, 'parentId')) {
                 $parentAsset = Asset::getById((int) $parentId);
 
                 //check if parent is changed i.e. asset is moved
@@ -744,7 +745,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
             }
 
             if ($allowUpdate) {
-                if ($request->get('filename') != $asset->getFilename() && !$asset->isAllowed('rename')) {
+                if (RequestParams::get($request, 'filename') != $asset->getFilename() && !$asset->isAllowed('rename')) {
                     unset($updateData['filename']);
                     Logger::debug('prevented renaming asset because of missing permissions.');
                 }
@@ -767,10 +768,10 @@ class AssetController extends ElementControllerBase implements KernelControllerE
 
                 return $this->adminJson(['success' => false, 'message' => $msg]);
             }
-        } elseif ($asset->isAllowed('rename') && $request->get('filename')) {
+        } elseif ($asset->isAllowed('rename') && RequestParams::get($request, 'filename')) {
             //just rename
             try {
-                $asset->setFilename($request->get('filename'));
+                $asset->setFilename(RequestParams::get($request, 'filename'));
                 $asset->save();
                 $data = [
                     'success' => true,
@@ -793,7 +794,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
     #[Route(path: '/save', name: 'catlyn_admin_asset_save', methods: ['PUT', 'POST'])]
     public function saveAction(Request $request, EventDispatcherInterface $eventDispatcher): JsonResponse
     {
-        $asset = Asset::getById((int) $request->get('id'));
+        $asset = Asset::getById((int) RequestParams::get($request, 'id'));
 
         if (!$asset) {
             throw $this->createNotFoundException('Asset not found');
@@ -801,8 +802,8 @@ class AssetController extends ElementControllerBase implements KernelControllerE
 
         if ($asset->isAllowed('publish')) {
             // metadata
-            if ($request->get('metadata')) {
-                $metadata = $this->decodeJson($request->get('metadata'));
+            if (RequestParams::get($request, 'metadata')) {
+                $metadata = $this->decodeJson(RequestParams::get($request, 'metadata'));
 
                 $metadataEvent = new GenericEvent($this, [
                     'id' => $asset->getId(),
@@ -818,9 +819,9 @@ class AssetController extends ElementControllerBase implements KernelControllerE
             }
 
             // properties
-            if ($request->get('properties')) {
+            if (RequestParams::get($request, 'properties')) {
                 $properties = [];
-                $propertiesData = $this->decodeJson($request->get('properties'));
+                $propertiesData = $this->decodeJson(RequestParams::get($request, 'properties'));
 
                 if (is_array($propertiesData)) {
                     foreach ($propertiesData as $propertyName => $propertyData) {
@@ -846,14 +847,14 @@ class AssetController extends ElementControllerBase implements KernelControllerE
 
             $this->applySchedulerDataToElement($request, $asset);
 
-            if ($request->get('data')) {
-                $asset->setData($request->get('data'));
+            if (RequestParams::get($request, 'data')) {
+                $asset->setData(RequestParams::get($request, 'data'));
             }
 
             // image specific data
             if ($asset instanceof Asset\Image) {
-                if ($request->get('image')) {
-                    $imageData = $this->decodeJson($request->get('image'));
+                if (RequestParams::get($request, 'image')) {
+                    $imageData = $this->decodeJson(RequestParams::get($request, 'image'));
                     if (isset($imageData['focalPoint'])) {
                         $asset->setCustomSetting('focalPointX', $imageData['focalPoint']['x']);
                         $asset->setCustomSetting('focalPointY', $imageData['focalPoint']['y']);
@@ -866,7 +867,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
             }
 
             $asset->setUserModification($this->getAdminUser()->getId());
-            if ($request->get('task') === 'session') {
+            if (RequestParams::get($request, 'task') === 'session') {
                 // save to session only
                 Asset\Service::saveElementToSession($asset, $request->getSession()->getId());
             } else {
@@ -891,7 +892,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
     #[Route(path: '/publish-version', name: 'catlyn_admin_asset_publishversion', methods: ['POST'])]
     public function publishVersionAction(Request $request): JsonResponse
     {
-        $id = (int)$request->get('id');
+        $id = (int)RequestParams::get($request, 'id');
         $version = Model\Version::getById($id);
         $asset = $version?->loadData();
 
@@ -919,7 +920,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
     #[Route(path: '/show-version', name: 'catlyn_admin_asset_showversion', methods: ['GET'])]
     public function showVersionAction(Request $request, Environment $twig): Response
     {
-        $id = (int)$request->get('id');
+        $id = (int)RequestParams::get($request, 'id');
         $version = Model\Version::getById($id);
         $asset = $version?->loadData();
         if (!$asset) {
@@ -961,7 +962,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
     #[Route(path: '/download', name: 'catlyn_admin_asset_download', methods: ['GET'])]
     public function downloadAction(Request $request): StreamedResponse
     {
-        $asset = Asset::getById((int) $request->get('id'));
+        $asset = Asset::getById((int) RequestParams::get($request, 'id'));
 
         if (!$asset) {
             throw $this->createNotFoundException('Asset not found');
@@ -989,7 +990,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
     #[Route(path: '/download-image-thumbnail', name: 'catlyn_admin_asset_downloadimagethumbnail', methods: ['GET'])]
     public function downloadImageThumbnailAction(Request $request): BinaryFileResponse
     {
-        $image = Asset\Image::getById((int) $request->get('id'));
+        $image = Asset\Image::getById((int) RequestParams::get($request, 'id'));
 
         if (!$image) {
             throw $this->createNotFoundException('Asset not found');
@@ -1001,13 +1002,13 @@ class AssetController extends ElementControllerBase implements KernelControllerE
 
         $config = null;
         $thumbnail = null;
-        $thumbnailName = $request->get('thumbnail');
+        $thumbnailName = RequestParams::get($request, 'thumbnail');
         $thumbnailFile = null;
         $deleteThumbnail = true;
 
-        if ($request->get('config')) {
-            $config = $this->decodeJson($request->get('config'));
-        } elseif ($request->get('type')) {
+        if (RequestParams::get($request, 'config')) {
+            $config = $this->decodeJson(RequestParams::get($request, 'config'));
+        } elseif (RequestParams::get($request, 'type')) {
             $predefined = [
                 'web' => [
                     'resize_mode' => 'scaleByWidth',
@@ -1032,7 +1033,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
                 ],
             ];
 
-            $config = $predefined[$request->get('type')];
+            $config = $predefined[RequestParams::get($request, 'type')];
         } elseif ($thumbnailName) {
             $thumbnail = $image->getThumbnail($thumbnailName);
             $deleteThumbnail = false;
@@ -1040,7 +1041,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
 
         if ($config) {
             $thumbnailConfig = new Asset\Image\Thumbnail\Config();
-            $thumbnailConfig->setName('catlyn-download-' . $image->getId() . '-' . md5($request->get('config')));
+            $thumbnailConfig->setName('catlyn-download-' . $image->getId() . '-' . md5(RequestParams::get($request, 'config')));
 
             if ($config['resize_mode'] == 'scaleByWidth') {
                 $thumbnailConfig->addItem('scaleByWidth', [
@@ -1118,7 +1119,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
     #[Route(path: '/get-asset', name: 'catlyn_admin_asset_getasset', methods: ['GET'])]
     public function getAssetAction(Request $request): StreamedResponse
     {
-        $image = Asset::getById((int)$request->get('id'));
+        $image = Asset::getById((int)RequestParams::get($request, 'id'));
 
         if (!$image) {
             throw $this->createNotFoundException('Asset not found');
@@ -1148,8 +1149,8 @@ class AssetController extends ElementControllerBase implements KernelControllerE
     #[Route(path: '/get-image-thumbnail', name: 'catlyn_admin_asset_getimagethumbnail', methods: ['GET'])]
     public function getImageThumbnailAction(Request $request): BinaryFileResponse|JsonResponse|StreamedResponse
     {
-        $fileinfo = $request->get('fileinfo');
-        $image = Asset\Image::getById((int)$request->get('id'));
+        $fileinfo = RequestParams::get($request, 'fileinfo');
+        $image = Asset\Image::getById((int)RequestParams::get($request, 'id'));
 
         if (!$image) {
             throw $this->createNotFoundException('Asset not found');
@@ -1161,12 +1162,12 @@ class AssetController extends ElementControllerBase implements KernelControllerE
 
         $thumbnailConfig = null;
 
-        if ($request->get('thumbnail')) {
-            $thumbnailConfig = $image->getThumbnail($request->get('thumbnail'))->getConfig();
+        if (RequestParams::get($request, 'thumbnail')) {
+            $thumbnailConfig = $image->getThumbnail(RequestParams::get($request, 'thumbnail'))->getConfig();
         }
         if (!$thumbnailConfig) {
-            if ($request->get('config')) {
-                $thumbnailConfig = $image->getThumbnail($this->decodeJson($request->get('config')))->getConfig();
+            if (RequestParams::get($request, 'config')) {
+                $thumbnailConfig = $image->getThumbnail($this->decodeJson(RequestParams::get($request, 'config')))->getConfig();
             } else {
                 $thumbnailConfig = $image->getThumbnail(array_merge($request->request->all(), $request->query->all()))->getConfig();
             }
@@ -1183,29 +1184,29 @@ class AssetController extends ElementControllerBase implements KernelControllerE
             $thumbnailConfig->setRasterizeSVG(true);
         }
 
-        if ($request->get('treepreview')) {
+        if (RequestParams::get($request, 'treepreview')) {
             $thumbnailConfig = Asset\Image\Thumbnail\Config::getPreviewConfig();
             $exists = $image->getThumbnail($thumbnailConfig)->exists();
             if (!$exists) {
-                if ($request->get('origin') === 'treeNode') {
+                if (RequestParams::get($request, 'origin') === 'treeNode') {
                     \Catlyn::getContainer()->get('messenger.bus.catlyn-core')->dispatch(
                         new AssetPreviewImageMessage($image->getId())
                     );
 
                     throw $this->createNotFoundException(sprintf('Tree preview thumbnail not available for asset %s', $image->getId()));
-                } elseif ($request->get('origin') === 'folderPreview') {
+                } elseif (RequestParams::get($request, 'origin') === 'folderPreview') {
                     return new BinaryFileResponse(CATLYN_WEB_ROOT . '/bundles/catlynadmin/img/video-loading.gif');
                 }
             }
         }
 
-        $cropPercent = $request->get('cropPercent');
+        $cropPercent = RequestParams::get($request, 'cropPercent');
         if ($cropPercent && filter_var($cropPercent, FILTER_VALIDATE_BOOLEAN)) {
             $thumbnailConfig->addItemAt(0, 'cropPercent', [
-                'width' => $request->get('cropWidth'),
-                'height' => $request->get('cropHeight'),
-                'y' => $request->get('cropTop'),
-                'x' => $request->get('cropLeft'),
+                'width' => RequestParams::get($request, 'cropWidth'),
+                'height' => RequestParams::get($request, 'cropHeight'),
+                'y' => RequestParams::get($request, 'cropTop'),
+                'x' => RequestParams::get($request, 'cropLeft'),
             ]);
 
             $thumbnailConfig->generateAutoName();
@@ -1242,8 +1243,8 @@ class AssetController extends ElementControllerBase implements KernelControllerE
     {
         $folder = null;
 
-        if ($request->get('id')) {
-            $folder = Asset\Folder::getById((int)$request->get('id'));
+        if (RequestParams::get($request, 'id')) {
+            $folder = Asset\Folder::getById((int)RequestParams::get($request, 'id'));
             if ($folder instanceof  Asset\Folder) {
                 if (!$folder->isAllowed('view')) {
                     throw $this->createAccessDeniedException('not allowed to view thumbnail');
@@ -1274,10 +1275,10 @@ class AssetController extends ElementControllerBase implements KernelControllerE
     {
         $video = null;
 
-        if ($request->get('id')) {
-            $video = Asset\Video::getById((int)$request->get('id'));
-        } elseif ($request->get('path')) {
-            $video = Asset\Video::getByPath($request->get('path'));
+        if (RequestParams::get($request, 'id')) {
+            $video = Asset\Video::getById((int)RequestParams::get($request, 'id'));
+        } elseif (RequestParams::get($request, 'path')) {
+            $video = Asset\Video::getByPath(RequestParams::get($request, 'path'));
         }
 
         if (!$video) {
@@ -1290,27 +1291,27 @@ class AssetController extends ElementControllerBase implements KernelControllerE
 
         $thumbnail = array_merge($request->request->all(), $request->query->all());
 
-        if ($request->get('treepreview')) {
+        if (RequestParams::get($request, 'treepreview')) {
             $thumbnail = Asset\Image\Thumbnail\Config::getPreviewConfig();
         }
 
         $time = null;
-        if (is_numeric($request->get('time'))) {
-            $time = (int)$request->get('time');
+        if (is_numeric(RequestParams::get($request, 'time'))) {
+            $time = (int)RequestParams::get($request, 'time');
         }
 
-        if ($request->get('settime')) {
+        if (RequestParams::get($request, 'settime')) {
             $video->removeCustomSetting('image_thumbnail_asset');
             $video->setCustomSetting('image_thumbnail_time', $time);
             $video->save();
         }
 
         $image = null;
-        if ($request->get('image')) {
-            $image = Asset\Image::getById((int)$request->get('image'));
+        if (RequestParams::get($request, 'image')) {
+            $image = Asset\Image::getById((int)RequestParams::get($request, 'image'));
         }
 
-        if ($request->get('setimage') && $image) {
+        if (RequestParams::get($request, 'setimage') && $image) {
             $video->removeCustomSetting('image_thumbnail_time');
             $video->setCustomSetting('image_thumbnail_asset', $image->getId());
             $video->save();
@@ -1318,7 +1319,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
 
         $thumb = $video->getImageThumbnail($thumbnail, $time, $image);
 
-        if ($request->get('origin') === 'treeNode' && !$thumb->exists()) {
+        if (RequestParams::get($request, 'origin') === 'treeNode' && !$thumb->exists()) {
             \Catlyn::getContainer()->get('messenger.bus.catlyn-core')->dispatch(
                 new AssetPreviewImageMessage($video->getId())
             );
@@ -1345,7 +1346,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
     #[Route(path: '/get-document-thumbnail', name: 'catlyn_admin_asset_getdocumentthumbnail', methods: ['GET'])]
     public function getDocumentThumbnailAction(Request $request): BinaryFileResponse|StreamedResponse
     {
-        $document = Asset\Document::getById((int)$request->get('id'));
+        $document = Asset\Document::getById((int)RequestParams::get($request, 'id'));
 
         if (!$document) {
             throw $this->createNotFoundException('could not load document asset');
@@ -1362,18 +1363,18 @@ class AssetController extends ElementControllerBase implements KernelControllerE
             $thumbnail->setFormat('jpeg'); // default format for documents is JPEG not PNG (=too big)
         }
 
-        if ($request->get('treepreview')) {
+        if (RequestParams::get($request, 'treepreview')) {
             $thumbnail = Asset\Image\Thumbnail\Config::getPreviewConfig();
         }
 
         $page = 1;
-        if (is_numeric($request->get('page'))) {
-            $page = (int)$request->get('page');
+        if (is_numeric(RequestParams::get($request, 'page'))) {
+            $page = (int)RequestParams::get($request, 'page');
         }
 
         $thumb = $document->getImageThumbnail($thumbnail, $page);
 
-        if ($request->get('origin') === 'treeNode' && !$thumb->exists()) {
+        if (RequestParams::get($request, 'origin') === 'treeNode' && !$thumb->exists()) {
             \Catlyn::getContainer()->get('messenger.bus.catlyn-core')->dispatch(
                 new AssetPreviewImageMessage($document->getId())
             );
@@ -1414,7 +1415,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
         Request $request,
         TranslatorInterface $translator
     ): StreamedResponse|Response {
-        $asset = Asset\Document::getById((int) $request->get('id'));
+        $asset = Asset\Document::getById((int) RequestParams::get($request, 'id'));
 
         if (!$asset) {
             throw $this->createNotFoundException('could not load document asset');
@@ -1514,8 +1515,8 @@ class AssetController extends ElementControllerBase implements KernelControllerE
     #[Route(path: '/get-preview-video', name: 'catlyn_admin_asset_getpreviewvideo', methods: ['GET'])]
     public function getPreviewVideoAction(Request $request): Response
     {
-        $asset = Asset\Video::getById((int) $request->get('id'));
-        $configName = $request->get('config');
+        $asset = Asset\Video::getById((int) RequestParams::get($request, 'id'));
+        $configName = RequestParams::get($request, 'config');
 
         if (!$asset) {
             throw $this->createNotFoundException('could not load video asset');
@@ -1562,8 +1563,8 @@ class AssetController extends ElementControllerBase implements KernelControllerE
     #[Route(path: '/serve-video-preview', name: 'catlyn_admin_asset_servevideopreview', methods: ['GET'])]
     public function serveVideoPreviewAction(Request $request): StreamedResponse
     {
-        $asset = Asset\Video::getById((int) $request->get('id'));
-        $configName = $request->get('config');
+        $asset = Asset\Video::getById((int) RequestParams::get($request, 'id'));
+        $configName = RequestParams::get($request, 'config');
 
         if (!$asset) {
             throw $this->createNotFoundException('could not load video asset');
@@ -1602,7 +1603,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
     #[Route(path: '/image-editor', name: 'catlyn_admin_asset_imageeditor', methods: ['GET'])]
     public function imageEditorAction(Request $request): Response
     {
-        $asset = Asset::getById((int) $request->get('id'));
+        $asset = Asset::getById((int) RequestParams::get($request, 'id'));
 
         if (!$asset->isAllowed('view')) {
             throw $this->createAccessDeniedException('Not allowed to preview');
@@ -1617,7 +1618,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
     #[Route(path: '/image-editor-save', name: 'catlyn_admin_asset_imageeditorsave', methods: ['PUT'])]
     public function imageEditorSaveAction(Request $request): JsonResponse
     {
-        $asset = Asset::getById((int) $request->get('id'));
+        $asset = Asset::getById((int) RequestParams::get($request, 'id'));
 
         if (!$asset) {
             throw $this->createNotFoundException('Asset not found');
@@ -1627,7 +1628,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
             throw $this->createAccessDeniedException('not allowed to publish');
         }
 
-        $data = $request->get('dataUri');
+        $data = RequestParams::get($request, 'dataUri');
         $data = substr($data, strpos($data, ','));
         $data = base64_decode($data);
         $asset->setData($data);
@@ -1735,8 +1736,8 @@ class AssetController extends ElementControllerBase implements KernelControllerE
             $session->set((string) $transactionId, []);
         }, 'catlyn_copy');
 
-        if ($request->get('type') == 'recursive') {
-            $asset = Asset::getById((int) $request->get('sourceId'));
+        if (RequestParams::get($request, 'type') == 'recursive') {
+            $asset = Asset::getById((int) RequestParams::get($request, 'sourceId'));
 
             if (!$asset) {
                 throw $this->createNotFoundException('Source not found');
@@ -1747,8 +1748,8 @@ class AssetController extends ElementControllerBase implements KernelControllerE
                 'url' => $this->generateUrl('catlyn_admin_asset_copy'),
                 'method' => 'POST',
                 'params' => [
-                    'sourceId' => $request->get('sourceId'),
-                    'targetId' => $request->get('targetId'),
+                    'sourceId' => RequestParams::get($request, 'sourceId'),
+                    'targetId' => RequestParams::get($request, 'targetId'),
                     'type' => 'child',
                     'transactionId' => $transactionId,
                     'saveParentId' => true,
@@ -1770,8 +1771,8 @@ class AssetController extends ElementControllerBase implements KernelControllerE
                             'method' => 'POST',
                             'params' => [
                                 'sourceId' => $id,
-                                'targetParentId' => $request->get('targetId'),
-                                'sourceParentId' => $request->get('sourceId'),
+                                'targetParentId' => RequestParams::get($request, 'targetId'),
+                                'sourceParentId' => RequestParams::get($request, 'sourceId'),
                                 'type' => 'child',
                                 'transactionId' => $transactionId,
                             ],
@@ -1779,15 +1780,15 @@ class AssetController extends ElementControllerBase implements KernelControllerE
                     }
                 }
             }
-        } elseif ($request->get('type') == 'child' || $request->get('type') == 'replace') {
+        } elseif (RequestParams::get($request, 'type') == 'child' || RequestParams::get($request, 'type') == 'replace') {
             // the object itself is the last one
             $pasteJobs[] = [[
                 'url' => $this->generateUrl('catlyn_admin_asset_copy'),
                 'method' => 'POST',
                 'params' => [
-                    'sourceId' => $request->get('sourceId'),
-                    'targetId' => $request->get('targetId'),
-                    'type' => $request->get('type'),
+                    'sourceId' => RequestParams::get($request, 'sourceId'),
+                    'targetId' => RequestParams::get($request, 'targetId'),
+                    'type' => RequestParams::get($request, 'type'),
                     'transactionId' => $transactionId,
                 ],
             ]];
@@ -1802,21 +1803,21 @@ class AssetController extends ElementControllerBase implements KernelControllerE
     public function copyAction(Request $request): JsonResponse
     {
         $success = false;
-        $sourceId = (int)$request->get('sourceId');
+        $sourceId = (int)RequestParams::get($request, 'sourceId');
         $source = Asset::getById($sourceId);
 
         $session = Tool\Session::getSessionBag($request->getSession(), 'catlyn_copy');
-        $sessionBag = $session->get($request->get('transactionId'));
+        $sessionBag = $session->get(RequestParams::get($request, 'transactionId'));
 
-        $targetId = (int)$request->get('targetId');
-        if ($request->get('targetParentId')) {
-            $sourceParent = Asset::getById((int) $request->get('sourceParentId'));
+        $targetId = (int)RequestParams::get($request, 'targetId');
+        if (RequestParams::get($request, 'targetParentId')) {
+            $sourceParent = Asset::getById((int) RequestParams::get($request, 'sourceParentId'));
 
             // this is because the key can get the prefix "_copy" if the target does already exists
             if ($sessionBag['parentId']) {
                 $targetParent = Asset::getById($sessionBag['parentId']);
             } else {
-                $targetParent = Asset::getById((int) $request->get('targetParentId'));
+                $targetParent = Asset::getById((int) RequestParams::get($request, 'targetParentId'));
             }
 
             $targetPath = preg_replace('@^' . $sourceParent->getRealFullPath() . '@', $targetParent . '/', $source->getRealPath());
@@ -1832,18 +1833,18 @@ class AssetController extends ElementControllerBase implements KernelControllerE
         if ($target->isAllowed('create')) {
             $source = Asset::getById($sourceId);
             if ($source != null) {
-                if ($request->get('type') == 'child') {
+                if (RequestParams::get($request, 'type') == 'child') {
                     $newAsset = $this->_assetService->copyAsChild($target, $source);
 
                     // this is because the key can get the prefix "_copy" if the target does already exists
-                    if ($request->get('saveParentId')) {
+                    if (RequestParams::get($request, 'saveParentId')) {
                         $sessionBag['parentId'] = $newAsset->getId();
                     }
-                } elseif ($request->get('type') == 'replace') {
+                } elseif (RequestParams::get($request, 'type') == 'replace') {
                     $this->_assetService->copyContents($target, $source);
                 }
 
-                $session->set($request->get('transactionId'), $sessionBag);
+                $session->set(RequestParams::get($request, 'transactionId'), $sessionBag);
 
                 $success = true;
             } else {
@@ -1864,7 +1865,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
         $jobId = uniqid();
         $filesPerJob = 5;
         $jobs = [];
-        $asset = Asset::getById((int) $request->get('id'));
+        $asset = Asset::getById((int) RequestParams::get($request, 'id'));
 
         if (!$asset) {
             throw $this->createNotFoundException('Asset not found');
@@ -1878,7 +1879,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
 
             $db = \Catlyn\Db::get();
             $conditionFilters = [];
-            $selectedIds = explode(',', $request->get('selectedIds', ''));
+            $selectedIds = explode(',', RequestParams::get($request, 'selectedIds', ''));
             $quotedSelectedIds = [];
             foreach ($selectedIds as $selectedId) {
                 if ($selectedId) {
@@ -1932,8 +1933,8 @@ class AssetController extends ElementControllerBase implements KernelControllerE
     #[Route(path: '/download-as-zip-add-files', name: 'catlyn_admin_asset_downloadaszipaddfiles', methods: ['GET'])]
     public function downloadAsZipAddFilesAction(Request $request): JsonResponse
     {
-        $zipFile = CATLYN_SYSTEM_TEMP_DIRECTORY . '/download-zip-' . $request->get('jobId') . '.zip';
-        $asset = Asset::getById((int) $request->get('id'));
+        $zipFile = CATLYN_SYSTEM_TEMP_DIRECTORY . '/download-zip-' . RequestParams::get($request, 'jobId') . '.zip';
+        $asset = Asset::getById((int) RequestParams::get($request, 'id'));
         $success = false;
 
         if (!$asset) {
@@ -1957,7 +1958,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
                 $db = \Catlyn\Db::get();
                 $conditionFilters = [];
 
-                $selectedIds = $request->get('selectedIds', []);
+                $selectedIds = RequestParams::get($request, 'selectedIds', []);
 
                 if (!empty($selectedIds)) {
                     $selectedIds = explode(',', $selectedIds);
@@ -1986,8 +1987,8 @@ class AssetController extends ElementControllerBase implements KernelControllerE
                 $assetList = new Asset\Listing();
                 $assetList->setCondition($condition);
                 $assetList->setOrderKey('LENGTH(`path`) ASC, id ASC', false);
-                $assetList->setOffset((int)$request->get('offset'));
-                $assetList->setLimit((int)$request->get('limit'));
+                $assetList->setOffset((int)RequestParams::get($request, 'offset'));
+                $assetList->setLimit((int)RequestParams::get($request, 'limit'));
 
                 foreach ($assetList as $a) {
                     if ($a->isAllowed('view')) {
@@ -2015,11 +2016,11 @@ class AssetController extends ElementControllerBase implements KernelControllerE
     #[Route(path: '/download-as-zip', name: 'catlyn_admin_asset_downloadaszip', methods: ['GET'])]
     public function downloadAsZipAction(Request $request): BinaryFileResponse
     {
-        $asset = Asset::getById((int) $request->get('id'));
+        $asset = Asset::getById((int) RequestParams::get($request, 'id'));
         if (!$asset) {
             throw $this->createNotFoundException('Asset not found');
         }
-        $zipFile = CATLYN_SYSTEM_TEMP_DIRECTORY . '/download-zip-' . $request->get('jobId') . '.zip';
+        $zipFile = CATLYN_SYSTEM_TEMP_DIRECTORY . '/download-zip-' . RequestParams::get($request, 'jobId') . '.zip';
         $suggestedFilename = $asset->getFilename();
         if (empty($suggestedFilename)) {
             $suggestedFilename = 'assets';
@@ -2039,7 +2040,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
         $jobId = uniqid();
         $filesPerJob = 5;
         $jobs = [];
-        $asset = Asset::getById((int) $request->get('parentId'));
+        $asset = Asset::getById((int) RequestParams::get($request, 'parentId'));
 
         if (!is_file($_FILES['Filedata']['tmp_name'])) {
             return $this->adminJson([
@@ -2074,7 +2075,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
                         'limit' => $filesPerJob,
                         'jobId' => $jobId,
                         'last' => (($i + 1) >= $jobAmount) ? 'true' : '',
-                        'allowOverwrite' => $request->get('allowOverwrite') ? $request->get('allowOverwrite') : 'false',
+                        'allowOverwrite' => RequestParams::get($request, 'allowOverwrite') ? RequestParams::get($request, 'allowOverwrite') : 'false',
                     ],
                 ]];
             }
@@ -2101,10 +2102,10 @@ class AssetController extends ElementControllerBase implements KernelControllerE
     #[Route(path: '/import-zip-files', name: 'catlyn_admin_asset_importzipfiles', methods: ['POST'])]
     public function importZipFilesAction(Request $request, Filesystem $filesystem): JsonResponse
     {
-        $jobId = $request->get('jobId');
-        $limit = (int)$request->get('limit');
-        $offset = (int)$request->get('offset');
-        $importAsset = Asset::getById((int) $request->get('parentId'));
+        $jobId = RequestParams::get($request, 'jobId');
+        $limit = (int)RequestParams::get($request, 'limit');
+        $offset = (int)RequestParams::get($request, 'offset');
+        $importAsset = Asset::getById((int) RequestParams::get($request, 'parentId'));
         $zipFile = CATLYN_SYSTEM_TEMP_DIRECTORY . '/' . $jobId . '.zip';
         $tmpDir = CATLYN_SYSTEM_TEMP_DIRECTORY . '/zip-import';
 
@@ -2136,12 +2137,12 @@ class AssetController extends ElementControllerBase implements KernelControllerE
                         $parent = Asset\Service::createFolderByPath($parentPath);
 
                         // check for duplicate filename
-                        if ($request->get('allowOverwrite') && $request->get('allowOverwrite') !== 'true') {
+                        if (RequestParams::get($request, 'allowOverwrite') && RequestParams::get($request, 'allowOverwrite') !== 'true') {
                             $filename = $this->getSafeFilename($parent->getRealFullPath(), $filename);
                         }
 
                         if ($parent->isAllowed('create')) {
-                            if ($request->get('allowOverwrite') && $request->get('allowOverwrite') === 'true'
+                            if (RequestParams::get($request, 'allowOverwrite') && RequestParams::get($request, 'allowOverwrite') === 'true'
                                 && Asset\Service::pathExists($parent->getRealFullPath().'/'.$filename)) {
                                 $asset = Asset::getByPath($parent->getRealFullPath().'/'.$filename);
                                 $asset->setStream(fopen($tmpFile, 'rb', false, File::getContext()));
@@ -2165,7 +2166,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
             $zip->close();
         }
 
-        if ($request->get('last')) {
+        if (RequestParams::get($request, 'last')) {
             unlink($zipFile);
         }
 
@@ -2179,7 +2180,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
     {
         $success = false;
 
-        if ($asset = Asset::getById((int) $request->get('id'))) {
+        if ($asset = Asset::getById((int) RequestParams::get($request, 'id'))) {
             if (method_exists($asset, 'clearThumbnails')) {
                 if (!$asset->isAllowed('publish')) {
                     throw $this->createAccessDeniedException('not allowed to publish');
@@ -2203,7 +2204,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
         $filterPrepareEvent = new GenericEvent($this, [
             'requestParams' => $allParams,
         ]);
-        $language = $request->get('language') != 'default' ? $request->get('language') : null;
+        $language = RequestParams::get($request, 'language') != 'default' ? RequestParams::get($request, 'language') : null;
 
         $eventDispatcher->dispatch($filterPrepareEvent, AdminEvents::ASSET_LIST_BEFORE_FILTER_PREPARE);
 
@@ -2375,7 +2376,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
     #[Route(path: '/get-text', name: 'catlyn_admin_asset_gettext', methods: ['GET'])]
     public function getTextAction(Request $request): JsonResponse
     {
-        $asset = Asset::getById((int) $request->get('id'));
+        $asset = Asset::getById((int) RequestParams::get($request, 'id'));
 
         if (!$asset) {
             throw $this->createNotFoundException('Asset not found');
@@ -2385,7 +2386,7 @@ class AssetController extends ElementControllerBase implements KernelControllerE
             throw $this->createAccessDeniedException('not allowed to view');
         }
 
-        $page = $request->get('page');
+        $page = RequestParams::get($request, 'page');
         $text = null;
         if ($asset instanceof Asset\Document) {
             $text = $asset->getText($page);

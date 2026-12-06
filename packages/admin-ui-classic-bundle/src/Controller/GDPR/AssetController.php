@@ -18,6 +18,7 @@ namespace Catlyn\Bundle\AdminBundle\Controller\GDPR;
 use Catlyn\Bundle\AdminBundle\Controller\AdminAbstractController;
 use Catlyn\Bundle\AdminBundle\GDPR\DataProvider\Assets;
 use Catlyn\Controller\KernelControllerEventInterface;
+use Catlyn\Http\RequestParams;
 use Catlyn\Model\Asset;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -70,7 +71,7 @@ class AssetController extends AdminAbstractController implements KernelControlle
     #[Route(path: '/export', name: 'catlyn_admin_gdpr_asset_exportassets', methods: ['GET'])]
     public function exportAssetsAction(Request $request, Assets $service): Response
     {
-        $asset = Asset::getById((int) $request->get('id'));
+        $asset = Asset::getById((int) RequestParams::get($request, 'id'));
         if (!$asset) {
             throw $this->createNotFoundException('Asset not found');
         }

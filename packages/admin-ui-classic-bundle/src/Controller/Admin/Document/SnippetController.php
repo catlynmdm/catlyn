@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace Catlyn\Bundle\AdminBundle\Controller\Admin\Document;
 
+use Catlyn\Http\RequestParams;
 use Catlyn\Model\Document;
 use Catlyn\Model\Element;
 use Catlyn\Model\Schedule\Task;
@@ -36,7 +37,7 @@ class SnippetController extends DocumentControllerBase
     #[Route(path: '/get-data-by-id', name: 'getdatabyid', methods: ['GET'])]
     public function getDataByIdAction(Request $request): JsonResponse
     {
-        $snippet = Document\Snippet::getById((int)$request->get('id'));
+        $snippet = Document\Snippet::getById((int)RequestParams::get($request, 'id'));
 
         if (!$snippet) {
             throw $this->createNotFoundException('Snippet not found');
@@ -86,7 +87,7 @@ class SnippetController extends DocumentControllerBase
     #[Route(path: '/save', name: 'save', methods: ['POST', 'PUT'])]
     public function saveAction(Request $request): JsonResponse
     {
-        $snippet = Document\Snippet::getById((int) $request->get('id'));
+        $snippet = Document\Snippet::getById((int) RequestParams::get($request, 'id'));
         if (!$snippet) {
             throw $this->createNotFoundException('Snippet not found');
         }
@@ -100,8 +101,8 @@ class SnippetController extends DocumentControllerBase
             $snippet = $this->getLatestVersion($snippet);
         }
 
-        if ($request->get('missingRequiredEditable') !== null) {
-            $snippet->setMissingRequiredEditable(($request->get('missingRequiredEditable') == 'true') ? true : false);
+        if (RequestParams::get($request, 'missingRequiredEditable') !== null) {
+            $snippet->setMissingRequiredEditable((RequestParams::get($request, 'missingRequiredEditable') == 'true') ? true : false);
         }
 
         [$task, $snippet, $version] = $this->saveDocument($snippet, $request);

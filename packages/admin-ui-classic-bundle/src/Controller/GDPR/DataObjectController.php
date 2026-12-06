@@ -18,6 +18,7 @@ namespace Catlyn\Bundle\AdminBundle\Controller\GDPR;
 use Catlyn\Bundle\AdminBundle\Controller\AdminAbstractController;
 use Catlyn\Bundle\AdminBundle\GDPR\DataProvider\DataObjects;
 use Catlyn\Controller\KernelControllerEventInterface;
+use Catlyn\Http\RequestParams;
 use Catlyn\Model\DataObject;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -67,7 +68,7 @@ class DataObjectController extends AdminAbstractController implements KernelCont
     #[Route(path: '/export', name: 'catlyn_admin_gdpr_dataobject_exportdataobject', methods: ['GET'])]
     public function exportDataObjectAction(Request $request, DataObjects $service): JsonResponse
     {
-        $object = DataObject::getById((int) $request->get('id'));
+        $object = DataObject::getById((int) RequestParams::get($request, 'id'));
         if (!$object) {
             throw $this->createNotFoundException('Object not found');
         }
