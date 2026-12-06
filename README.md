@@ -1,42 +1,80 @@
-# Catlyn
+<picture>
+  <source srcset="./branding/dist/catlyn-logo-tagline-dark-bg.svg" media="(prefers-color-scheme: dark)" />
+  <img src="./branding/dist/catlyn-logo-tagline-light-bg.svg" alt="Catlyn" width="50%" />
+</picture>
 
-Catlyn is an open source PIM / MDM platform (product information and master data management, with digital asset management and a CMS).
+**Open Source Product Information & Master Data Management Platform**
 
-Catlyn is a fork of [Pimcore](https://github.com/pimcore/pimcore) 11.5 Community Edition, released under the GNU GPLv3. See [NOTICE.md](NOTICE.md) for attribution and the list of changes.
+[![Software License](https://img.shields.io/badge/license-GPLv3-brightgreen.svg?style=flat)](LICENSE.md)
+[![PHP](https://img.shields.io/badge/PHP-8.3-777BB4.svg?style=flat&logo=php&logoColor=white)](https://www.php.net/)
+[![Symfony](https://img.shields.io/badge/Symfony-6.4-000000.svg?style=flat&logo=symfony)](https://symfony.com/)
 
-Repository: <https://github.com/catlynmdm/catlyn>
+***
 
-## Repository layout
+## Disclaimer
 
-| Path | What it is |
-| --- | --- |
-| `packages/catlyn` | Core framework: `catlyn/catlyn`, `Catlyn\` namespace |
-| `packages/admin-ui-classic-bundle` | Admin UI (ExtJS): `catlyn/admin-ui-classic-bundle` |
-| `packages/quill-bundle` | Quill WYSIWYG editor: `catlyn/quill-bundle` |
-| `src/`, `config/`, `templates/` | Application code (your project) |
-| `.docker/` | Docker images and runtime config |
+> Catlyn is an independent fork based on the Pimcore® Community Edition (GPLv3).  
+> Catlyn is maintained by its contributors.  
+> It is not affiliated with, endorsed by, or sponsored by Pimcore GmbH.  
+> Original credits: [Pimcore GmbH](https://pimcore.com)
 
-Composer loads the packages from `packages/*` as path repositories and symlinks them into `vendor/catlyn/`. Edits under `packages/` take effect immediately, with no `composer update` needed.
+**Catlyn is based on the Pimcore® Community Edition and remains licensed under GPLv3.**
 
-## Running locally (Docker)
+***
+
+<h3>One Platform. Every Product. PIM · MDM · DAM · Headless CMS</h3>
+
+API-first, built on Symfony. 100% open source, with no commercial license tier.
+
+<table>
+  <tr>
+    <td valign="top" width="33%">
+      <h4>Core Framework</h4>
+      <p>Data objects, assets, documents, the installer and the Symfony bundles that power the platform.</p>
+      <a href="packages/catlyn">packages/catlyn →</a>
+    </td>
+    <td valign="top" width="33%">
+      <h4>Admin UI</h4>
+      <p>The administration interface: class editor, data editing, assets, documents, users and settings.</p>
+      <a href="packages/admin-ui-classic-bundle">packages/admin-ui-classic-bundle →</a>
+    </td>
+    <td valign="top" width="33%">
+      <h4>Product Workspace</h4>
+      <p>A modern, configurable workspace for product managers, content editors and reviewers.</p>
+      <a href="packages/pim-workspace-bundle">packages/pim-workspace-bundle →</a>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Core Features and Highlights
+
+### Model your data and your editing UI together
+Define structured data (products, suppliers, categories, any master data) in a graphical class editor, and the editing interface comes with it. No separate admin to build.
+
+### PIM, MDM, DAM and CMS in one codebase
+Product data, digital assets and web content live in the same system. Fewer integrations, fewer imports and exports, no synchronization jobs between tools.
+
+### Built on Symfony, open for extension
+Extend Catlyn with Symfony bundles and components. APIs let you feed any frontend, channel or marketplace.
+
+### Truly open source
+Licensed under GPLv3 only. Every feature is in the open-source codebase, with no enterprise edition and no license audits.
+
+---
+
+## Getting Started
 
 Requirements: Docker with Docker Compose.
 
 ```bash
-# 1. build images and start the stack
-docker compose up -d --build
-
-# 2. install PHP dependencies
-docker compose exec php composer install
-
-# 3. install Catlyn (creates the database schema and an admin user)
-docker compose exec php vendor/bin/catlyn-install
+docker compose up -d --build                         # build images and start the stack
+docker compose exec php composer install             # install PHP dependencies
+docker compose exec php vendor/bin/catlyn-install    # create the database schema and an admin user
 ```
 
-Then open:
-
-- Admin UI: <http://localhost:8090/admin>
-- Frontend: <http://localhost:8090>
+Then open the admin UI at <http://localhost:8090/admin> and the frontend at <http://localhost:8090>.
 
 On Linux, run the containers as your own user so that files created in the project stay owned by you:
 
@@ -44,7 +82,8 @@ On Linux, run the containers as your own user so that files created in the proje
 export CATLYN_UID=$(id -u) CATLYN_GID=$(id -g)
 ```
 
-### Services
+<details>
+<summary>Services and useful commands</summary>
 
 | Service | Purpose |
 | --- | --- |
@@ -55,32 +94,59 @@ export CATLYN_UID=$(id -u) CATLYN_GID=$(id -g)
 | `redis` | Cache |
 | `rabbitmq` | Message queue |
 
-### Useful commands
-
 ```bash
 docker compose exec php bin/console                # Symfony / Catlyn console
 docker compose exec php bin/console catlyn:maintenance
 docker compose logs -f php supervisord
 ```
 
-## Naming conventions
+</details>
 
-All of these were renamed from their upstream names:
+### Repository layout
 
-| Upstream | Catlyn |
+| Path | What it is |
 | --- | --- |
-| `Pimcore\…` PHP namespace | `Catlyn\…` |
-| `pimcore/*` Composer packages | `catlyn/*` |
-| `PIMCORE_*` env vars / constants | `CATLYN_*` |
-| `pimcore:` config root, `pimcore_*` services, routes, Twig functions | `catlyn:`, `catlyn_*` |
-| `pimcore.*` admin JS namespace | `catlyn.*` |
-| `bin/pimcore-install` | `bin/catlyn-install` |
+| `packages/catlyn` | Core framework: `catlyn/catlyn`, `Catlyn\` namespace |
+| `packages/admin-ui-classic-bundle` | Admin UI (ExtJS): `catlyn/admin-ui-classic-bundle` |
+| `packages/quill-bundle` | Quill WYSIWYG editor: `catlyn/quill-bundle` |
+| `packages/pim-workspace-bundle` | Product workspace |
+| `src/`, `config/`, `templates/` | Application code (your project) |
+| `.docker/` | Docker images and runtime config |
+| `branding/` | Logos, colours and typeface |
 
-## Security
+Composer loads the packages from `packages/*` as path repositories and symlinks them into `vendor/`. Edits under `packages/` take effect immediately, with no `composer update` needed.
 
-Catlyn starts from Pimcore 11.5.14.1, the last public 11.5 release. Several security advisories were published against Pimcore 11.5 after that release. Their fixes were not released as open source for the 11.x line, so **this codebase is still affected by them**. Fixing them in Catlyn is tracked work. Until then, do not expose an instance to the internet or to untrusted users.
+---
 
-The advisories, all affecting `pimcore/pimcore` ≤ 11.5.14.1, are listed at <https://packagist.org/security-advisories/>. The affected areas are:
+## Resources
+
+| | |
+| --- | --- |
+| [Issue Tracker](https://github.com/catlynmdm/catlyn/issues) | Report bugs or request features |
+| [Security Policy](SECURITY.md) | Report a vulnerability privately |
+| [Brand Kit](branding/README.md) | Logos, colours and typeface |
+| [Notice](NOTICE.md) | Upstream origin and list of modifications |
+
+## Contributing
+
+**Bug fixes:** open a pull request with a step-by-step description of how to reproduce the problem.  
+**Security vulnerabilities:** never open a public issue; see the [security policy](SECURITY.md).
+
+### Translations
+Translation files are YAML files in `packages/*/translations/` and `packages/catlyn/bundles/*Bundle/translations/`.
+
+- The English source file is `admin.en.yaml`
+- Each language has its own file, e.g. `admin.de.yaml`, `admin.fr.yaml`
+- To improve a translation, edit the file and open a pull request
+- To add a language, copy `admin.en.yaml` to `admin.<locale>.yaml`, translate the values, and open a pull request
+
+---
+
+## Security Status
+
+Catlyn starts from the last public release of the 11.5 upstream line. Several security advisories were published against that line afterwards, and their fixes were not released as open source, so **this codebase is still affected by them**. Fixing them in Catlyn is tracked work. Until then, do not expose an instance to the internet or to untrusted users.
+
+The affected areas are:
 
 - Custom Reports (SQL injection, share bypass). The bundle is not installed by default.
 - Word Export (authorization bypass). The bundle is not installed by default.
@@ -91,8 +157,27 @@ The advisories, all affecting `pimcore/pimcore` ≤ 11.5.14.1, are listed at <ht
 - WebDAV asset move authorization
 - Environment and cookie data in the HTTP error log
 
-To report a vulnerability, see [SECURITY.md](SECURITY.md).
+The advisories are listed at <https://packagist.org/security-advisories/>.
+
+***
+
+## Upstream Origin & Version Transparency
+This project is a fork of the [Pimcore® Community Edition](https://github.com/pimcore/pimcore) v11.5.14.1, together with `pimcore/admin-ui-classic-bundle` 1.7.16, `pimcore/quill-bundle` 1.0.3 and `pimcore/skeleton` 2024.4.2. The original work is © Pimcore GmbH and licensed under GPLv3. See [NOTICE.md](NOTICE.md) for the full list of modifications.
 
 ## License
+Licensed under the GNU General Public License v3.0 (GPLv3). For details, see [LICENSE.md](LICENSE.md).
 
-GNU General Public License v3.0 or later. See [LICENSE.md](LICENSE.md) and [gpl-3.0.txt](gpl-3.0.txt).
+## Copyright
+© Pimcore GmbH  
+© 2026 Catlyn Contributors (GPLv3)
+
+## Trademarks
+Pimcore® is a trademark of Pimcore GmbH.  
+Any use of the Pimcore® name in this repository is purely descriptive, to identify the original upstream project.
+
+***
+
+## About
+Catlyn is an independent project maintained by its contributors. It is not affiliated with Pimcore GmbH.
+
+For questions, suggestions or contributions, open an issue at <https://github.com/catlynmdm/catlyn/issues>.

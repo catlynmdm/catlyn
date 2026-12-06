@@ -595,7 +595,7 @@
 
 .x-treelist-item-icon,
 .x-treelist-item-tool {
-    color: #3c3f41;
+    color: #0B1F44;
     font-size: 16px;
     width: 16px;
 }
@@ -605,7 +605,7 @@
 }
 
 .x-treelist-item-expander {
-    color: #3c3f41;
+    color: #0B1F44;
     font-size: 16px;
     width: 18px;
 }
@@ -682,7 +682,7 @@
 }
 
 .x-treelist-highlight-path .x-treelist-item-over > * > * > .x-treelist-item-icon {
-    color: #3c3f41;
+    color: #0B1F44;
     transition: color 0.5s;
 }
 
@@ -692,7 +692,7 @@
 }
 
 .x-treelist-highlight-path .x-treelist-item-over > * > * > .x-treelist-item-expander {
-    color: #3c3f41;
+    color: #0B1F44;
     transition: color 0.5s;
 }
 
@@ -701,7 +701,7 @@
 }
 
 .x-treelist-row-over > * > .x-treelist-item-icon {
-    color: #3c3f41;
+    color: #0B1F44;
     transition: color 0.5s;
 }
 
@@ -711,7 +711,7 @@
 }
 
 .x-treelist-row-over > * > .x-treelist-item-expander {
-    color: #3c3f41;
+    color: #0B1F44;
     transition: color 0.5s;
 }
 
@@ -744,7 +744,7 @@
 
 .x-treelist-nav .x-treelist-item-selected.x-treelist-item-tool {
     color: #f0f0f0;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-treelist-nav .x-treelist-item-selected > .x-treelist-row {
@@ -763,7 +763,7 @@
     left: 0;
     content: " ";
     width: 4px;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-treelist-nav .x-treelist-item-icon:before,
@@ -827,15 +827,15 @@
 }
 
 .x-treelist-nav .x-treelist-row-over:before {
-    background-color: #89bae6;
+    background-color: #93C5FD;
 }
 
 .x-treelist-nav .x-treelist-item-selected > .x-treelist-row-over:before {
-    background-color: #89bae6;
+    background-color: #93C5FD;
 }
 
 .x-treelist-nav .x-treelist-item-selected > .x-treelist-row:before {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-treelist-nav .x-treelist-item-floated .x-treelist-container {
@@ -2431,7 +2431,7 @@ div.x-form-text-grow .x-form-textarea {
 }
 
 .x-keyboard-mode .x-view-item-focused {
-    outline: 1px dashed #3c3f41 !important;
+    outline: 1px dashed #0B1F44 !important;
     outline-offset: -1px;
 }
 
@@ -2870,7 +2870,7 @@ div.x-form-text-grow .x-form-textarea {
 }
 
 .x-keyboard-mode .x-grid-cell-inner-action-col :focus {
-    outline: 1px solid #3c3f41;
+    outline: 1px solid #0B1F44;
 }
 
 .x-action-col-icon {
@@ -2891,7 +2891,7 @@ div.x-form-text-grow .x-form-textarea {
 }
 
 .x-keyboard-mode .x-grid-checkcolumn-cell-inner :focus {
-    outline: 1px solid #3c3f41;
+    outline: 1px solid #0B1F44;
 }
 
 .x-group-hd-container {
@@ -3117,7 +3117,7 @@ div.x-form-text-grow .x-form-textarea {
 }
 
 .x-keyboard-mode .x-grid-row-expander:focus {
-    outline: 1px solid #3c3f41;
+    outline: 1px solid #0B1F44;
 }
 
 .x-grid-hide-row-expander-spacer .x-grid-row-expander-spacer {
@@ -3612,7 +3612,7 @@ body > .x-mask {
 .x-keyboard-mode .x-mask.x-focus {
     border-style: solid;
     border-width: 1px;
-    border-color: #3c3f41;
+    border-color: #0B1F44;
 }
 
 .x-mask-msg {
@@ -3642,13 +3642,13 @@ body > .x-mask {
     background-color: #ececec;
     border-width: 0;
     height: 24px;
-    border-color: #3c3f41;
+    border-color: #0B1F44;
     border-style: solid;
 }
 
 .x-progress-default .x-progress-bar-default {
     background-image: none;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-progress-default .x-progress-text {
@@ -3672,7 +3672,7 @@ body > .x-mask {
     right: 0;
     bottom: 0;
     left: 0;
-    border: 0 solid #3c3f41;
+    border: 0 solid #0B1F44;
     pointer-events: none;
 }
 
@@ -3698,11 +3698,11 @@ body > .x-mask {
     padding: 7px 7px 7px 7px;
     border-width: 1px;
     border-style: solid;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-btn-default-small-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nbr .x-btn-default-small {
@@ -3953,10 +3953,10 @@ body > .x-mask {
 
 .x-keyboard-mode .x-btn-focus.x-btn-default-small {
     background-image: none;
-    background-color: #3c3f41;
-    -webkit-box-shadow: #d3e0ec 0 1px 0px 0 inset, #d3e0ec 0 -1px 0px 0 inset, #d3e0ec -1px 0 0px 0 inset, #d3e0ec 1px 0 0px 0 inset;
-    -moz-box-shadow: #d3e0ec 0 1px 0px 0 inset, #d3e0ec 0 -1px 0px 0 inset, #d3e0ec -1px 0 0px 0 inset, #d3e0ec 1px 0 0px 0 inset;
-    box-shadow: #d3e0ec 0 1px 0px 0 inset, #d3e0ec 0 -1px 0px 0 inset, #d3e0ec -1px 0 0px 0 inset, #d3e0ec 1px 0 0px 0 inset;
+    background-color: #0B1F44;
+    -webkit-box-shadow: #D6E8FB 0 1px 0px 0 inset, #D6E8FB 0 -1px 0px 0 inset, #D6E8FB -1px 0 0px 0 inset, #D6E8FB 1px 0 0px 0 inset;
+    -moz-box-shadow: #D6E8FB 0 1px 0px 0 inset, #D6E8FB 0 -1px 0px 0 inset, #D6E8FB -1px 0 0px 0 inset, #D6E8FB 1px 0 0px 0 inset;
+    box-shadow: #D6E8FB 0 1px 0px 0 inset, #D6E8FB 0 -1px 0px 0 inset, #D6E8FB -1px 0 0px 0 inset, #D6E8FB 1px 0 0px 0 inset;
 }
 
 .x-btn-default-small .x-btn-arrow-el {
@@ -3974,19 +3974,19 @@ body > .x-mask {
 }
 
 .x-keyboard-mode .x-btn-default-small.x-arrow-focus .x-btn-arrow-el {
-    border: 1px solid #d3e0ec;
+    border: 1px solid #D6E8FB;
 }
 
 .x-btn-over.x-btn-default-small {
     border-color: #518bbd;
     background-image: none;
-    background-color: #5795cb;
+    background-color: #3B82F6;
 }
 
 .x-keyboard-mode .x-btn-focus.x-btn-over.x-btn-default-small {
-    -webkit-box-shadow: #d1dee9 0 1px 0px 0 inset, #d1dee9 0 -1px 0px 0 inset, #d1dee9 -1px 0 0px 0 inset, #d1dee9 1px 0 0px 0 inset;
-    -moz-box-shadow: #d1dee9 0 1px 0px 0 inset, #d1dee9 0 -1px 0px 0 inset, #d1dee9 -1px 0 0px 0 inset, #d1dee9 1px 0 0px 0 inset;
-    box-shadow: #d1dee9 0 1px 0px 0 inset, #d1dee9 0 -1px 0px 0 inset, #d1dee9 -1px 0 0px 0 inset, #d1dee9 1px 0 0px 0 inset;
+    -webkit-box-shadow: #D2E5F8 0 1px 0px 0 inset, #D2E5F8 0 -1px 0px 0 inset, #D2E5F8 -1px 0 0px 0 inset, #D2E5F8 1px 0 0px 0 inset;
+    -moz-box-shadow: #D2E5F8 0 1px 0px 0 inset, #D2E5F8 0 -1px 0px 0 inset, #D2E5F8 -1px 0 0px 0 inset, #D2E5F8 1px 0 0px 0 inset;
+    box-shadow: #D2E5F8 0 1px 0px 0 inset, #D2E5F8 0 -1px 0px 0 inset, #D2E5F8 -1px 0 0px 0 inset, #D2E5F8 1px 0 0px 0 inset;
 }
 
 .x-btn.x-btn-menu-active.x-btn-default-small,
@@ -3996,14 +3996,14 @@ body > .x-mask {
 
 .x-keyboard-mode .x-btn-focus.x-btn-menu-active.x-btn-default-small,
 .x-keyboard-mode .x-btn-focus.x-btn-pressed.x-btn-default-small {
-    -webkit-box-shadow: #ced8e1 0 1px 0px 0 inset, #ced8e1 0 -1px 0px 0 inset, #ced8e1 -1px 0 0px 0 inset, #ced8e1 1px 0 0px 0 inset;
-    -moz-box-shadow: #ced8e1 0 1px 0px 0 inset, #ced8e1 0 -1px 0px 0 inset, #ced8e1 -1px 0 0px 0 inset, #ced8e1 1px 0 0px 0 inset;
-    box-shadow: #ced8e1 0 1px 0px 0 inset, #ced8e1 0 -1px 0px 0 inset, #ced8e1 -1px 0 0px 0 inset, #ced8e1 1px 0 0px 0 inset;
+    -webkit-box-shadow: #CCE0F5 0 1px 0px 0 inset, #CCE0F5 0 -1px 0px 0 inset, #CCE0F5 -1px 0 0px 0 inset, #CCE0F5 1px 0 0px 0 inset;
+    -moz-box-shadow: #CCE0F5 0 1px 0px 0 inset, #CCE0F5 0 -1px 0px 0 inset, #CCE0F5 -1px 0 0px 0 inset, #CCE0F5 1px 0 0px 0 inset;
+    box-shadow: #CCE0F5 0 1px 0px 0 inset, #CCE0F5 0 -1px 0px 0 inset, #CCE0F5 -1px 0 0px 0 inset, #CCE0F5 1px 0 0px 0 inset;
 }
 
 .x-btn.x-btn-disabled.x-btn-default-small {
     background-image: none;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-keyboard-mode .x-btn-focus .x-btn-default-small-tl,
@@ -4021,7 +4021,7 @@ body > .x-mask {
 }
 
 .x-keyboard-mode .x-btn-focus .x-btn-default-small-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-btn-over .x-btn-default-small-tl,
@@ -4039,7 +4039,7 @@ body > .x-mask {
 }
 
 .x-btn-over .x-btn-default-small-mc {
-    background-color: #5795cb;
+    background-color: #3B82F6;
 }
 
 .x-keyboard-mode .x-btn-focus.x-btn-over .x-btn-default-small-tl,
@@ -4057,7 +4057,7 @@ body > .x-mask {
 }
 
 .x-keyboard-mode .x-btn-focus.x-btn-over .x-btn-default-small-mc {
-    background-color: #5795cb;
+    background-color: #3B82F6;
 }
 
 .x-btn.x-btn-menu-active .x-btn-default-small-tl,
@@ -4084,7 +4084,7 @@ body > .x-mask {
 
 .x-btn.x-btn-menu-active .x-btn-default-small-mc,
 .x-btn.x-btn-pressed .x-btn-default-small-mc {
-    background-color: #477aa6;
+    background-color: #2563EB;
 }
 
 .x-keyboard-mode .x-btn-focus.x-btn-menu-active .x-btn-default-small-tl,
@@ -4111,7 +4111,7 @@ body > .x-mask {
 
 .x-keyboard-mode .x-btn-focus.x-btn-menu-active .x-btn-default-small-mc,
 .x-keyboard-mode .x-btn-focus.x-btn-pressed .x-btn-default-small-mc {
-    background-color: #477aa6;
+    background-color: #2563EB;
 }
 
 .x-btn.x-btn-disabled .x-btn-default-small-tl,
@@ -4129,7 +4129,7 @@ body > .x-mask {
 }
 
 .x-btn.x-btn-disabled .x-btn-default-small-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nbr .x-btn-default-small {
@@ -4222,18 +4222,18 @@ body > .x-mask {
 
 .x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-default-small:after {
     border-width: 1px;
-    border-color: #d3e0ec;
+    border-color: #D6E8FB;
 }
 
 .x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-over.x-btn-default-small:after {
     border-width: 1px;
-    border-color: #d1dee9;
+    border-color: #D2E5F8;
 }
 
 .x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-menu-active.x-btn-default-small:after,
 .x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-pressed.x-btn-default-small:after {
     border-width: 1px;
-    border-color: #ced8e1;
+    border-color: #CCE0F5;
 }
 
 .x-button-default-small-cell > .x-grid-cell-inner {
@@ -4254,11 +4254,11 @@ body > .x-mask {
     padding: 8px 8px 8px 8px;
     border-width: 1px;
     border-style: solid;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-btn-default-medium-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nbr .x-btn-default-medium {
@@ -4509,10 +4509,10 @@ body > .x-mask {
 
 .x-keyboard-mode .x-btn-focus.x-btn-default-medium {
     background-image: none;
-    background-color: #3c3f41;
-    -webkit-box-shadow: #d3e0ec 0 1px 0px 0 inset, #d3e0ec 0 -1px 0px 0 inset, #d3e0ec -1px 0 0px 0 inset, #d3e0ec 1px 0 0px 0 inset;
-    -moz-box-shadow: #d3e0ec 0 1px 0px 0 inset, #d3e0ec 0 -1px 0px 0 inset, #d3e0ec -1px 0 0px 0 inset, #d3e0ec 1px 0 0px 0 inset;
-    box-shadow: #d3e0ec 0 1px 0px 0 inset, #d3e0ec 0 -1px 0px 0 inset, #d3e0ec -1px 0 0px 0 inset, #d3e0ec 1px 0 0px 0 inset;
+    background-color: #0B1F44;
+    -webkit-box-shadow: #D6E8FB 0 1px 0px 0 inset, #D6E8FB 0 -1px 0px 0 inset, #D6E8FB -1px 0 0px 0 inset, #D6E8FB 1px 0 0px 0 inset;
+    -moz-box-shadow: #D6E8FB 0 1px 0px 0 inset, #D6E8FB 0 -1px 0px 0 inset, #D6E8FB -1px 0 0px 0 inset, #D6E8FB 1px 0 0px 0 inset;
+    box-shadow: #D6E8FB 0 1px 0px 0 inset, #D6E8FB 0 -1px 0px 0 inset, #D6E8FB -1px 0 0px 0 inset, #D6E8FB 1px 0 0px 0 inset;
 }
 
 .x-btn-default-medium .x-btn-arrow-el {
@@ -4530,38 +4530,38 @@ body > .x-mask {
 }
 
 .x-keyboard-mode .x-btn-default-medium.x-arrow-focus .x-btn-arrow-el {
-    border: 1px solid #d3e0ec;
+    border: 1px solid #D6E8FB;
 }
 
 .x-btn-over.x-btn-default-medium {
     border-color: #518bbd;
     background-image: none;
-    background-color: #5795cb;
+    background-color: #3B82F6;
 }
 
 .x-keyboard-mode .x-btn-focus.x-btn-over.x-btn-default-medium {
-    -webkit-box-shadow: #d1dee9 0 1px 0px 0 inset, #d1dee9 0 -1px 0px 0 inset, #d1dee9 -1px 0 0px 0 inset, #d1dee9 1px 0 0px 0 inset;
-    -moz-box-shadow: #d1dee9 0 1px 0px 0 inset, #d1dee9 0 -1px 0px 0 inset, #d1dee9 -1px 0 0px 0 inset, #d1dee9 1px 0 0px 0 inset;
-    box-shadow: #d1dee9 0 1px 0px 0 inset, #d1dee9 0 -1px 0px 0 inset, #d1dee9 -1px 0 0px 0 inset, #d1dee9 1px 0 0px 0 inset;
+    -webkit-box-shadow: #D2E5F8 0 1px 0px 0 inset, #D2E5F8 0 -1px 0px 0 inset, #D2E5F8 -1px 0 0px 0 inset, #D2E5F8 1px 0 0px 0 inset;
+    -moz-box-shadow: #D2E5F8 0 1px 0px 0 inset, #D2E5F8 0 -1px 0px 0 inset, #D2E5F8 -1px 0 0px 0 inset, #D2E5F8 1px 0 0px 0 inset;
+    box-shadow: #D2E5F8 0 1px 0px 0 inset, #D2E5F8 0 -1px 0px 0 inset, #D2E5F8 -1px 0 0px 0 inset, #D2E5F8 1px 0 0px 0 inset;
 }
 
 .x-btn.x-btn-menu-active.x-btn-default-medium,
 .x-btn.x-btn-pressed.x-btn-default-medium {
     border-color: #42719a;
     background-image: none;
-    background-color: #477aa6;
+    background-color: #2563EB;
 }
 
 .x-keyboard-mode .x-btn-focus.x-btn-menu-active.x-btn-default-medium,
 .x-keyboard-mode .x-btn-focus.x-btn-pressed.x-btn-default-medium {
-    -webkit-box-shadow: #ced8e1 0 1px 0px 0 inset, #ced8e1 0 -1px 0px 0 inset, #ced8e1 -1px 0 0px 0 inset, #ced8e1 1px 0 0px 0 inset;
-    -moz-box-shadow: #ced8e1 0 1px 0px 0 inset, #ced8e1 0 -1px 0px 0 inset, #ced8e1 -1px 0 0px 0 inset, #ced8e1 1px 0 0px 0 inset;
-    box-shadow: #ced8e1 0 1px 0px 0 inset, #ced8e1 0 -1px 0px 0 inset, #ced8e1 -1px 0 0px 0 inset, #ced8e1 1px 0 0px 0 inset;
+    -webkit-box-shadow: #CCE0F5 0 1px 0px 0 inset, #CCE0F5 0 -1px 0px 0 inset, #CCE0F5 -1px 0 0px 0 inset, #CCE0F5 1px 0 0px 0 inset;
+    -moz-box-shadow: #CCE0F5 0 1px 0px 0 inset, #CCE0F5 0 -1px 0px 0 inset, #CCE0F5 -1px 0 0px 0 inset, #CCE0F5 1px 0 0px 0 inset;
+    box-shadow: #CCE0F5 0 1px 0px 0 inset, #CCE0F5 0 -1px 0px 0 inset, #CCE0F5 -1px 0 0px 0 inset, #CCE0F5 1px 0 0px 0 inset;
 }
 
 .x-btn.x-btn-disabled.x-btn-default-medium {
     background-image: none;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-keyboard-mode .x-btn-focus .x-btn-default-medium-tl,
@@ -4579,7 +4579,7 @@ body > .x-mask {
 }
 
 .x-keyboard-mode .x-btn-focus .x-btn-default-medium-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-btn-over .x-btn-default-medium-tl,
@@ -4597,7 +4597,7 @@ body > .x-mask {
 }
 
 .x-btn-over .x-btn-default-medium-mc {
-    background-color: #5795cb;
+    background-color: #3B82F6;
 }
 
 .x-keyboard-mode .x-btn-focus.x-btn-over .x-btn-default-medium-tl,
@@ -4615,7 +4615,7 @@ body > .x-mask {
 }
 
 .x-keyboard-mode .x-btn-focus.x-btn-over .x-btn-default-medium-mc {
-    background-color: #5795cb;
+    background-color: #3B82F6;
 }
 
 .x-btn.x-btn-menu-active .x-btn-default-medium-tl,
@@ -4642,7 +4642,7 @@ body > .x-mask {
 
 .x-btn.x-btn-menu-active .x-btn-default-medium-mc,
 .x-btn.x-btn-pressed .x-btn-default-medium-mc {
-    background-color: #477aa6;
+    background-color: #2563EB;
 }
 
 .x-keyboard-mode .x-btn-focus.x-btn-menu-active .x-btn-default-medium-tl,
@@ -4669,7 +4669,7 @@ body > .x-mask {
 
 .x-keyboard-mode .x-btn-focus.x-btn-menu-active .x-btn-default-medium-mc,
 .x-keyboard-mode .x-btn-focus.x-btn-pressed .x-btn-default-medium-mc {
-    background-color: #477aa6;
+    background-color: #2563EB;
 }
 
 .x-btn.x-btn-disabled .x-btn-default-medium-tl,
@@ -4687,7 +4687,7 @@ body > .x-mask {
 }
 
 .x-btn.x-btn-disabled .x-btn-default-medium-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nbr .x-btn-default-medium {
@@ -4780,18 +4780,18 @@ body > .x-mask {
 
 .x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-default-medium:after {
     border-width: 1px;
-    border-color: #d3e0ec;
+    border-color: #D6E8FB;
 }
 
 .x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-over.x-btn-default-medium:after {
     border-width: 1px;
-    border-color: #d1dee9;
+    border-color: #D2E5F8;
 }
 
 .x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-menu-active.x-btn-default-medium:after,
 .x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-pressed.x-btn-default-medium:after {
     border-width: 1px;
-    border-color: #ced8e1;
+    border-color: #CCE0F5;
 }
 
 .x-button-default-medium-cell > .x-grid-cell-inner {
@@ -4812,11 +4812,11 @@ body > .x-mask {
     padding: 9px 9px 9px 9px;
     border-width: 1px;
     border-style: solid;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-btn-default-large-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nbr .x-btn-default-large {
@@ -5067,10 +5067,10 @@ body > .x-mask {
 
 .x-keyboard-mode .x-btn-focus.x-btn-default-large {
     background-image: none;
-    background-color: #3c3f41;
-    -webkit-box-shadow: #d3e0ec 0 1px 0px 0 inset, #d3e0ec 0 -1px 0px 0 inset, #d3e0ec -1px 0 0px 0 inset, #d3e0ec 1px 0 0px 0 inset;
-    -moz-box-shadow: #d3e0ec 0 1px 0px 0 inset, #d3e0ec 0 -1px 0px 0 inset, #d3e0ec -1px 0 0px 0 inset, #d3e0ec 1px 0 0px 0 inset;
-    box-shadow: #d3e0ec 0 1px 0px 0 inset, #d3e0ec 0 -1px 0px 0 inset, #d3e0ec -1px 0 0px 0 inset, #d3e0ec 1px 0 0px 0 inset;
+    background-color: #0B1F44;
+    -webkit-box-shadow: #D6E8FB 0 1px 0px 0 inset, #D6E8FB 0 -1px 0px 0 inset, #D6E8FB -1px 0 0px 0 inset, #D6E8FB 1px 0 0px 0 inset;
+    -moz-box-shadow: #D6E8FB 0 1px 0px 0 inset, #D6E8FB 0 -1px 0px 0 inset, #D6E8FB -1px 0 0px 0 inset, #D6E8FB 1px 0 0px 0 inset;
+    box-shadow: #D6E8FB 0 1px 0px 0 inset, #D6E8FB 0 -1px 0px 0 inset, #D6E8FB -1px 0 0px 0 inset, #D6E8FB 1px 0 0px 0 inset;
 }
 
 .x-btn-default-large .x-btn-arrow-el {
@@ -5088,38 +5088,38 @@ body > .x-mask {
 }
 
 .x-keyboard-mode .x-btn-default-large.x-arrow-focus .x-btn-arrow-el {
-    border: 1px solid #d3e0ec;
+    border: 1px solid #D6E8FB;
 }
 
 .x-btn-over.x-btn-default-large {
     border-color: #518bbd;
     background-image: none;
-    background-color: #5795cb;
+    background-color: #3B82F6;
 }
 
 .x-keyboard-mode .x-btn-focus.x-btn-over.x-btn-default-large {
-    -webkit-box-shadow: #d1dee9 0 1px 0px 0 inset, #d1dee9 0 -1px 0px 0 inset, #d1dee9 -1px 0 0px 0 inset, #d1dee9 1px 0 0px 0 inset;
-    -moz-box-shadow: #d1dee9 0 1px 0px 0 inset, #d1dee9 0 -1px 0px 0 inset, #d1dee9 -1px 0 0px 0 inset, #d1dee9 1px 0 0px 0 inset;
-    box-shadow: #d1dee9 0 1px 0px 0 inset, #d1dee9 0 -1px 0px 0 inset, #d1dee9 -1px 0 0px 0 inset, #d1dee9 1px 0 0px 0 inset;
+    -webkit-box-shadow: #D2E5F8 0 1px 0px 0 inset, #D2E5F8 0 -1px 0px 0 inset, #D2E5F8 -1px 0 0px 0 inset, #D2E5F8 1px 0 0px 0 inset;
+    -moz-box-shadow: #D2E5F8 0 1px 0px 0 inset, #D2E5F8 0 -1px 0px 0 inset, #D2E5F8 -1px 0 0px 0 inset, #D2E5F8 1px 0 0px 0 inset;
+    box-shadow: #D2E5F8 0 1px 0px 0 inset, #D2E5F8 0 -1px 0px 0 inset, #D2E5F8 -1px 0 0px 0 inset, #D2E5F8 1px 0 0px 0 inset;
 }
 
 .x-btn.x-btn-menu-active.x-btn-default-large,
 .x-btn.x-btn-pressed.x-btn-default-large {
     border-color: #42719a;
     background-image: none;
-    background-color: #477aa6;
+    background-color: #2563EB;
 }
 
 .x-keyboard-mode .x-btn-focus.x-btn-menu-active.x-btn-default-large,
 .x-keyboard-mode .x-btn-focus.x-btn-pressed.x-btn-default-large {
-    -webkit-box-shadow: #ced8e1 0 1px 0px 0 inset, #ced8e1 0 -1px 0px 0 inset, #ced8e1 -1px 0 0px 0 inset, #ced8e1 1px 0 0px 0 inset;
-    -moz-box-shadow: #ced8e1 0 1px 0px 0 inset, #ced8e1 0 -1px 0px 0 inset, #ced8e1 -1px 0 0px 0 inset, #ced8e1 1px 0 0px 0 inset;
-    box-shadow: #ced8e1 0 1px 0px 0 inset, #ced8e1 0 -1px 0px 0 inset, #ced8e1 -1px 0 0px 0 inset, #ced8e1 1px 0 0px 0 inset;
+    -webkit-box-shadow: #CCE0F5 0 1px 0px 0 inset, #CCE0F5 0 -1px 0px 0 inset, #CCE0F5 -1px 0 0px 0 inset, #CCE0F5 1px 0 0px 0 inset;
+    -moz-box-shadow: #CCE0F5 0 1px 0px 0 inset, #CCE0F5 0 -1px 0px 0 inset, #CCE0F5 -1px 0 0px 0 inset, #CCE0F5 1px 0 0px 0 inset;
+    box-shadow: #CCE0F5 0 1px 0px 0 inset, #CCE0F5 0 -1px 0px 0 inset, #CCE0F5 -1px 0 0px 0 inset, #CCE0F5 1px 0 0px 0 inset;
 }
 
 .x-btn.x-btn-disabled.x-btn-default-large {
     background-image: none;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-keyboard-mode .x-btn-focus .x-btn-default-large-tl,
@@ -5137,7 +5137,7 @@ body > .x-mask {
 }
 
 .x-keyboard-mode .x-btn-focus .x-btn-default-large-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-btn-over .x-btn-default-large-tl,
@@ -5155,7 +5155,7 @@ body > .x-mask {
 }
 
 .x-btn-over .x-btn-default-large-mc {
-    background-color: #5795cb;
+    background-color: #3B82F6;
 }
 
 .x-keyboard-mode .x-btn-focus.x-btn-over .x-btn-default-large-tl,
@@ -5173,7 +5173,7 @@ body > .x-mask {
 }
 
 .x-keyboard-mode .x-btn-focus.x-btn-over .x-btn-default-large-mc {
-    background-color: #5795cb;
+    background-color: #3B82F6;
 }
 
 .x-btn.x-btn-menu-active .x-btn-default-large-tl,
@@ -5200,7 +5200,7 @@ body > .x-mask {
 
 .x-btn.x-btn-menu-active .x-btn-default-large-mc,
 .x-btn.x-btn-pressed .x-btn-default-large-mc {
-    background-color: #477aa6;
+    background-color: #2563EB;
 }
 
 .x-keyboard-mode .x-btn-focus.x-btn-menu-active .x-btn-default-large-tl,
@@ -5227,7 +5227,7 @@ body > .x-mask {
 
 .x-keyboard-mode .x-btn-focus.x-btn-menu-active .x-btn-default-large-mc,
 .x-keyboard-mode .x-btn-focus.x-btn-pressed .x-btn-default-large-mc {
-    background-color: #477aa6;
+    background-color: #2563EB;
 }
 
 .x-btn.x-btn-disabled .x-btn-default-large-tl,
@@ -5245,7 +5245,7 @@ body > .x-mask {
 }
 
 .x-btn.x-btn-disabled .x-btn-default-large-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nbr .x-btn-default-large {
@@ -5338,18 +5338,18 @@ body > .x-mask {
 
 .x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-default-large:after {
     border-width: 1px;
-    border-color: #d3e0ec;
+    border-color: #D6E8FB;
 }
 
 .x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-over.x-btn-default-large:after {
     border-width: 1px;
-    border-color: #d1dee9;
+    border-color: #D2E5F8;
 }
 
 .x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-menu-active.x-btn-default-large:after,
 .x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-pressed.x-btn-default-large:after {
     border-width: 1px;
-    border-color: #ced8e1;
+    border-color: #CCE0F5;
 }
 
 .x-button-default-large-cell > .x-grid-cell-inner {
@@ -5626,9 +5626,9 @@ body > .x-mask {
 .x-keyboard-mode .x-btn-focus.x-btn-default-toolbar-small {
     background-image: none;
     background-color: #f6f6f6;
-    -webkit-box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
-    -moz-box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
-    box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
+    -webkit-box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
+    -moz-box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
+    box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
 }
 
 .x-btn-default-toolbar-small .x-btn-arrow-el {
@@ -5646,7 +5646,7 @@ body > .x-mask {
 }
 
 .x-keyboard-mode .x-btn-default-toolbar-small.x-arrow-focus .x-btn-arrow-el {
-    border: 1px solid #3c3f41;
+    border: 1px solid #0B1F44;
 }
 
 .x-btn-over.x-btn-default-toolbar-small {
@@ -5656,9 +5656,9 @@ body > .x-mask {
 }
 
 .x-keyboard-mode .x-btn-focus.x-btn-over.x-btn-default-toolbar-small {
-    -webkit-box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
-    -moz-box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
-    box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
+    -webkit-box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
+    -moz-box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
+    box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
 }
 
 .x-btn.x-btn-menu-active.x-btn-default-toolbar-small,
@@ -5670,9 +5670,9 @@ body > .x-mask {
 
 .x-keyboard-mode .x-btn-focus.x-btn-menu-active.x-btn-default-toolbar-small,
 .x-keyboard-mode .x-btn-focus.x-btn-pressed.x-btn-default-toolbar-small {
-    -webkit-box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
-    -moz-box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
-    box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
+    -webkit-box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
+    -moz-box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
+    box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
 }
 
 .x-btn.x-btn-disabled.x-btn-default-toolbar-small {
@@ -5896,18 +5896,18 @@ body > .x-mask {
 
 .x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-default-toolbar-small:after {
     border-width: 1px;
-    border-color: #3c3f41;
+    border-color: #0B1F44;
 }
 
 .x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-over.x-btn-default-toolbar-small:after {
     border-width: 1px;
-    border-color: #3c3f41;
+    border-color: #0B1F44;
 }
 
 .x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-menu-active.x-btn-default-toolbar-small:after,
 .x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-pressed.x-btn-default-toolbar-small:after {
     border-width: 1px;
-    border-color: #3c3f41;
+    border-color: #0B1F44;
 }
 
 .x-button-default-toolbar-small-cell > .x-grid-cell-inner {
@@ -6184,9 +6184,9 @@ body > .x-mask {
 .x-keyboard-mode .x-btn-focus.x-btn-default-toolbar-medium {
     background-image: none;
     background-color: #f6f6f6;
-    -webkit-box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
-    -moz-box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
-    box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
+    -webkit-box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
+    -moz-box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
+    box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
 }
 
 .x-btn-default-toolbar-medium .x-btn-arrow-el {
@@ -6204,7 +6204,7 @@ body > .x-mask {
 }
 
 .x-keyboard-mode .x-btn-default-toolbar-medium.x-arrow-focus .x-btn-arrow-el {
-    border: 1px solid #3c3f41;
+    border: 1px solid #0B1F44;
 }
 
 .x-btn-over.x-btn-default-toolbar-medium {
@@ -6214,9 +6214,9 @@ body > .x-mask {
 }
 
 .x-keyboard-mode .x-btn-focus.x-btn-over.x-btn-default-toolbar-medium {
-    -webkit-box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
-    -moz-box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
-    box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
+    -webkit-box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
+    -moz-box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
+    box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
 }
 
 .x-btn.x-btn-menu-active.x-btn-default-toolbar-medium,
@@ -6228,9 +6228,9 @@ body > .x-mask {
 
 .x-keyboard-mode .x-btn-focus.x-btn-menu-active.x-btn-default-toolbar-medium,
 .x-keyboard-mode .x-btn-focus.x-btn-pressed.x-btn-default-toolbar-medium {
-    -webkit-box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
-    -moz-box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
-    box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
+    -webkit-box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
+    -moz-box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
+    box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
 }
 
 .x-btn.x-btn-disabled.x-btn-default-toolbar-medium {
@@ -6454,18 +6454,18 @@ body > .x-mask {
 
 .x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-default-toolbar-medium:after {
     border-width: 1px;
-    border-color: #3c3f41;
+    border-color: #0B1F44;
 }
 
 .x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-over.x-btn-default-toolbar-medium:after {
     border-width: 1px;
-    border-color: #3c3f41;
+    border-color: #0B1F44;
 }
 
 .x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-menu-active.x-btn-default-toolbar-medium:after,
 .x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-pressed.x-btn-default-toolbar-medium:after {
     border-width: 1px;
-    border-color: #3c3f41;
+    border-color: #0B1F44;
 }
 
 .x-button-default-toolbar-medium-cell > .x-grid-cell-inner {
@@ -6742,9 +6742,9 @@ body > .x-mask {
 .x-keyboard-mode .x-btn-focus.x-btn-default-toolbar-large {
     background-image: none;
     background-color: #f6f6f6;
-    -webkit-box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
-    -moz-box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
-    box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
+    -webkit-box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
+    -moz-box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
+    box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
 }
 
 .x-btn-default-toolbar-large .x-btn-arrow-el {
@@ -6762,7 +6762,7 @@ body > .x-mask {
 }
 
 .x-keyboard-mode .x-btn-default-toolbar-large.x-arrow-focus .x-btn-arrow-el {
-    border: 1px solid #3c3f41;
+    border: 1px solid #0B1F44;
 }
 
 .x-btn-over.x-btn-default-toolbar-large {
@@ -6772,9 +6772,9 @@ body > .x-mask {
 }
 
 .x-keyboard-mode .x-btn-focus.x-btn-over.x-btn-default-toolbar-large {
-    -webkit-box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
-    -moz-box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
-    box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
+    -webkit-box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
+    -moz-box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
+    box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
 }
 
 .x-btn.x-btn-menu-active.x-btn-default-toolbar-large,
@@ -6786,9 +6786,9 @@ body > .x-mask {
 
 .x-keyboard-mode .x-btn-focus.x-btn-menu-active.x-btn-default-toolbar-large,
 .x-keyboard-mode .x-btn-focus.x-btn-pressed.x-btn-default-toolbar-large {
-    -webkit-box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
-    -moz-box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
-    box-shadow: #3c3f41 0 1px 0px 0 inset, #3c3f41 0 -1px 0px 0 inset, #3c3f41 -1px 0 0px 0 inset, #3c3f41 1px 0 0px 0 inset;
+    -webkit-box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
+    -moz-box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
+    box-shadow: #0B1F44 0 1px 0px 0 inset, #0B1F44 0 -1px 0px 0 inset, #0B1F44 -1px 0 0px 0 inset, #0B1F44 1px 0 0px 0 inset;
 }
 
 .x-btn.x-btn-disabled.x-btn-default-toolbar-large {
@@ -7012,18 +7012,18 @@ body > .x-mask {
 
 .x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-default-toolbar-large:after {
     border-width: 1px;
-    border-color: #3c3f41;
+    border-color: #0B1F44;
 }
 
 .x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-over.x-btn-default-toolbar-large:after {
     border-width: 1px;
-    border-color: #3c3f41;
+    border-color: #0B1F44;
 }
 
 .x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-menu-active.x-btn-default-toolbar-large:after,
 .x-keyboard-mode .x-nbr .x-segmented-button-item.x-btn-focus.x-btn-pressed.x-btn-default-toolbar-large:after {
     border-width: 1px;
-    border-color: #3c3f41;
+    border-color: #0B1F44;
 }
 
 .x-button-default-toolbar-large-cell > .x-grid-cell-inner {
@@ -7061,7 +7061,7 @@ body > .x-mask {
 }
 
 .x-keyboard-mode .x-tool-focus {
-    outline: 1px solid #3c3f41;
+    outline: 1px solid #0B1F44;
     outline-offset: 2px;
 }
 
@@ -7080,7 +7080,7 @@ body > .x-mask {
     right: -3px;
     bottom: -3px;
     left: -3px;
-    border: 1px solid #3c3f41;
+    border: 1px solid #0B1F44;
     pointer-events: none;
 }
 
@@ -7997,7 +7997,7 @@ body > .x-mask {
 }
 
 .x-panel-default {
-    border-color: #3c3f41;
+    border-color: #0B1F44;
     padding: 0;
 }
 
@@ -8007,11 +8007,11 @@ body > .x-mask {
 
 .x-panel-header-default {
     font-size: 16px;
-    border: 1px solid #3c3f41;
+    border: 1px solid #0B1F44;
 }
 
 .x-panel-header-default .x-tool-tool-el {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-panel-header-default-horizontal {
@@ -8175,17 +8175,17 @@ body > .x-mask {
 
 .x-panel-header-default {
     background-image: none;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-panel-header-default-vertical {
     background-image: none;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-rtl.x-panel-header-default-vertical {
     background-image: none;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-panel .x-panel-header-default-collapsed-border-top {
@@ -8274,110 +8274,110 @@ body > .x-mask {
 }
 
 .x-panel-default-outer-border-l {
-    border-left-color: #3c3f41 !important;
+    border-left-color: #0B1F44 !important;
     border-left-width: 1px !important;
 }
 
 .x-panel-default-outer-border-b {
-    border-bottom-color: #3c3f41 !important;
+    border-bottom-color: #0B1F44 !important;
     border-bottom-width: 1px !important;
 }
 
 .x-panel-default-outer-border-bl {
-    border-bottom-color: #3c3f41 !important;
+    border-bottom-color: #0B1F44 !important;
     border-bottom-width: 1px !important;
-    border-left-color: #3c3f41 !important;
+    border-left-color: #0B1F44 !important;
     border-left-width: 1px !important;
 }
 
 .x-panel-default-outer-border-r {
-    border-right-color: #3c3f41 !important;
+    border-right-color: #0B1F44 !important;
     border-right-width: 1px !important;
 }
 
 .x-panel-default-outer-border-rl {
-    border-right-color: #3c3f41 !important;
+    border-right-color: #0B1F44 !important;
     border-right-width: 1px !important;
-    border-left-color: #3c3f41 !important;
+    border-left-color: #0B1F44 !important;
     border-left-width: 1px !important;
 }
 
 .x-panel-default-outer-border-rb {
-    border-right-color: #3c3f41 !important;
+    border-right-color: #0B1F44 !important;
     border-right-width: 1px !important;
-    border-bottom-color: #3c3f41 !important;
+    border-bottom-color: #0B1F44 !important;
     border-bottom-width: 1px !important;
 }
 
 .x-panel-default-outer-border-rbl {
-    border-right-color: #3c3f41 !important;
+    border-right-color: #0B1F44 !important;
     border-right-width: 1px !important;
-    border-bottom-color: #3c3f41 !important;
+    border-bottom-color: #0B1F44 !important;
     border-bottom-width: 1px !important;
-    border-left-color: #3c3f41 !important;
+    border-left-color: #0B1F44 !important;
     border-left-width: 1px !important;
 }
 
 .x-panel-default-outer-border-t {
-    border-top-color: #3c3f41 !important;
+    border-top-color: #0B1F44 !important;
     border-top-width: 1px !important;
 }
 
 .x-panel-default-outer-border-tl {
-    border-top-color: #3c3f41 !important;
+    border-top-color: #0B1F44 !important;
     border-top-width: 1px !important;
-    border-left-color: #3c3f41 !important;
+    border-left-color: #0B1F44 !important;
     border-left-width: 1px !important;
 }
 
 .x-panel-default-outer-border-tb {
-    border-top-color: #3c3f41 !important;
+    border-top-color: #0B1F44 !important;
     border-top-width: 1px !important;
-    border-bottom-color: #3c3f41 !important;
+    border-bottom-color: #0B1F44 !important;
     border-bottom-width: 1px !important;
 }
 
 .x-panel-default-outer-border-tbl {
-    border-top-color: #3c3f41 !important;
+    border-top-color: #0B1F44 !important;
     border-top-width: 1px !important;
-    border-bottom-color: #3c3f41 !important;
+    border-bottom-color: #0B1F44 !important;
     border-bottom-width: 1px !important;
-    border-left-color: #3c3f41 !important;
+    border-left-color: #0B1F44 !important;
     border-left-width: 1px !important;
 }
 
 .x-panel-default-outer-border-tr {
-    border-top-color: #3c3f41 !important;
+    border-top-color: #0B1F44 !important;
     border-top-width: 1px !important;
-    border-right-color: #3c3f41 !important;
+    border-right-color: #0B1F44 !important;
     border-right-width: 1px !important;
 }
 
 .x-panel-default-outer-border-trl {
-    border-top-color: #3c3f41 !important;
+    border-top-color: #0B1F44 !important;
     border-top-width: 1px !important;
-    border-right-color: #3c3f41 !important;
+    border-right-color: #0B1F44 !important;
     border-right-width: 1px !important;
-    border-left-color: #3c3f41 !important;
+    border-left-color: #0B1F44 !important;
     border-left-width: 1px !important;
 }
 
 .x-panel-default-outer-border-trb {
-    border-top-color: #3c3f41 !important;
+    border-top-color: #0B1F44 !important;
     border-top-width: 1px !important;
-    border-right-color: #3c3f41 !important;
+    border-right-color: #0B1F44 !important;
     border-right-width: 1px !important;
-    border-bottom-color: #3c3f41 !important;
+    border-bottom-color: #0B1F44 !important;
     border-bottom-width: 1px !important;
 }
 
 .x-panel-default-outer-border-trbl {
-    border-color: #3c3f41 !important;
+    border-color: #0B1F44 !important;
     border-width: 1px !important;
 }
 
 .x-panel-default-framed {
-    border-color: #3c3f41;
+    border-color: #0B1F44;
     padding: 0;
 }
 
@@ -8387,11 +8387,11 @@ body > .x-mask {
 
 .x-panel-header-default-framed {
     font-size: 16px;
-    border: 2px solid #3c3f41;
+    border: 2px solid #0B1F44;
 }
 
 .x-panel-header-default-framed .x-tool-tool-el {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-panel-header-default-framed-horizontal {
@@ -8681,11 +8681,11 @@ body > .x-mask {
     padding: 10px 14px 10px 14px;
     border-width: 2px 2px 0 2px;
     border-style: solid;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-panel-header-default-framed-top-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nbr .x-panel-header-default-framed-top {
@@ -8793,16 +8793,16 @@ body > .x-mask {
     padding: 14px 10px 14px 10px;
     border-width: 2px 2px 2px 0;
     border-style: solid;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-rtl.x-panel-header-default-framed-right {
     background-image: none;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-panel-header-default-framed-right-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nbr .x-panel-header-default-framed-right {
@@ -8919,11 +8919,11 @@ body > .x-mask {
     padding: 10px 14px 10px 14px;
     border-width: 0 2px 2px 2px;
     border-style: solid;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-panel-header-default-framed-bottom-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nbr .x-panel-header-default-framed-bottom {
@@ -9031,16 +9031,16 @@ body > .x-mask {
     padding: 14px 10px 14px 10px;
     border-width: 2px 0 2px 2px;
     border-style: solid;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-rtl.x-panel-header-default-framed-left {
     background-image: none;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-panel-header-default-framed-left-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nbr .x-panel-header-default-framed-left {
@@ -9157,11 +9157,11 @@ body > .x-mask {
     padding: 10px 14px 10px 14px;
     border-width: 2px;
     border-style: solid;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-panel-header-default-framed-collapsed-top-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nbr .x-panel-header-default-framed-collapsed-top {
@@ -9269,16 +9269,16 @@ body > .x-mask {
     padding: 14px 10px 14px 10px;
     border-width: 2px;
     border-style: solid;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-rtl.x-panel-header-default-framed-collapsed-right {
     background-image: none;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-panel-header-default-framed-collapsed-right-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nbr .x-panel-header-default-framed-collapsed-right {
@@ -9395,11 +9395,11 @@ body > .x-mask {
     padding: 10px 14px 10px 14px;
     border-width: 2px;
     border-style: solid;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-panel-header-default-framed-collapsed-bottom-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nbr .x-panel-header-default-framed-collapsed-bottom {
@@ -9507,16 +9507,16 @@ body > .x-mask {
     padding: 14px 10px 14px 10px;
     border-width: 2px;
     border-style: solid;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-rtl.x-panel-header-default-framed-collapsed-left {
     background-image: none;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-panel-header-default-framed-collapsed-left-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nbr .x-panel-header-default-framed-collapsed-left {
@@ -9719,105 +9719,105 @@ body > .x-mask {
 }
 
 .x-panel-default-framed-outer-border-l {
-    border-left-color: #3c3f41 !important;
+    border-left-color: #0B1F44 !important;
     border-left-width: 1px !important;
 }
 
 .x-panel-default-framed-outer-border-b {
-    border-bottom-color: #3c3f41 !important;
+    border-bottom-color: #0B1F44 !important;
     border-bottom-width: 1px !important;
 }
 
 .x-panel-default-framed-outer-border-bl {
-    border-bottom-color: #3c3f41 !important;
+    border-bottom-color: #0B1F44 !important;
     border-bottom-width: 1px !important;
-    border-left-color: #3c3f41 !important;
+    border-left-color: #0B1F44 !important;
     border-left-width: 1px !important;
 }
 
 .x-panel-default-framed-outer-border-r {
-    border-right-color: #3c3f41 !important;
+    border-right-color: #0B1F44 !important;
     border-right-width: 1px !important;
 }
 
 .x-panel-default-framed-outer-border-rl {
-    border-right-color: #3c3f41 !important;
+    border-right-color: #0B1F44 !important;
     border-right-width: 1px !important;
-    border-left-color: #3c3f41 !important;
+    border-left-color: #0B1F44 !important;
     border-left-width: 1px !important;
 }
 
 .x-panel-default-framed-outer-border-rb {
-    border-right-color: #3c3f41 !important;
+    border-right-color: #0B1F44 !important;
     border-right-width: 1px !important;
-    border-bottom-color: #3c3f41 !important;
+    border-bottom-color: #0B1F44 !important;
     border-bottom-width: 1px !important;
 }
 
 .x-panel-default-framed-outer-border-rbl {
-    border-right-color: #3c3f41 !important;
+    border-right-color: #0B1F44 !important;
     border-right-width: 1px !important;
-    border-bottom-color: #3c3f41 !important;
+    border-bottom-color: #0B1F44 !important;
     border-bottom-width: 1px !important;
-    border-left-color: #3c3f41 !important;
+    border-left-color: #0B1F44 !important;
     border-left-width: 1px !important;
 }
 
 .x-panel-default-framed-outer-border-t {
-    border-top-color: #3c3f41 !important;
+    border-top-color: #0B1F44 !important;
     border-top-width: 1px !important;
 }
 
 .x-panel-default-framed-outer-border-tl {
-    border-top-color: #3c3f41 !important;
+    border-top-color: #0B1F44 !important;
     border-top-width: 1px !important;
-    border-left-color: #3c3f41 !important;
+    border-left-color: #0B1F44 !important;
     border-left-width: 1px !important;
 }
 
 .x-panel-default-framed-outer-border-tb {
-    border-top-color: #3c3f41 !important;
+    border-top-color: #0B1F44 !important;
     border-top-width: 1px !important;
-    border-bottom-color: #3c3f41 !important;
+    border-bottom-color: #0B1F44 !important;
     border-bottom-width: 1px !important;
 }
 
 .x-panel-default-framed-outer-border-tbl {
-    border-top-color: #3c3f41 !important;
+    border-top-color: #0B1F44 !important;
     border-top-width: 1px !important;
-    border-bottom-color: #3c3f41 !important;
+    border-bottom-color: #0B1F44 !important;
     border-bottom-width: 1px !important;
-    border-left-color: #3c3f41 !important;
+    border-left-color: #0B1F44 !important;
     border-left-width: 1px !important;
 }
 
 .x-panel-default-framed-outer-border-tr {
-    border-top-color: #3c3f41 !important;
+    border-top-color: #0B1F44 !important;
     border-top-width: 1px !important;
-    border-right-color: #3c3f41 !important;
+    border-right-color: #0B1F44 !important;
     border-right-width: 1px !important;
 }
 
 .x-panel-default-framed-outer-border-trl {
-    border-top-color: #3c3f41 !important;
+    border-top-color: #0B1F44 !important;
     border-top-width: 1px !important;
-    border-right-color: #3c3f41 !important;
+    border-right-color: #0B1F44 !important;
     border-right-width: 1px !important;
-    border-left-color: #3c3f41 !important;
+    border-left-color: #0B1F44 !important;
     border-left-width: 1px !important;
 }
 
 .x-panel-default-framed-outer-border-trb {
-    border-top-color: #3c3f41 !important;
+    border-top-color: #0B1F44 !important;
     border-top-width: 1px !important;
-    border-right-color: #3c3f41 !important;
+    border-right-color: #0B1F44 !important;
     border-right-width: 1px !important;
-    border-bottom-color: #3c3f41 !important;
+    border-bottom-color: #0B1F44 !important;
     border-bottom-width: 1px !important;
 }
 
 .x-panel-default-framed-outer-border-trbl {
-    border-color: #3c3f41 !important;
+    border-color: #0B1F44 !important;
     border-width: 1px !important;
 }
 
@@ -10146,7 +10146,7 @@ body > .x-mask {
 }
 
 .x-window-default {
-    border-color: #3c3f41;
+    border-color: #0B1F44;
     -webkit-border-radius: 0 0 0 0;
     -moz-border-radius: 0 0 0 0;
     -ms-border-radius: 0 0 0 0;
@@ -10267,7 +10267,7 @@ body > .x-mask {
 }
 
 .x-window-body-default {
-    border-color: #3c3f41;
+    border-color: #0B1F44;
     border-width: 1px;
     border-style: solid;
     background: #fff;
@@ -10279,12 +10279,12 @@ body > .x-mask {
 
 .x-window-header-default {
     font-size: 16px;
-    border-color: #3c3f41;
-    background-color: #3c3f41;
+    border-color: #0B1F44;
+    background-color: #0B1F44;
 }
 
 .x-window-header-default .x-tool-img {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-window-header-default-horizontal .x-window-header-default-tab-bar {
@@ -10388,11 +10388,11 @@ body > .x-mask {
     padding: 10px 14px 10px 14px;
     border-width: 2px 2px 2px 2px;
     border-style: solid;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-window-header-default-top-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nbr .x-window-header-default-top {
@@ -10500,11 +10500,11 @@ body > .x-mask {
     padding: 14px 10px 14px 10px;
     border-width: 2px 2px 2px 2px;
     border-style: solid;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-window-header-default-right-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nbr .x-window-header-default-right {
@@ -10621,11 +10621,11 @@ body > .x-mask {
     padding: 10px 14px 10px 14px;
     border-width: 2px 2px 2px 2px;
     border-style: solid;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-window-header-default-bottom-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nbr .x-window-header-default-bottom {
@@ -10733,11 +10733,11 @@ body > .x-mask {
     padding: 14px 10px 14px 10px;
     border-width: 2px 2px 2px 2px;
     border-style: solid;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-window-header-default-left-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nbr .x-window-header-default-left {
@@ -10854,11 +10854,11 @@ body > .x-mask {
     padding: 10px 14px 10px 14px;
     border-width: 2px;
     border-style: solid;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-window-header-default-collapsed-top-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nbr .x-window-header-default-collapsed-top {
@@ -10966,11 +10966,11 @@ body > .x-mask {
     padding: 14px 10px 14px 10px;
     border-width: 2px;
     border-style: solid;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-window-header-default-collapsed-right-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nbr .x-window-header-default-collapsed-right {
@@ -11087,11 +11087,11 @@ body > .x-mask {
     padding: 10px 14px 10px 14px;
     border-width: 2px;
     border-style: solid;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-window-header-default-collapsed-bottom-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nbr .x-window-header-default-collapsed-bottom {
@@ -11199,11 +11199,11 @@ body > .x-mask {
     padding: 14px 10px 14px 10px;
     border-width: 2px;
     border-style: solid;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-window-header-default-collapsed-left-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nbr .x-window-header-default-collapsed-left {
@@ -11388,105 +11388,105 @@ body > .x-mask {
 }
 
 .x-window-default-outer-border-l {
-    border-left-color: #3c3f41 !important;
+    border-left-color: #0B1F44 !important;
     border-left-width: 1px !important;
 }
 
 .x-window-default-outer-border-b {
-    border-bottom-color: #3c3f41 !important;
+    border-bottom-color: #0B1F44 !important;
     border-bottom-width: 1px !important;
 }
 
 .x-window-default-outer-border-bl {
-    border-bottom-color: #3c3f41 !important;
+    border-bottom-color: #0B1F44 !important;
     border-bottom-width: 1px !important;
-    border-left-color: #3c3f41 !important;
+    border-left-color: #0B1F44 !important;
     border-left-width: 1px !important;
 }
 
 .x-window-default-outer-border-r {
-    border-right-color: #3c3f41 !important;
+    border-right-color: #0B1F44 !important;
     border-right-width: 1px !important;
 }
 
 .x-window-default-outer-border-rl {
-    border-right-color: #3c3f41 !important;
+    border-right-color: #0B1F44 !important;
     border-right-width: 1px !important;
-    border-left-color: #3c3f41 !important;
+    border-left-color: #0B1F44 !important;
     border-left-width: 1px !important;
 }
 
 .x-window-default-outer-border-rb {
-    border-right-color: #3c3f41 !important;
+    border-right-color: #0B1F44 !important;
     border-right-width: 1px !important;
-    border-bottom-color: #3c3f41 !important;
+    border-bottom-color: #0B1F44 !important;
     border-bottom-width: 1px !important;
 }
 
 .x-window-default-outer-border-rbl {
-    border-right-color: #3c3f41 !important;
+    border-right-color: #0B1F44 !important;
     border-right-width: 1px !important;
-    border-bottom-color: #3c3f41 !important;
+    border-bottom-color: #0B1F44 !important;
     border-bottom-width: 1px !important;
-    border-left-color: #3c3f41 !important;
+    border-left-color: #0B1F44 !important;
     border-left-width: 1px !important;
 }
 
 .x-window-default-outer-border-t {
-    border-top-color: #3c3f41 !important;
+    border-top-color: #0B1F44 !important;
     border-top-width: 1px !important;
 }
 
 .x-window-default-outer-border-tl {
-    border-top-color: #3c3f41 !important;
+    border-top-color: #0B1F44 !important;
     border-top-width: 1px !important;
-    border-left-color: #3c3f41 !important;
+    border-left-color: #0B1F44 !important;
     border-left-width: 1px !important;
 }
 
 .x-window-default-outer-border-tb {
-    border-top-color: #3c3f41 !important;
+    border-top-color: #0B1F44 !important;
     border-top-width: 1px !important;
-    border-bottom-color: #3c3f41 !important;
+    border-bottom-color: #0B1F44 !important;
     border-bottom-width: 1px !important;
 }
 
 .x-window-default-outer-border-tbl {
-    border-top-color: #3c3f41 !important;
+    border-top-color: #0B1F44 !important;
     border-top-width: 1px !important;
-    border-bottom-color: #3c3f41 !important;
+    border-bottom-color: #0B1F44 !important;
     border-bottom-width: 1px !important;
-    border-left-color: #3c3f41 !important;
+    border-left-color: #0B1F44 !important;
     border-left-width: 1px !important;
 }
 
 .x-window-default-outer-border-tr {
-    border-top-color: #3c3f41 !important;
+    border-top-color: #0B1F44 !important;
     border-top-width: 1px !important;
-    border-right-color: #3c3f41 !important;
+    border-right-color: #0B1F44 !important;
     border-right-width: 1px !important;
 }
 
 .x-window-default-outer-border-trl {
-    border-top-color: #3c3f41 !important;
+    border-top-color: #0B1F44 !important;
     border-top-width: 1px !important;
-    border-right-color: #3c3f41 !important;
+    border-right-color: #0B1F44 !important;
     border-right-width: 1px !important;
-    border-left-color: #3c3f41 !important;
+    border-left-color: #0B1F44 !important;
     border-left-width: 1px !important;
 }
 
 .x-window-default-outer-border-trb {
-    border-top-color: #3c3f41 !important;
+    border-top-color: #0B1F44 !important;
     border-top-width: 1px !important;
-    border-right-color: #3c3f41 !important;
+    border-right-color: #0B1F44 !important;
     border-right-width: 1px !important;
-    border-bottom-color: #3c3f41 !important;
+    border-bottom-color: #0B1F44 !important;
     border-bottom-width: 1px !important;
 }
 
 .x-window-default-outer-border-trbl {
-    border-color: #3c3f41 !important;
+    border-color: #0B1F44 !important;
     border-width: 1px !important;
 }
 
@@ -11571,7 +11571,7 @@ body > .x-mask {
 }
 
 .x-form-trigger-wrap-default.x-form-trigger-wrap-focus {
-    border-color: #77b0e2;
+    border-color: #60A5FA;
 }
 
 .x-form-trigger-wrap-default.x-form-trigger-wrap-invalid {
@@ -11785,19 +11785,19 @@ body > .x-mask {
 }
 
 .x-keyboard-mode .x-form-checkbox-focus.x-form-radio-default {
-    color: #77b0e2;
+    color: #60A5FA;
 }
 
 .x-keyboard-mode .x-form-checkbox-focus.x-form-checkbox-default {
-    color: #77b0e2;
+    color: #60A5FA;
 }
 
 .x-keyboard-mode .x-form-cb-checked .x-form-checkbox-focus.x-form-radio-default {
-    color: #77b0e2;
+    color: #60A5FA;
 }
 
 .x-keyboard-mode .x-form-cb-checked .x-form-checkbox-focus.x-form-checkbox-default {
-    color: #77b0e2;
+    color: #60A5FA;
 }
 
 .x-form-cb-label-default {
@@ -11909,7 +11909,7 @@ body > .x-mask {
 }
 
 .x-keyboard-mode .x-fieldset-header-tool-default.x-focus {
-    outline: 1px solid #77b0e2;
+    outline: 1px solid #60A5FA;
 }
 
 .x-fieldset-default.x-fieldset-collapsed {
@@ -12100,14 +12100,14 @@ body > .x-mask {
 
 .x-boundlist-selected {
     color: #fff;
-    background: #3c3f41;
-    border-color: #3c3f41;
+    background: #0B1F44;
+    border-color: #0B1F44;
 }
 
 .x-boundlist-item-over {
     color: #fff;
-    background: #3c3f41;
-    border-color: #3c3f41;
+    background: #0B1F44;
+    border-color: #0B1F44;
 }
 
 .x-boundlist-floating {
@@ -12252,11 +12252,11 @@ div.x-datepicker-date:hover {
 
 .x-datepicker-selected {
     border-style: solid;
-    border-color: #3c3f41;
+    border-color: #0B1F44;
 }
 
 .x-datepicker-selected div.x-datepicker-date {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
     color: #fff;
     font-weight: 300;
 }
@@ -12342,10 +12342,10 @@ a.x-monthpicker-item-inner:hover {
 }
 
 .x-monthpicker-item a.x-monthpicker-selected {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
     color: #fff;
     border-style: solid;
-    border-color: #3c3f41;
+    border-color: #0B1F44;
 }
 
 .x-monthpicker-yearnav {
@@ -12422,7 +12422,7 @@ a.x-monthpicker-yearnav-button:hover {
 }
 
 .x-keyboard-mode .x-form-display-field-default.x-field-form-focus {
-    outline: 1px solid #77b0e2;
+    outline: 1px solid #60A5FA;
     outline-offset: -1px;
 }
 
@@ -12441,7 +12441,7 @@ a.x-monthpicker-yearnav-button:hover {
     right: 0px;
     bottom: 0px;
     left: 0px;
-    border: 1px solid #77b0e2;
+    border: 1px solid #60A5FA;
     pointer-events: none;
 }
 
@@ -13075,8 +13075,8 @@ a.x-color-picker-item:hover {
 }
 
 .x-form-text-default .x-tagfield-item.x-tagfield-item-selected {
-    background-color: #3c3f41;
-    border-color: #3c3f41;
+    background-color: #0B1F44;
+    border-color: #0B1F44;
     color: #fff;
 }
 
@@ -13182,7 +13182,7 @@ a.x-color-picker-item:hover {
     bottom: 0px;
     left: 0px;
     pointer-events: none;
-    border: 1px solid #3c3f41;
+    border: 1px solid #0B1F44;
 }
 
 .x-grid-item-selected {
@@ -13202,12 +13202,12 @@ a.x-color-picker-item:hover {
 
 .x-grid-with-row-lines .x-grid-item.x-grid-item-over {
     border-style: solid;
-    border-color: #dee3e8;
+    border-color: #DDE9F7;
 }
 
 .x-grid-with-row-lines .x-grid-item-over + .x-grid-item {
     border-top-style: solid;
-    border-top-color: #dee3e8;
+    border-top-color: #DDE9F7;
 }
 
 .x-grid-with-row-lines .x-grid-item.x-grid-item-selected {
@@ -13277,7 +13277,7 @@ a.x-color-picker-item:hover {
 }
 
 .x-grid-with-col-lines .x-grid-item-over .x-grid-cell {
-    border-color: #dee3e8;
+    border-color: #DDE9F7;
     border-style: solid;
 }
 
@@ -13421,7 +13421,7 @@ a.x-color-picker-item:hover {
     right: 0px;
     bottom: 0px;
     left: 0px;
-    border: 1px solid #3c3f41;
+    border: 1px solid #0B1F44;
     pointer-events: none;
 }
 
@@ -13445,7 +13445,7 @@ a.x-color-picker-item:hover {
 }
 
 .x-column-header-open .x-column-header-trigger {
-    background-color: #dee3e8;
+    background-color: #DDE9F7;
 }
 
 .x-column-header-over .x-column-header-trigger,
@@ -13606,11 +13606,11 @@ a.x-color-picker-item:hover {
     padding: 7px 7px 7px 7px;
     border-width: 1px;
     border-style: solid;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-btn-grid-cell-small-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nbr .x-btn-grid-cell-small {
@@ -13861,7 +13861,7 @@ a.x-color-picker-item:hover {
 
 .x-keyboard-mode .x-btn-focus.x-btn-grid-cell-small {
     background-image: none;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-btn-grid-cell-small .x-btn-arrow-el {
@@ -13881,19 +13881,19 @@ a.x-color-picker-item:hover {
 .x-btn-over.x-btn-grid-cell-small {
     border-color: #518bbd;
     background-image: none;
-    background-color: #5795cb;
+    background-color: #3B82F6;
 }
 
 .x-btn.x-btn-menu-active.x-btn-grid-cell-small,
 .x-btn.x-btn-pressed.x-btn-grid-cell-small {
     border-color: #42719a;
     background-image: none;
-    background-color: #477aa6;
+    background-color: #2563EB;
 }
 
 .x-btn.x-btn-disabled.x-btn-grid-cell-small {
     background-image: none;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-keyboard-mode .x-btn-focus .x-btn-grid-cell-small-tl,
@@ -13911,7 +13911,7 @@ a.x-color-picker-item:hover {
 }
 
 .x-keyboard-mode .x-btn-focus .x-btn-grid-cell-small-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-btn-over .x-btn-grid-cell-small-tl,
@@ -13929,7 +13929,7 @@ a.x-color-picker-item:hover {
 }
 
 .x-btn-over .x-btn-grid-cell-small-mc {
-    background-color: #5795cb;
+    background-color: #3B82F6;
 }
 
 .x-keyboard-mode .x-btn-focus.x-btn-over .x-btn-grid-cell-small-tl,
@@ -13947,7 +13947,7 @@ a.x-color-picker-item:hover {
 }
 
 .x-keyboard-mode .x-btn-focus.x-btn-over .x-btn-grid-cell-small-mc {
-    background-color: #5795cb;
+    background-color: #3B82F6;
 }
 
 .x-btn.x-btn-menu-active .x-btn-grid-cell-small-tl,
@@ -13974,7 +13974,7 @@ a.x-color-picker-item:hover {
 
 .x-btn.x-btn-menu-active .x-btn-grid-cell-small-mc,
 .x-btn.x-btn-pressed .x-btn-grid-cell-small-mc {
-    background-color: #477aa6;
+    background-color: #2563EB;
 }
 
 .x-keyboard-mode .x-btn-focus.x-btn-menu-active .x-btn-grid-cell-small-tl,
@@ -14001,7 +14001,7 @@ a.x-color-picker-item:hover {
 
 .x-keyboard-mode .x-btn-focus.x-btn-menu-active .x-btn-grid-cell-small-mc,
 .x-keyboard-mode .x-btn-focus.x-btn-pressed .x-btn-grid-cell-small-mc {
-    background-color: #477aa6;
+    background-color: #2563EB;
 }
 
 .x-btn.x-btn-disabled .x-btn-grid-cell-small-tl,
@@ -14019,7 +14019,7 @@ a.x-color-picker-item:hover {
 }
 
 .x-btn.x-btn-disabled .x-btn-grid-cell-small-mc {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nbr .x-btn-grid-cell-small {
@@ -14242,12 +14242,12 @@ a.x-color-picker-item:hover {
 .x-menu-item-default.x-menu-item-focus,
 .x-menu-item-default.x-menu-item-active {
     background-image: none;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nlg .x-menu-item-default.x-menu-item-focus,
 .x-nlg .x-menu-item-default.x-menu-item-active {
-    background: #3c3f41 repeat-x left top;
+    background: #0B1F44 repeat-x left top;
     background-image: url(images/menu/menu-item-default-active-bg.gif);
 }
 
@@ -14595,12 +14595,12 @@ a.x-color-picker-item:hover {
 .x-menu-item-default-menubar.x-menu-item-focus,
 .x-menu-item-default-menubar.x-menu-item-active {
     background-image: none;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-nlg .x-menu-item-default-menubar.x-menu-item-focus,
 .x-nlg .x-menu-item-default-menubar.x-menu-item-active {
-    background: #3c3f41 repeat-x left top;
+    background: #0B1F44 repeat-x left top;
     background-image: url(images/menu/menu-item-default-menubar-active-bg.gif);
 }
 
@@ -15008,7 +15008,7 @@ a.x-color-picker-item:hover {
 }
 
 .x-rtl.x-grid-inner-locked {
-    border-right-color: #3c3f41;
+    border-right-color: #0B1F44;
     border-left-color: #d0d0d0;
 }
 
@@ -15113,7 +15113,7 @@ a.x-color-picker-item:hover {
     border-top: 1px solid #d0d0d0 !important;
     border-bottom: 1px solid #d0d0d0 !important;
     padding: 5px 0 5px 0;
-    background-color: #e5edf4;
+    background-color: #E6F1FD;
 }
 
 .x-grid-with-col-lines .x-grid-row-editor .x-form-cb {
@@ -15141,11 +15141,11 @@ a.x-color-picker-item:hover {
     padding: 5px 5px 5px 5px;
     border-width: 0 1px 1px 1px;
     border-style: solid;
-    background-color: #e5edf4;
+    background-color: #E6F1FD;
 }
 
 .x-grid-row-editor-buttons-default-bottom-mc {
-    background-color: #e5edf4;
+    background-color: #E6F1FD;
 }
 
 .x-nbr .x-grid-row-editor-buttons-default-bottom {
@@ -15253,11 +15253,11 @@ a.x-color-picker-item:hover {
     padding: 5px 5px 5px 5px;
     border-width: 1px 1px 0 1px;
     border-style: solid;
-    background-color: #e5edf4;
+    background-color: #E6F1FD;
 }
 
 .x-grid-row-editor-buttons-default-top-mc {
-    background-color: #e5edf4;
+    background-color: #E6F1FD;
 }
 
 .x-nbr .x-grid-row-editor-buttons-default-top {
@@ -15424,11 +15424,11 @@ a.x-color-picker-item:hover {
 .x-ssm-extender-drag-handle {
     height: 7px;
     width: 7px;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-ssm-extender-mask {
-    border: 1px dotted #3c3f41;
+    border: 1px dotted #0B1F44;
 }
 
 .x-accordion-layout-ct {
@@ -15444,7 +15444,7 @@ a.x-color-picker-item:hover {
 }
 
 .x-keyboard-mode .x-accordion-hd .x-panel-header-title.x-title-focus {
-    outline: 1px solid #3c3f41;
+    outline: 1px solid #0B1F44;
     outline-offset: 2px;
 }
 
@@ -15463,7 +15463,7 @@ a.x-color-picker-item:hover {
     right: -3px;
     bottom: -3px;
     left: -3px;
-    border: 1px solid #3c3f41;
+    border: 1px solid #0B1F44;
     pointer-events: none;
 }
 
@@ -15474,7 +15474,7 @@ a.x-color-picker-item:hover {
 .x-accordion-item .x-accordion-hd {
     background: #ececec;
     border-width: 0;
-    border-color: #3c3f41;
+    border-color: #0B1F44;
     padding: 12px 10px;
 }
 
@@ -15487,7 +15487,7 @@ a.x-color-picker-item:hover {
 }
 
 .x-accordion-item .x-accordion-hd-sibling-expanded {
-    border-top-color: #3c3f41;
+    border-top-color: #0B1F44;
     border-top-width: 0;
 }
 
@@ -15501,7 +15501,7 @@ a.x-color-picker-item:hover {
 
 .x-accordion-hd .x-tool-tool-el {
     background-color: #ececec;
-    color: #3c3f41;
+    color: #0B1F44;
 }
 
 .x-accordion-hd .x-tool-img {
@@ -15532,7 +15532,7 @@ a.x-color-picker-item:hover {
 }
 
 .x-keyboard-mode .x-accordion-hd .x-tool-focus {
-    outline: 1px solid #3c3f41;
+    outline: 1px solid #0B1F44;
     outline-offset: 2px;
 }
 
@@ -15551,7 +15551,7 @@ a.x-color-picker-item:hover {
     right: -3px;
     bottom: -3px;
     left: -3px;
-    border: 1px solid #3c3f41;
+    border: 1px solid #0B1F44;
     pointer-events: none;
 }
 
@@ -15834,7 +15834,7 @@ div.x-border-layout-ct {
 
 .x-keyboard-mode .x-slider-focus .x-slider-thumb {
     background-color: #f6f6f6;
-    border-color: #3c3f41;
+    border-color: #0B1F44;
 }
 
 .x-keyboard-mode .x-slider-focus .x-slider-thumb:before {

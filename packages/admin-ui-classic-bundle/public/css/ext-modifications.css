@@ -1,14 +1,13 @@
 /**
  * Catlyn
  *
- * This source file is available under two different licenses:
- * - GNU General Public License version 3 (GPLv3)
- * - Pimcore Commercial License (PCL)
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- * @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- * @license    http://www.pimcore.org/license     GPLv3 and PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
 
@@ -464,7 +463,7 @@ body > .x-mask {
 }
 
 .x-menu-item-default {
-    border-top: 1px solid #2A2D30;
+    border-top: 1px solid #081733;
 }
 
 .x-menu-item-default:first-child {
@@ -481,7 +480,7 @@ body > .x-mask {
 }
 
 .x-menu-item-default.x-menu-item-active {
-    background-color: #2A2D30;
+    background-color: #081733;
 }
 
 .x-menu-item-active .x-menu-item-text {
@@ -691,13 +690,13 @@ body > .x-mask {
 /** ExtJS7 changes starting from here */
 /* base color is #5fa2dd */
 .x-window-header-default {
-    border-color: #3c3f41;
+    border-color: #0B1F44;
     background-color: #404040;
 }
 
 .x-btn-default-small, .x-btn-default-medium, .x-btn-default-large {
     border-color: #000;
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 .x-btn-inner-default-small {
@@ -718,11 +717,11 @@ body > .x-mask {
 }
 
 #catlyn_panel_tabs > .x-tab-bar {
-    background: #0C0F12;
-    background-image: url(/bundles/catlynadmin/img/logo-gray.svg);
+    background: #071631;
+    background-image: url(/bundles/catlynadmin/img/logo-white.svg);
     background-repeat: no-repeat;
-    background-position: right 5px top 4px;
-    background-size: 105px;
+    background-position: right 14px center;
+    background-size: auto 24px;
 }
 
 .x-btn-default-toolbar-small {
@@ -759,16 +758,16 @@ body > .x-mask {
 
 /* portlet */
 .x-panel-header-default-framed-top {
-    background-color: #3c3f41;
+    background-color: #0B1F44;
 }
 
 /* portlet */
 .x-panel-default-framed {
-    border-color: #3c3f41;
+    border-color: #0B1F44;
 }
 
 .x-window-default {
-    border-color: #3c3f41;
+    border-color: #0B1F44;
 }
 
 .x-keyboard-mode .x-tab-focus.x-tab-default {
@@ -785,7 +784,7 @@ body > .x-mask {
 
 .x-accordion-hd .x-tool-img {
     background-image: url(images/tools/tool-sprites-dark.png);
-    color: #3c3f41;
+    color: #0B1F44;
 }
 
 .x-keyboard-mode .x-tab-focus.x-tab-over.x-tab-default {
@@ -822,17 +821,17 @@ body > .x-mask {
 /* e.g. combobox */
 .x-boundlist-selected {
     color: #fff;
-    background: #3c3f41;
-    border-color: #3c3f41;
+    background: #0B1F44;
+    border-color: #0B1F44;
 }
 
 .x-boundlist-item-over {
     color: #fff;
-    background: #3c3f41;
-    border-color: #3c3f41;
+    background: #0B1F44;
+    border-color: #0B1F44;
 }
 
 /** multiselect unselect */
 .x-keyboard-mode .x-view-item-focused {
-    outline: 1px dashed #3c3f41 !important;
+    outline: 1px dashed #0B1F44 !important;
 }

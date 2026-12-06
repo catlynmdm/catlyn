@@ -1,19 +1,19 @@
 # License overview of included 3rd party libraries
 
-The Pimcore project is licensed under the terms of the [GPLv3](LICENSE.md).
+The Catlyn project is licensed under the terms of the [GPLv3](LICENSE.md).
 
 
-However, Pimcore includes several third-party Open-Source libraries, 
+However, Catlyn includes several third-party Open-Source libraries, 
 which are licensed under their own respective Open-Source licenses.
 
 The specific verions of a library are documented in
-[PIMCORE_MODIFICATIONS.md](bundles/AdminBundle/public/js/lib/PIMCORE_MODIFICATIONS.md).
+[CATLYN_MODIFICATIONS.md](https://github.com/catlynmdm/catlyn/blob/main/packages/admin-ui-classic-bundle/public/js/lib/CATLYN_MODIFICATIONS.md).
 
-## Libraries directly included in Pimcore
+## Libraries directly included in Catlyn
 
 ### ExtJS by Sencha Inc.
 License: GPLv3  
-pimcore includes the GPLv3 version of the ExtJS JavaScript framework.  
+Catlyn includes the GPLv3 version of the ExtJS JavaScript framework.  
 http://www.sencha.com/license/  
 
 ### TinyMCE
