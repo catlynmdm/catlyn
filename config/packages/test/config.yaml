@@ -77,3 +77,9 @@ services:
     Catlyn\Model\Version\Adapter\VersionStorageAdapterInterface:
         public: true
         alias: Catlyn\Model\Version\Adapter\ProxyVersionStorageAdapter
+
+when@test:
+    framework:
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file

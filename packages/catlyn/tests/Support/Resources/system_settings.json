@@ -34,5 +34,10 @@
       "days": null,
       "steps": 10
     }
+  },
+  "email": {
+    "debug": {
+      "email_addresses": ""
+    }
   }
 }
