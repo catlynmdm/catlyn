@@ -99,6 +99,67 @@ jobs:
                   echo "Unique deprecations: $(grep -oE 'DEPRECATION: .*' test-output.log | sort -u | wc -l)" >> "$GITHUB_STEP_SUMMARY"
                   grep -oE 'DEPRECATION: .{0,200}' test-output.log | sort | uniq -c | sort -rn | head -60 || true
 
+    workspace:
+        name: Workspace bundle / ${{ matrix.db.name }}
+        runs-on: ubuntu-24.04
+        timeout-minutes: 30
+        strategy:
+            fail-fast: false
+            matrix:
+                db:
+                    - { name: 'MySQL 8.4', image: 'mysql:8.4', health: 'mysqladmin ping -h 127.0.0.1 -proot' }
+                    - { name: 'MariaDB 12.3', image: 'mariadb:12.3', health: 'healthcheck.sh --connect --innodb_initialized' }
+        services:
+            db:
+                image: ${{ matrix.db.image }}
+                env:
+                    MYSQL_ROOT_PASSWORD: root
+                    MARIADB_ROOT_PASSWORD: root
+                    MYSQL_DATABASE: catlyn
+                    MARIADB_DATABASE: catlyn
+                ports: ['3306:3306']
+                options: >-
+                    --health-cmd="${{ matrix.db.health }}"
+                    --health-interval=5s --health-timeout=5s --health-retries=30
+        env:
+            # the test env needs CATLYN_TEST_DB_DSN, which only the integration step sets
+            APP_ENV: dev
+            CATLYN_INSTALL_MYSQL_HOST_SOCKET: 127.0.0.1
+            CATLYN_INSTALL_MYSQL_PORT: 3306
+            CATLYN_INSTALL_MYSQL_USERNAME: root
+            CATLYN_INSTALL_MYSQL_PASSWORD: root
+            CATLYN_INSTALL_MYSQL_DATABASE: catlyn
+            CATLYN_INSTALL_ADMIN_USERNAME: admin
+            CATLYN_INSTALL_ADMIN_PASSWORD: ci-admin-password
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.5'
+                  extensions: ${{ env.PHP_EXTENSIONS }}
+                  ini-values: memory_limit=-1
+                  coverage: none
+
+            - uses: ramsey/composer-install@v3
+
+            # the integration tests read the demo data from the installed database
+            - name: Install with demo data
+              run: |
+                  vendor/bin/catlyn-install -n
+                  bin/console catlyn:bundle:install VezoPimWorkspaceBundle
+                  bin/console vezo:pim:demo
+                  bin/console vezo:pim:demo:devices
+
+            - name: Unit tests
+              run: vendor/bin/phpunit -c packages/pim-workspace-bundle/phpunit.xml.dist --testsuite unit
+
+            - name: Integration tests
+              env:
+                  APP_ENV: test
+                  CATLYN_TEST_DB_DSN: mysql://root:root@127.0.0.1:3306/catlyn
+              run: vendor/bin/phpunit -c packages/pim-workspace-bundle/phpunit.xml.dist --testsuite integration
+
     static:
         name: Static analysis and audit
         runs-on: ubuntu-24.04

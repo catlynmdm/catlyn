@@ -68,7 +68,10 @@ class WorkflowService
         return $out;
     }
 
-    /** @throws \InvalidArgumentException when the transition is not open */
+    /**
+     * @throws \InvalidArgumentException when the transition is not open
+     * @throws \Catlyn\Model\Element\ValidationException when saving the object fails validation
+     */
     public function apply(Concrete $object, string $workflowName, string $transition, string $note): void
     {
         $workflow = $this->manager->getWorkflowIfExists($object, $workflowName);

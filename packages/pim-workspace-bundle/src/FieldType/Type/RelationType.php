@@ -61,7 +61,7 @@ class RelationType extends AbstractFieldType
         }
 
         $refs = [];
-        foreach (array_filter(explode(',', (string) ($row[$name] ?? '')), 'strlen') as $part) {
+        foreach (array_filter(explode(',', (string) ($row[$name] ?? '')), static fn (string $v): bool => $v !== '') as $part) {
             [$type, $id] = str_contains($part, '|') ? explode('|', $part, 2) : ['object', $part];
             $refs[] = ['type' => $type, 'id' => (int) $id];
         }
