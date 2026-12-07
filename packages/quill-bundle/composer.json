@@ -1,6 +1,5 @@
 {
   "name": "catlyn/quill-bundle",
-  "version": "1.0.0",
   "description": "Catlyn Quill WYSIWYG editor bundle (fork of the Pimcore Quill Bundle 1.0)",
   "license": "GPL-3.0-or-later",
   "homepage": "https://github.com/catlynmdm/catlyn",

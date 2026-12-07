@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "85acc1c2db6929a915ce8934e8ae391a",
+    "content-hash": "7893a8ff132f8bae8f08cb18ae8a9e80",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -143,7 +143,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/admin-ui-classic-bundle",
-                "reference": "68baaa64fac9cc12351fc2411d2262e994634989"
+                "reference": "625b633a670419189335e25292eda1b4de26e1aa"
             },
             "require": {
                 "catlyn/catlyn": "^1.0",
@@ -211,7 +211,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/catlyn",
-                "reference": "16d667a721705f89172e6ae4cdd5b9ab656d26f0"
+                "reference": "b4b56246d642d5717466968a1237ac43ff6995b4"
             },
             "require": {
                 "composer-runtime-api": "^2.0",
@@ -450,7 +450,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/quill-bundle",
-                "reference": "9e47f493998612397e5d827ef461992c620eac27"
+                "reference": "1b1f6c6bb37e6d9c40049fdbaa699ccc5ea3e9aa"
             },
             "require": {
                 "catlyn/catlyn": "^1.0",
@@ -506,7 +506,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/workspace-bundle",
-                "reference": "b9352e1c3ec41df2b927a0353506446e4d5060ba"
+                "reference": "4c8bb48b20ef05ad0e41cc56ead0c82466d90bf6"
             },
             "require": {
                 "catlyn/admin-ui-classic-bundle": "^1.0",
