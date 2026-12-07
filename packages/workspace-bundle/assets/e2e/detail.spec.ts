@@ -71,9 +71,12 @@ test('versions open their changes, missing fields jump to the field', async ({ p
   const history = page.locator('#section-_history');
   await history.locator('.timeline, p.muted').first().waitFor();
   const compare = history.getByRole('button', { name: 'Changes' });
-  if (await compare.count()) {
-    await compare.first().click();
-    await expect(history.locator('.diff')).toBeVisible();
+  if ((await compare.count()) > 1) {
+    // the last save is open by default; another one opens on click
+    await expect(compare.first()).toHaveAttribute('aria-expanded', 'true');
+    await compare.nth(1).click();
+    await expect(compare.nth(1)).toHaveAttribute('aria-expanded', 'true');
+    await expect(history.locator('.timeline-row.is-open .diff')).toBeVisible();
   }
 
   const completeness = page.locator('#section-_completeness');
