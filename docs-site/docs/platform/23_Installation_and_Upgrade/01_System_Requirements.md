@@ -4,9 +4,7 @@
 
 For production, we highly recommend a *nix based system.
 
-> Also have a look at our official [Docker images](https://hub.docker.com/r/pimcore/pimcore) and the
-> docker-compose files in our [skeleton](https://github.com/pimcore/skeleton/blob/11.x/docker-compose.yaml) 
-> and [demo application](https://github.com/pimcore/demo/blob/11.x/docker-compose.yaml).  
+> The repository ships a Docker Compose setup with everything below. See [Docker-Based Installation](../01_Getting_Started/00_Installation/00_Docker_Based_Installation.md).
 
 
 ### Webserver 
@@ -16,7 +14,9 @@ For production, we highly recommend a *nix based system.
 - Nginx
 
 
-### PHP >=8.1 \<8.4
+### PHP 8.4 or 8.5
+PHP 8.5 is recommended. PHP 8.4 is the minimum. PHP 8.6 passes our tests but is not supported yet: some PECL extensions (such as APCu) have no release that builds on it.
+
 Both **mod_php** and **FCGI (FPM)** are supported.  
 
 #### Required Settings and Modules & Extensions
@@ -33,7 +33,7 @@ Both **mod_php** and **FCGI (FPM)** are supported.
 - [zlib](https://php.net/zlib)
 - [zip](https://php.net/zip)
 - [intl](https://www.php.net/intl)
-- [opcache](https://php.net/opcache)
+- [opcache](https://php.net/opcache) (built into PHP from 8.5)
 - [curl](https://php.net/curl)
 - CLI SAPI (for Cron Jobs)
 - [Composer 2](https://getcomposer.org/) (added to `$PATH` - see also [Additional Tools Installation](./03_System_Setup_and_Hosting/06_Additional_Tools_Installation.md))
@@ -46,10 +46,12 @@ Both **mod_php** and **FCGI (FPM)** are supported.
 - [mysqli](https://php.net/mysqli) (PDO although is still required for parameter mappings)
   
 ### Database Server
-- MariaDB >= 10.3
-- MySQL >= 8.0
-- Percona Server (supported versions see MySQL)
-- [AWS Aurora](https://aws.amazon.com/de/about-aws/whats-new/2021/11/amazon-aurora-mysql-8-0/) (supported versions see MySQL)
+- MySQL 9.7 LTS (recommended) or 8.4 LTS
+- MariaDB 12.3 LTS (recommended), 11.8 LTS or 11.4 LTS
+
+These are the versions we test. Older versions and MySQL-compatible servers (Percona Server, AWS Aurora) may work, but are not tested.
+
+Tables use `utf8mb4`. On MySQL, database users must use `caching_sha2_password` (the default): MySQL 9 removed `mysql_native_password`.
 
 #### Features
 - InnoDB / XtraDB storage engine
@@ -67,8 +69,6 @@ All permissions on database level, specifically:
 - Execute
 - Create view
 - Show view
-
-> For installing our [demo](https://github.com/pimcore/demo) additionally `Create routine` and `Alter routine` are needed. 
 
 #### System Variables
 ```
@@ -94,7 +94,10 @@ save ""
 ### RabbitMQ (optional but recommended for messenger)
 Catlyn utilizes the Symfony Messenger for various background processes to ensure efficient handling of tasks. As the number of Catlyn elements grows, the need for a more robust and scalable queue system becomes evident. RabbitMQ is recommended in these scenarios for its exemplary performance and scalability. It excels in managing high volumes of messages and complex workflows, making it the preferred choice for systems that demand reliability and efficiency at scale.
 
-Please follow [Symfony Messenger](../01_Getting_Started/02_Advanced_Installation_Topics/01_Symfony_Messenger.md) for more information about catlyn messenger. For an example configuration, refer to [this link](https://github.com/pimcore/skeleton/blob/11.x/.docker/messenger.yaml).
+Please follow [Symfony Messenger](../01_Getting_Started/02_Advanced_Installation_Topics/01_Symfony_Messenger.md) for more information about catlyn messenger. For an example configuration, see `.docker/messenger.yaml` in the repository.
+
+### Node.js
+Only needed to rebuild the admin UI and TinyMCE assets, not to run Catlyn: Node.js 26.
 
 ### Operating System
 Please ensure you have installed all required packages to ensure proper locale support by PHP.
@@ -125,8 +128,6 @@ Catlyn supports always the latest 2 versions of all 4 major desktop browsers at 
 - Mozilla Firefox 
 - Microsoft Edge
 - Apple Safari
-
-*Note:* Microsoft Internet Explorer 11 won`t be supported from Pimcore 6.0.0 or higher. More details **[here](https://github.com/catlynmdm/catlyn/issues/2989)**.
 
 ### System Requirements Check
 

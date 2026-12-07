@@ -77,9 +77,9 @@ export CATLYN_UID=$(id -u) CATLYN_GID=$(id -g)
 | Service | Purpose |
 | --- | --- |
 | `nginx` | Web server, bound to `127.0.0.1:8090` |
-| `php` | PHP-FPM 8.5 (`catlyn/php:8.5`, built from `.docker/php/Dockerfile`). Set `CATLYN_PHP_VERSION=8.4` to build and run on PHP 8.4. |
+| `php` | PHP-FPM 8.5 on Debian 13 (`catlyn/php:8.5`, built from `.docker/php/Dockerfile`). Set `CATLYN_PHP_VERSION=8.4` to build and run on PHP 8.4. |
 | `supervisord` | Queue consumers and maintenance |
-| `db` | MariaDB 10.11 |
+| `db` | MariaDB 12.3. For MySQL 9.7, add `-f docker-compose.yaml -f docker-compose.mysql.yaml` to the compose commands. |
 | `redis` | Cache |
 | `rabbitmq` | Message queue |
 

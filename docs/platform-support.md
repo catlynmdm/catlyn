@@ -25,7 +25,7 @@ Target versions for the Catlyn platform upgrade. Every date below was checked ag
 
 PHP 8.4 leaves active support at the end of this month and gets only security fixes after that. We keep it as the minimum because many hosting providers are still on it.
 
-PHP 8.6 stays allowed-to-fail in CI until the PECL extensions we need are available for it. As of 2026-12-06, `amqp`, `apcu`, `imagick` and `redis` are not yet available for 8.6.
+PHP 8.6 stays allowed-to-fail in CI until the PECL extensions we need have releases for it. As of 2026-12-07, the released `amqp`, `apcu`, `imagick` and `redis` do not compile against PHP 8.6, which removed the `XtOffsetOf` macro they use, so our Docker image cannot be built for 8.6. The CI jobs on 8.6 do pass: they install PHP and these extensions from Ondřej Surý's packages, which already have builds that work on 8.6.
 
 ### Symfony
 

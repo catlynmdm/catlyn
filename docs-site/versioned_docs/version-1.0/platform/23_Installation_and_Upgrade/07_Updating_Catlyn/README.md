@@ -8,18 +8,15 @@ https://symfony.com/doc/current/contributing/code/bc.html
 
 ## Upgrading within Version 11
 
-:::tip
-
-We recommend using the Pimcore Platform Version. Details see [here](https://pimcore.com/docs/platform/Platform_Version/).
-
-:::
-
 - Carefully read our [Upgrade Notes](../09_Upgrade_Notes/README.md) before any update. 
 - Check your version constraint for `catlyn/catlyn` in your `composer.json` and adapt it if necessary to match with the desired target version.
 - Run `COMPOSER_MEMORY_LIMIT=-1 composer update`
 - Clear the data cache `bin/console catlyn:cache:clear`
 - Run core migrations: `bin/console doctrine:migrations:migrate --prefix=Catlyn\\Bundle\\CoreBundle`
 - (optional) Run [migrations of your app or bundles](../../19_Development_Tools_and_Details/37_Migrations.md)
+
+## Upgrading from 1.0.0-beta.1
+- [Upgrading from 1.0.0-beta.1 to 1.0.0](./13_Upgrading_to_1.0.md)
 
 ## Upgrading from earlier Versions
 - [Upgrade from Version 6 to Version 10](./10_V6_to_V10.md)

@@ -37,9 +37,9 @@ The repository ships a Docker Compose setup with everything Catlyn needs. You do
 | Service | Purpose |
 | --- | --- |
 | `nginx` | Web server, bound to `127.0.0.1:8090` |
-| `php` | PHP-FPM 8.5, built from `.docker/php/Dockerfile`. Set `CATLYN_PHP_VERSION=8.4` to build and run on PHP 8.4. |
+| `php` | PHP-FPM 8.5 on Debian 13, built from `.docker/php/Dockerfile`. Set `CATLYN_PHP_VERSION=8.4` to build and run on PHP 8.4. |
 | `supervisord` | Queue consumers and maintenance |
-| `db` | MariaDB |
+| `db` | MariaDB 12.3, or MySQL 9.7 (see below) |
 | `redis` | Cache |
 | `rabbitmq` | Message queue |
 
@@ -48,6 +48,16 @@ docker compose exec php bin/console                # Symfony / Catlyn console
 docker compose exec php bin/console catlyn:maintenance
 docker compose logs -f php supervisord
 ```
+
+### Using MySQL Instead of MariaDB
+
+`docker-compose.mysql.yaml` switches `db` and `test-db` to MySQL 9.7:
+
+```bash
+docker compose -f docker-compose.yaml -f docker-compose.mysql.yaml up -d
+```
+
+MySQL gets its own volumes, because it cannot open a MariaDB data directory. To move existing data, dump it from MariaDB and import it into MySQL.
 
 ### Running Tests
 
