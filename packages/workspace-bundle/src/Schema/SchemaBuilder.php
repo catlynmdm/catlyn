@@ -10,6 +10,7 @@ use Catlyn\Tool;
 use Vezo\CatlynWorkspaceBundle\FieldType\FieldTypeRegistry;
 use Vezo\CatlynWorkspaceBundle\FieldType\NestedFilterInterface;
 use Vezo\CatlynWorkspaceBundle\Query\SystemFields;
+use Vezo\CatlynWorkspaceBundle\Workflow\WorkflowService;
 
 /**
  * Turns a class definition into the normalised JSON schema the workspace works from.
@@ -18,9 +19,9 @@ use Vezo\CatlynWorkspaceBundle\Query\SystemFields;
 class SchemaBuilder
 {
     /** Bump when the schema shape changes, so cached copies are rebuilt. */
-    public const FORMAT = 7;
+    public const FORMAT = 8;
 
-    public function __construct(private FieldDescriber $describer, private FieldTypeRegistry $fieldTypes)
+    public function __construct(private FieldDescriber $describer, private FieldTypeRegistry $fieldTypes, private WorkflowService $workflows)
     {
     }
 
@@ -29,7 +30,7 @@ class SchemaBuilder
         $layout = $class->getLayoutDefinitions();
         ['layout' => $sections, 'fields' => $fields] = $layout ? $this->describer->tree($layout) : ['layout' => [], 'fields' => []];
 
-        $system = SystemFields::schema();
+        $system = $this->withWorkflow(SystemFields::schema(), $class->getName());
 
         return [
             'class' => [
@@ -47,6 +48,27 @@ class SchemaBuilder
             'filterFields' => $layout ? $this->filterFields($layout) : [],
             'layout' => $sections,
         ];
+    }
+
+    /** "@workflow" follows the class's first workflow and is left out when there is none. */
+    private function withWorkflow(array $system, string $className): array
+    {
+        $workflow = $this->workflows->forClass($className)[0] ?? null;
+        if (!$workflow) {
+            unset($system['@workflow']);
+
+            return $system;
+        }
+        $system['@workflow']['config'] = [
+            'workflow' => $workflow['name'],
+            'initial' => $workflow['initial'],
+            'options' => array_map(
+                static fn (array $p) => ['value' => $p['place'], 'label' => $p['label'], 'color' => $p['color']],
+                $workflow['places']
+            ),
+        ];
+
+        return $system;
     }
 
     private function filterFields(Layout $layout): array

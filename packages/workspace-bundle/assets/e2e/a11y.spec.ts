@@ -34,7 +34,7 @@ test('grid', async ({ page }) => {
 test('grid with a filter open', async ({ page }) => {
   await page.goto(`${base}/classes/${className}`);
   await expect(page.getByRole('grid').getByRole('row').nth(1)).toBeVisible();
-  await page.getByRole('toolbar', { name: /filter/i }).getByRole('button').first().click();
+  await page.getByRole('group', { name: /filter/i }).locator('button.fselect').first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await audit(page);
 });
