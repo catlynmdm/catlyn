@@ -66,3 +66,16 @@ export interface Backup {
   reason: 'save' | 'import' | 'restore' | 'delete';
   name: string;
 }
+
+export interface CustomLayoutSummary {
+  id: string;
+  name: string;
+  description: string;
+  default: boolean;
+  modificationDate: number;
+  writable: boolean;
+}
+
+export interface CustomLayoutDoc extends CustomLayoutSummary {
+  layoutDefinitions: DefNode;
+}

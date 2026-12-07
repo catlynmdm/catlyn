@@ -393,3 +393,70 @@
 .ce-title .mono {
   font-size: inherit;
 }
+
+/* custom layouts */
+.ce-layout-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ce-layout-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+}
+.ce-layout-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.ce-layout-chip:hover {
+  background: var(--surface-hover);
+}
+.ce-layout-chip.is-on {
+  border-color: var(--c-primary);
+  background: var(--surface-selected);
+  font-weight: 600;
+}
+.ce-layout-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+.ce-layout-head .head-actions {
+  margin-left: auto;
+}
+.ce-layout-head .check {
+  padding-bottom: 8px;
+}
+.ce-layout-count {
+  padding-bottom: 10px;
+}
+.ce-shelf {
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.ce-shelf ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ce-shelf .ce-pitem {
+  flex-wrap: wrap;
+}
+.ce-shelf-label {
+  font-weight: 500;
+}

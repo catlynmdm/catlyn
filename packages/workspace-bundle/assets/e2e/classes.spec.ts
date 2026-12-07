@@ -9,8 +9,15 @@ test.afterEach(async ({ page }) => {
   const token = /"csrfToken":"([^"]+)"/.exec(await page.content())?.[1];
   const list = await page.request.get(`${base}/api/v1/class-editor/classes`);
   if (!token || !list.ok()) return;
-  for (const c of ((await list.json()) as { classes: { id: string; name: string }[] }).classes.filter((x) => x.name.startsWith('E2eGadget'))) {
+  const classes = ((await list.json()) as { classes: { id: string; name: string }[] }).classes;
+  for (const c of classes.filter((x) => x.name.startsWith('E2eGadget'))) {
     await page.request.delete(`${base}/api/v1/class-editor/classes/${c.id}`, { data: { confirm: c.name }, headers: { 'x-catlyn-csrf-token': token } });
+  }
+  for (const c of classes.filter((x) => !x.name.startsWith('E2eGadget'))) {
+    const layouts = await page.request.get(`${base}/api/v1/class-editor/classes/${c.id}/layouts`);
+    for (const l of ((await layouts.json()) as { layouts: { id: string; name: string }[] }).layouts.filter((x) => x.name.startsWith('E2E'))) {
+      await page.request.delete(`${base}/api/v1/class-editor/classes/${c.id}/layouts/${l.id}`, { data: {}, headers: { 'x-catlyn-csrf-token': token } });
+    }
   }
 });
 
@@ -84,4 +91,41 @@ test('a removed field needs its data loss confirmed', async ({ page }) => {
   await review.getByRole('button', { name: 'Cancel' }).click();
   await page.getByRole('button', { name: 'Discard changes' }).click();
   await expect(page.getByRole('tree')).toContainText(field);
+});
+
+test('a custom layout hides a field and makes another read-only on the detail page', async ({ page }) => {
+  await login(page);
+  await page.goto(`${base}/class-editor`);
+  await page.getByRole('link', { name: 'Device', exact: true }).click();
+  await page.getByRole('tab', { name: 'Custom layouts' }).click();
+  await page.getByRole('button', { name: 'New layout' }).click();
+  await page.getByRole('dialog').getByLabel('Layout name').fill('E2E short');
+  await page.getByRole('dialog').getByRole('button', { name: 'Create layout' }).click();
+  await expect(page.getByRole('tab', { name: 'E2E short', selected: true })).toBeVisible();
+
+  // hide the first field, make the next one read-only
+  const fields = page.locator('.ce-row').filter({ has: page.locator('.ce-row-name') }).filter({ hasNot: page.locator('.ce-row-name', { hasText: /^localizedfields$/ }) });
+  const hidden = (await fields.nth(0).locator('.ce-row-label').textContent())!;
+  const locked = (await fields.nth(1).locator('.ce-row-label').textContent())!;
+  await fields.nth(0).click();
+  await fields.nth(0).getByRole('button', { name: /^Hide in this layout:/ }).click();
+  await expect(page.getByRole('region', { name: 'Hidden fields' })).toContainText(hidden);
+  await fields.filter({ hasText: locked }).first().locator('.ce-row-main').click();
+  await expect(page.getByRole('region', { name: 'Settings' }).getByLabel(/^Name/)).toBeDisabled();
+  await page.getByRole('region', { name: 'Settings' }).getByLabel('Not editable').check();
+  await page.getByLabel('Default layout').check();
+
+  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).exclude('.sf-toolbar').exclude('[id^=sfMiniToolbar]').analyze();
+  expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
+
+  await page.getByRole('button', { name: 'Save layout' }).click();
+  await expect(page.getByText('Layout E2E short saved.')).toBeVisible();
+
+  // the detail page opens in the default layout: one field gone, the other not editable
+  await page.goto(`${base}/classes/Device`);
+  await page.getByRole('grid').getByRole('row').nth(1).getByRole('link').first().click();
+  await expect(page.getByLabel('Layout')).toHaveValue('e2e_short');
+  await expect(page.locator('section.detail-section').first()).toBeVisible();
+  await expect(page.locator('.detail-sections')).not.toContainText(hidden);
+  await expect(page.locator('.detail-sections')).toContainText(locked);
 });

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../api/client';
 import type { ClassSchema } from '../api/types';
-import type { Backup, ClassDiff, ClassDocument, ClassSummary, TypeInfo } from './types';
+import type { Backup, ClassDiff, ClassDocument, ClassSummary, CustomLayoutDoc, CustomLayoutSummary, DefNode, TypeInfo } from './types';
 
 const json = (body: unknown) => JSON.stringify(body);
 
@@ -84,5 +84,60 @@ export function useDeleteClass() {
       client.invalidateQueries({ queryKey: ['class-editor'] });
       client.invalidateQueries({ queryKey: ['menu'] });
     },
+  });
+}
+
+const layoutsUrl = (classId: string, layout?: string) =>
+  `/class-editor/classes/${encodeURIComponent(classId)}/layouts${layout ? `/${encodeURIComponent(layout)}` : ''}`;
+
+export function useCustomLayouts(classId: string) {
+  return useQuery({
+    queryKey: ['class-editor', 'layouts', classId],
+    queryFn: () => api<{ layouts: CustomLayoutSummary[] }>(layoutsUrl(classId)).then((r) => r.layouts),
+  });
+}
+
+export function useCustomLayout(classId: string, layout: string | null) {
+  return useQuery({
+    queryKey: ['class-editor', 'layout', classId, layout],
+    queryFn: () => api<{ layout: CustomLayoutDoc }>(layoutsUrl(classId, layout!)).then((r) => r.layout),
+    enabled: !!layout,
+  });
+}
+
+/** Detail pages offer the layouts in their switcher, so they reload too. */
+function useLayoutChanged(classId: string) {
+  const client = useQueryClient();
+  return (saved?: CustomLayoutDoc) => {
+    if (saved) client.setQueryData(['class-editor', 'layout', classId, saved.id], saved);
+    client.invalidateQueries({ queryKey: ['class-editor', 'layouts', classId] });
+    client.invalidateQueries({ queryKey: ['object'] });
+    client.invalidateQueries({ queryKey: ['object-new'] });
+  };
+}
+
+export function useCreateLayout(classId: string) {
+  const changed = useLayoutChanged(classId);
+  return useMutation({
+    mutationFn: (input: { name: string; description?: string; from?: string }) =>
+      api<{ layout: CustomLayoutDoc }>(layoutsUrl(classId), { method: 'POST', body: json(input) }).then((r) => r.layout),
+    onSuccess: (layout) => changed(layout),
+  });
+}
+
+export function useSaveLayout(classId: string) {
+  const changed = useLayoutChanged(classId);
+  return useMutation({
+    mutationFn: ({ id, ...input }: { id: string; name: string; description: string; default: boolean; modificationDate: number; layoutDefinitions: DefNode }) =>
+      api<{ layout: CustomLayoutDoc }>(layoutsUrl(classId, id), { method: 'PUT', body: json(input) }).then((r) => r.layout),
+    onSuccess: (layout) => changed(layout),
+  });
+}
+
+export function useDeleteLayout(classId: string) {
+  const changed = useLayoutChanged(classId);
+  return useMutation({
+    mutationFn: (id: string) => api<{ deleted: boolean }>(layoutsUrl(classId, id), { method: 'DELETE', body: json({}) }),
+    onSuccess: () => changed(),
   });
 }

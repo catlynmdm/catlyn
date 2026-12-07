@@ -7,6 +7,7 @@ import { ErrorState } from '../components/States';
 import { Glyph, Tabs, useToast } from '../access/ui';
 import { exportUrl, planClass, useDeleteClass, useEditorClass, useEditorClasses, useEditorTypes, useSaveClass } from './api';
 import { BackupsPane } from './BackupsPane';
+import { CustomLayoutsPane } from './CustomLayoutsPane';
 import { DiffDialog } from './DiffDialog';
 import { GeneralSettings } from './GeneralSettings';
 import { LayoutBuilder } from './LayoutBuilder';
@@ -16,7 +17,7 @@ import { countFields, renames, toDocument, toEditTree } from './tree';
 import type { ClassDiff, ClassDocument, DefNode, EditNode } from './types';
 import './classes.css';
 
-type Tab = 'layout' | 'general' | 'preview' | 'backups';
+type Tab = 'layout' | 'general' | 'preview' | 'layouts' | 'backups';
 type Reason = 'save' | 'import' | 'restore';
 
 /** Keeps the saved name on fields that exist in the saved class, so a loaded file or backup diffs by name. */
@@ -60,6 +61,7 @@ export function ClassEditorPage() {
   const [diff, setDiff] = useState<ClassDiff | null>(null);
   const [planning, setPlanning] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [layoutDirty, setLayoutDirty] = useState(false);
 
   const reset = (base: ClassDocument) => {
     const t = toEditTree(base.layoutDefinitions);
@@ -81,11 +83,11 @@ export function ClassEditorPage() {
   const writable = loaded.data?.writable ?? false;
 
   useEffect(() => {
-    if (!dirty) return;
+    if (!dirty && !layoutDirty) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
+  }, [dirty, layoutDirty]);
 
   if (loaded.isError) return <div className="page"><ErrorState message={loaded.error.message} onRetry={() => loaded.refetch()} /></div>;
   if (!doc || !tree || !current || !types.data) return <div className="page"><p className="state">{c('common.loading')}</p></div>;
@@ -185,6 +187,7 @@ export function ClassEditorPage() {
           { id: 'layout', label: c('tab.layout'), count: countFields(tree) },
           { id: 'general', label: c('tab.general') },
           { id: 'preview', label: c('tab.preview') },
+          { id: 'layouts', label: c('tab.layouts') },
           { id: 'backups', label: c('tab.backups') },
         ]} />
         {tab === 'layout' && (
@@ -192,6 +195,10 @@ export function ClassEditorPage() {
         )}
         {tab === 'general' && <GeneralSettings doc={doc} errors={generalErrors} disabled={!writable} onChange={(patch) => setDoc({ ...doc, ...patch })} />}
         {tab === 'preview' && <PreviewPane classId={id} doc={current} />}
+        {tab === 'layouts' && loaded.data && (
+          <CustomLayoutsPane classId={id} master={loaded.data.document.layoutDefinitions} classDirty={dirty} types={types.data.types} classes={types.data.classes}
+            toast={toast} onDirty={setLayoutDirty} />
+        )}
         {tab === 'backups' && <BackupsPane classId={id} onLoad={(d, date) => { load(d, 'restore', c('backups.loaded', { date })); setTab('layout'); }} />}
       </div>
 

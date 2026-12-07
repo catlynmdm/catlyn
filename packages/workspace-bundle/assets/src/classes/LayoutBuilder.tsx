@@ -16,8 +16,9 @@ import { Icon } from '../layout/icons';
 import { Confirm, Glyph } from '../access/ui';
 import { NodeSettings } from './NodeSettings';
 import { useClassText, type ClassKey } from './text';
+import { fieldNode, hiddenFields, localizedContainer, placeable, type ClassField } from './layouts';
 import { canContain, duplicate, find, flatten, insert, move, newNode, parentOf, paths, remove, shift, update, type FlatRow } from './tree';
-import type { EditNode, TypeInfo } from './types';
+import type { DefNode, EditNode, TypeInfo } from './types';
 
 type Drop = { rowId: string; pos: 'before' | 'after' | 'inside' };
 
@@ -28,11 +29,13 @@ interface Props {
   errors: Record<string, string>;
   disabled: boolean;
   onChange: (root: EditNode) => void;
+  /** Set for a custom layout: the saved class it arranges, and its fields by name. */
+  arrange?: { master: DefNode; fields: Map<string, ClassField> };
 }
 
 const GROUP_ORDER = ['layout', 'text', 'number', 'date', 'select', 'media', 'relation', 'structured', 'geo', 'other'];
 
-export function LayoutBuilder({ root, types, classes, errors, disabled, onChange }: Props) {
+export function LayoutBuilder({ root, types, classes, errors, disabled, onChange, arrange }: Props) {
   const { c, typeName } = useClassText();
   const byType = useMemo(() => new Map(types.map((t) => [t.type, t])), [types]);
   const [selected, setSelected] = useState<string>(root._id);
@@ -47,6 +50,12 @@ export function LayoutBuilder({ root, types, classes, errors, disabled, onChange
   const pathMap = useMemo(() => paths(root), [root]);
   const selectedNode = find(root, selected) ?? root;
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }), useSensor(KeyboardSensor));
+  // a custom layout adds no data fields of its own: it takes them from the class
+  const palette = useMemo(() => (arrange ? types.filter((t) => t.kind === 'layout') : types), [arrange, types]);
+  const hidden = arrange ? hiddenFields(root, arrange.fields) : [];
+  const container = useMemo(() => (arrange ? localizedContainer(arrange.master) : null), [arrange]);
+  const allowed = (parent: EditNode, child: DefNode, isRoot: boolean) =>
+    canContain(parent, child, byType, isRoot) && (!arrange || placeable(root, parent._id, child, arrange.fields));
   const errorIn = (node: EditNode) => {
     const p = pathMap.get(node._id);
     // its own keys (layout.0.2.name), not those of its children (layout.0.2.1.name)
@@ -54,30 +63,36 @@ export function LayoutBuilder({ root, types, classes, errors, disabled, onChange
   };
 
   /** Where a dragged node or a new type would go for a drop target, or null when it may not. */
-  const resolve = (target: Drop, child: { datatype: 'data' | 'layout'; fieldtype: string }): { parentId: string; index: number } | null => {
+  const resolve = (target: Drop, child: DefNode): { parentId: string; index: number } | null => {
     const row = rows.find((r) => r.node._id === target.rowId);
     if (!row) return null;
     if (target.pos === 'inside' || row.parentId === null) {
-      return canContain(row.node, child, byType, row.parentId === null) ? { parentId: row.node._id, index: row.node.children?.length ?? 0 } : null;
+      return allowed(row.node, child, row.parentId === null) ? { parentId: row.node._id, index: row.node.children?.length ?? 0 } : null;
     }
     const parent = find(root, row.parentId)!;
-    return canContain(parent, child, byType, parent._id === root._id) ? { parentId: parent._id, index: row.index + (target.pos === 'after' ? 1 : 0) } : null;
+    return allowed(parent, child, parent._id === root._id) ? { parentId: parent._id, index: row.index + (target.pos === 'after' ? 1 : 0) } : null;
   };
 
-  const add = (type: TypeInfo, at?: { parentId: string; index: number }) => {
-    const node = newNode(type, root, typeName(type.type));
+  const add = (type: TypeInfo, at?: { parentId: string; index: number }) => place(newNode(type, root, typeName(type.type)), typeName(type.type), at);
+  const nodeOf = (key: string): EditNode | null => {
+    if (key === 'localizedfields') return arrange ? localizedContainer(arrange.master) : null;
+    const f = arrange?.fields.get(key);
+    return f ? fieldNode(f) : null;
+  };
+
+  const place = (node: EditNode, what: string, at?: { parentId: string; index: number }) => {
     let target = at;
     if (!target) {
       // into the selected container, else after the selected node
       const sel = selectedNode;
-      if (canContain(sel, node, byType, sel._id === root._id)) target = { parentId: sel._id, index: sel.children?.length ?? 0 };
+      if (allowed(sel, node, sel._id === root._id)) target = { parentId: sel._id, index: sel.children?.length ?? 0 };
       else {
         const parent = parentOf(root, sel._id);
-        if (parent && canContain(parent, node, byType, parent._id === root._id)) target = { parentId: parent._id, index: (parent.children ?? []).findIndex((x) => x._id === sel._id) + 1 };
+        if (parent && allowed(parent, node, parent._id === root._id)) target = { parentId: parent._id, index: (parent.children ?? []).findIndex((x) => x._id === sel._id) + 1 };
       }
     }
     if (!target) {
-      setNotice(c('palette.cannot', { type: typeName(type.type), target: selectedNode === root ? c('tree.root') : String(selectedNode.title || selectedNode.name) }));
+      setNotice(c('palette.cannot', { type: what, target: selectedNode === root ? c('tree.root') : String(selectedNode.title || selectedNode.name) }));
       return;
     }
     setNotice(null);
@@ -107,6 +122,14 @@ export function LayoutBuilder({ root, types, classes, errors, disabled, onChange
     setDragging(null);
     setDrop(null);
     if (!target || !e.over) return;
+    if (id.startsWith('field:')) {
+      const node = nodeOf(id.slice(6));
+      if (!node) return;
+      const at = resolve(target, node);
+      if (at) place(node, label(node), at);
+      else setNotice(c('palette.cannot', { type: label(node), target: String(find(root, target.rowId)?.title ?? '') }));
+      return;
+    }
     if (id.startsWith('type:')) {
       const type = byType.get(id.slice(5));
       if (!type) return;
@@ -120,10 +143,12 @@ export function LayoutBuilder({ root, types, classes, errors, disabled, onChange
     if (!node || nodeId === target.rowId) return;
     const at = resolve(target, node);
     if (at) onChange(move(root, nodeId, at.parentId, at.index, byType));
+    else if (arrange) setNotice(c('layouts.cannotMove', { name: label(node) }));
   };
 
   const savedInside = (n: EditNode): string[] => [...(n._origin ? [n._origin] : []), ...(n.children ?? []).flatMap(savedInside)];
-  const askDelete = (n: EditNode) => (savedInside(n).length ? setDeleting(n) : doDelete(n));
+  // leaving a field out of a custom layout only hides it
+  const askDelete = (n: EditNode) => (!arrange && savedInside(n).length ? setDeleting(n) : doDelete(n));
   const doDelete = (n: EditNode) => {
     const parent = parentOf(root, n._id);
     onChange(remove(root, n._id));
@@ -131,19 +156,32 @@ export function LayoutBuilder({ root, types, classes, errors, disabled, onChange
     setDeleting(null);
   };
 
+  const ghost = (id: string) => {
+    if (id.startsWith('type:')) return typeName(id.slice(5));
+    if (id.startsWith('field:')) return id.slice(6) === 'localizedfields' ? typeName('localizedfields') : String(arrange?.fields.get(id.slice(6))?.node.title || id.slice(6));
+    return label(find(root, id.slice(5)) ?? root);
+  };
   const label = (n: EditNode) => (n._id === root._id ? c('tree.root') : String(n.title || n.name || typeName(n.fieldtype)));
 
   return (
     <DndContext sensors={sensors} onDragStart={onDragStart} onDragMove={onDragMove} onDragEnd={onDragEnd} onDragCancel={() => { setDragging(null); setDrop(null); }}>
       <div className="ce-builder">
-        <Palette types={types} disabled={disabled} onAdd={(t) => add(t)} />
+        {arrange ? (
+          <div className="ce-palette">
+            <FieldShelf hidden={hidden} container={container} disabled={disabled}
+              onAdd={(key) => { const n = nodeOf(key); if (n) place(n, label(n)); }} />
+            <Palette types={palette} disabled={disabled} onAdd={(t) => add(t)} embedded />
+          </div>
+        ) : (
+          <Palette types={types} disabled={disabled} onAdd={(t) => add(t)} />
+        )}
 
         <section className="ce-tree" aria-label={c('tree.title')}>
           <h2 className="ce-h">{c('tree.title')}</h2>
           {notice && <p className="notice ce-warn" role="status">{notice}</p>}
           <ul className="ce-rows" role="tree" aria-label={c('tree.title')}>
             {rows.map((row) => (
-              <TreeRow key={row.node._id} row={row} label={label(row.node)} root={root} byType={byType} selected={selected === row.node._id}
+              <TreeRow key={row.node._id} row={row} label={label(row.node)} root={root} byType={byType} selected={selected === row.node._id} arranging={!!arrange}
                 collapsed={collapsed.has(row.node._id)} drop={drop?.rowId === row.node._id ? drop.pos : null} hasError={errorIn(row.node)} disabled={disabled}
                 onSelect={() => setSelected(row.node._id)}
                 onToggle={() => setCollapsed((s) => { const n = new Set(s); if (n.has(row.node._id)) n.delete(row.node._id); else n.add(row.node._id); return n; })}
@@ -165,12 +203,12 @@ export function LayoutBuilder({ root, types, classes, errors, disabled, onChange
           {selectedNode._id === root._id ? (
             <p className="muted">{c('settings.none')}</p>
           ) : (
-            <NodeSettings key={selectedNode._id} node={selectedNode} type={byType.get(selectedNode.fieldtype)} classes={classes} errors={errors}
+            <NodeSettings key={selectedNode._id} node={selectedNode} overridesOnly={!!arrange && selectedNode.datatype === 'data'} type={byType.get(selectedNode.fieldtype)} classes={classes} errors={errors}
               path={pathMap.get(selectedNode._id) ?? ''} disabled={disabled} onChange={(patch) => onChange(update(root, selectedNode._id, patch))} />
           )}
         </section>
       </div>
-      <DragOverlay>{dragging ? <div className="ce-ghost">{dragging.startsWith('type:') ? typeName(dragging.slice(5)) : label(find(root, dragging.slice(5)) ?? root)}</div> : null}</DragOverlay>
+      <DragOverlay>{dragging ? <div className="ce-ghost">{ghost(dragging)}</div> : null}</DragOverlay>
       <Confirm open={!!deleting} danger title={c('tree.deleteTitle', { name: deleting ? label(deleting) : '' })} action={c('tree.delete')}
         body={deleting ? c('tree.deleteBody', { fields: savedInside(deleting).join(', ') }) : ''}
         onClose={() => setDeleting(null)} onConfirm={() => deleting && doDelete(deleting)} />
@@ -178,13 +216,13 @@ export function LayoutBuilder({ root, types, classes, errors, disabled, onChange
   );
 }
 
-function Palette({ types, disabled, onAdd }: { types: TypeInfo[]; disabled: boolean; onAdd: (t: TypeInfo) => void }) {
+function Palette({ types, disabled, onAdd, embedded }: { types: TypeInfo[]; disabled: boolean; onAdd: (t: TypeInfo) => void; embedded?: boolean }) {
   const { c, typeName } = useClassText();
   const [q, setQ] = useState('');
   const visible = types.filter((t) => !q || `${t.type} ${typeName(t.type)}`.toLowerCase().includes(q.toLowerCase()));
   const groups = GROUP_ORDER.map((g) => [g, visible.filter((t) => t.group === g)] as const).filter(([, list]) => list.length);
   return (
-    <section className="ce-palette" aria-label={c('palette.title')}>
+    <section className={embedded ? undefined : 'ce-palette'} aria-label={c('palette.title')}>
       <h2 className="ce-h">{c('palette.title')}</h2>
       <input className="input input-sm" type="search" placeholder={c('palette.search')} aria-label={c('palette.search')} value={q} onChange={(e) => setQ(e.target.value)} />
       <p className="muted small">{c('palette.hint')}</p>
@@ -200,6 +238,38 @@ function Palette({ types, disabled, onAdd }: { types: TypeInfo[]; disabled: bool
   );
 }
 
+/** Class fields a custom layout leaves out, to put back. */
+function FieldShelf({ hidden, container, disabled, onAdd }: { hidden: ClassField[]; container: EditNode | null; disabled: boolean; onAdd: (key: string) => void }) {
+  const { c, typeName } = useClassText();
+  return (
+    <section className="ce-shelf" aria-label={c('layouts.fields')}>
+      <h2 className="ce-h">{c('layouts.fields')}</h2>
+      <p className="muted small">{c('layouts.fieldsHint')}</p>
+      <ul>
+        {container && <ShelfItem id="localizedfields" label={typeName('localizedfields')} sub={c('layouts.container')} disabled={disabled} onAdd={() => onAdd('localizedfields')} />}
+        {hidden.map((f) => (
+          <ShelfItem key={String(f.node.name)} id={String(f.node.name)} label={String(f.node.title || f.node.name)}
+            sub={`${f.node.name}${f.localized ? ` · ${c('layouts.localized')}` : ''}`} disabled={disabled} onAdd={() => onAdd(String(f.node.name))} />
+        ))}
+      </ul>
+      {hidden.length === 0 && <p className="state small">{c('layouts.allShown')}</p>}
+    </section>
+  );
+}
+
+function ShelfItem({ id, label, sub, disabled, onAdd }: { id: string; label: string; sub: string; disabled: boolean; onAdd: () => void }) {
+  const { c } = useClassText();
+  const { attributes, listeners, setNodeRef } = useDraggable({ id: `field:${id}`, disabled });
+  return (
+    <li>
+      <button ref={setNodeRef} type="button" className="ce-pitem is-data" disabled={disabled} onClick={onAdd} {...listeners} {...attributes}
+        aria-label={`${c('layouts.show')}: ${label}`}>
+        <Glyph name="plus" size={12} /> <span className="ce-shelf-label">{label}</span> <code className="ce-row-name">{sub}</code>
+      </button>
+    </li>
+  );
+}
+
 function PaletteItem({ type, label, disabled, onAdd }: { type: TypeInfo; label: string; disabled: boolean; onAdd: () => void }) {
   const { attributes, listeners, setNodeRef } = useDraggable({ id: `type:${type.type}`, disabled });
   return (
@@ -212,8 +282,8 @@ function PaletteItem({ type, label, disabled, onAdd }: { type: TypeInfo; label: 
   );
 }
 
-function TreeRow({ row, label, root, byType, selected, collapsed, drop, hasError, disabled, onSelect, onToggle, onShift, onDuplicate, onDelete }: {
-  row: FlatRow; label: string; root: EditNode; byType: Map<string, TypeInfo>; selected: boolean; collapsed: boolean;
+function TreeRow({ row, label, root, byType, selected, arranging, collapsed, drop, hasError, disabled, onSelect, onToggle, onShift, onDuplicate, onDelete }: {
+  row: FlatRow; label: string; root: EditNode; byType: Map<string, TypeInfo>; selected: boolean; arranging: boolean; collapsed: boolean;
   drop: Drop['pos'] | null; hasError: boolean; disabled: boolean;
   onSelect: () => void; onToggle: () => void; onShift: (d: -1 | 1) => void; onDuplicate: () => void; onDelete: () => void;
 }) {
@@ -224,8 +294,9 @@ function TreeRow({ row, label, root, byType, selected, collapsed, drop, hasError
   const drag = useDraggable({ id: `node:${n._id}`, disabled: disabled || isRoot });
   const dropZone = useDroppable({ id: `row:${n._id}` });
   const siblings = isRoot ? [] : find(root, row.parentId!)?.children ?? [];
-  const isNew = n.datatype === 'data' && n.fieldtype !== 'localizedfields' && !n._origin;
-  const renamed = !!n._origin && n._origin !== n.name;
+  const isNew = !arranging && n.datatype === 'data' && n.fieldtype !== 'localizedfields' && !n._origin;
+  const renamed = !arranging && !!n._origin && n._origin !== n.name;
+  const extras = [n.noteditable && c('settings.noteditable'), n.invisible && c('settings.invisible')].filter(Boolean) as string[];
 
   return (
     <li role="treeitem" aria-selected={selected} aria-expanded={container ? !collapsed : undefined} aria-level={row.depth + 1}
@@ -243,14 +314,19 @@ function TreeRow({ row, label, root, byType, selected, collapsed, drop, hasError
         {!isRoot && <span className="ce-row-type">{typeName(n.fieldtype)}</span>}
         {isNew && <span className="tag tag-xs ce-new">{c('tree.new')}</span>}
         {renamed && <span className="tag tag-xs ce-renamed">{c('tree.renamed')}</span>}
+        {arranging && extras.map((x) => <span key={x} className="tag tag-xs">{x}</span>)}
         {hasError && <span className="ce-err" title={c('tree.hasError')}><Icon name="alert" size={14} /><span className="sr-only">{c('tree.hasError')}</span></span>}
       </button>
       {!isRoot && !disabled && (
         <span className="ce-row-actions">
           <button type="button" className="icon-btn" aria-label={`${c('tree.up')}: ${label}`} disabled={row.index === 0} onClick={() => onShift(-1)}>↑</button>
           <button type="button" className="icon-btn" aria-label={`${c('tree.down')}: ${label}`} disabled={row.index >= siblings.length - 1} onClick={() => onShift(1)}>↓</button>
-          <button type="button" className="icon-btn" aria-label={`${c('tree.duplicate')}: ${label}`} onClick={onDuplicate}><Glyph name="copy" size={14} /></button>
-          <button type="button" className="icon-btn icon-danger" aria-label={`${c('tree.delete')}: ${label}`} onClick={onDelete}><Glyph name="bin" size={14} /></button>
+          {!arranging && <button type="button" className="icon-btn" aria-label={`${c('tree.duplicate')}: ${label}`} onClick={onDuplicate}><Glyph name="copy" size={14} /></button>}
+          {arranging && n.datatype === 'data' ? (
+            <button type="button" className="icon-btn" aria-label={`${c('layouts.hide')}: ${label}`} title={c('layouts.hide')} onClick={onDelete}><Icon name="eyeOff" size={14} /></button>
+          ) : (
+            <button type="button" className="icon-btn icon-danger" aria-label={`${c('tree.delete')}: ${label}`} onClick={onDelete}><Glyph name="bin" size={14} /></button>
+          )}
         </span>
       )}
     </li>

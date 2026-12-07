@@ -19,15 +19,19 @@ interface Props {
   path: string;
   disabled: boolean;
   onChange: (patch: Record<string, unknown>) => void;
+  /** In a custom layout a field keeps its class definition; only these settings change. */
+  overridesOnly?: boolean;
 }
 
-export function NodeSettings({ node, type, classes, errors, path, disabled, onChange }: Props) {
+const OVERRIDES = new Set(['title', 'tooltip', 'noteditable', 'invisible', 'width', 'height']);
+
+export function NodeSettings({ node, type, classes, errors, path, disabled, onChange, overridesOnly }: Props) {
   const { c, typeName, setting } = useClassText();
-  const has = (key: string) => key in node || (type ? key in type.defaults : false);
+  const has = (key: string) => (!overridesOnly || OVERRIDES.has(key)) && (key in node || (type ? key in type.defaults : false));
   const err = (key: string) => errors[`${path}.${key}`];
   const isData = node.datatype === 'data';
   const handled = new Set([...HIDDEN, 'name', ...FLAGS, ...NUMBERS, ...TEXTS, ...RELATION, ...OPTIONS, 'html']);
-  const rest = Object.keys({ ...(type?.defaults ?? {}), ...node }).filter((k) => !handled.has(k) && !k.startsWith('_')).sort();
+  const rest = overridesOnly ? [] : Object.keys({ ...(type?.defaults ?? {}), ...node }).filter((k) => !handled.has(k) && !k.startsWith('_')).sort();
   const id = (key: string) => `ns-${node._id}-${key}`;
 
   return (
@@ -39,9 +43,9 @@ export function NodeSettings({ node, type, classes, errors, path, disabled, onCh
 
       <label className="field" htmlFor={id('name')}>
         <span>{c('settings.name')}</span>
-        <input id={id('name')} className="input mono" value={String(node.name ?? '')} disabled={disabled || node.fieldtype === 'localizedfields'}
+        <input id={id('name')} className="input mono" value={String(node.name ?? '')} disabled={disabled || overridesOnly || node.fieldtype === 'localizedfields'}
           aria-invalid={!!err('name')} onChange={(e) => onChange({ name: e.target.value })} />
-        {isData && <small className="muted">{c('settings.nameHint')}</small>}
+        {isData && <small className="muted">{overridesOnly ? c('layouts.overridesHint') : c('settings.nameHint')}</small>}
         {err('name') && <span className="form-error">{err('name')}</span>}
         {node._origin && node.name !== node._origin && <span className="notice ce-warn" role="status">{c('settings.renameWarning', { origin: node._origin })}</span>}
       </label>
