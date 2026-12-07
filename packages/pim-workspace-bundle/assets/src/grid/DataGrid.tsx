@@ -1,9 +1,9 @@
 import { useMemo, useRef } from 'react';
-import { flexRender, getCoreRowModel, useReactTable, type ColumnDef, type SortingState } from '@tanstack/react-table';
+import { flexRender, metaHelper, rowSortingFeature, tableFeatures, useTable, type ColumnDef, type SortingState } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { ClassSchema, FieldSchema, GridColumnConfig, ListingItem } from '../api/types';
 import { resolveFieldUi } from '../fields/registry';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { useI18n } from '../i18n';
 
 interface Props {
@@ -32,6 +32,10 @@ interface ColumnMeta {
   title?: boolean;
 }
 
+// sorting runs on the server; the table only tracks which column is sorted
+const features = tableFeatures({ rowSortingFeature, columnMeta: metaHelper<ColumnMeta>() });
+type GridColumn = ColumnDef<typeof features, ListingItem>;
+
 const ACTIONS_WIDTH = 56;
 const SELECT_WIDTH = 44;
 
@@ -56,9 +60,9 @@ export function DataGrid({ schema, columns: configured, groups, titleField, item
   selection.current = { selected, onSelectedChange, items };
   const selectable = !!(selected && onSelectedChange);
 
-  const columns = useMemo<ColumnDef<ListingItem>[]>(() => {
+  const columns = useMemo<GridColumn[]>(() => {
     // consecutive columns of the same group share one band cell
-    const bands: { group: string; cols: ColumnDef<ListingItem>[] }[] = [];
+    const bands: { group: string; cols: GridColumn[] }[] = [];
 
     for (const col of pinOrder(configured)) {
       const field = schema.fields[col.field] ?? schema.systemFields[col.field];
@@ -71,7 +75,7 @@ export function DataGrid({ schema, columns: configured, groups, titleField, item
         pinned: col.pinned,
         title: col.field === titleField,
       };
-      const def: ColumnDef<ListingItem> = {
+      const def: GridColumn = {
         id: col.field,
         header: col.label ?? field.title,
         accessorFn: (row) => row.values[col.field],
@@ -95,7 +99,7 @@ export function DataGrid({ schema, columns: configured, groups, titleField, item
     }
 
     const labels = new Map(groups.map((g) => [g.id, g.label]));
-    const grouped: ColumnDef<ListingItem>[] = bands.map((b, i) => ({
+    const grouped: GridColumn[] = bands.map((b, i) => ({
       id: `group:${i}:${b.group}`,
       header: labels.get(b.group) ?? '',
       columns: b.cols,
@@ -177,7 +181,8 @@ export function DataGrid({ schema, columns: configured, groups, titleField, item
     return grouped;
   }, [schema, configured, groups, titleField, i18n, rowActions, rowHref, selectable]);
 
-  const table = useReactTable({
+  const table = useTable({
+    features,
     data: items,
     columns,
     state: { sorting: sort },
@@ -185,11 +190,10 @@ export function DataGrid({ schema, columns: configured, groups, titleField, item
     enableMultiSort: false,
     sortDescFirst: false,
     onSortingChange: (updater) => onSortChange(typeof updater === 'function' ? updater(sort) : updater),
-    getCoreRowModel: getCoreRowModel(),
     getRowId: (row) => String(row.id),
   });
 
-  const leafColumns = table.getVisibleLeafColumns();
+  const leafColumns = table.getAllLeafColumns();
   const metaOf = (id: string) => table.getColumn(id)!.columnDef.meta as ColumnMeta;
   const template = leafColumns.map((c) => `${(c.columnDef.meta as ColumnMeta).width}px`).join(' ');
   const totalWidth = leafColumns.reduce((sum, c) => sum + (c.columnDef.meta as ColumnMeta).width, 0);
@@ -278,7 +282,7 @@ export function DataGrid({ schema, columns: configured, groups, titleField, item
                 className={`grid-row body-row${selected?.has(row.original.id) ? ' is-selected' : ''}`}
                 style={{ gridTemplateColumns: template, transform: `translateY(${v.start}px)` }}
               >
-                {row.getVisibleCells().map((cell) => {
+                {row.getAllCells().map((cell) => {
                   const meta = cell.column.columnDef.meta as ColumnMeta;
                   return (
                     <div

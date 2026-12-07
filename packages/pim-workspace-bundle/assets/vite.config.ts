@@ -10,6 +10,6 @@ export default defineConfig({
     emptyOutDir: true,
     manifest: true,
     sourcemap: false,
-    rollupOptions: { input: 'src/main.tsx' },
+    rolldownOptions: { input: 'src/main.tsx' },
   },
 });

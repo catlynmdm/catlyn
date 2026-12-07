@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { useWidgetData } from '../../api/hooks';
 import { useI18n } from '../../i18n';
 import type { WidgetProps } from '../registry';

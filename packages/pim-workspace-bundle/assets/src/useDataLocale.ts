@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router';
 import { bootstrap } from './bootstrap';
 
 /** Data locale lives in the URL so links keep the language they were shared in. */
