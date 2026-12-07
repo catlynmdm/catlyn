@@ -1,4 +1,4 @@
-const Encore = require('@symfony/webpack-encore');
+import Encore from '@symfony/webpack-encore';
 
 if (!Encore.isRuntimeEnvironmentConfigured()) {
     Encore.configureRuntimeEnvironment(process.env.NODE_ENV || 'dev');
@@ -25,7 +25,7 @@ const standardConfigs = [
     }
 ]
 
-standardConfigs.map((par) => {
+for (const par of standardConfigs) {
 
     Encore.reset();
 
@@ -58,11 +58,11 @@ standardConfigs.map((par) => {
         Encore.copyFiles(par.copyFiles);
     }
 
-    let encoreConfig = Encore.getWebpackConfig();
+    let encoreConfig = await Encore.getWebpackConfig();
     encoreConfig.name = par.configName;
 
     webpackConfigs.push(encoreConfig);
 
-});
+}
 
-module.exports = webpackConfigs;
+export default webpackConfigs;
