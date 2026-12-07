@@ -9,7 +9,7 @@ use Catlyn\Extension\Bundle\Installer\SettingsStoreAwareInstaller;
 use Vezo\CatlynWorkspaceBundle\Database\ClassicAdminAccess;
 use Vezo\CatlynWorkspaceBundle\Database\LegacyRename;
 use Vezo\CatlynWorkspaceBundle\Database\Tables;
-use Vezo\CatlynWorkspaceBundle\Migrations\Version20261214000000;
+use Vezo\CatlynWorkspaceBundle\Migrations\Version20261220000000;
 use Vezo\CatlynWorkspaceBundle\Security\Permissions;
 
 class Installer extends SettingsStoreAwareInstaller
@@ -17,7 +17,7 @@ class Installer extends SettingsStoreAwareInstaller
     /** Migrations up to this one are covered by install(); newer ones run via doctrine:migrations:migrate. */
     public function getLastMigrationVersionClassName(): ?string
     {
-        return Version20261214000000::class;
+        return Version20261220000000::class;
     }
 
     public function install(): void

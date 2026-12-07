@@ -16,6 +16,7 @@ import { UsersPage } from './access/UsersPage';
 import { RolesPage } from './access/RolesPage';
 import { ClassListPage } from './classes/ClassListPage';
 import { ClassEditorPage } from './classes/ClassEditorPage';
+import { ReportsPage } from './reports/ReportsPage';
 import './filters/widgets';
 import './fields/types';
 import './fields/detail';
@@ -57,6 +58,8 @@ if (!isSignedIn()) {
               <Route path="roles" element={<RolesPage />} />
               <Route path="class-editor" element={<ClassListPage />} />
               <Route path="class-editor/:id" element={<ClassEditorPage />} />
+              <Route path="reports" element={<ReportsPage />} />
+              <Route path="reports/:id" element={<ReportsPage />} />
               <Route path="*" element={<DashboardPage />} />
             </Route>
           </Routes>

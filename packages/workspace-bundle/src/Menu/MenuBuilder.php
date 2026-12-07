@@ -10,7 +10,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 /** Collects the entries of all providers and drops what the user may not open. */
 class MenuBuilder
 {
-    public const SECTIONS = ['overview', 'products', 'integrations', 'administration', 'configuration'];
+    public const SECTIONS = ['overview', 'products', 'reports', 'integrations', 'administration', 'configuration'];
 
     /** @param iterable<MenuProviderInterface> $providers */
     public function __construct(
