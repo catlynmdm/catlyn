@@ -33,6 +33,8 @@ export interface TypeInfo {
   group: string;
   container: boolean;
   defaults: Record<string, unknown>;
+  /** Same icon as in the classic class editor. */
+  icon?: string | null;
 }
 
 export interface ClassSummary {

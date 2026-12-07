@@ -1261,6 +1261,22 @@ a {
 .section-nav .count.is-partial {
   color: var(--muted);
 }
+.section-nav .nav-label,
+.section-head h2,
+.layout-block h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.layout-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.section-head h2 .layout-icon {
+  width: 18px;
+  height: 18px;
+}
 .detail-sections {
   display: flex;
   flex-direction: column;

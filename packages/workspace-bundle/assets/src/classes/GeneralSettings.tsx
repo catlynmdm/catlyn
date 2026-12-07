@@ -1,4 +1,5 @@
 import { Glyph } from '../access/ui';
+import { IconPicker } from './IconPicker';
 import { useClassText, type ClassKey } from './text';
 import type { ClassDocument } from './types';
 
@@ -13,7 +14,7 @@ interface Index {
   index_columns: string[];
 }
 
-export function GeneralSettings({ doc, errors, disabled, onChange }: { doc: ClassDocument; errors: Record<string, string>; disabled: boolean; onChange: (patch: Partial<ClassDocument>) => void }) {
+export function GeneralSettings({ doc, errors, disabled, compact, onChange }: { doc: ClassDocument; errors: Record<string, string>; disabled: boolean; compact?: boolean; onChange: (patch: Partial<ClassDocument>) => void }) {
   const { c } = useClassText();
   const value = (k: string) => (doc[k] == null ? '' : String(doc[k]));
   const visibility = (doc.propertyVisibility ?? { grid: {}, search: {} }) as Record<'grid' | 'search', Record<string, boolean>>;
@@ -21,7 +22,7 @@ export function GeneralSettings({ doc, errors, disabled, onChange }: { doc: Clas
   const setIndices = (next: Index[]) => onChange({ compositeIndices: next });
 
   return (
-    <div className="ce-general">
+    <div className={`ce-general${compact ? ' is-compact' : ''}`}>
       <fieldset className="ce-group">
         <legend>{c('general.identity')}</legend>
         <div className="ce-grid2">
@@ -39,14 +40,11 @@ export function GeneralSettings({ doc, errors, disabled, onChange }: { doc: Clas
                 : <input className="input" value={value(k)} disabled={disabled} onChange={(e) => onChange({ [k]: e.target.value })} />}
             </label>
           ))}
-          <label className="field">
-            <span>{c('general.icon')}</span>
-            <span className="inline">
-              {doc.icon ? <img src={String(doc.icon)} alt="" width={24} height={24} /> : null}
-              <input className="input mono grow" value={value('icon')} disabled={disabled} onChange={(e) => onChange({ icon: e.target.value || null })} />
-            </span>
+          <div className="field">
+            <label htmlFor="class-icon">{c('general.icon')}</label>
+            <IconPicker id="class-icon" value={doc.icon ? String(doc.icon) : null} disabled={disabled} onChange={(v) => onChange({ icon: v })} />
             <small className="muted">{c('general.iconHint')}</small>
-          </label>
+          </div>
         </div>
       </fieldset>
 

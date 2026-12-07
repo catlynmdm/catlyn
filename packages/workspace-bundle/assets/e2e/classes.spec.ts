@@ -34,7 +34,11 @@ test('create a class, add a field, see it in the grid, then delete the class', a
   // a panel at the root, then a text field inside it
   const palette = page.getByRole('region', { name: 'Add' });
   await palette.getByRole('button', { name: 'Panel', exact: true }).click();
-  await palette.getByRole('button', { name: 'Text', exact: true }).click();
+  // the field through the tree's context menu, as in the classic editor
+  await page.getByRole('treeitem').filter({ hasText: 'Panel' }).first().click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Add data component' }).click();
+  await page.getByRole('menu').last().getByRole('menuitem', { name: 'Text', exact: true }).click();
+  await page.getByRole('menu').last().getByRole('menuitem', { name: 'Text', exact: true }).click();
   const settings = page.getByRole('region', { name: 'Settings' });
   await settings.getByLabel(/^Name/).fill('sku');
   await settings.getByLabel('Title', { exact: true }).fill('SKU');

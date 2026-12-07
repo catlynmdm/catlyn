@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Glyph } from '../access/ui';
+import { IconPicker } from './IconPicker';
 import { useClassText, type ClassKey } from './text';
 import type { EditNode, TypeInfo } from './types';
 
@@ -30,7 +31,7 @@ export function NodeSettings({ node, type, classes, errors, path, disabled, onCh
   const has = (key: string) => (!overridesOnly || OVERRIDES.has(key)) && (key in node || (type ? key in type.defaults : false));
   const err = (key: string) => errors[`${path}.${key}`];
   const isData = node.datatype === 'data';
-  const handled = new Set([...HIDDEN, 'name', ...FLAGS, ...NUMBERS, ...TEXTS, ...RELATION, ...OPTIONS, 'html']);
+  const handled = new Set([...HIDDEN, 'name', ...FLAGS, ...NUMBERS, ...TEXTS, ...RELATION, ...OPTIONS, 'html', 'icon']);
   const rest = overridesOnly ? [] : Object.keys({ ...(type?.defaults ?? {}), ...node }).filter((k) => !handled.has(k) && !k.startsWith('_')).sort();
   const id = (key: string) => `ns-${node._id}-${key}`;
 
@@ -59,6 +60,13 @@ export function NodeSettings({ node, type, classes, errors, path, disabled, onCh
           {err(key) && <span className="form-error">{err(key)}</span>}
         </label>
       ))}
+
+      {!isData && has('icon') && (
+        <div className="field">
+          <label htmlFor={id('icon')}>{setting('icon')}</label>
+          <IconPicker id={id('icon')} value={typeof node.icon === 'string' && node.icon ? node.icon : null} disabled={disabled} onChange={(v) => onChange({ icon: v })} />
+        </div>
+      )}
 
       {node.fieldtype === 'text' && (
         <label className="field" htmlFor={id('html')}>

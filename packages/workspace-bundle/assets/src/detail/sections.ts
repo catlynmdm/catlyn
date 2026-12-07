@@ -3,11 +3,13 @@ import type { DetailSectionConfig, LayoutNode } from '../api/types';
 export type SectionItem =
   | { kind: 'field'; name: string }
   | { kind: 'text'; html: string }
-  | { kind: 'block'; title: string | null; items: SectionItem[] };
+  | { kind: 'block'; title: string | null; icon?: string | null; items: SectionItem[] };
 
 export interface Section {
   id: string;
   title: string | null;
+  /** Icon set on the panel or tab in the class editor. */
+  icon?: string | null;
   columns: 1 | 2;
   items: SectionItem[];
   /** All field names in the section, nested blocks included. */
@@ -24,7 +26,7 @@ function toItems(nodes: LayoutNode[]): SectionItem[] {
     else if (n.children?.length) {
       // tabs nested inside a section read better as stacked blocks
       if (n.kind === 'tabpanel' || (!n.title && n.kind !== 'fieldset')) out.push(...toItems(n.children));
-      else out.push({ kind: 'block', title: n.title ?? null, items: toItems(n.children) });
+      else out.push({ kind: 'block', title: n.title ?? null, icon: n.icon ?? null, items: toItems(n.children) });
     }
   });
   return out;
@@ -45,7 +47,7 @@ export function buildSections(layout: LayoutNode[], overrides: DetailSectionConf
     nodes = nodes[0].children;
   }
 
-  const raw: { id: string; title: string | null; nodes: LayoutNode[] }[] = [];
+  const raw: { id: string; title: string | null; icon?: string | null; nodes: LayoutNode[] }[] = [];
   let loose: LayoutNode[] = [];
   const flushLoose = () => {
     if (loose.length) raw.push({ id: raw.length ? `section-${raw.length}` : 'general', title: raw.length ? null : fallbackTitle, nodes: loose });
@@ -54,7 +56,7 @@ export function buildSections(layout: LayoutNode[], overrides: DetailSectionConf
   nodes.forEach((n) => {
     if (isContainer(n) && n.children?.length) {
       flushLoose();
-      raw.push({ id: n.name || `section-${raw.length}`, title: n.title ?? n.name ?? null, nodes: n.children });
+      raw.push({ id: n.name || `section-${raw.length}`, title: n.title ?? n.name ?? null, icon: n.icon ?? null, nodes: n.children });
     } else {
       loose.push(n);
     }
@@ -67,7 +69,7 @@ export function buildSections(layout: LayoutNode[], overrides: DetailSectionConf
     .map((r) => {
       const o = byId.get(r.id);
       const items = toItems(r.nodes);
-      return { id: r.id, title: o?.title || r.title, columns: o?.columns ?? 2, items, fields: fieldsOf(items) } as Section;
+      return { id: r.id, title: o?.title || r.title, icon: r.icon ?? null, columns: o?.columns ?? 2, items, fields: fieldsOf(items) } as Section;
     })
     .filter((s) => s.items.length > 0);
 

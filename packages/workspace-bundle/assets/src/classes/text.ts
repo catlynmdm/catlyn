@@ -217,6 +217,20 @@ const en = {
   'layouts.hide': 'Hide in this layout',
   'layouts.cannotMove': '{name} cannot go there. Localized fields belong in a localized fields container.',
   'layouts.overridesHint': 'Defined in the class. Here you only change how it shows in this layout.',
+  'icons.choose': 'Choose icon',
+  'icons.sets': 'Icon sets',
+  'icons.set.color': 'Colour',
+  'icons.set.object': 'Objects',
+  'icons.set.material': 'Outline',
+  'icons.search': 'Search icons…',
+  'icons.none': 'No icon matches.',
+  'icons.clear': 'Remove',
+  'settings.icon': 'Icon',
+  'menu.more': 'Add and more',
+  'menu.addLayout': 'Add layout component',
+  'menu.addData': 'Add data component',
+  'menu.copy': 'Copy',
+  'menu.paste': 'Paste {name}',
 } as const;
 
 export type ClassKey = keyof typeof en;
@@ -437,6 +451,20 @@ const de: Record<ClassKey, string> = {
   'layouts.hide': 'In diesem Layout ausblenden',
   'layouts.cannotMove': '{name} kann dort nicht hin. Lokalisierte Felder gehören in einen Container für lokalisierte Felder.',
   'layouts.overridesHint': 'In der Klasse definiert. Hier ändern Sie nur die Darstellung in diesem Layout.',
+  'icons.choose': 'Symbol wählen',
+  'icons.sets': 'Symbolsätze',
+  'icons.set.color': 'Farbig',
+  'icons.set.object': 'Objekte',
+  'icons.set.material': 'Kontur',
+  'icons.search': 'Symbole suchen…',
+  'icons.none': 'Kein Symbol passt.',
+  'icons.clear': 'Entfernen',
+  'settings.icon': 'Symbol',
+  'menu.more': 'Hinzufügen und mehr',
+  'menu.addLayout': 'Layout-Komponente hinzufügen',
+  'menu.addData': 'Daten-Komponente hinzufügen',
+  'menu.copy': 'Kopieren',
+  'menu.paste': '{name} einfügen',
 };
 
 /** Names of the common types; others are shown as their key, split into words. */

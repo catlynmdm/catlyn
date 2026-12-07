@@ -128,6 +128,18 @@ final class ClassEditorTest extends IntegrationTestCase
         self::assertSame('relation', $types['manyToManyObjectRelation']['group']);
         self::assertTrue($types['panel']['container']);
         self::assertTrue($types['localizedfields']['container']);
+        self::assertSame('/bundles/catlynadmin/img/flat-color-icons/translation.svg', $types['localizedfields']['icon']);
+        self::assertSame('/bundles/catlynadmin/img/flat-color-icons/row.svg', $types['panel']['icon']);
+    }
+
+    public function testIconsComeFromTheAdminIconSets(): void
+    {
+        $this->login();
+        self::assertSame(200, $this->call('GET', '/class-editor/icons'));
+        $sets = array_column($this->json()['sets'], 'icons', 'set');
+
+        self::assertSame(['color', 'object', 'material'], array_keys($sets));
+        self::assertContains('/bundles/catlynadmin/img/flat-color-icons/shop.svg', $sets['color']);
     }
 
     public function testAddingAFieldWritesThePhpClassAndTheColumn(): void

@@ -1179,6 +1179,7 @@ paths:
                         group: { type: string, examples: [text, relation, layout] }
                         container: { type: boolean }
                         defaults: { type: object, additionalProperties: true }
+                        icon: { type: [string, 'null'], description: The type's icon in the classic class editor }
                   classes: { type: array, items: { type: object, properties: { id: { type: string }, name: { type: string } } } }
         '403': { $ref: '#/components/responses/Forbidden' }
 
@@ -1367,6 +1368,23 @@ paths:
         '200': { description: The document, content: { application/json: { schema: { type: object, properties: { document: { $ref: '#/components/schemas/ClassDocument' } } } } } }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+
+  /class-editor/icons:
+    get:
+      tags: [Class editor]
+      summary: Icons of the classic admin, by set, for classes, panels and tabs
+      responses:
+        '200':
+          description: Icon sets
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sets:
+                    type: array
+                    items: { type: object, properties: { set: { type: string, enum: [color, object, material] }, icons: { type: array, items: { type: string, description: Public URL path } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
 
   /class-editor/classes/{id}/layouts:
     get:

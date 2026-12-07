@@ -19,6 +19,7 @@ use Vezo\CatlynWorkspaceBundle\ClassEditor\ClassDocument;
 use Vezo\CatlynWorkspaceBundle\ClassEditor\ClassEditor;
 use Vezo\CatlynWorkspaceBundle\ClassEditor\CustomLayouts;
 use Vezo\CatlynWorkspaceBundle\ClassEditor\TypeCatalogue;
+use Vezo\CatlynWorkspaceBundle\ClassEditor\TypeIcons;
 use Vezo\CatlynWorkspaceBundle\Detail\ValidationFailed;
 
 /** The class editor: list, create, edit with diff and confirmation, preview, import/export, backups. */
@@ -27,7 +28,13 @@ class ClassEditorController extends AbstractApiController
     /** Catlyn's own permission for class definitions. */
     public const PERMISSION = 'classes';
 
-    public function __construct(private ClassEditor $editor, private ClassBackups $backups, private TypeCatalogue $types, private CustomLayouts $layouts)
+    private const ICON_SETS = [
+        'color' => '/bundles/catlynadmin/img/flat-color-icons',
+        'object' => '/bundles/catlynadmin/img/object-icons',
+        'material' => '/bundles/catlynadmin/img/material-icons',
+    ];
+
+    public function __construct(private ClassEditor $editor, private ClassBackups $backups, private TypeCatalogue $types, private CustomLayouts $layouts, private TypeIcons $icons)
     {
     }
 
@@ -37,9 +44,25 @@ class ClassEditorController extends AbstractApiController
         $this->editorUser($request);
 
         return $this->ok([
-            'types' => array_values($this->types->all()),
+            'types' => array_values(array_map(fn (array $t) => $t + ['icon' => $this->icons->for($t['type'])], $this->types->all())),
             'classes' => array_map(static fn (ClassDefinition $c) => ['id' => (string) $c->getId(), 'name' => (string) $c->getName()], (new ClassDefinition\Listing())->load()),
         ]);
+    }
+
+    /** The icon sets of the classic admin, for class, panel and tab icons. */
+    #[Route('/class-editor/icons', name: 'catlyn_workspace_api_class_editor_icons', methods: ['GET'])]
+    public function icons(Request $request): JsonResponse
+    {
+        $this->editorUser($request);
+        $root = $this->getParameter('kernel.project_dir') . '/public';
+        $out = [];
+        foreach (self::ICON_SETS as $set => $dir) {
+            $files = glob($root . $dir . '/*.svg') ?: [];
+            sort($files);
+            $out[] = ['set' => $set, 'icons' => array_map(static fn (string $f) => $dir . '/' . basename($f), $files)];
+        }
+
+        return $this->ok(['sets' => $out]);
     }
 
     #[Route('/class-editor/classes', name: 'catlyn_workspace_api_class_editor_list', methods: ['GET'])]

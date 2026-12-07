@@ -46,7 +46,8 @@ test('log in, filter the grid, open an object, edit a section and save', async (
   const marker = `Smoke ${Date.now().toString(36)}`;
   const original = await editField(page, marker);
   await page.reload();
-  await expect(page.getByText(marker, { exact: true })).toBeVisible();
+  // the history section may list the value too once a version exists
+  await expect(page.locator('.detail-section:not(#section-_history)').getByText(marker, { exact: true })).toBeVisible();
   await editField(page, original || marker);
 });
 

@@ -383,7 +383,7 @@ function DetailView({ mode, className, payload, sectionConfig, classTitle, local
             return (
               <section key={s.id} id={`section-${s.id}`} className="detail-section" aria-labelledby={`h-${s.id}`}>
                 <header className="section-head">
-                  <h2 id={`h-${s.id}`}>{s.title ?? classTitle}</h2>
+                  <h2 id={`h-${s.id}`}><LayoutIcon src={s.icon} />{s.title ?? classTitle}</h2>
                   <span className="muted small">{t('detail.filled', { filled: st.filled, total: st.total })}</span>
                   <span className="grow" />
                   {mode === 'view' &&
@@ -458,13 +458,18 @@ function Items({ items, columns, render }: { items: SectionItem[]; columns: 1 | 
       const inner = <Items items={item.items} columns={columns} render={render} />;
       rows.push(
         <div key={`b${i}`} className="layout-block is-wide">
-          {item.title && <h3>{item.title}</h3>}
+          {item.title && <h3><LayoutIcon src={item.icon} />{item.title}</h3>}
           {inner}
         </div>,
       );
     }
   });
   return <div className={`field-grid cols-${columns}`}>{rows}</div>;
+}
+
+/** The icon a panel or tab has in the class layout, if any. */
+function LayoutIcon({ src }: { src?: string | null }) {
+  return src ? <img className="layout-icon" src={src} alt="" width={16} height={16} /> : null;
 }
 
 interface ExtraNav {
@@ -514,7 +519,7 @@ function SectionNav({ sections, stats, extra }: { sections: Section[]; stats: (s
               go(s.id);
             }}
           >
-            <span>{s.title}</span>
+            <span className="nav-label"><LayoutIcon src={s.icon} />{s.title}</span>
             <span className={`count${st.filled < st.total ? ' is-partial' : ''}`}>
               {st.filled}/{st.total}
             </span>

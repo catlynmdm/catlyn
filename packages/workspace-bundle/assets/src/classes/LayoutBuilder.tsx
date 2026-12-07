@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
+import * as Menu from '@radix-ui/react-dropdown-menu';
 import {
   DndContext,
   DragOverlay,
@@ -17,7 +18,7 @@ import { Confirm, Glyph } from '../access/ui';
 import { NodeSettings } from './NodeSettings';
 import { useClassText, type ClassKey } from './text';
 import { fieldNode, hiddenFields, localizedContainer, placeable, type ClassField } from './layouts';
-import { canContain, duplicate, find, flatten, insert, move, newNode, parentOf, paths, remove, shift, update, type FlatRow } from './tree';
+import { canContain, duplicate, find, toDefTree, toEditTree, flatten, insert, move, newNode, parentOf, paths, remove, shift, update, type FlatRow } from './tree';
 import type { DefNode, EditNode, TypeInfo } from './types';
 
 type Drop = { rowId: string; pos: 'before' | 'after' | 'inside' };
@@ -31,11 +32,23 @@ interface Props {
   onChange: (root: EditNode) => void;
   /** Set for a custom layout: the saved class it arranges, and its fields by name. */
   arrange?: { master: DefNode; fields: Map<string, ClassField> };
+  /** Shown when the root is selected; the classic editor puts the class settings there. */
+  rootSettings?: ReactNode;
 }
+
+const CLIP_KEY = 'catlyn.classEditor.clipboard';
+const readClip = (): DefNode | null => {
+  try {
+    const v = JSON.parse(window.localStorage.getItem(CLIP_KEY) ?? 'null') as DefNode | null;
+    return v && typeof v === 'object' && v.fieldtype ? v : null;
+  } catch {
+    return null;
+  }
+};
 
 const GROUP_ORDER = ['layout', 'text', 'number', 'date', 'select', 'media', 'relation', 'structured', 'geo', 'other'];
 
-export function LayoutBuilder({ root, types, classes, errors, disabled, onChange, arrange }: Props) {
+export function LayoutBuilder({ root, types, classes, errors, disabled, onChange, arrange, rootSettings }: Props) {
   const { c, typeName } = useClassText();
   const byType = useMemo(() => new Map(types.map((t) => [t.type, t])), [types]);
   const [selected, setSelected] = useState<string>(root._id);
@@ -156,6 +169,86 @@ export function LayoutBuilder({ root, types, classes, errors, disabled, onChange
     setDeleting(null);
   };
 
+  // copy and paste, between classes too, like the classic editor
+  const [clip, setClip] = useState<DefNode | null>(() => readClip());
+  const copy = (n: EditNode) => {
+    const def = toDefTree(n);
+    window.localStorage.setItem(CLIP_KEY, JSON.stringify(def));
+    setClip(def);
+  };
+  const paste = (into: EditNode) => {
+    if (!clip) return;
+    const node = arrange ? toEditTree(clip, false) : duplicate(toEditTree(clip, false), root);
+    place(node, label(node), { parentId: into._id, index: into.children?.length ?? 0 });
+  };
+  const addInto = (into: EditNode, node: EditNode, what: string) => {
+    if (allowed(into, node, into._id === root._id)) place(node, what, { parentId: into._id, index: into.children?.length ?? 0 });
+    else setNotice(c('palette.cannot', { type: what, target: label(into) }));
+  };
+
+  /** The classic editor's context menu: add layout and data components, copy, paste, delete. */
+  const menuFor = (n: EditNode): ReactNode => {
+    const isRoot = n._id === root._id;
+    const isContainer = isRoot || !!byType.get(n.fieldtype)?.container;
+    const layoutTypes = palette.filter((t) => t.kind === 'layout');
+    const dataGroups = arrange ? [] : GROUP_ORDER.map((g) => [g, palette.filter((t) => t.kind === 'data' && t.group === g)] as const).filter(([, l]) => l.length);
+    const fits = (t: TypeInfo) => allowed(n, { datatype: t.kind, fieldtype: t.type }, isRoot);
+    const item = (key: string, text: ReactNode, onSelect: () => void, icon?: string | null, danger = false) => (
+      <Menu.Item key={key} className={`menu-item ce-menu-item${danger ? ' menu-danger' : ''}`} onSelect={onSelect}>
+        {icon !== undefined && <TypeIcon src={icon} kind="layout" />}{text}
+      </Menu.Item>
+    );
+    return (
+      <>
+        {isContainer && layoutTypes.some(fits) && (
+          <Menu.Sub>
+            <Menu.SubTrigger className="menu-item ce-menu-item ce-menu-sub">{c('menu.addLayout')}</Menu.SubTrigger>
+            <Menu.Portal>
+              <Menu.SubContent className="menu menu-scroll" sideOffset={4}>
+                {layoutTypes.filter(fits).map((t) => item(t.type, typeName(t.type), () => addInto(n, newNode(t, root, typeName(t.type)), typeName(t.type)), t.icon ?? null))}
+              </Menu.SubContent>
+            </Menu.Portal>
+          </Menu.Sub>
+        )}
+        {isContainer && dataGroups.some(([, l]) => l.some(fits)) && (
+          <Menu.Sub>
+            <Menu.SubTrigger className="menu-item ce-menu-item ce-menu-sub">{c('menu.addData')}</Menu.SubTrigger>
+            <Menu.Portal>
+              <Menu.SubContent className="menu" sideOffset={4}>
+                {dataGroups.filter(([, l]) => l.some(fits)).map(([g, l]) => (
+                  <Menu.Sub key={g}>
+                    <Menu.SubTrigger className="menu-item ce-menu-item ce-menu-sub">{c(`palette.group.${g}` as ClassKey)}</Menu.SubTrigger>
+                    <Menu.Portal>
+                      <Menu.SubContent className="menu menu-scroll" sideOffset={4}>
+                        {l.filter(fits).map((t) => item(t.type, typeName(t.type), () => addInto(n, newNode(t, root, typeName(t.type)), typeName(t.type)), t.icon ?? null))}
+                      </Menu.SubContent>
+                    </Menu.Portal>
+                  </Menu.Sub>
+                ))}
+              </Menu.SubContent>
+            </Menu.Portal>
+          </Menu.Sub>
+        )}
+        {arrange && isContainer && hidden.some((f) => allowed(n, f.node, isRoot)) && (
+          <Menu.Sub>
+            <Menu.SubTrigger className="menu-item ce-menu-item ce-menu-sub">{c('layouts.show')}</Menu.SubTrigger>
+            <Menu.Portal>
+              <Menu.SubContent className="menu menu-scroll" sideOffset={4}>
+                {hidden.filter((f) => allowed(n, f.node, isRoot)).map((f) =>
+                  item(String(f.node.name), String(f.node.title || f.node.name), () => addInto(n, fieldNode(f), String(f.node.title || f.node.name)), byType.get(f.node.fieldtype)?.icon ?? null))}
+              </Menu.SubContent>
+            </Menu.Portal>
+          </Menu.Sub>
+        )}
+        {isContainer && <Menu.Separator className="menu-sep" />}
+        {!isRoot && item('copy', c('menu.copy'), () => copy(n))}
+        {isContainer && clip && allowed(n, clip, isRoot) && item('paste', c('menu.paste', { name: String(clip.title || clip.name || typeName(clip.fieldtype)) }), () => paste(n))}
+        {!isRoot && !arrange && item('duplicate', c('tree.duplicate'), () => { const parent = parentOf(root, n._id)!; const dup = duplicate(n, root); onChange(insert(root, parent._id, (parent.children ?? []).findIndex((x) => x._id === n._id) + 1, dup)); setSelected(dup._id); })}
+        {!isRoot && item('delete', arrange && n.datatype === 'data' ? c('layouts.hide') : c('tree.delete'), () => askDelete(n), undefined, !(arrange && n.datatype === 'data'))}
+      </>
+    );
+  };
+
   const ghost = (id: string) => {
     if (id.startsWith('type:')) return typeName(id.slice(5));
     if (id.startsWith('field:')) return id.slice(6) === 'localizedfields' ? typeName('localizedfields') : String(arrange?.fields.get(id.slice(6))?.node.title || id.slice(6));
@@ -168,7 +261,7 @@ export function LayoutBuilder({ root, types, classes, errors, disabled, onChange
       <div className="ce-builder">
         {arrange ? (
           <div className="ce-palette">
-            <FieldShelf hidden={hidden} container={container} disabled={disabled}
+            <FieldShelf hidden={hidden} container={container} icons={byType} disabled={disabled}
               onAdd={(key) => { const n = nodeOf(key); if (n) place(n, label(n)); }} />
             <Palette types={palette} disabled={disabled} onAdd={(t) => add(t)} embedded />
           </div>
@@ -192,7 +285,7 @@ export function LayoutBuilder({ root, types, classes, errors, disabled, onChange
                   onChange(insert(root, parent._id, row.index + 1, copy));
                   setSelected(copy._id);
                 }}
-                onDelete={() => askDelete(row.node)} />
+                onDelete={() => askDelete(row.node)} menu={() => menuFor(row.node)} onMenu={() => setSelected(row.node._id)} />
             ))}
           </ul>
           {(root.children ?? []).length === 0 && <p className="state">{c('tree.empty')}</p>}
@@ -201,7 +294,7 @@ export function LayoutBuilder({ root, types, classes, errors, disabled, onChange
         <section className="ce-side" aria-label={c('settings.heading')}>
           <h2 className="ce-h">{c('settings.heading')}</h2>
           {selectedNode._id === root._id ? (
-            <p className="muted">{c('settings.none')}</p>
+            rootSettings ?? <p className="muted">{c('settings.none')}</p>
           ) : (
             <NodeSettings key={selectedNode._id} node={selectedNode} overridesOnly={!!arrange && selectedNode.datatype === 'data'} type={byType.get(selectedNode.fieldtype)} classes={classes} errors={errors}
               path={pathMap.get(selectedNode._id) ?? ''} disabled={disabled} onChange={(patch) => onChange(update(root, selectedNode._id, patch))} />
@@ -239,16 +332,16 @@ function Palette({ types, disabled, onAdd, embedded }: { types: TypeInfo[]; disa
 }
 
 /** Class fields a custom layout leaves out, to put back. */
-function FieldShelf({ hidden, container, disabled, onAdd }: { hidden: ClassField[]; container: EditNode | null; disabled: boolean; onAdd: (key: string) => void }) {
+function FieldShelf({ hidden, container, icons, disabled, onAdd }: { hidden: ClassField[]; container: EditNode | null; icons: Map<string, TypeInfo>; disabled: boolean; onAdd: (key: string) => void }) {
   const { c, typeName } = useClassText();
   return (
     <section className="ce-shelf" aria-label={c('layouts.fields')}>
       <h2 className="ce-h">{c('layouts.fields')}</h2>
       <p className="muted small">{c('layouts.fieldsHint')}</p>
       <ul>
-        {container && <ShelfItem id="localizedfields" label={typeName('localizedfields')} sub={c('layouts.container')} disabled={disabled} onAdd={() => onAdd('localizedfields')} />}
+        {container && <ShelfItem id="localizedfields" icon={icons.get('localizedfields')?.icon} label={typeName('localizedfields')} sub={c('layouts.container')} disabled={disabled} onAdd={() => onAdd('localizedfields')} />}
         {hidden.map((f) => (
-          <ShelfItem key={String(f.node.name)} id={String(f.node.name)} label={String(f.node.title || f.node.name)}
+          <ShelfItem key={String(f.node.name)} id={String(f.node.name)} icon={icons.get(f.node.fieldtype)?.icon} label={String(f.node.title || f.node.name)}
             sub={`${f.node.name}${f.localized ? ` · ${c('layouts.localized')}` : ''}`} disabled={disabled} onAdd={() => onAdd(String(f.node.name))} />
         ))}
       </ul>
@@ -257,17 +350,24 @@ function FieldShelf({ hidden, container, disabled, onAdd }: { hidden: ClassField
   );
 }
 
-function ShelfItem({ id, label, sub, disabled, onAdd }: { id: string; label: string; sub: string; disabled: boolean; onAdd: () => void }) {
+function ShelfItem({ id, label, sub, icon, disabled, onAdd }: { id: string; label: string; sub: string; icon?: string | null; disabled: boolean; onAdd: () => void }) {
   const { c } = useClassText();
   const { attributes, listeners, setNodeRef } = useDraggable({ id: `field:${id}`, disabled });
   return (
     <li>
       <button ref={setNodeRef} type="button" className="ce-pitem is-data" disabled={disabled} onClick={onAdd} {...listeners} {...attributes}
         aria-label={`${c('layouts.show')}: ${label}`}>
-        <Glyph name="plus" size={12} /> <span className="ce-shelf-label">{label}</span> <code className="ce-row-name">{sub}</code>
+        <TypeIcon src={icon} kind="data" /> <span className="ce-shelf-label">{label}</span> <code className="ce-row-name">{sub}</code>
       </button>
     </li>
   );
+}
+
+/** The type's icon from the classic editor, or a plain mark when it has none. */
+function TypeIcon({ src, kind }: { src?: string | null; kind: 'data' | 'layout' }) {
+  return src
+    ? <img className="ce-type-icon" src={src} alt="" width={16} height={16} />
+    : <span className={`ce-kind is-${kind}`} aria-hidden>{kind === 'layout' ? '▤' : '•'}</span>;
 }
 
 function PaletteItem({ type, label, disabled, onAdd }: { type: TypeInfo; label: string; disabled: boolean; onAdd: () => void }) {
@@ -276,17 +376,19 @@ function PaletteItem({ type, label, disabled, onAdd }: { type: TypeInfo; label: 
     <li>
       <button ref={setNodeRef} type="button" className={`ce-pitem is-${type.kind}`} disabled={disabled} onClick={onAdd} {...listeners} {...attributes}
         title={type.type}>
-        <Glyph name="plus" size={12} /> {label}
+        <TypeIcon src={type.icon} kind={type.kind} /> {label}
       </button>
     </li>
   );
 }
 
-function TreeRow({ row, label, root, byType, selected, arranging, collapsed, drop, hasError, disabled, onSelect, onToggle, onShift, onDuplicate, onDelete }: {
+function TreeRow({ row, label, root, byType, selected, arranging, collapsed, drop, hasError, disabled, onSelect, onToggle, onShift, onDuplicate, onDelete, menu, onMenu }: {
   row: FlatRow; label: string; root: EditNode; byType: Map<string, TypeInfo>; selected: boolean; arranging: boolean; collapsed: boolean;
   drop: Drop['pos'] | null; hasError: boolean; disabled: boolean;
   onSelect: () => void; onToggle: () => void; onShift: (d: -1 | 1) => void; onDuplicate: () => void; onDelete: () => void;
+  menu: () => ReactNode; onMenu: () => void;
 }) {
+  const [menuOpen, setMenuOpen] = useState(false);
   const { c, typeName } = useClassText();
   const n = row.node;
   const isRoot = row.parentId === null;
@@ -301,14 +403,15 @@ function TreeRow({ row, label, root, byType, selected, arranging, collapsed, dro
   return (
     <li role="treeitem" aria-selected={selected} aria-expanded={container ? !collapsed : undefined} aria-level={row.depth + 1}
       className={`ce-row${selected ? ' is-on' : ''}${drop ? ` drop-${drop}` : ''}${drag.isDragging ? ' is-dragging' : ''}${hasError ? ' has-error' : ''}`}
-      ref={dropZone.setNodeRef} style={{ paddingLeft: 8 + row.depth * 18 }}>
+      ref={dropZone.setNodeRef} style={{ paddingLeft: 8 + row.depth * 18 }}
+      onContextMenu={(e) => { if (disabled) return; e.preventDefault(); onMenu(); setMenuOpen(true); }}>
       {container && !isRoot ? (
         <button type="button" className="icon-btn ce-toggle" aria-label={c(collapsed ? 'tree.expand' : 'tree.collapse', { name: label })} onClick={onToggle}>
           <Icon name={collapsed ? 'chevronRight' : 'chevronDown'} size={14} />
         </button>
       ) : <span className="ce-toggle" />}
       <button type="button" className="ce-row-main" onClick={onSelect} ref={drag.setNodeRef} {...drag.listeners} {...drag.attributes}>
-        <span className={`ce-kind is-${n.datatype}`} aria-hidden>{n.datatype === 'layout' ? '▤' : '•'}</span>
+        <TypeIcon src={(typeof n.icon === 'string' && n.icon) || byType.get(isRoot ? 'panel' : n.fieldtype)?.icon} kind={n.datatype} />
         <span className="ce-row-label">{label}</span>
         {!isRoot && n.datatype === 'data' && n.name && <code className="ce-row-name">{String(n.name)}</code>}
         {!isRoot && <span className="ce-row-type">{typeName(n.fieldtype)}</span>}
@@ -317,6 +420,18 @@ function TreeRow({ row, label, root, byType, selected, arranging, collapsed, dro
         {arranging && extras.map((x) => <span key={x} className="tag tag-xs">{x}</span>)}
         {hasError && <span className="ce-err" title={c('tree.hasError')}><Icon name="alert" size={14} /><span className="sr-only">{c('tree.hasError')}</span></span>}
       </button>
+      {!disabled && (
+        <span className={`ce-row-actions${menuOpen ? ' is-open' : ''}`}>
+          <Menu.Root open={menuOpen} onOpenChange={setMenuOpen} modal={false}>
+            <Menu.Trigger asChild>
+              <button type="button" className="icon-btn" aria-label={`${c('menu.more')}: ${label}`}><Glyph name="plus" size={14} /></button>
+            </Menu.Trigger>
+            <Menu.Portal>
+              <Menu.Content className="menu" align="end" sideOffset={4}>{menuOpen && menu()}</Menu.Content>
+            </Menu.Portal>
+          </Menu.Root>
+        </span>
+      )}
       {!isRoot && !disabled && (
         <span className="ce-row-actions">
           <button type="button" className="icon-btn" aria-label={`${c('tree.up')}: ${label}`} disabled={row.index === 0} onClick={() => onShift(-1)}>↑</button>

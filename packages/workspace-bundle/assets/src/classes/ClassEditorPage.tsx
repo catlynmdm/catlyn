@@ -191,7 +191,8 @@ export function ClassEditorPage() {
           { id: 'backups', label: c('tab.backups') },
         ]} />
         {tab === 'layout' && (
-          <LayoutBuilder root={tree} types={types.data.types} classes={types.data.classes} errors={errors} disabled={!writable} onChange={setTree} />
+          <LayoutBuilder root={tree} types={types.data.types} classes={types.data.classes} errors={errors} disabled={!writable} onChange={setTree}
+            rootSettings={<GeneralSettings doc={doc} errors={generalErrors} disabled={!writable} compact onChange={(patch) => setDoc({ ...doc, ...patch })} />} />
         )}
         {tab === 'general' && <GeneralSettings doc={doc} errors={generalErrors} disabled={!writable} onChange={(patch) => setDoc({ ...doc, ...patch })} />}
         {tab === 'preview' && <PreviewPane classId={id} doc={current} />}
