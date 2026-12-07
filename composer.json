@@ -29,7 +29,7 @@
     "symfony/amqp-messenger": "^7.4",
     "symfony/dotenv": "^7.4",
     "symfony/runtime": "^7.4",
-    "vezo/pim-workspace-bundle": "^1.0"
+    "catlyn/workspace-bundle": "^1.0"
   },
   "require-dev": {
     "codeception/codeception": "^5.0.3",

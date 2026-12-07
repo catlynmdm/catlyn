@@ -277,7 +277,7 @@ registerFilterWidget('hue', {
 ```
 
 The filter value is sent as JSON to the server, one object per field. See `FilterValue` in
-[docs/openapi.yaml](pathname:///bundles/pim-workspace/openapi.yaml).
+[docs/openapi.yaml](pathname:///bundles/workspace/openapi.yaml).
 
 ## Filtering inside your own container type
 
@@ -374,7 +374,7 @@ options from `describe()`. Numbers get a number input. Options named `categoryFi
 
 ## API
 
-All endpoints are described in [docs/openapi.yaml](pathname:///bundles/pim-workspace/openapi.yaml) (OpenAPI 3.1). Load it
+All endpoints are described in [docs/openapi.yaml](pathname:///bundles/workspace/openapi.yaml) (OpenAPI 3.1). Load it
 in Swagger UI, Redoc or your HTTP client. The API uses the admin session and needs the
 `x-catlyn-csrf-token` header on writes. A test fails when a route is added without being
 documented.

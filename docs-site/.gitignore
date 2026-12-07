@@ -24,6 +24,6 @@ yarn-error.log*
 /static/bundles
 /docs/bundles/admin-ui
 /docs/bundles/quill
-/docs/bundles/pim-workspace
+/docs/bundles/workspace
 /src/pages/security.md
 /src/pages/releases.md
