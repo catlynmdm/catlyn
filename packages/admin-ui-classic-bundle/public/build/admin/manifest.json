@@ -2,7 +2,6 @@
   "AdminBundle/build/admin.css": "/bundles/catlynadmin/build/admin/admin.css",
   "AdminBundle/build/admin.js": "/bundles/catlynadmin/build/admin/admin.js",
   "AdminBundle/build/runtime.js": "/bundles/catlynadmin/build/admin/runtime.js",
-  "AdminBundle/build/720.js": "/bundles/catlynadmin/build/admin/720.js",
   "AdminBundle/build/213.js": "/bundles/catlynadmin/build/admin/213.js",
   "AdminBundle/build/ace-builds/src-min-noconflict/worker-xquery.js": "/bundles/catlynadmin/build/admin/ace-builds/src-min-noconflict/worker-xquery.js",
   "AdminBundle/build/ace-builds/src-min-noconflict/mode-php_laravel_blade.js": "/bundles/catlynadmin/build/admin/ace-builds/src-min-noconflict/mode-php_laravel_blade.js",

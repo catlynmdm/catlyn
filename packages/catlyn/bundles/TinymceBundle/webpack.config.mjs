@@ -46,6 +46,11 @@ for (const par of standardConfigs) {
 
         // When enabled, Webpack "splits" your files into smaller pieces for greater optimization.
         .splitEntryChunks()
+        // keep Encore's copyFiles() entry out of the split chunks: it would leave an unused
+        // chunk whose name depends on the directory the build runs in
+        .configureSplitChunks((splitChunks) => {
+            splitChunks.chunks = (chunk) => chunk.name !== '_tmp_copy';
+        })
 
         // will require an extra script tag for runtime.js
         // but, you probably want this, unless you're building a single-page app
