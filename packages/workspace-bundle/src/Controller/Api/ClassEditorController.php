@@ -17,6 +17,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Vezo\CatlynWorkspaceBundle\ClassEditor\ClassBackups;
 use Vezo\CatlynWorkspaceBundle\ClassEditor\ClassDocument;
 use Vezo\CatlynWorkspaceBundle\ClassEditor\ClassEditor;
+use Vezo\CatlynWorkspaceBundle\ClassEditor\CustomLayouts;
 use Vezo\CatlynWorkspaceBundle\ClassEditor\TypeCatalogue;
 use Vezo\CatlynWorkspaceBundle\Detail\ValidationFailed;
 
@@ -26,7 +27,7 @@ class ClassEditorController extends AbstractApiController
     /** Catlyn's own permission for class definitions. */
     public const PERMISSION = 'classes';
 
-    public function __construct(private ClassEditor $editor, private ClassBackups $backups, private TypeCatalogue $types)
+    public function __construct(private ClassEditor $editor, private ClassBackups $backups, private TypeCatalogue $types, private CustomLayouts $layouts)
     {
     }
 
@@ -167,6 +168,77 @@ class ClassEditorController extends AbstractApiController
         }
 
         return $this->ok(['document' => $doc]);
+    }
+
+    #[Route('/class-editor/classes/{id}/layouts', name: 'catlyn_workspace_api_class_editor_layouts', methods: ['GET'])]
+    public function layouts(string $id, Request $request): JsonResponse
+    {
+        $this->editorUser($request);
+
+        return $this->ok(['layouts' => $this->layouts->list($this->target($id))]);
+    }
+
+    #[Route('/class-editor/classes/{id}/layouts', name: 'catlyn_workspace_api_class_editor_layout_create', methods: ['POST'])]
+    public function createLayout(string $id, Request $request): JsonResponse
+    {
+        $user = $this->editorUser($request);
+        $data = $this->body($request);
+        try {
+            $layout = $this->layouts->create(
+                $this->target($id),
+                (string) ($data['name'] ?? ''),
+                (string) ($data['description'] ?? ''),
+                isset($data['from']) ? (string) $data['from'] : null,
+                $user,
+                isset($data['id']) && $data['id'] !== '' ? (string) $data['id'] : null,
+            );
+        } catch (ValidationFailed $e) {
+            return $this->invalid($e);
+        }
+
+        return $this->ok(['layout' => $this->layouts->document($layout)], Response::HTTP_CREATED);
+    }
+
+    #[Route('/class-editor/classes/{id}/layouts/{layout}', name: 'catlyn_workspace_api_class_editor_layout_get', methods: ['GET'])]
+    public function getLayout(string $id, string $layout, Request $request): JsonResponse
+    {
+        $this->editorUser($request);
+        $class = $this->target($id);
+
+        return $this->ok(['layout' => $this->layouts->document($this->targetLayout($class, $layout))]);
+    }
+
+    #[Route('/class-editor/classes/{id}/layouts/{layout}', name: 'catlyn_workspace_api_class_editor_layout_save', methods: ['PUT'])]
+    public function saveLayout(string $id, string $layout, Request $request): JsonResponse
+    {
+        $user = $this->editorUser($request);
+        $class = $this->target($id);
+        try {
+            $saved = $this->layouts->save($class, $this->targetLayout($class, $layout), $this->body($request), $user);
+        } catch (ValidationFailed $e) {
+            return $this->invalid($e);
+        }
+
+        return $this->ok(['layout' => $this->layouts->document($saved)]);
+    }
+
+    #[Route('/class-editor/classes/{id}/layouts/{layout}', name: 'catlyn_workspace_api_class_editor_layout_delete', methods: ['DELETE'])]
+    public function deleteLayout(string $id, string $layout, Request $request): JsonResponse
+    {
+        $this->editorUser($request);
+        $class = $this->target($id);
+        try {
+            $this->layouts->delete($this->targetLayout($class, $layout));
+        } catch (ValidationFailed $e) {
+            return $this->invalid($e);
+        }
+
+        return $this->ok(['deleted' => true]);
+    }
+
+    private function targetLayout(ClassDefinition $class, string $id): ClassDefinition\CustomLayout
+    {
+        return $this->layouts->get($class, $id) ?? throw new NotFoundHttpException('Layout not found.');
     }
 
     private function editorUser(Request $request): User

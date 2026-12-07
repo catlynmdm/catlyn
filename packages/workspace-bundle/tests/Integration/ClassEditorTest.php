@@ -43,9 +43,9 @@ final class ClassEditorTest extends IntegrationTestCase
         parent::tearDown();
     }
 
-    private function login(array $permissions = ['classes']): string
+    private function login(array $permissions = ['classes'], bool $admin = false): string
     {
-        $user = User::create(['parentId' => 0, 'name' => 'class-editor-' . bin2hex(random_bytes(4)), 'password' => null, 'active' => true]);
+        $user = User::create(['parentId' => 0, 'name' => 'class-editor-' . bin2hex(random_bytes(4)), 'password' => null, 'active' => true, 'admin' => $admin]);
         $user->setPermissions([Permissions::ACCESS, 'objects', ...$permissions]);
         $user->save();
         $this->users[] = $user;
@@ -256,5 +256,98 @@ final class ClassEditorTest extends IntegrationTestCase
         self::assertNull(ClassDefinition::getById($doc['id'], true));
         self::assertSame(1, (int) $this->db->fetchOne("SELECT COUNT(*) FROM catlyn_workspace_class_backup WHERE class_id = ? AND reason = 'delete'", [$doc['id']]));
         $this->db->executeStatement('DELETE FROM catlyn_workspace_class_backup WHERE class_id = ?', [$doc['id']]);
+    }
+
+    /** A class with sku and name in a panel, saved; returns its document. */
+    private function classWithFields(string $csrf): array
+    {
+        $doc = $this->create($csrf);
+        $draft = self::withFields($doc, [self::field('sku'), self::field('name')]);
+        self::assertSame(200, $this->call('PUT', "/class-editor/classes/{$doc['id']}", ['document' => $draft], $csrf), $this->body());
+
+        return $this->json()['class']['document'];
+    }
+
+    public function testACustomLayoutStartsAsACopyAndMayOnlyShowFieldsOfTheClass(): void
+    {
+        $csrf = $this->login();
+        $doc = $this->classWithFields($csrf);
+        $base = "/class-editor/classes/{$doc['id']}/layouts";
+
+        self::assertSame(201, $this->call('POST', $base, ['name' => 'Sales view'], $csrf), $this->body());
+        $layout = $this->json()['layout'];
+        self::assertSame('sales_view', $layout['id']);
+        self::assertFalse($layout['default']);
+        self::assertSame(['sku', 'name'], array_column($layout['layoutDefinitions']['children'][0]['children'], 'name'));
+        self::assertSame(422, $this->call('POST', $base, ['name' => 'sales VIEW'], $csrf));
+        self::assertArrayHasKey('name', $this->json()['errors']);
+
+        // a new data field, a changed type and a field shown twice are refused
+        $tree = $layout['layoutDefinitions'];
+        $bad = $tree;
+        $bad['children'][0]['children'][] = self::field('colour');
+        $bad['children'][0]['children'][0]['fieldtype'] = 'textarea';
+        $bad['children'][0]['children'][] = self::field('name');
+        self::assertSame(422, $this->call('PUT', "$base/{$layout['id']}", ['layoutDefinitions' => $bad], $csrf), $this->body());
+        self::assertEqualsCanonicalizing(['layout.0.0.fieldtype', 'layout.0.2.name', 'layout.0.3.name'], array_keys($this->json()['errors']));
+
+        // overrides stay, the definition itself comes from the class; a panel may be added and a field left out
+        $tree['children'][0]['children'][0]['noteditable'] = true;
+        $tree['children'][0]['children'][0]['title'] = 'Article number';
+        $tree['children'][0]['children'][0]['columnLength'] = 12;
+        $tree['children'][] = ['datatype' => 'layout', 'fieldtype' => 'panel', 'name' => 'Extra', 'title' => 'Extra', 'children' => []];
+        array_pop($tree['children'][0]['children']);
+        self::assertSame(200, $this->call('PUT', "$base/{$layout['id']}", ['name' => 'Sales', 'layoutDefinitions' => $tree, 'modificationDate' => $layout['modificationDate']], $csrf), $this->body());
+        $saved = $this->json()['layout'];
+        $sku = $saved['layoutDefinitions']['children'][0]['children'][0];
+        self::assertSame('Sales', $saved['name']);
+        self::assertSame(['Article number', true, 190], [$sku['title'], $sku['noteditable'], $sku['columnLength']]);
+        self::assertCount(1, $saved['layoutDefinitions']['children'][0]['children']);
+        self::assertSame('Extra', $saved['layoutDefinitions']['children'][1]['name']);
+
+        self::assertSame(422, $this->call('PUT', "$base/{$layout['id']}", ['name' => 'Sales', 'modificationDate' => 1], $csrf));
+        self::assertSame(200, $this->call('DELETE', "$base/{$layout['id']}", [], $csrf));
+        self::assertSame(404, $this->call('GET', "$base/{$layout['id']}"));
+        self::assertSame(200, $this->call('GET', $base));
+        self::assertSame([], $this->json()['layouts']);
+    }
+
+    public function testOnlyOneLayoutOfAClassIsTheDefault(): void
+    {
+        $csrf = $this->login();
+        $doc = $this->classWithFields($csrf);
+        $base = "/class-editor/classes/{$doc['id']}/layouts";
+        $this->call('POST', $base, ['name' => 'One'], $csrf);
+        $this->call('POST', $base, ['name' => 'Two', 'from' => 'one'], $csrf);
+
+        self::assertSame(200, $this->call('PUT', "$base/one", ['default' => true], $csrf), $this->body());
+        self::assertSame(200, $this->call('PUT', "$base/two", ['default' => true], $csrf), $this->body());
+        $this->call('GET', $base);
+        self::assertSame(['One' => false, 'Two' => true], array_column($this->json()['layouts'], 'default', 'name'));
+        self::assertSame(422, $this->call('POST', $base, ['name' => 'Three', 'from' => 'missing'], $csrf));
+    }
+
+    public function testTheDefaultLayoutShapesTheFormAndTheSave(): void
+    {
+        $csrf = $this->login(['classes'], true);
+        $doc = $this->classWithFields($csrf);
+        $base = "/class-editor/classes/{$doc['id']}/layouts";
+        $this->call('POST', $base, ['name' => 'Short'], $csrf);
+        $tree = $this->json()['layout']['layoutDefinitions'];
+        $tree['children'][0]['children'] = [['noteditable' => true, 'title' => 'Article number'] + $tree['children'][0]['children'][0]];
+        self::assertSame(200, $this->call('PUT', "$base/short", ['layoutDefinitions' => $tree, 'default' => true], $csrf), $this->body());
+
+        // the form follows the default layout: sku read-only and renamed, name not there
+        self::assertSame(200, $this->call('GET', "/classes/{$doc['name']}/new"), $this->body());
+        $form = $this->json();
+        self::assertSame('short', $form['layoutId']);
+        self::assertSame(['sku'], array_keys($form['fields']));
+        self::assertSame('Article number', $form['fields']['sku']['title']);
+        self::assertSame(['view' => true, 'edit' => false, 'reason' => 'readonly'], $form['fields']['sku']['access']);
+
+        // the server holds to it as well, while the main layout still allows both fields
+        self::assertSame(422, $this->call('POST', "/classes/{$doc['name']}/objects", ['parentId' => 1, 'key' => 'lay-1', 'values' => ['name' => 'x', 'sku' => 'y']], $csrf));
+        self::assertSame(['name', 'sku'], array_keys($this->json()['errors']));
+        self::assertSame(201, $this->call('POST', "/classes/{$doc['name']}/objects", ['parentId' => 1, 'key' => 'lay-2', 'layout' => '0', 'values' => ['name' => 'x', 'sku' => 'y']], $csrf), $this->body());
     }
 }

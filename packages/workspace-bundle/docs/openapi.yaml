@@ -1368,6 +1368,82 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /class-editor/classes/{id}/layouts:
+    get:
+      tags: [Class editor]
+      summary: Custom layouts of the class
+      parameters: [{ $ref: '#/components/parameters/classId' }]
+      responses:
+        '200': { description: Layouts, content: { application/json: { schema: { type: object, properties: { layouts: { type: array, items: { $ref: '#/components/schemas/CustomLayoutSummary' } } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Class editor]
+      summary: Create a custom layout as a copy of the class layout or of another custom layout
+      parameters: [{ $ref: '#/components/parameters/classId' }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+                description: { type: string }
+                id: { type: string, description: Identifier; made from the name when left out }
+                from: { type: string, description: "Layout to copy: `0` or nothing for the class layout, else a custom layout id" }
+      responses:
+        '201': { $ref: '#/components/responses/CustomLayout' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /class-editor/classes/{id}/layouts/{layout}:
+    get:
+      tags: [Class editor]
+      summary: One custom layout with its tree
+      parameters: [{ $ref: '#/components/parameters/classId' }, { name: layout, in: path, required: true, schema: { type: string }, description: Custom layout id }]
+      responses:
+        '200': { $ref: '#/components/responses/CustomLayout' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Class editor]
+      summary: Change name, description, default flag or tree
+      parameters: [{ $ref: '#/components/parameters/classId' }, { name: layout, in: path, required: true, schema: { type: string }, description: Custom layout id }, { $ref: '#/components/parameters/csrf' }]
+      description: |
+        The tree may only hold fields of the class, each once and with its class type. Fields keep
+        their definition from the class; only `title`, `tooltip`, `noteditable`, `invisible`, `width`,
+        `height`, `labelWidth`, `labelAlign` and `style` are taken from the tree. Setting `default`
+        clears it on the other layouts of the class.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                description: { type: string }
+                default: { type: boolean }
+                modificationDate: { type: integer, description: The date read; a different one means someone else saved meanwhile }
+                layoutDefinitions: { type: object, additionalProperties: true }
+      responses:
+        '200': { $ref: '#/components/responses/CustomLayout' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+    delete:
+      tags: [Class editor]
+      summary: Delete a custom layout
+      parameters: [{ $ref: '#/components/parameters/classId' }, { name: layout, in: path, required: true, schema: { type: string }, description: Custom layout id }, { $ref: '#/components/parameters/csrf' }]
+      responses:
+        '200': { description: Deleted, content: { application/json: { schema: { type: object, properties: { deleted: { type: boolean } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
 components:
   securitySchemes:
     session:
@@ -1414,6 +1490,9 @@ components:
     ClassEditorClass:
       description: The class
       content: { application/json: { schema: { type: object, properties: { class: { $ref: '#/components/schemas/ClassEditorClass' } } } } }
+    CustomLayout:
+      description: The custom layout
+      content: { application/json: { schema: { type: object, properties: { layout: { $ref: '#/components/schemas/CustomLayout' } } } } }
     AuthOk:
       description: Done
       content: { application/json: { schema: { type: object, properties: { ok: { type: boolean } } } } }
@@ -1534,6 +1613,21 @@ components:
       properties:
         document: { $ref: '#/components/schemas/ClassDocument' }
         writable: { type: boolean, description: false when the definition comes from configuration files }
+    CustomLayoutSummary:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        default: { type: boolean }
+        modificationDate: { type: integer }
+        writable: { type: boolean }
+    CustomLayout:
+      allOf:
+        - { $ref: '#/components/schemas/CustomLayoutSummary' }
+        - type: object
+          properties:
+            layoutDefinitions: { type: object, additionalProperties: true }
     ClassDiff:
       type: object
       properties:
