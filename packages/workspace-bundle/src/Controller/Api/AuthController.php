@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Vezo\CatlynWorkspaceBundle\Controller\Api;
 
-use Catlyn\Logger;
 use Catlyn\Model\User;
-use Catlyn\SystemSettingsConfig;
-use Catlyn\Tool;
 use Catlyn\Tool\Authentication;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -20,6 +17,7 @@ use Vezo\CatlynWorkspaceBundle\Security\LoginAuthenticator;
 use Vezo\CatlynWorkspaceBundle\Security\PasswordPolicy;
 use Vezo\CatlynWorkspaceBundle\Security\PasswordReset;
 use Vezo\CatlynWorkspaceBundle\Security\Permissions;
+use Vezo\CatlynWorkspaceBundle\Security\ResetMailer;
 
 /** Sign-in helpers that work without a session: forgot and reset password. */
 class AuthController extends AbstractApiController
@@ -28,6 +26,7 @@ class AuthController extends AbstractApiController
         private CsrfTokenManagerInterface $csrfTokens,
         private PasswordPolicy $policy,
         private PasswordReset $resets,
+        private ResetMailer $mailer,
     ) {
     }
 
@@ -38,7 +37,7 @@ class AuthController extends AbstractApiController
     }
 
     #[Route('/auth/forgot', name: 'catlyn_workspace_api_forgot', methods: ['POST'])]
-    public function forgot(Request $request, RateLimiterFactoryInterface $resetPasswordLimiter, string $routePrefix): JsonResponse
+    public function forgot(Request $request, RateLimiterFactoryInterface $resetPasswordLimiter): JsonResponse
     {
         $data = $this->publicBody($request);
         if ($data instanceof JsonResponse) {
@@ -51,7 +50,7 @@ class AuthController extends AbstractApiController
         $name = trim((string) ($data['username'] ?? ''));
         $user = $name !== '' ? User::getByName($name) : null;
         if ($user instanceof User && $user->isActive() && $user->getEmail() && $user->isAllowed(Permissions::ACCESS)) {
-            $this->sendResetMail($user, $request, $routePrefix);
+            $this->mailer->send($user, $request->getScheme());
         } else {
             usleep(random_int(100_000, 250_000));
         }
@@ -119,28 +118,5 @@ class AuthController extends AbstractApiController
         }
 
         return $data;
-    }
-
-    private function sendResetMail(User $user, Request $request, string $routePrefix): void
-    {
-        // the link uses the configured main domain, never the Host header someone could fake
-        $domain = SystemSettingsConfig::get()['general']['domain'] ?? '';
-        if (!$domain) {
-            Logger::error('Workspace password reset: no main domain set in the system settings, no mail sent.');
-
-            return;
-        }
-        $link = sprintf('%s://%s%s/login/reset/%s', $request->getScheme(), $domain, $routePrefix, $this->resets->createToken($user));
-
-        try {
-            $mail = Tool::getMail([$user->getEmail()], 'Reset your Catlyn password');
-            $mail->setIgnoreDebugMode(true);
-            $mail->text("Someone asked to reset the password of your Catlyn account ({$user->getName()}).\r\n\r\n"
-                . "Open this link to choose a new one. It works once and expires soon:\r\n\r\n$link\r\n\r\n"
-                . "If that wasn't you, ignore this mail; your password stays as it is.");
-            $mail->send();
-        } catch (\Throwable $e) {
-            Logger::error('Workspace password reset mail failed: ' . $e->getMessage());
-        }
     }
 }
