@@ -12,6 +12,8 @@ import { ObjectDetailPage } from './pages/ObjectDetailPage';
 import { loadExtensions } from './extensions';
 import { SettingsPage } from './settings/SettingsPage';
 import { ClassSettingsPage } from './settings/ClassSettingsPage';
+import { UsersPage } from './access/UsersPage';
+import { RolesPage } from './access/RolesPage';
 import './filters/widgets';
 import './fields/types';
 import './fields/detail';
@@ -49,6 +51,8 @@ if (!isSignedIn()) {
               <Route path="classes/:className/:id/edit" element={<ObjectDetailPage mode="edit" />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="settings/classes/:className" element={<ClassSettingsPage />} />
+              <Route path="users" element={<UsersPage />} />
+              <Route path="roles" element={<RolesPage />} />
               <Route path="*" element={<DashboardPage />} />
             </Route>
           </Routes>

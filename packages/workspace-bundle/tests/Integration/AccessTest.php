@@ -88,6 +88,18 @@ final class AccessTest extends IntegrationTestCase
         self::assertSame(403, $this->call('GET', '/access/meta'), $this->body());
     }
 
+    public function testMenuShowsAdministrationOnlyToManagers(): void
+    {
+        $this->login($this->user([Permissions::ACCESS, 'objects']));
+        $this->call('GET', '/menu');
+        self::assertStringNotContainsString('"/users"', (string) $this->client->getResponse()->getContent());
+
+        $this->login($this->manager());
+        $this->call('GET', '/menu');
+        self::assertStringContainsString('"/users"', (string) $this->client->getResponse()->getContent());
+        self::assertStringContainsString('"/roles"', (string) $this->client->getResponse()->getContent());
+    }
+
     public function testCreateUserWritesTheSameTablesAsTheClassicAdmin(): void
     {
         $csrf = $this->login($this->manager());
@@ -215,6 +227,13 @@ final class AccessTest extends IntegrationTestCase
         $csrf = $this->login($this->manager());
         self::assertSame(403, $this->call('PUT', '/access/roles/' . $role->getId(), ['description' => 'x'], $csrf), $this->body());
         self::assertSame(403, $this->call('DELETE', '/access/roles/' . $role->getId(), null, $csrf), $this->body());
+    }
+
+    public function testRoleNameWithSpacesIsAFieldError(): void
+    {
+        $csrf = $this->login($this->manager());
+        self::assertSame(422, $this->call('POST', '/access/roles', ['name' => 'Device editors'], $csrf), $this->body());
+        self::assertArrayHasKey('name', $this->json()['errors']);
     }
 
     public function testDuplicateRole(): void
