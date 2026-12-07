@@ -52,7 +52,6 @@ for (const par of standardConfigs) {
         .enableSingleRuntimeChunk()
         .cleanupOutputBeforeBuild()
 
-        .enableBuildNotifications()
         .enableSourceMaps(!Encore.isProduction())
     ;
 
