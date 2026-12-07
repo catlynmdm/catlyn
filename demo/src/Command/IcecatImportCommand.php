@@ -89,6 +89,7 @@ final class IcecatImportCommand extends Command
             ->addOption('limit', null, InputOption::VALUE_REQUIRED, 'Number of products to import', '500')
             ->addOption('per-category', null, InputOption::VALUE_REQUIRED, 'At most this many products per Icecat category', '30')
             ->addOption('images', null, InputOption::VALUE_REQUIRED, 'At most this many photos per product', '4')
+            ->addOption('seeds-only', null, InputOption::VALUE_NONE, 'Import only the seed products, not their related products')
             ->addOption('documents', null, InputOption::VALUE_REQUIRED, 'Datasheets, manuals and videos for: seeds, all or none', 'seeds')
             ->addOption('max-file-mb', null, InputOption::VALUE_REQUIRED, 'Skip documents and videos larger than this', '25');
     }
@@ -102,6 +103,7 @@ final class IcecatImportCommand extends Command
         $perCategory = max(1, (int) $input->getOption('per-category'));
         $maxImages = max(1, (int) $input->getOption('images'));
         $documents = (string) $input->getOption('documents');
+        $seedsOnly = (bool) $input->getOption('seeds-only');
         $maxBytes = max(1, (int) $input->getOption('max-file-mb')) * 1024 * 1024;
 
         $product = ClassDefinition::getByName('Product');
@@ -146,7 +148,7 @@ final class IcecatImportCommand extends Command
                 continue;
             }
             $seen[$id] = true;
-            foreach ($data['ProductRelated'] ?? [] as $related) {
+            foreach ($seedsOnly ? [] : $data['ProductRelated'] ?? [] as $related) {
                 if (!isset($seen[(int) $related['IcecatID']])) {
                     $queue[] = ['tries' => [['icecat_id' => (int) $related['IcecatID']]], 'seed' => false];
                 }
