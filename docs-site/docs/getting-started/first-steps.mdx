@@ -1,0 +1,48 @@
+---
+title: First steps
+sidebar_position: 4
+---
+
+import Shot from '@site/src/components/Shot';
+
+# First steps
+
+## Load the demo data
+
+Two demo commands create classes and data to explore:
+
+```bash
+bin/console catlyn:workspace:demo            # Category and Product classes, 1,000 products
+bin/console catlyn:workspace:demo:devices    # Device class: bricks, field collections, a classification store and a block
+```
+
+With Docker, prefix them with `docker compose exec php`.
+
+## Sign in to the workspace
+
+Open the workspace (`/app` in the Docker setup) and sign in with the admin user you created during installation.
+
+<Shot src="login" alt="The workspace sign-in page" />
+
+The sidebar lists every data class with its number of objects. Open **Product**:
+
+<Shot src="product-list" alt="The Product list" />
+
+- Type in **Search**, or set a filter, to narrow the list.
+- Click a column header to sort.
+- Click a product's name, or the pencil at the end of the row, to open it.
+- Tick a few rows to see the bulk actions.
+
+Now open **Device**. It is a different class with different fields, and the same screens work for it without any setup:
+
+<Shot src="device-list" alt="The Device list" />
+
+## Try the rest
+
+- Press <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> on a Mac) to search every class, asset and document at once. See [Filters and search](../workspace/filters-and-search.mdx).
+- Open **Settings** to change the columns, filters and search fields of a class. See [Class settings](../workspace/class-settings.mdx).
+- Go back to **Dashboard** and add a widget. See [Dashboard](../workspace/dashboard.mdx).
+
+## Create your own class
+
+Classes are built in the admin UI: open `/admin`, go to *Settings → Data Objects → Classes* and add fields. As soon as you save a class, it shows up in the workspace sidebar. [Data model](../data-model.md) explains the building blocks.

@@ -1,0 +1,42 @@
+---
+title: Finding your way
+sidebar_position: 1
+---
+
+import Shot from '@site/src/components/Shot';
+
+# Finding your way
+
+The workspace is where product teams work with their data every day. It has its own sign-in and runs at its own path, `/app` in a standard install. The [admin UI](../administration/users-and-permissions.md#the-classic-admin) at `/admin` stays available for modelling and system administration.
+
+<Shot src="dashboard" alt="The workspace dashboard with totals, new objects per day, data quality, recent changes and workflow status" />
+
+## Sidebar
+
+The sidebar has one entry per data class, with the number of objects you are allowed to see. Classes appear on their own as soon as they exist; there is nothing to register. Below them are **Settings**, if you may configure classes, and any entries added by other bundles.
+
+Collapse it to icons with the button at the bottom, or press <kbd>[</kbd>. The workspace remembers your choice.
+
+<Shot src="sidebar-collapsed" alt="The Product list with the sidebar collapsed to icons" />
+
+On a phone, the sidebar becomes a drawer that opens from the menu button.
+
+<Shot src="mobile" alt="The workspace on a phone, with the navigation drawer open" narrow />
+
+## Top bar
+
+| Control | What it does |
+| --- | --- |
+| **Search everything** | Opens quick search, the same as <kbd>Ctrl</kbd>+<kbd>K</kbd>. See [Filters and search](./filters-and-search.mdx#quick-search-ctrlk). |
+| **Jobs** | Bulk edits, publishing and exports run in the background. This shows their progress, the problems they ran into, and finished export files. |
+| **Channel** | The output channel, for example *Web shop*, that completeness is measured against. |
+| **Data language** | The language of localized fields in lists and detail pages. |
+| **Interface language** | The language of the workspace itself: English or German. |
+| **Account menu** | Your name and role, a link to the classic admin if you may use it, and sign out. |
+
+## Pages
+
+- **[Dashboard](./dashboard.mdx)**: widgets with totals, trends, data quality and recent changes.
+- **[Object lists](./object-lists.mdx)**: one per class, with filters, columns, saved views, bulk actions and export.
+- **Detail pages**: one object, its fields in sections, its versions, workflow and completeness.
+- **[Settings](./class-settings.mdx)**: how each class looks in the workspace.

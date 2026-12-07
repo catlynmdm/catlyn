@@ -1,0 +1,34 @@
+---
+title: Introduction
+slug: /
+sidebar_label: Introduction
+---
+
+import Shot from '@site/src/components/Shot';
+
+# Catlyn documentation
+
+Catlyn is an open-source platform for product information (PIM), master data (MDM), digital assets (DAM) and web content (CMS). It runs on PHP and Symfony and is licensed under GPLv3, with no commercial edition.
+
+<Shot src="product-list" alt="The Catlyn workspace showing the Product list with filters, column groups and completeness" />
+
+## What's in the box
+
+| Part | What it does | Where |
+| --- | --- | --- |
+| **Workspace** | The everyday UI for product teams: lists, filters, saved views, bulk edit, exports, completeness and a dashboard. It works for any data class. | `{base}/`, for example `/app` |
+| **Admin UI** | The administration interface: class editor, users and roles, assets, documents and system settings. | `/admin` |
+| **Core** | Data objects, assets, documents, versions, workflows and the APIs behind both UIs. | `packages/catlyn` |
+
+You model your data once, as classes with fields. Catlyn creates the storage, the editing forms in the admin UI and the lists, filters and detail pages in the workspace from those classes.
+
+## Where to start
+
+- **Trying it out?** [Install with Docker](./getting-started/install-docker.md), then follow [First steps](./getting-started/first-steps.mdx) to load the demo data.
+- **Working with product data every day?** Read the [workspace guide](./workspace/overview.mdx).
+- **Running Catlyn for a team?** See [Users and permissions](./administration/users-and-permissions.md), [Configuration](./configuration.md) and [Deployment](./operations/deployment.md).
+- **Building on it?** See [Extending the workspace](./extending.md) and the [API](./api.md).
+
+:::warning Security status
+Catlyn starts from a codebase that has known, unfixed security advisories. Until they are fixed, don't expose an instance to the internet or to untrusted users. The list is on the [Security](/security) page.
+:::

@@ -1,0 +1,34 @@
+---
+title: Signing in
+sidebar_position: 7
+---
+
+import Shot from '@site/src/components/Shot';
+
+# Signing in
+
+The workspace has its own sign-in page at `{base}/login`, for example `/app/login`. It uses the same users as the admin UI, but its own session: signing in to one doesn't sign you in to the other.
+
+<Shot src="login" alt="The workspace sign-in page" />
+
+- **Remember me on this device** keeps you signed in for two weeks on that browser.
+- After a while without activity, 60 minutes by default, you have to sign in again.
+- The page is available in English and German.
+
+## Two-step verification
+
+If two-factor authentication is turned on for your user in the admin UI, the workspace asks for the 6-digit code from your authenticator app after your password. It uses the same secret as the admin UI.
+
+## Forgot your password?
+
+Click **Forgot password?** and enter your username. If your account has an email address, you get a link to choose a new password. The link works for 60 minutes and only once. The new password has to meet the password rules shown on the page.
+
+For security, the page answers the same way whether or not the user exists.
+
+## Locked out?
+
+After five wrong passwords for the same user from the same address, signing in is blocked for 15 minutes.
+
+If the page says your account has **no access to the workspace**, an administrator needs to give you the *Product Workspace* permission. See [Users and permissions](../administration/users-and-permissions.md).
+
+Single sign-on bundles can add their own buttons to this page.

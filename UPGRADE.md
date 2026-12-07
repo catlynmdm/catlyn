@@ -14,7 +14,7 @@ Projects still on Pimcore 11 first need the renames listed in [NOTICE.md](NOTICE
 | MariaDB | 10.3 or later | 11.4 LTS, 11.8 LTS or 12.3 LTS |
 | Node.js | not specified | 26, only to rebuild admin assets |
 
-The full list, including PHP extensions and server tools, is on the [System Requirements](docs-site/docs/platform/23_Installation_and_Upgrade/01_System_Requirements.md) page. [docs/platform-support.md](docs/platform-support.md) has the support dates behind these choices.
+The full list, including PHP extensions and server tools, is on the [Requirements](docs-site/docs/getting-started/requirements.md) page. [docs/platform-support.md](docs/platform-support.md) has the support dates behind these choices.
 
 ## Steps
 
