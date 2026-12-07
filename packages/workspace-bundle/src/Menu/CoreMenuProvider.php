@@ -7,12 +7,13 @@ namespace Vezo\CatlynWorkspaceBundle\Menu;
 use Catlyn\Model\DataObject\ClassDefinition;
 use Catlyn\Model\User;
 use Doctrine\DBAL\Connection;
+use Vezo\CatlynWorkspaceBundle\Config\ClassConfigRepository;
 use Vezo\CatlynWorkspaceBundle\Security\Permissions;
 
 /** The workspace's own entries: dashboard, one entry per data class, settings. */
 class CoreMenuProvider implements MenuProviderInterface
 {
-    public function __construct(private Connection $db)
+    public function __construct(private Connection $db, private ClassConfigRepository $configs)
     {
     }
 
@@ -24,7 +25,11 @@ class CoreMenuProvider implements MenuProviderInterface
             $counts = $this->db->fetchAllKeyValue(
                 "SELECT classId, COUNT(*) FROM objects WHERE type IN ('object', 'variant') GROUP BY classId"
             );
+            $configs = $this->configs->findAll();
             foreach ((new ClassDefinition\Listing())->load() as $class) {
+                if (($configs[$class->getId()]['menu'] ?? true) === false) {
+                    continue;
+                }
                 yield new MenuItem(
                     'class:' . $class->getName(),
                     'products',

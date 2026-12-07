@@ -144,6 +144,10 @@ catlyn_workspace:
         lowercase: true
         digit: true
         symbol: false
+    global_search:                   # Ctrl+K; objects use each class's search fields
+        assets: true                 # asset file names
+        documents: true              # document keys and page titles
+        per_group: 5
     sso_buttons:                     # extra buttons on the login page, e.g. from an SSO bundle
         - { label: 'Sign in with Microsoft', url: '/sso/entra/start', icon: '/bundles/mysso/entra.svg' }
     dashboard:                       # default for users who haven't arranged their own
@@ -164,6 +168,13 @@ Per class, the grid columns, filters, search fields and detail sections are set 
 workspace itself (*Settings → Classes*, needs the configure permission). The settings are
 stored in the database. To move them between environments, use
 `bin/console catlyn:workspace:config:export` and `catlyn:workspace:config:import`.
+
+A column can show a second, smaller field under its value (`sub`, e.g. the EAN under the SKU).
+Besides the class fields, every class has system columns: `@id`, `@key`, `@path`, `@published`,
+`@creationDate`, `@modificationDate`, `@userModification`, `@owner`, `@completeness`, and
+`@workflow` (the place in the class's first workflow) when a workflow supports the class.
+Simple fields (text, number, select, yes/no) can be changed in the grid by double-clicking a
+cell. A class can be left out of the sidebar or of the Ctrl+K search under *Search*.
 
 Completeness rules and channels live under *Settings → Completeness*. After bulk changes made
 outside the workspace, rebuild the scores with `bin/console catlyn:workspace:completeness`.
@@ -308,7 +319,9 @@ The built-in widgets are `text`, `range`, `select`, `multiselect`, `boolean`, `d
 `relation`, `presence` and `user`. A new widget needs both halves too:
 
 - **PHP:** return its name from `getFilterWidgets()`, then handle it in `buildFilter()`.
-- **Frontend:** register an editor and a summary for the filter button:
+- **Frontend:** register an editor and a summary for the filter button. An optional `Inline`
+  component edits the value right in the filter row; without one the row shows a button that
+  opens the editor:
 
 ```js
 const { React, registerFilterWidget } = window.CatlynWorkspace;

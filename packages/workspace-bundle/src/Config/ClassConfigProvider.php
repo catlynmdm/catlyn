@@ -25,7 +25,7 @@ class ClassConfigProvider
         $config = $default;
         if ($stored) {
             // sections replace the default as a whole, missing sections keep it
-            foreach (['grid', 'filters', 'search', 'detail'] as $section) {
+            foreach (['grid', 'filters', 'search', 'detail', 'menu'] as $section) {
                 if (isset($stored[$section])) {
                     $config[$section] = $section === 'grid' ? $stored[$section] + $default['grid'] : $stored[$section];
                 }

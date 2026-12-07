@@ -5,7 +5,8 @@ import type { SortingState } from '@tanstack/react-table';
 import * as Tooltip from '@radix-ui/react-tooltip';
 import { useClassSchema, useListing, useViews } from '../api/hooks';
 import type { GridColumnConfig, ListingItem } from '../api/types';
-import { ApiError } from '../api/client';
+import { api, ApiError } from '../api/client';
+import { useQueryClient } from '@tanstack/react-query';
 import { bootstrap } from '../bootstrap';
 import { DataGrid } from '../grid/DataGrid';
 import { ColumnsMenu } from '../grid/ColumnsMenu';
@@ -132,6 +133,18 @@ export function ObjectListPage() {
   }, []);
   const matching: JobSelection = { all: true, filters, q: state.q || undefined, locale, channel: channel ?? undefined, sort: sortParam ?? undefined };
   const startExport = useStartJob(className ?? '');
+
+  const qc = useQueryClient();
+  const saveCell = useCallback(
+    async (item: ListingItem, field: string, value: unknown) => {
+      await api(`/objects/${item.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ values: { [field]: value }, locale, modificationDate: item.modificationDate, note: 'Edited in grid' }),
+      });
+      await qc.invalidateQueries({ queryKey: ['listing'] });
+    },
+    [locale, qc],
+  );
 
   const rowHref = useCallback(
     (item: ListingItem) => `/classes/${className}/${item.id}?locale=${locale}${channel ? `&channel=${channel}` : ''}`,
@@ -324,6 +337,7 @@ export function ObjectListPage() {
               rowHref={rowHref}
               {...(canBulkEdit() || canExport() ? { selected, onSelectedChange } : {})}
               busy={listing.isFetching}
+              onCellSave={saveCell}
             />
           )}
 

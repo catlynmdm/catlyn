@@ -116,7 +116,9 @@ export interface GridColumnConfig {
 export interface ClassConfig {
   isDefault: boolean;
   filters: FilterConfig[];
-  search: { fields: string[] };
+  search: { fields: string[]; global?: boolean };
+  /** False hides the class from the sidebar. */
+  menu?: boolean;
   detail: { sections: DetailSectionConfig[] };
   grid: {
     pageSize: number;

@@ -147,6 +147,43 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '422': { $ref: '#/components/responses/PolicyError' }
 
+  /search:
+    get:
+      tags: [Account]
+      summary: Ctrl+K search across classes (by each class's search fields), asset file names and document keys
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, minLength: 2, maxLength: 200 } }
+        - { name: locale, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: Groups with matches only; objects are grouped per class
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  groups:
+                    type: array
+                    items:
+                      type: object
+                      required: [kind, title, total, items]
+                      properties:
+                        kind: { type: string, enum: [objects, assets, documents] }
+                        class: { type: string, description: 'Class name, for object groups' }
+                        title: { type: string }
+                        total: { type: integer, description: 'All matches; items holds the first few' }
+                        items:
+                          type: array
+                          items:
+                            type: object
+                            required: [id, title, path]
+                            properties:
+                              id: { type: integer }
+                              title: { type: string }
+                              sub: { type: [string, 'null'] }
+                              path: { type: string }
+                              url: { type: string, description: Public URL of an asset or document }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /menu:
     get:
       tags: [Account]

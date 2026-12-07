@@ -514,7 +514,7 @@ function SearchTab({ all, draft, setDraft }: Omit<TabProps, 'fieldTitle'>) {
               type="checkbox"
               checked={fields.includes(f.name)}
               onChange={() =>
-                setDraft({ ...draft, search: { fields: fields.includes(f.name) ? fields.filter((x) => x !== f.name) : [...fields, f.name] } })
+                setDraft({ ...draft, search: { ...draft.search, fields: fields.includes(f.name) ? fields.filter((x) => x !== f.name) : [...fields, f.name] } })
               }
             />
             <span>{f.title}</span>
@@ -522,6 +522,15 @@ function SearchTab({ all, draft, setDraft }: Omit<TabProps, 'fieldTitle'>) {
           </label>
         ))}
       </div>
+      <h2>{t('settings.visibility')}</h2>
+      <label className="check">
+        <input type="checkbox" checked={draft.search.global !== false} onChange={(e) => setDraft({ ...draft, search: { ...draft.search, global: e.target.checked } })} />
+        <span>{t('settings.inGlobalSearch')}</span>
+      </label>
+      <label className="check">
+        <input type="checkbox" checked={draft.menu !== false} onChange={(e) => setDraft({ ...draft, menu: e.target.checked })} />
+        <span>{t('settings.inMenu')}</span>
+      </label>
     </section>
   );
 }

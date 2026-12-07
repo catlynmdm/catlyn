@@ -341,3 +341,23 @@
     margin-left: 0;
   }
 }
+
+/* double-click editing */
+.cell-editable {
+  flex: 1;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: inherit;
+  min-width: 0;
+  cursor: text;
+}
+.cell-editor {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+}
+.cell-editor.is-invalid {
+  border-color: var(--c-error);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+}

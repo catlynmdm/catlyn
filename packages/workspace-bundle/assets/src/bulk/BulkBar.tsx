@@ -5,7 +5,7 @@ import type { ClassSchema, JobSelection } from '../api/types';
 import { useI18n } from '../i18n';
 import { Icon } from '../layout/icons';
 import { ActionDialog } from './ActionDialog';
-import { BulkEditDialog } from './BulkEditDialog';
+import { BulkEditDialog, type BulkChange } from './BulkEditDialog';
 import { canBulkEdit, canExport } from './permissions';
 
 interface Props {
@@ -20,6 +20,8 @@ interface Props {
   onStarted: () => void;
 }
 
+const RELATION_LISTS = ['manyToManyObjectRelation', 'manyToManyRelation'];
+
 type Pending = { kind: 'publish' | 'unpublish' } | { kind: 'transition'; workflow: string; transition: string; label: string; required: boolean } | null;
 
 /** Actions for the selected rows; each one starts a background job. */
@@ -28,12 +30,17 @@ export function BulkBar({ schema, count, selection, locale, exportFields, select
   const className = schema.class.name;
   const start = useStartJob(className);
   const workflows = useClassWorkflows(canBulkEdit() ? className : undefined);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState<BulkChange[] | null>(null);
+  // relation lists get a shortcut, e.g. "Add to Categories"
+  const relations = Object.values(schema.fields).filter(
+    (f) => RELATION_LISTS.includes(f.type) && f.capabilities.editable && f.capabilities.bulkEditable !== false && !f.noteditable,
+  );
+  const addTo = (field: string) => setEditing([{ field, mode: 'add', value: [] }]);
   const [pending, setPending] = useState<Pending>(null);
 
   const run = (type: string, options: Record<string, unknown>) =>
     start.mutateAsync({ type, selection, options }).then(() => {
-      setEditing(false);
+      setEditing(null);
       setPending(null);
       onStarted();
     }, () => undefined); // the error shows in the dialog
@@ -49,9 +56,30 @@ export function BulkBar({ schema, count, selection, locale, exportFields, select
       <span className="grow" />
       {canBulkEdit() && (
         <>
-          <button type="button" className="btn btn-sm" onClick={() => setEditing(true)}>
+          <button type="button" className="btn btn-sm" onClick={() => setEditing([])}>
             <Icon name="edit" size={14} /> {t('bulk.edit')}
           </button>
+          {relations.length === 1 && (
+            <button type="button" className="btn btn-sm" onClick={() => addTo(relations[0].name)}>
+              <Icon name="plus" size={14} /> {t('bulk.addTo', { name: relations[0].title })}
+            </button>
+          )}
+          {relations.length > 1 && (
+            <Dropdown.Root>
+              <Dropdown.Trigger className="btn btn-sm">
+                <Icon name="plus" size={14} /> {t('bulk.addToMenu')} <Icon name="chevronDown" size={14} />
+              </Dropdown.Trigger>
+              <Dropdown.Portal>
+                <Dropdown.Content className="menu" align="end" sideOffset={6}>
+                  {relations.map((f) => (
+                    <Dropdown.Item key={f.name} className="menu-item" onSelect={() => addTo(f.name)}>
+                      {f.title}
+                    </Dropdown.Item>
+                  ))}
+                </Dropdown.Content>
+              </Dropdown.Portal>
+            </Dropdown.Root>
+          )}
           <button type="button" className="btn btn-sm" onClick={() => setPending({ kind: 'publish' })}>
             {t('detail.publish')}
           </button>
@@ -106,13 +134,14 @@ export function BulkBar({ schema, count, selection, locale, exportFields, select
       </button>
 
       <BulkEditDialog
-        open={editing}
+        open={!!editing}
+        initial={editing ?? undefined}
         schema={schema}
         count={count}
         locale={locale}
         busy={start.isPending}
         error={start.error?.message}
-        onClose={() => setEditing(false)}
+        onClose={() => setEditing(null)}
         onSubmit={(changes, note) => run('bulk_edit', { changes, note })}
       />
       <ActionDialog

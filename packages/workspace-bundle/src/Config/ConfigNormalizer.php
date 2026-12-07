@@ -107,7 +107,10 @@ class ConfigNormalizer
                 'pageSize' => max(10, min(500, (int) ($grid['pageSize'] ?? $this->defaultPageSize))),
             ],
             'filters' => array_values($filters),
-            'search' => ['fields' => $search],
+            // global search (Ctrl+K) can leave a class out; its own list search still works
+            'search' => ['fields' => $search, 'global' => (bool) ($config['search']['global'] ?? true)],
+            // false hides the class from the sidebar; links and the API still work
+            'menu' => (bool) ($config['menu'] ?? true),
             'detail' => ['sections' => array_values($sections)],
         ];
     }

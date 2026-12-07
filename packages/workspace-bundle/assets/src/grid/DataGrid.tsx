@@ -1,10 +1,11 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { flexRender, metaHelper, rowSortingFeature, tableFeatures, useTable, type ColumnDef, type SortingState } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { ClassSchema, FieldSchema, GridColumnConfig, ListingItem } from '../api/types';
 import { isEmpty, resolveFieldUi } from '../fields/registry';
 import { Link } from 'react-router';
 import { useI18n } from '../i18n';
+import { canEditInline, InlineEditor } from './InlineEditor';
 
 interface Props {
   schema: ClassSchema;
@@ -22,6 +23,8 @@ interface Props {
   /** Gets an updater so quick successive clicks don't drop each other. */
   onSelectedChange?: (update: (prev: Set<number>) => Set<number>) => void;
   busy?: boolean;
+  /** Enables double-click editing of simple fields; rejects with a message on failure. */
+  onCellSave?: (item: ListingItem, field: string, value: unknown) => Promise<void>;
 }
 
 interface ColumnMeta {
@@ -52,13 +55,17 @@ function pinOrder(columns: GridColumnConfig[]): GridColumnConfig[] {
   return [...columns].sort((a, b) => rank(a) - rank(b));
 }
 
-export function DataGrid({ schema, columns: configured, groups, titleField, items, sort, onSortChange, rowActions, rowHref, selected, onSelectedChange, busy }: Props) {
+export function DataGrid({ schema, columns: configured, groups, titleField, items, sort, onSortChange, rowActions, rowHref, selected, onSelectedChange, busy, onCellSave }: Props) {
   const i18n = useI18n();
   const scrollRef = useRef<HTMLDivElement>(null);
   // read at render time, so column defs stay stable and checkboxes keep focus when toggled
   const selection = useRef({ selected, onSelectedChange, items });
   selection.current = { selected, onSelectedChange, items };
   const selectable = !!(selected && onSelectedChange);
+  // the cell being edited; read through a ref so column defs stay stable
+  const [editing, setEditing] = useState<{ row: number; field: string } | null>(null);
+  const edit = useRef({ editing, setEditing, onCellSave });
+  edit.current = { editing, setEditing, onCellSave };
 
   const columns = useMemo<GridColumn[]>(() => {
     // consecutive columns of the same group share one band cell
@@ -70,6 +77,7 @@ export function DataGrid({ schema, columns: configured, groups, titleField, item
       const ui = resolveFieldUi(field, col.renderer);
       const sub = col.sub ? (schema.fields[col.sub] ?? schema.systemFields[col.sub]) : undefined;
       const subUi = sub ? resolveFieldUi(sub) : null;
+      const inline = col.field !== titleField && canEditInline(field);
       const meta: ColumnMeta = {
         width: col.width ?? (typeof field.width === 'number' && field.width > 60 ? field.width : defaultWidth(field)),
         align: ui.align ?? 'left',
@@ -95,11 +103,32 @@ export function DataGrid({ schema, columns: configured, groups, titleField, item
               content
             );
           const subValue = sub ? row.values[sub.name] : undefined;
-          if (!sub || isEmpty(subValue)) return main;
+          const shown =
+            !sub || isEmpty(subValue) ? (
+              main
+            ) : (
+              <span className="cell-stack">
+                {main}
+                <span className="cell-sub">{subUi!.cell({ value: subValue, field: sub, i18n, row })}</span>
+              </span>
+            );
+          if (!inline) return shown;
+          const { editing: current, setEditing: open, onCellSave: save } = edit.current;
+          if (!save) return shown;
+          if (current?.row === row.id && current.field === col.field) {
+            return (
+              <InlineEditor
+                field={field}
+                value={ctx.getValue()}
+                label={`${col.label || field.title}, ${row.key}`}
+                onSave={(v) => save(row, col.field, v).then(() => open(null))}
+                onCancel={() => open(null)}
+              />
+            );
+          }
           return (
-            <span className="cell-stack">
-              {main}
-              <span className="cell-sub">{subUi!.cell({ value: subValue, field: sub, i18n, row })}</span>
+            <span className="cell-editable" title={i18n.t('grid.doubleClickEdit')} onDoubleClick={() => open({ row: row.id, field: col.field })}>
+              {shown}
             </span>
           );
         },

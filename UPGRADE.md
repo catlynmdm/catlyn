@@ -109,6 +109,9 @@ The full list, including PHP extensions and server tools, is on the [System Requ
 - The URL is now set by the parameter `catlyn_workspace.base_path`, which defaults to `/`. The old `route_prefix` parameter (default `/pim`) is gone. Installs with the CMS should set it, for example to `/app`; set it to `/pim` to keep old bookmarks working. The API follows at `{base}/api/v1`.
 - In `config/packages/security.yaml`, the firewall line stays `catlyn_workspace: '%catlyn_workspace.firewall_settings%'`, after the admin firewall.
 - Password reset mails from the workspace need the main domain set in the system settings.
+- Classes without a saved grid layout get a new default: a completeness column first, and the workflow status instead of *Published* when a workflow supports the class. Save a layout under *Settings → Classes* to keep the old columns.
+- Ctrl+K now searches assets and documents too. Turn that off with `catlyn_workspace.global_search.assets` / `.documents`.
+- Custom filter widgets keep working; they show as a button in the new filter row. Give them an `Inline` component to edit right in the row.
 
 ## Known issues
 
