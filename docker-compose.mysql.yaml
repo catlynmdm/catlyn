@@ -1,0 +1,28 @@
+# Use MySQL 9.7 instead of MariaDB:
+#   docker compose -f docker-compose.yaml -f docker-compose.mysql.yaml up -d
+# It uses its own volumes: MySQL cannot open a MariaDB data directory.
+x-mysql: &mysql
+    image: mysql:9.7
+    command: [ mysqld, --character-set-server=utf8mb4, --collation-server=utf8mb4_general_ci, --innodb-file-per-table=1 ]
+    environment: !override
+        - MYSQL_ROOT_PASSWORD=ROOT
+        - MYSQL_DATABASE=catlyn
+        - MYSQL_USER=catlyn
+        - MYSQL_PASSWORD=catlyn
+    healthcheck:
+        test: [ "CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-pROOT" ]
+
+services:
+    db:
+        <<: *mysql
+        volumes: !override
+            - catlyn-database-mysql:/var/lib/mysql
+
+    test-db:
+        <<: *mysql
+        volumes: !override
+            - catlyn-test-database-mysql:/var/lib/mysql
+
+volumes:
+    catlyn-database-mysql:
+    catlyn-test-database-mysql:
