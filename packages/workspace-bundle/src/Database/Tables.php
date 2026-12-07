@@ -138,7 +138,24 @@ final class Tables
         ) DEFAULT CHARSET=utf8mb4',
     ];
 
+    public const CREATE_CLASS_EDITOR = [
+        // the previous definition, in the classic export format, before each save
+        'CREATE TABLE IF NOT EXISTS `catlyn_workspace_class_backup` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            `class_id` VARCHAR(50) NOT NULL,
+            `class_name` VARCHAR(190) NOT NULL,
+            `created` INT UNSIGNED NOT NULL,
+            `user_id` INT UNSIGNED NULL,
+            `user_name` VARCHAR(50) NULL,
+            `reason` VARCHAR(20) NOT NULL,
+            `definition` LONGTEXT NOT NULL,
+            PRIMARY KEY (`id`),
+            KEY `class` (`class_id`, `created`)
+        ) DEFAULT CHARSET=utf8mb4',
+    ];
+
     public const DROP = [
+        'DROP TABLE IF EXISTS `catlyn_workspace_class_backup`',
         'DROP TABLE IF EXISTS `catlyn_workspace_audit`',
         'DROP TABLE IF EXISTS `catlyn_workspace_role_meta`',
         'DROP TABLE IF EXISTS `catlyn_workspace_password_reset`',

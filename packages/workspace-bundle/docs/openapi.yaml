@@ -34,6 +34,8 @@ tags:
   - name: History
   - name: Lookups
   - name: Access
+  - name: Class editor
+    description: Create and change class definitions; saves the way the classic admin does. Needs the `classes` permission.
 
 paths:
   /auth/login:
@@ -1155,6 +1157,217 @@ paths:
                         changes: { type: object, additionalProperties: true, description: "key: [before, after]" }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /class-editor/types:
+    get:
+      tags: [Class editor]
+      summary: Data and layout types, with the settings a new node starts with
+      responses:
+        '200':
+          description: Types and classes (for relation settings)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  types:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        kind: { type: string, enum: [data, layout] }
+                        type: { type: string, examples: [input, panel] }
+                        group: { type: string, examples: [text, relation, layout] }
+                        container: { type: boolean }
+                        defaults: { type: object, additionalProperties: true }
+                  classes: { type: array, items: { type: object, properties: { id: { type: string }, name: { type: string } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /class-editor/classes:
+    get:
+      tags: [Class editor]
+      summary: All classes with field and object counts
+      responses:
+        '200':
+          description: Classes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  classes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        name: { type: string }
+                        title: { type: string }
+                        group: { type: string }
+                        icon: { type: [string, 'null'] }
+                        fields: { type: integer }
+                        objects: { type: integer }
+                        modificationDate: { type: integer }
+                        writable: { type: boolean }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Class editor]
+      summary: Create an empty class
+      parameters: [{ $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+                title: { type: string }
+                id: { type: string, description: Defaults to the next number }
+      responses:
+        '201': { $ref: '#/components/responses/ClassEditorClass' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /class-editor/classes/{id}:
+    get:
+      tags: [Class editor]
+      summary: A class as an editable document
+      parameters: [{ $ref: '#/components/parameters/classId' }]
+      responses:
+        '200': { $ref: '#/components/responses/ClassEditorClass' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Class editor]
+      summary: Save a class
+      description: |
+        Validates, takes a backup and saves through ClassDefinition::save(), which writes the PHP
+        class and changes the tables. Fields listed in the diff's `dataLoss` (removed, renamed or
+        retyped) must be repeated in `confirm`. A `modificationDate` older than the saved one is refused.
+      parameters: [{ $ref: '#/components/parameters/classId' }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [document]
+              properties:
+                document: { $ref: '#/components/schemas/ClassDocument' }
+                renames: { type: object, additionalProperties: { type: string }, description: "new field name: old name" }
+                confirm: { type: array, items: { type: string } }
+                reason: { type: string, enum: [save, import, restore] }
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  diff: { $ref: '#/components/schemas/ClassDiff' }
+                  class: { $ref: '#/components/schemas/ClassEditorClass' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+    delete:
+      tags: [Class editor]
+      summary: Delete a class and all its objects
+      description: A backup is kept.
+      parameters: [{ $ref: '#/components/parameters/classId' }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [confirm], properties: { confirm: { type: string, description: The class name } } } } }
+      responses:
+        '200': { description: Deleted, content: { application/json: { schema: { type: object, properties: { deleted: { type: boolean } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /class-editor/classes/{id}/plan:
+    post:
+      tags: [Class editor]
+      summary: Validate a draft and list what saving it would change
+      parameters: [{ $ref: '#/components/parameters/classId' }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [document]
+              properties:
+                document: { $ref: '#/components/schemas/ClassDocument' }
+                renames: { type: object, additionalProperties: { type: string } }
+      responses:
+        '200': { description: The changes, content: { application/json: { schema: { type: object, properties: { diff: { $ref: '#/components/schemas/ClassDiff' } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /class-editor/classes/{id}/preview:
+    post:
+      tags: [Class editor]
+      summary: Schema of an unsaved draft, for the live preview
+      parameters: [{ $ref: '#/components/parameters/classId' }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [document], properties: { document: { $ref: '#/components/schemas/ClassDocument' } } } } }
+      responses:
+        '200': { description: 'Same shape as GET /classes/{class}/schema', content: { application/json: { schema: { type: object, properties: { schema: { type: object, additionalProperties: true } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /class-editor/classes/{id}/export:
+    get:
+      tags: [Class editor]
+      summary: Download the classic export JSON
+      parameters: [{ $ref: '#/components/parameters/classId' }]
+      responses:
+        '200': { description: The file, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /class-editor/classes/{id}/backups:
+    get:
+      tags: [Class editor]
+      summary: Backups taken before each change, newest first
+      parameters: [{ $ref: '#/components/parameters/classId' }]
+      responses:
+        '200':
+          description: Backups
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  backups:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        date: { type: string, format: date-time }
+                        user: { type: [string, 'null'] }
+                        reason: { type: string, enum: [save, import, restore, delete] }
+                        name: { type: string }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /class-editor/classes/{id}/backups/{backup}:
+    get:
+      tags: [Class editor]
+      summary: One backup as a document, to load into the editor
+      parameters:
+        - { $ref: '#/components/parameters/classId' }
+        - { name: backup, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: The document, content: { application/json: { schema: { type: object, properties: { document: { $ref: '#/components/schemas/ClassDocument' } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
 components:
   securitySchemes:
     session:
@@ -1175,6 +1388,12 @@ components:
       in: path
       required: true
       schema: { type: integer }
+    classId:
+      name: id
+      in: path
+      required: true
+      description: Class id
+      schema: { type: string }
     locale:
       name: locale
       in: query
@@ -1192,6 +1411,9 @@ components:
       schema: { type: string }
 
   responses:
+    ClassEditorClass:
+      description: The class
+      content: { application/json: { schema: { type: object, properties: { class: { $ref: '#/components/schemas/ClassEditorClass' } } } } }
     AuthOk:
       description: Done
       content: { application/json: { schema: { type: object, properties: { ok: { type: boolean } } } } }
@@ -1295,6 +1517,35 @@ components:
                   - { type: object, properties: { state: { $ref: '#/components/schemas/AccessState' } } }
 
   schemas:
+    ClassDocument:
+      type: object
+      description: |
+        The classic class export JSON plus `id` and `name`. `layoutDefinitions` is the layout tree:
+        nodes with `datatype` (data or layout), `fieldtype`, `name`, their settings and `children`.
+      properties:
+        id: { type: string }
+        name: { type: string }
+        title: { type: string }
+        modificationDate: { type: integer }
+        layoutDefinitions: { type: object, additionalProperties: true }
+      additionalProperties: true
+    ClassEditorClass:
+      type: object
+      properties:
+        document: { $ref: '#/components/schemas/ClassDocument' }
+        writable: { type: boolean, description: false when the definition comes from configuration files }
+    ClassDiff:
+      type: object
+      properties:
+        settings: { type: array, items: { type: object, properties: { key: { type: string }, from: {}, to: {} } } }
+        added: { type: array, items: { type: object, properties: { name: { type: string }, type: { type: string }, localized: { type: boolean } } } }
+        removed: { type: array, items: { type: object, properties: { name: { type: string }, type: { type: string } } } }
+        renamed: { type: array, items: { type: object, properties: { from: { type: string }, to: { type: string }, type: { type: string } } } }
+        changed: { type: array, items: { type: object, properties: { name: { type: string }, keys: { type: array, items: { type: string } } } } }
+        moved: { type: array, items: { type: object, properties: { name: { type: string }, from: { type: string }, to: { type: string } } } }
+        layoutChanged: { type: boolean }
+        dataLoss: { type: array, items: { type: string }, description: Fields whose stored values a save drops }
+        empty: { type: boolean }
     PasswordPolicy:
       type: object
       properties:
