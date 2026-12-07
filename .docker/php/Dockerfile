@@ -5,7 +5,7 @@
 
 ARG PHP_VERSION=8.5
 
-FROM php:${PHP_VERSION}-fpm-bookworm AS php
+FROM php:${PHP_VERSION}-fpm-trixie AS php
 
 ENV PHP_MEMORY_LIMIT=512M \
     PHP_MAX_EXECUTION_TIME=0 \
