@@ -1,0 +1,102 @@
+# Upgrading Catlyn
+
+This guide takes a project from Catlyn 1.0.0-beta.1 to 1.0.0. Catlyn 1.0.0 moves the platform to PHP 8.5, Symfony 7.4 LTS, Doctrine DBAL 4 and current database versions. Most of the work is on the server and in the database; project code only needs changes where it uses the APIs listed under [Changes for project code](#changes-for-project-code).
+
+Projects still on Pimcore 11 first need the renames listed in [NOTICE.md](NOTICE.md) (`Pimcore\` → `Catlyn\`, package names, configuration keys and so on). This guide does not cover that step.
+
+## Requirements
+
+| | Before | Now |
+| --- | --- | --- |
+| PHP | 8.1 to 8.3 | 8.4 or 8.5 (8.5 recommended) |
+| Symfony | 6.4 | 7.4 LTS |
+| MySQL | 8.0 or later | 8.4 LTS or 9.7 LTS |
+| MariaDB | 10.3 or later | 11.4 LTS, 11.8 LTS or 12.3 LTS |
+| Node.js | not specified | 26, only to rebuild admin assets |
+
+The full list, including PHP extensions and server tools, is on the [System Requirements](docs-site/docs/platform/23_Installation_and_Upgrade/01_System_Requirements.md) page. [docs/platform-support.md](docs/platform-support.md) has the support dates behind these choices.
+
+## Steps
+
+1. **Back up the database and the asset storage.** The database migration in step 6 rewrites the element tables. You need the backup if it fails part way or if you roll back.
+
+2. **Upgrade the database server, if needed.** On MySQL, database users must use `caching_sha2_password` (the default): MySQL 9 removed `mysql_native_password`. With Docker, an existing MariaDB 10.11 volume upgrades itself on the first start of MariaDB 12.3 (`MARIADB_AUTO_UPGRADE=1` in `docker-compose.yaml`).
+
+3. **Move to PHP 8.4 or 8.5.** The Docker image is now based on Debian 13 and defaults to PHP 8.5: rebuild it with `docker compose build`.
+
+4. **Update the code and dependencies.** Require `catlyn/catlyn` `^1.0` (and the same for the Catlyn bundles you use) and run `composer update`. Then work through [Changes for project code](#changes-for-project-code) for anything your project uses.
+
+5. **Clear the cache** with `bin/console cache:clear`.
+
+6. **Run the migrations.** First see what the utf8mb4 conversion will do:
+
+   ```bash
+   bin/console doctrine:migrations:execute --up 'Catlyn\Bundle\CoreBundle\Migrations\Version20261206180000' --dry-run -vv
+   bin/console doctrine:migrations:migrate
+   ```
+
+   The conversion alters one table at a time and blocks writes to that table while it runs. On a laptop it took 1.6 s for 100,000 objects and 100,000 assets on MySQL 9.7, and 0.9 s on MariaDB 12.3. Time it on a copy of your production database first. It needs MySQL 8.0.23 or later, or MariaDB 10.3 or later, and it can be run again if it stops part way.
+
+   If `doctrine:migrations:migrate` complains about the metadata storage, run `bin/console doctrine:migrations:sync-metadata-storage` first. It shortens the version column of `migration_versions` to 255 characters, which DBAL 4 needs.
+
+7. **Check the system** with `bin/console catlyn:system:requirements:check`, then log in to the admin UI and open a few objects, assets and documents.
+
+## Rolling back
+
+- **Code:** deploy 1.0.0-beta.1 again with its `composer.lock`, on PHP 8.3 or earlier if you were on it before.
+- **Database:** `bin/console doctrine:migrations:execute --down 'Catlyn\Bundle\CoreBundle\Migrations\Version20261206180000'` restores the previous schema. It refuses to run once any key, filename or path holds a character that utf8mb3 cannot store (such as an emoji): rename those elements first, or restore the backup.
+- **Database server:** MariaDB and MySQL do not support downgrading a data directory. Going back to an older server version means restoring the backup.
+
+## Changes for project code
+
+### PHP 8.4 and 8.5
+
+- Nullable parameter types are explicit everywhere (`?Foo $foo = null`). Classes that extend Catlyn classes and override these methods need the same signatures.
+- `PDO::MYSQL_ATTR_*` constants are now `Pdo\Mysql::ATTR_*`.
+
+### Symfony 7.4
+
+- Areabricks no longer get `setContainer()`. Inject services through the constructor.
+- `Catlyn\Controller\Controller` no longer renders through `symfony/templating`; it is a plain `AbstractController`.
+- `Catlyn\Templating\TwigDefaultDelegatingEngine` no longer has `setDelegate()` / `isDelegate()`.
+- Route config: `type: annotation` → `type: attribute`, and `@Route` docblocks → `#[Route]` attributes. `Catlyn\Routing\Loader\AnnotatedRouteControllerLoader` is now `AttributeRouteControllerLoader`.
+- Flysystem storages in the bundle defaults use `local: { directory: ... }`. Project overrides in the old `adapter:` / `options:` format still work but are deprecated.
+- Framework defaults now set explicitly: `handle_all_throwables: true`, `validation.email_validation_mode: html5` (the old `loose` mode no longer exists), UUID version 7, `property_info.with_constructor_extractor: false`.
+- The Date editable's deprecated `outputFormat` (strftime) is translated to `isoFormat()`. Remove it in favour of `outputIsoFormat`.
+- `CollectionServiceLocator` iterates as `id => service`, like Symfony's `ServiceLocator`.
+- `scheb/2fa-bundle` 8 and `symfony/monolog-bundle` 4: project configuration for them must follow their upgrade notes.
+
+### Doctrine DBAL 4
+
+- `Connection::quote()` takes a string, `expr()->literal()` takes a string, and join conditions must be strings (cast `CompositeExpression`).
+- `Connection::PARAM_INT_ARRAY` / `PARAM_STR_ARRAY` → `ArrayParameterType::INTEGER` / `STRING`.
+- `Connection::quoteIdentifier()` is deprecated: use `quoteSingleIdentifier()`, or `Catlyn\Db\Helper::quoteIdentifier()` for `table.column`.
+- Custom listing DAOs that call `getQueryPart()` must build their query with `Catlyn\Db\QueryBuilder` and use its getters.
+- `AbstractListing::quote()` takes `int|ParameterType|null` as its type.
+- doctrine-bundle 3: a connection can no longer set `url` together with `host`, `port`, `user`, `password` or `dbname`.
+
+### Database
+
+- Keys, filenames and paths of elements are now `utf8mb4` and can hold emoji.
+- On `assets`, `documents` and `objects`, the unique index `fullpath` is replaced by `fullpath_hash` on a generated, invisible column, and lookups use the new `path` index. Project SQL with index hints on `fullpath` must change. Never write to `fullpath_hash`.
+- Project SQL that casts to `CHARACTER SET utf8` or uses `utf8_*` collations turns emoji into `?`. Use `utf8mb4` and `utf8mb4_general_ci`.
+- Project tables that still use utf8mb3 are not converted.
+- MySQL 8.4 and 9.x newly reserve `MANUAL`, `PARALLEL`, `QUALIFY` and `TABLESAMPLE`. Project SQL in listing conditions must quote columns with those names.
+
+### Other PHP packages
+
+- Guzzle 8 validates the types of request options. `http-interop/http-factory-guzzle` is no longer installed: use `GuzzleHttp\Psr7\HttpFactory`.
+- PhpSpreadsheet 5 and endroid/qr-code 6: code that uses them directly must follow their upgrade guides (`Builder::create()` is gone in qr-code 6).
+- Browser detection uses `cbschuld\Browser` instead of the global `Browser` class.
+- `ForceUTF8\Encoding` is no longer installed. Use `Catlyn\Tool\Text::toUtf8()`, which takes a string.
+- `umpirsky/country-list` is no longer installed. `LocaleService::getDisplayRegions()` returns the same country codes, with some names from newer CLDR data (Turkey is now Türkiye). Use `Symfony\Component\Intl\Countries` for direct lookups.
+
+### Admin assets and TinyMCE
+
+- The TinyMCE bundle uses TinyMCE 8 and sets `license_key: 'gpl'`; without a key TinyMCE 8 opens the editor read-only. Projects with a commercial TinyMCE license can set their own key. Custom TinyMCE plugins written for 6 must follow Tiny's 7 and 8 migration guides.
+- TinyMCE now sandboxes iframes in edited content, except for common video hosts. Add hosts to `sandbox_iframes_exclusions`, or set `sandbox_iframes: false`, to keep the old behaviour.
+- The built admin and TinyMCE assets are part of the release. Projects that build them themselves need Node.js 22.18+, 24.11+ or 26, and Encore 7 configs must be ES modules (`webpack.config.mjs`).
+
+## Known issues
+
+[KNOWN_ISSUES.md](KNOWN_ISSUES.md) lists what is not fixed yet, including the upstream security advisories and the empty `sql_mode` on database connections.
