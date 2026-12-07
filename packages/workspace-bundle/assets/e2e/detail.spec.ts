@@ -30,11 +30,24 @@ test('a workflow comment shows as the review note', async ({ page }) => {
   await login(page);
   await openFirst(page, 'Product', 5);
   const workflow = page.getByRole('button', { name: 'Workflow' });
+  // the workflow loads after the object; classes without one never show the button
+  await workflow.waitFor({ timeout: 5000 }).catch(() => undefined);
   test.skip(!(await workflow.count()), 'no workflow for this class');
 
   const card = page.locator('#section-_history');
   const note = `Checked the specs ${Date.now()}`;
   await workflow.click();
+  await page.getByRole('menu').waitFor();
+  // a run that stopped halfway can leave the object in review
+  const reject = page.getByRole('menuitem', { name: /Reject/ });
+  if (await reject.count()) {
+    await reject.click();
+    await page.getByRole('dialog').getByRole('textbox').fill('Reset by the e2e run');
+    await page.getByRole('dialog').getByRole('button', { name: /Reject/ }).click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await workflow.click();
+    await page.getByRole('menu').waitFor();
+  }
   const submit = page.getByRole('menuitem', { name: /Submit for review/ });
   test.skip(!(await submit.count()), 'object is not in draft');
   await submit.click();
@@ -56,13 +69,16 @@ test('versions open their changes, missing fields jump to the field', async ({ p
   await openFirst(page, 'Product');
 
   const history = page.locator('#section-_history');
+  await history.locator('.timeline, p.muted').first().waitFor();
   const compare = history.getByRole('button', { name: 'Changes' });
   if (await compare.count()) {
     await compare.first().click();
     await expect(history.locator('.diff')).toBeVisible();
   }
 
-  const missing = page.locator('#section-_completeness .chip-missing').first();
+  const completeness = page.locator('#section-_completeness');
+  await completeness.waitFor({ timeout: 5000 }).catch(() => undefined);
+  const missing = completeness.locator('.chip-missing').first();
   if (await missing.count()) {
     const label = (await missing.textContent()) ?? '';
     await missing.click();
