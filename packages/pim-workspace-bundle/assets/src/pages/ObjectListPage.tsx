@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router';
 import type { SortingState } from '@tanstack/react-table';
 import * as Tooltip from '@radix-ui/react-tooltip';
 import { useClassSchema, useListing, useViews } from '../api/hooks';

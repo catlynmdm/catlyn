@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { useClasses } from '../api/hooks';
 import { useI18n } from '../i18n';
 import { ChannelsCard } from './ChannelsCard';
