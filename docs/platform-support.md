@@ -57,6 +57,14 @@ Some database changes affect us:
 
 Node.js 26 is the Active LTS line since 2026-10-28. It moves to maintenance on 2027-10-20 and reaches end of life on 2029-04-30. Node is only needed to build admin assets, not at runtime.
 
+The admin UI and TinyMCE bundles commit their built files (`public/build`). After changing their JavaScript or dependencies, rebuild in the bundle's folder and commit the result:
+
+```bash
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/app -w /app node:26 sh -c 'npm ci && npx encore production'
+```
+
+The version comes from `.nvmrc`. CI builds both bundles again and fails if the result differs from the committed files.
+
 ## What our LTS promise can cover
 
 Our support window is limited by the earliest end date in the stack:

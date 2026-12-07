@@ -133,7 +133,7 @@ Each step lands as a series of small commits on its own branch (`upgrade/step-N-
 | **5. Other PHP packages** | One package or tightly coupled group per commit: Carbon 3, Guzzle 8, PhpSpreadsheet 5, endroid/qr-code 6.1, browser.php 2, PHPUnit 13, PHPStan 2, plus the replacements for the unmaintained packages listed above. Each commit message has one line on the breaking changes handled. | Medium | Carbon 3 `diffIn*` return types in date fields and reports | Revert the single commit |
 | **6. Frontend** | Node 26 in the build image. Webpack Encore 4 → 7 and remove file-loader. TinyMCE 6 → 8. Minor updates for ace, chart.js and leaflet. Workspace bundle: React 19, Router 7, Vite 8, TypeScript 7, react-table 9. Add lockfiles everywhere. Fix high and critical `npm audit` findings. ExtJS core stays as is. | Medium | TinyMCE 8 plugin and API changes in the WYSIWYG editable | Built assets are committed per bundle. Revert the commit. |
 | **7. Release** | Docker images for PHP 8.5-fpm with MySQL 9.7 / MariaDB 12.3 options. Update `docker-compose.yaml`, install docs and the system requirements page. Write `UPGRADE.md` for existing Pimcore 11 / Catlyn 1.0 users (steps, config changes, database migration, rollback). Finalize `platform-support.md`. | Low | Missing steps in `UPGRADE.md` | Docs only |
-| **8. Product workspace** | The workspace (`/pim`) gets its own login, user management with roles and permissions, becomes the default entry point, and gets a collapsible left toolbar. Details in section 12. | Medium | The login and permission screens are security surfaces: a mistake lets a user see or grant more than allowed. | Feature commits on their own branch, never mixed with upgrade commits. Each part can be reverted alone. |
+| **8. Product workspace** | The workspace (`/pim`) gets its own login, user management with roles and permissions, becomes the default entry point, and gets a collapsible left toolbar. Details in section 13. | Medium | The login and permission screens are security surfaces: a mistake lets a user see or grant more than allowed. | Feature commits on their own branch, never mixed with upgrade commits. Each part can be reverted alone. |
 
 ## 5. Reuse from OpenDXP
 
@@ -314,7 +314,31 @@ The last utf8mb3 columns are now utf8mb4: `path`, `key`/`filename` and `cpath` o
 - PhpSpreadsheet 5 and endroid/qr-code 6: project code that uses them directly must follow their upgrade guides (`Builder::create()` is gone in qr-code 6).
 - Browser detection: `cbschuld\Browser` instead of the global `Browser` class.
 
-## 12. Step 8: product workspace (requested 2026-12-06)
+## 12. Step 6 results (2026-12-07)
+
+This covers the admin UI and TinyMCE bundles. The workspace bundle's frontend (React 19, Router 7, Vite 8, TypeScript 7, react-table 9) is done by its maintainers on their own branch.
+
+| Item | Result |
+| --- | --- |
+| Node | `.nvmrc` pins Node 26, used by CI and the build command in `docs/platform-support.md`. Our PHP image has no Node: assets are built with the `node:26` image. `node_modules/` is now ignored. |
+| Webpack Encore 7 | 7.2.1 with webpack 5.113 and webpack-cli 7. Encore 7 is an ES module and `getWebpackConfig()` returns a promise, so the configs are now `webpack.config.mjs`. file-loader is gone: `copyFiles()` has its own loader. Copied CSS is no longer minified (the copies are now byte for byte the package files). |
+| Lockfiles | Both bundles have a `package-lock.json`. The Encore commit kept the library versions that were in the committed build, so the library updates are separate commits. |
+| ace | 1.36.2 → 1.45.2: new modes and extensions. |
+| Leaflet, leaflet-draw | Already the latest (1.9.4, 1.0.4). |
+| chart.js | Removed: no entry imported it. |
+| TinyMCE | 6.8.4 → 8.11.1. 7 and 8 are GPL v2 or later (or Tiny's commercial terms), selected with `license_key: 'gpl'`, now the bundle's default. Without a key, TinyMCE 8 opens the editor read-only. New defaults from 7: iframes are sandboxed (except hosts in `sandbox_iframes_exclusions`, which include the common video sites), editors get a focus outline, and table row heights are set on `tr`. The 65 language packs are still the TinyMCE 6 ones: strings added since then show in English. |
+| npm audit | 0 findings in both bundles. The 4 moderate ones came from webpack-notifier (desktop build notifications, dev only), which is removed. |
+| Reproducible builds | Two builds give identical files, in any directory. Encore's `copyFiles()` entry left an unused chunk whose name depended on the build directory; it is no longer split out. |
+| CI | New `Assets` job per bundle: `npm ci`, `npm audit --audit-level=high`, then a production build that must match the committed `public/build`. |
+| Browser check | Headless Chromium against the admin UI on PHP 8.5 and MariaDB 12.3: login, admin load, Leaflet with the draw control, ace with a mode, TinyMCE 8 with all bundle plugins, and the bundle's `editor.js` through Catlyn's wysiwyg events. No console errors and no failed asset requests. |
+| Tests | PHP 8.5: 618 core, 19 admin and 4 application tests pass, and PHPStan is clean (the PHP side is unchanged apart from the TinyMCE default). |
+
+### Notes for UPGRADE.md (Step 7)
+
+- TinyMCE bundle: TinyMCE 8. A project that overrides the editor config keeps `license_key: 'gpl'` unless it sets its own key. Custom TinyMCE plugins written for 6 must follow Tiny's 7 and 8 migration guides. Content with iframes is sandboxed when edited; add hosts to `sandbox_iframes_exclusions`, or set `sandbox_iframes: false`, to keep the old behaviour.
+- Projects that build these bundles' assets themselves need Node 22.18+, 24.11+ or 26, and must rename a custom `webpack.config.js` to `.mjs` (Encore 7 is an ES module).
+
+## 13. Step 8: product workspace (requested 2026-12-06)
 
 These are features, not upgrade work, so they get their own branch and commits. The workspace bundle is built in its own session, which owns `packages/pim-workspace-bundle`. Step 6 also moves the workspace to React 19 and Vite 8. Do that move first, or agree the order with that session, so the new screens are not written twice.
 
