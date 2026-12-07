@@ -10,7 +10,7 @@ use Catlyn\Model\DataObject\ClassDefinition\Layout;
 
 /**
  * Adds the fields a retail catalog needs to the Product class: sale price, image gallery, tags,
- * size, and variants. Existing fields are left as they are, so this is safe to run again.
+ * size, documents (datasheets, manuals, videos), and variants. Existing fields are left as they are, so this is safe to run again.
  */
 final class ProductClassExtender
 {
@@ -22,6 +22,14 @@ final class ProductClassExtender
             'gallery' => ['images', fn () => $this->field(new Data\ImageGallery(), ['name' => 'gallery', 'title' => 'Gallery'])],
             'tags' => ['general', fn () => $this->field(new Data\Multiselect(), ['name' => 'tags', 'title' => 'Tags', 'options' => []])],
             'size' => ['logistics', fn () => $this->field(new Data\Input(), ['name' => 'size', 'title' => 'Size', 'width' => 200])],
+            'documents' => ['images', fn () => $this->field(new Data\ManyToManyRelation(), [
+                'name' => 'documents',
+                'title' => 'Datasheets, manuals & videos',
+                'assetsAllowed' => true,
+                'assetTypes' => [['assetTypes' => 'document'], ['assetTypes' => 'video']],
+                'objectsAllowed' => false,
+                'documentsAllowed' => false,
+            ])],
         ];
     }
 
