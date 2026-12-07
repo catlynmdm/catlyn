@@ -177,8 +177,9 @@ class AccessRoleController extends AbstractAccessController
 
     private function nameError(string $name): ?string
     {
-        if ($name === '' || mb_strlen($name) > 50) {
-            return 'Use 1 to 50 characters.';
+        // The same rule as AbstractUser::save(), which would otherwise throw.
+        if (!preg_match('/^[A-Za-z0-9._~@-]{1,50}$/', $name)) {
+            return 'Use 1 to 50 letters, digits, dots, dashes, underscores, ~ or @, without spaces.';
         }
         if ($this->nameTaken($name)) {
             return 'A role with this name exists.';
