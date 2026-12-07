@@ -15,7 +15,9 @@ const standardConfigs = [
         copyFiles: [
             {
                 from: "node_modules/tinymce/skins",
-                to: "skins/[path]/[name].[ext]"
+                to: "skins/[path]/[name].[ext]",
+                // TinyMCE 8 also ships the skins as .ts sources, which we do not need
+                pattern: /\.(css|js)$/
             },
             {
                 from: "node_modules/tinymce/plugins/help/js",

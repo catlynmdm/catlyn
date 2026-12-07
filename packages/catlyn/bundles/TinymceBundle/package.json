@@ -12,6 +12,6 @@
     "build": "encore production --progress"
   },
   "dependencies": {
-    "tinymce": "^6.8.3"
+    "tinymce": "^8.11.1"
   }
 }

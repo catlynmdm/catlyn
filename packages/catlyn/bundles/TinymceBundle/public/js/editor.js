@@ -109,6 +109,8 @@ catlyn.bundle.tinymce.editor = Class.create({
 
         const finalConfig = Object.assign({
             selector: `#${this.textareaId}`,
+            // we use TinyMCE under the GPL (v2 or later), which this key selects
+            license_key: 'gpl',
             height: 500,
             menubar: false,
             plugins: [

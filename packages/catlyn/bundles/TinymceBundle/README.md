@@ -31,6 +31,8 @@ Available configuration options can be found here: [config options](https://www.
 
 ## Default Configuration
 
+`license_key` is set to `gpl`: Catlyn uses TinyMCE under the GPL (version 2 or later). Without a license key, TinyMCE 8 opens the editor read-only. If you have a commercial TinyMCE license, set your own key in the editor config.
+
 `convert_unsafe_embeds` is set to `true` by default.
 This means that unsafe elements like `<embed>` or `<object>` will be converted to more restrictive alternatives.
 For more details please take a look at the [TinyMCE documentation](https://www.tiny.cloud/docs/configure/content-filtering/#convert_unsafe_embeds).
