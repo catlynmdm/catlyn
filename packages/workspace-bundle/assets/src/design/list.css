@@ -334,11 +334,21 @@
   .list-actions {
     justify-content: flex-start;
   }
-  .ffield {
+  .ffield,
+  .ffield-search {
     flex: 1 1 100%;
+    max-width: none;
   }
   .filters-end {
     margin-left: 0;
+  }
+  /* stacked filters would squeeze the grid to nothing; let the page scroll instead */
+  .list-card {
+    flex: none;
+  }
+  .list-card .grid-scroll {
+    flex: none;
+    height: 70vh;
   }
 }
 
