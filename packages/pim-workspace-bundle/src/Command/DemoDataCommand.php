@@ -299,7 +299,6 @@ class DemoDataCommand extends Command
         }
         ob_start();
         imagepng($im);
-        imagedestroy($im);
 
         return (string) ob_get_clean();
     }

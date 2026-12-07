@@ -1,0 +1,72 @@
+name: Docs
+
+on:
+    push:
+        branches: [main]
+        paths:
+            - 'docs-site/**'
+            - 'packages/*/README.md'
+            - 'packages/*/doc/**'
+            - 'packages/pim-workspace-bundle/docs/**'
+            - 'SECURITY.md'
+            - 'KNOWN_ISSUES.md'
+            - '.github/workflows/docs.yaml'
+    pull_request:
+        paths: ['docs-site/**', '.github/workflows/docs.yaml']
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: docs-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    build:
+        runs-on: ubuntu-24.04
+        timeout-minutes: 20
+        defaults:
+            run:
+                working-directory: docs-site
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: npm
+                  cache-dependency-path: docs-site/package-lock.json
+
+            # the platform images come from the upstream release the docs are based on
+            - name: Fetch upstream images
+              run: |
+                  git clone -q --depth 1 --filter=blob:none --sparse --branch v11.5.14.1 https://github.com/pimcore/pimcore.git "$RUNNER_TEMP/upstream"
+                  git -C "$RUNNER_TEMP/upstream" sparse-checkout set doc
+                  python3 scripts/import-upstream.py --assets-only "$RUNNER_TEMP/upstream/doc"
+
+            - run: npm ci
+
+            - name: Build
+              run: npm run build
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+            - uses: actions/upload-pages-artifact@v3
+              if: github.event_name != 'pull_request'
+              with:
+                  path: docs-site/build
+
+    deploy:
+        if: github.event_name != 'pull_request'
+        needs: build
+        runs-on: ubuntu-24.04
+        permissions:
+            pages: write
+            id-token: write
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+        steps:
+            - id: deployment
+              uses: actions/deploy-pages@v4

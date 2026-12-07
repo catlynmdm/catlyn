@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router';
 import type { FilterState, FilterValue, SavedView, ViewState } from './api/types';
 
 /** URL keys holding list state; "locale" is shared with the rest of the app. */

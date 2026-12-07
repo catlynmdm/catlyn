@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useClassSchema, useResetConfig, useSaveConfig } from '../api/hooks';
 import type { ClassConfig, ClassSchema, FieldSchema, FilterConfig, GridColumnConfig } from '../api/types';

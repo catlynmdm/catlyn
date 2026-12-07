@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router';
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { bootstrap } from '../bootstrap';
 import { useChannels, useClasses } from '../api/hooks';
