@@ -3,6 +3,7 @@ import { useChannels, useSaveChannels } from '../api/hooks';
 import type { Channel } from '../api/types';
 import { bootstrap } from '../bootstrap';
 import { useI18n } from '../i18n';
+import { LocaleLabel } from '../components/Flag';
 
 type Row = Omit<Channel, 'activeLocales'>;
 
@@ -60,7 +61,7 @@ export function ChannelsCard() {
                           checked={r.locales.includes(l)}
                           onChange={() => set(i, { locales: r.locales.includes(l) ? r.locales.filter((x) => x !== l) : [...r.locales, l] })}
                         />
-                        <span>{l.toUpperCase()}</span>
+                        <LocaleLabel locale={l} />
                       </label>
                     ))}
                     {!r.locales.length && <span className="muted small">{t('channels.allLocales')}</span>}

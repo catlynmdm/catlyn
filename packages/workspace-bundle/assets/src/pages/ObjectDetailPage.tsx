@@ -18,6 +18,7 @@ import { resolveFieldUi } from '../fields/registry';
 import { Icon } from '../layout/icons';
 import { detailExtensions } from '../detail/extensions';
 import { sanitizeHtml } from '../fields/sanitize';
+import { Flag } from '../components/Flag';
 
 export type DetailMode = 'view' | 'edit' | 'create';
 
@@ -275,7 +276,7 @@ function DetailView({ mode, className, payload, sectionConfig, gridColumns, clas
               <span className="hero-score-text">
                 <strong>{t('detail.complete')}</strong>
                 <span className="muted small">
-                  {locale.toUpperCase()}
+                  <Flag locale={locale} size={14} /> {locale.toUpperCase()}
                   {channelName ? ` · ${channelName}` : ''}
                 </span>
               </span>
@@ -334,6 +335,7 @@ function DetailView({ mode, className, payload, sectionConfig, gridColumns, clas
             <div className="segmented segmented-sm" role="radiogroup" aria-label={t('detail.language')} title={dirty ? t('detail.saveFirst') : undefined}>
               {bootstrap.locales.map((l) => (
                 <button key={l} type="button" role="radio" aria-checked={l === locale} className={l === locale ? 'is-on' : undefined} disabled={dirty && l !== locale} onClick={() => setLocale(l)}>
+                  <Flag locale={l} size={15} />
                   {l.toUpperCase()}
                 </button>
               ))}
@@ -393,8 +395,8 @@ function DetailView({ mode, className, payload, sectionConfig, gridColumns, clas
           sections={sections}
           stats={stats}
           extra={[
-            ...(showCompleteness ? [{ id: '_completeness', title: t('completeness.title'), badge: currentScore ? `${currentScore.score}%` : undefined }] : []),
-            ...(showHistory ? [{ id: '_history', title: t('history.title') }] : []),
+            ...(showCompleteness ? [{ id: '_completeness', title: t('completeness.title'), icon: '/bundles/catlynadmin/img/flat-color-icons/approval.svg', badge: currentScore ? `${currentScore.score}%` : undefined }] : []),
+            ...(showHistory ? [{ id: '_history', title: t('history.title'), icon: '/bundles/catlynadmin/img/flat-color-icons/clock.svg' }] : []),
           ]}
         />
         <div className="detail-sections">
@@ -507,6 +509,7 @@ function LayoutIcon({ src }: { src?: string | null }) {
 interface ExtraNav {
   id: string;
   title: string;
+  icon?: string;
   badge?: string;
 }
 
@@ -568,7 +571,7 @@ function SectionNav({ sections, stats, extra }: { sections: Section[]; stats: (s
             go(x.id);
           }}
         >
-          <span>{x.title}</span>
+          <span className="nav-label"><LayoutIcon src={x.icon} />{x.title}</span>
           {x.badge && <span className="count">{x.badge}</span>}
         </a>
       ))}

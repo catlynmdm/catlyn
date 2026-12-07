@@ -2634,3 +2634,82 @@ a {
   border-color: var(--border-strong);
   background: var(--surface-hover);
 }
+
+/* language flags (the classic admin's set) */
+.flag {
+  display: inline-block;
+  flex: none;
+  object-fit: cover;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.12);
+  vertical-align: -2px;
+}
+.flag-none {
+  width: 16px;
+  height: 12px;
+  box-shadow: none;
+}
+.locale-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.locale-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.locale-select.is-small {
+  height: 28px;
+  padding: 0 8px;
+  font-size: var(--fs-sm);
+}
+.locale-select:hover {
+  border-color: var(--c-secondary);
+}
+.locale-select:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.locale-select svg {
+  color: var(--muted);
+}
+.locale-menu {
+  min-width: 160px;
+}
+.locale-item,
+.menu .menu-item:has(> .flag) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.locale-item.is-current {
+  font-weight: 600;
+  background: var(--surface-selected);
+}
+.segmented button .flag {
+  margin-right: 6px;
+}
+.topbar .icon-btn-text .flag {
+  margin-right: 2px;
+}
+.segmented button:has(> .flag) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.segmented button > .flag {
+  margin-right: 6px;
+}
+.locale .locale-select span {
+  display: inline;
+}

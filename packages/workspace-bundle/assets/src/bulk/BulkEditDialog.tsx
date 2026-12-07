@@ -4,6 +4,7 @@ import type { ClassSchema, FieldSchema } from '../api/types';
 import { bootstrap } from '../bootstrap';
 import { useI18n } from '../i18n';
 import { getFieldTypeUi } from '../fields/registry';
+import { LocaleSelect } from '../components/Flag';
 
 const LIST_TYPES = ['multiselect', 'countrymultiselect', 'languagemultiselect', 'manyToManyObjectRelation', 'manyToManyRelation'];
 
@@ -65,13 +66,7 @@ export function BulkEditDialog({ open, schema, count, locale, busy, error, onSub
                       <option value="clear">{t('bulk.mode.clear')}</option>
                     </select>
                     {field.localized && (
-                      <select className="input input-sm" aria-label={t('detail.language')} value={c.locale} onChange={(e) => set(i, { locale: e.target.value })}>
-                        {bootstrap.locales.map((l) => (
-                          <option key={l} value={l}>
-                            {l.toUpperCase()}
-                          </option>
-                        ))}
-                      </select>
+                      <LocaleSelect small label={t('detail.language')} value={c.locale ?? bootstrap.locales[0]} onChange={(l) => set(i, { locale: l })} />
                     )}
                     <span className="grow" />
                     <button type="button" className="icon-btn icon-danger" aria-label={t('settings.remove', { name: field.title })} onClick={() => setChanges(changes.filter((_, j) => j !== i))}>

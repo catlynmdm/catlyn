@@ -10,6 +10,7 @@ import { JobsMenu } from '../jobs/JobsMenu';
 import { Icon } from './icons';
 import { useLabel } from './Sidebar';
 import { PasswordDialog, ProfileDialog } from './AccountDialogs';
+import { Flag, LocaleSelect } from '../components/Flag';
 
 const UI_LANGUAGES = ['en', 'de'];
 
@@ -94,19 +95,13 @@ export function TopBar({ suffix, onMenu, mobile }: { suffix: string; onMenu: () 
             </select>
           </label>
         )}
-        <label className="locale">
+        <div className="locale">
           <span>{t('app.dataLocale')}</span>
-          <select aria-label={t('app.dataLocale')} value={locale} onChange={(e) => setLocale(e.target.value)}>
-            {bootstrap.locales.map((l) => (
-              <option key={l} value={l}>
-                {l.toUpperCase()}
-              </option>
-            ))}
-          </select>
-        </label>
+          <LocaleSelect label={t('app.dataLocale')} value={locale} onChange={setLocale} />
+        </div>
         <Dropdown.Root>
           <Dropdown.Trigger className="icon-btn icon-btn-text">
-            <Icon name="language" size={16} />
+            <Flag locale={user.language} />
             <span className="sr-only">{t('top.uiLanguage')}: </span>
             {user.language.slice(0, 2).toUpperCase()}
           </Dropdown.Trigger>
@@ -119,6 +114,7 @@ export function TopBar({ suffix, onMenu, mobile }: { suffix: string; onMenu: () 
                   className={`menu-item${user.language === l ? ' is-current' : ''}`}
                   onSelect={() => chooseLanguage(l)}
                 >
+                  <Flag locale={l} />
                   {l === 'de' ? 'Deutsch' : 'English'}
                 </Dropdown.Item>
               ))}

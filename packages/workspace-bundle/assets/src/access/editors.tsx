@@ -7,6 +7,7 @@ import { MODULES, ACTIONS, availableCells, cellState, rowCount, toggleCell, togg
 import { useAccessText } from './text';
 import { Glyph, TriCheck } from './ui';
 import type { AccessMeta, AccessState, AuditEntry, Effective, ElementType, WorkspaceRow } from './types';
+import { LocaleLabel } from '../components/Flag';
 
 type SetState = (next: AccessState) => void;
 
@@ -141,7 +142,7 @@ function PathPicker({ type, taken, onPick }: { type: ElementType; taken: string[
 
 function ListPicker({ label, options, value, empty, onChange, disabled }: {
   label: string;
-  options: { id: string; label: string }[];
+  options: { id: string; label: string; locale?: string }[];
   value: string[];
   empty: string;
   disabled?: boolean;
@@ -162,7 +163,7 @@ function ListPicker({ label, options, value, empty, onChange, disabled }: {
               <label key={o.id} className="check">
                 <input type="checkbox" checked={value.includes(o.id)}
                   onChange={(e) => onChange(e.target.checked ? [...value, o.id] : value.filter((v) => v !== o.id))} />
-                {o.label}
+                {o.locale ? <LocaleLabel locale={o.locale} /> : o.label}
               </label>
             ))}
           </div>
@@ -183,7 +184,7 @@ export function WorkspacesEditor({ state, meta, disabled, errors, onChange }: {
   const [type, setType] = useState<ElementType>('object');
   const rows = state.workspaces[type];
   const flags = FLAGS[type];
-  const languages = meta.languages.map((l) => ({ id: l, label: l.toUpperCase() }));
+  const languages = meta.languages.map((l) => ({ id: l, label: l.toUpperCase(), locale: l }));
   const layouts = meta.layouts.map((l) => ({ id: l.id, label: `${meta.classes.find((c) => c.id === l.classId)?.title ?? l.classId}: ${l.name}` }));
 
   const setRows = (next: WorkspaceRow[]) => onChange({ ...state, workspaces: { ...state.workspaces, [type]: next } });
@@ -295,7 +296,7 @@ function CheckGroup({ title, hint, options, value, disabled, onChange }: {
 
 export function AllowedEditor({ state, meta, disabled, onChange }: { state: AccessState; meta: AccessMeta; disabled?: boolean; onChange: SetState }) {
   const { a } = useAccessText();
-  const languages = meta.languages.map((l) => ({ id: l, label: l.toUpperCase() }));
+  const languages = meta.languages.map((l) => ({ id: l, label: l.toUpperCase(), locale: l }));
   return (
     <div className="acc-allowed">
       <CheckGroup title={a('allowed.classes')} hint={a('allowed.classesHint')} disabled={disabled}

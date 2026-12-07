@@ -33,6 +33,8 @@ export interface Bootstrap {
   logoutToken?: string;
   language: string;
   locales: string[];
+  /** flag image of each language, as the classic admin shows it */
+  flags?: Record<string, string>;
   defaultPageSize?: number;
   /** ES module URLs loaded before the app starts. */
   extensions?: string[];

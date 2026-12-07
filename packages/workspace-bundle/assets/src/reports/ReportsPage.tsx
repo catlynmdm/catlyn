@@ -9,6 +9,7 @@ import { BarChart, LineChart } from './ReportChart';
 import { ReportEditor, blankReport } from './ReportEditor';
 import { useDeleteReport, useReportData, useReports, type GroupedResult, type GroupedRow, type ListResult, type Report, type ReportSummary } from './api';
 import './reports.css';
+import { LocaleSelect } from '../components/Flag';
 
 export function ReportsPage() {
   const { t } = useI18n();
@@ -132,13 +133,7 @@ function ReportView({ id, locale, onLocale, canManage, onEdit, onDeleted }: {
         </div>
         <div className="rep-actions">
           {(bootstrap.locales?.length ?? 0) > 1 && (
-            <select className="input input-sm" aria-label={t('report.language')} value={locale} onChange={(e) => onLocale(e.target.value)}>
-              {bootstrap.locales.map((l) => (
-                <option key={l} value={l}>
-                  {l.toUpperCase()}
-                </option>
-              ))}
-            </select>
+            <LocaleSelect small label={t('report.language')} value={locale} onChange={onLocale} />
           )}
           <a className="btn btn-sm" href={exportUrl} download>
             {t('report.export')}

@@ -1,6 +1,7 @@
 import type { DetailPayload, ObjectCompleteness } from '../api/types';
 import { useI18n } from '../i18n';
 import { scoreTone } from '../components/CompletenessRing';
+import { LocaleLabel } from '../components/Flag';
 
 interface Props {
   data: ObjectCompleteness;
@@ -30,7 +31,7 @@ export function CompletenessCard({ data, payload, channel, locale, onPick, onJum
             <tr>
               <th />
               {locales.map((l) => (
-                <th key={l}>{l.toUpperCase()}</th>
+                <th key={l}><LocaleLabel locale={l} /></th>
               ))}
             </tr>
           </thead>
