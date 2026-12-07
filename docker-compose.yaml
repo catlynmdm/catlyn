@@ -103,13 +103,12 @@ services:
                 condition: service_healthy
             redis:
                 condition: service_started
-        volumes:
-            - catlyn-test-var:/var/www/html/var
-            - catlyn-test-public-var:/var/www/html/public/var
+        # test caches only: a tmpfs owned by the container user, so a fresh checkout can write to them
+        tmpfs:
+            - /var/www/html/var:uid=${CATLYN_UID:-1000},gid=${CATLYN_GID:-1000}
+            - /var/www/html/public/var:uid=${CATLYN_UID:-1000},gid=${CATLYN_GID:-1000}
 
 volumes:
     catlyn-database:
     catlyn-rabbitmq:
     catlyn-test-database:
-    catlyn-test-var:
-    catlyn-test-public-var:
