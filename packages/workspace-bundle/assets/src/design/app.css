@@ -2713,3 +2713,64 @@ a {
 .locale .locale-select span {
   display: inline;
 }
+
+/* dashboard totals: one colour per tile, as in the PoC */
+.stat-tile {
+  --tone: var(--c-secondary);
+  --tone-bg: #eff6ff;
+  position: relative;
+  padding: 14px 16px 14px 18px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.stat-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--tone);
+}
+.stat-objects { --tone: #2563eb; --tone-bg: #eff6ff; }
+.stat-published { --tone: #059669; --tone-bg: #ecfdf5; }
+.stat-categories { --tone: #7c3aed; --tone-bg: #f5f3ff; }
+.stat-users { --tone: #d97706; --tone-bg: #fffbeb; }
+.stat-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.stat-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius);
+  background: var(--tone-bg);
+  color: var(--tone);
+}
+.stat-tile .stat-value {
+  color: var(--text);
+}
+.stat-bar {
+  height: 6px;
+  margin: 6px 0 8px;
+  border-radius: 999px;
+  background: var(--tone-bg);
+  overflow: hidden;
+}
+.stat-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--tone);
+}
+.stat-up {
+  color: var(--c-success-text);
+  font-weight: 600;
+}
+.stat-up::before {
+  content: '↑ ';
+}

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import * as Popover from '@radix-ui/react-popover';
 import { useChannels, useClassSchema, useCreateObject, useFolders, useNewObject, useObject, useObjectCompleteness, useSaveObject, useWorkflow } from '../api/hooks';
-import type { DetailPayload, DetailSectionConfig, GridColumnConfig } from '../api/types';
+import type { DetailPayload, DetailSectionConfig } from '../api/types';
 import { ApiError } from '../api/client';
 import { bootstrap } from '../bootstrap';
 import { useI18n } from '../i18n';
@@ -14,7 +14,6 @@ import { HistoryCard } from '../detail/HistoryCard';
 import { ErrorState } from '../components/States';
 import { buildSections, type Section, type SectionItem } from '../detail/sections';
 import { FieldRow, fieldIsEmpty } from '../detail/FieldRow';
-import { resolveFieldUi } from '../fields/registry';
 import { Icon } from '../layout/icons';
 import { detailExtensions } from '../detail/extensions';
 import { sanitizeHtml } from '../fields/sanitize';
@@ -69,7 +68,6 @@ export function ObjectDetailPage({ mode }: { mode: DetailMode }) {
       className={className}
       payload={payload}
       sectionConfig={schemaQuery.data.config.detail?.sections ?? []}
-      gridColumns={schemaQuery.data.config.grid.columns}
       classTitle={schemaQuery.data.schema.class.title}
       locale={locale}
       setLocale={setLocale}
@@ -92,7 +90,6 @@ interface ViewProps {
   className: string;
   payload: DetailPayload;
   sectionConfig: DetailSectionConfig[];
-  gridColumns: GridColumnConfig[];
   classTitle: string;
   locale: string;
   setLocale: (l: string) => void;
@@ -101,7 +98,7 @@ interface ViewProps {
   stale: boolean;
 }
 
-function DetailView({ mode, className, payload, sectionConfig, gridColumns, classTitle, locale, setLocale, setLayout, refresh, stale }: ViewProps) {
+function DetailView({ mode, className, payload, sectionConfig, classTitle, locale, setLocale, setLayout, refresh, stale }: ViewProps) {
   const i18n = useI18n();
   const { t } = i18n;
   const navigate = useNavigate();
@@ -226,13 +223,6 @@ function DetailView({ mode, className, payload, sectionConfig, gridColumns, clas
   const title = mode === 'create' ? t('detail.newTitle', { cls: classTitle }) : payload.header.title || obj.key;
   const channelName = (channels.data?.length ?? 0) > 1 ? channels.data!.find((c) => c.code === channel)?.name : undefined;
   const fieldCount = Object.values(payload.fields).filter((f) => f.access.view).length;
-  // the next grid columns after title and identifier, as short facts under the title
-  const facts = mode === 'create' ? [] : gridColumns
-    .filter((c) => c.renderer !== 'thumbnail' && !c.field.startsWith('@') && c.field !== payload.header.titleField && c.field !== payload.header.identifierField)
-    .map((c) => ({ c, field: payload.fields[c.field] }))
-    .filter(({ c, field }) => field?.access.view && field.supported && !fieldIsEmpty(field, payload.values[c.field]))
-    .slice(0, 3)
-    .map(({ c, field }) => ({ name: c.field, label: c.label || field.title, node: resolveFieldUi(field).cell({ value: payload.values[c.field], field, i18n }) }));
 
   return (
     <div className={`page detail-page${stale ? ' is-stale' : ''}`}>
@@ -257,11 +247,6 @@ function DetailView({ mode, className, payload, sectionConfig, gridColumns, clas
               )}
               {dirty && <span className="hchip hchip-warn">{t('detail.unsaved')}</span>}
               {payload.header.identifier && <span className="hero-fact mono">{payload.header.identifier}</span>}
-              {facts.map((f) => (
-                <span key={f.name} className="hero-fact">
-                  <span className="muted">{f.label}</span> {f.node}
-                </span>
-              ))}
             </div>
             {modified && (
               <div className="hero-changed muted small">
