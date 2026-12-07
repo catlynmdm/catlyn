@@ -14,7 +14,7 @@ Bundles add features on top of the [Catlyn platform](/docs/platform). The ones b
 | Bundle | Package | What it does |
 | --- | --- | --- |
 | [Admin UI](./admin-ui/README.md) | `catlyn/admin-ui-classic-bundle` | The administration interface: class editor, data editing, assets, documents, users and settings. |
-| [Product Workspace](./pim-workspace/README.md) | `vezo/pim-workspace-bundle` | A configurable workspace for product managers, content editors and reviewers: grid, filters, views, bulk edit, exports, completeness and a dashboard. |
+| [Product Workspace](./workspace/README.md) | `catlyn/workspace-bundle` | A configurable workspace for product managers, content editors and reviewers: grid, filters, views, bulk edit, exports, completeness and a dashboard. |
 
 ## Content
 

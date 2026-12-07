@@ -22,15 +22,15 @@ PAGES = {
     'packages/quill-bundle/README.md': 'docs/bundles/quill/README.md',
     'packages/quill-bundle/doc/00_Installation.md': 'docs/bundles/quill/00_Installation.md',
     'packages/quill-bundle/doc/01_Migration_to_Quill.md': 'docs/bundles/quill/01_Migration_to_Quill.md',
-    'packages/pim-workspace-bundle/README.md': 'docs/bundles/pim-workspace/README.md',
+    'packages/workspace-bundle/README.md': 'docs/bundles/workspace/README.md',
 }
 FILES = {
-    'packages/pim-workspace-bundle/docs/openapi.yaml': 'static/bundles/pim-workspace/openapi.yaml',
+    'packages/workspace-bundle/docs/openapi.yaml': 'static/bundles/workspace/openapi.yaml',
 }
 SIDEBAR = {
     'docs/bundles/admin-ui/README.md': ('Admin UI', 1),
     'docs/bundles/quill/README.md': ('Quill Editor', 2),
-    'docs/bundles/pim-workspace/README.md': ('Product Workspace', 3),
+    'docs/bundles/workspace/README.md': ('Product Workspace', 3),
 }
 
 LINK = re.compile(r'(\]\()([^)\s]+)(\))')

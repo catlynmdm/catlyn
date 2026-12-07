@@ -8,5 +8,5 @@ return [
     Catlyn\Bundle\SeoBundle\CatlynSeoBundle::class => ['all' => true],
     Catlyn\Bundle\GlossaryBundle\CatlynGlossaryBundle::class => ['all' => true],
     Catlyn\Bundle\XliffBundle\CatlynXliffBundle::class => ['all' => true],
-    Vezo\PimWorkspaceBundle\VezoPimWorkspaceBundle::class => ['all' => true],
+    Vezo\CatlynWorkspaceBundle\CatlynWorkspaceBundle::class => ['all' => true],
 ];

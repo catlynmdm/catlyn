@@ -1,3 +1,0 @@
-doctrine_migrations:
-    migrations_paths:
-        Vezo\PimWorkspaceBundle\Migrations: '@VezoPimWorkspaceBundle/src/Migrations'
