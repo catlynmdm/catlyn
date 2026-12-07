@@ -52,6 +52,7 @@ class DemoDataCommand extends Command
         'Consumables' => ['Toner Black', 'Ink Colour Pack'],
     ];
     private const COLORS = ['black' => 'Black', 'silver' => 'Silver', 'white' => 'White', 'blue' => 'Blue', 'grey' => 'Grey'];
+    private const ASSOCIATIONS = [['related', 'Related products'], ['upSell', 'Up-sell'], ['accessories', 'Accessories']];
     private const TYPES = ['single' => 'Single product', 'bundle' => 'Bundle', 'service' => 'Service', 'refurbished' => 'Refurbished'];
 
     public function __construct(private ClassConfigRepository $configs)
@@ -99,6 +100,7 @@ class DemoDataCommand extends Command
             $io->progressAdvance();
         }
         $io->progressFinish();
+        $this->linkProducts($io);
         $io->success('Demo data created.');
 
         return Command::SUCCESS;
@@ -155,6 +157,14 @@ class DemoDataCommand extends Command
                 ['field' => '@modificationDate', 'widget' => 'daterange', 'more' => true],
             ],
             'search' => ['fields' => ['sku', 'ean', 'mpn', 'name', '@key']],
+            'detail' => [
+                'header' => ['badges' => ['productType'], 'meta' => ['ean', 'categories']],
+                // listed in page order; associations show as one tab per relation
+                'sections' => array_map(
+                    static fn ($id) => ['id' => $id] + ($id === 'associations' ? ['display' => 'tabs'] : []),
+                    ['general', 'identification', 'descriptions', 'pricing', 'images', 'categories', 'logistics', 'associations']
+                ),
+            ],
         ];
     }
 
@@ -188,7 +198,7 @@ class DemoDataCommand extends Command
     private function productClass(): ClassDefinition
     {
         if ($existing = ClassDefinition::getById('PROD')) {
-            return $existing;
+            return $this->withAssociations($existing);
         }
         $class = new ClassDefinition();
         $class->setId('PROD');
@@ -243,7 +253,73 @@ class DemoDataCommand extends Command
         $class->setLayoutDefinitions($this->root([$tabs]));
         $class->save();
 
+        return $this->withAssociations($class);
+    }
+
+    /** Related products, up-sell and accessories in their own tab; added to older demo installs too. */
+    private function withAssociations(ClassDefinition $class): ClassDefinition
+    {
+        if ($class->getFieldDefinition(self::ASSOCIATIONS[0][0])) {
+            return $class;
+        }
+        $panel = $this->panel('associations', 'Associations');
+        foreach (self::ASSOCIATIONS as [$name, $title]) {
+            $panel->addChild($this->field(new Data\ManyToManyObjectRelation(), ['name' => $name, 'title' => $title, 'classes' => [['classes' => 'Product']]]));
+        }
+        $tabs = $class->getLayoutDefinitions()->getChildren()[0];
+        $tabs->addChild($panel);
+        $class->save();
+
         return $class;
+    }
+
+    /** Fills the associations of products that have none, from products in the same category. */
+    private function linkProducts(SymfonyStyle $io): void
+    {
+        // the class definition can be ahead of its tables until the classes are rebuilt
+        if (!$this->db()->fetchOne("SHOW COLUMNS FROM object_query_PROD LIKE 'related'")) {
+            $io->warning('The Product class just got new fields: run bin/console catlyn:deployment:classes-rebuild -f, then this command again to link related products.');
+
+            return;
+        }
+        $byCategory = [];
+        foreach ($this->db()->fetchAllAssociative(
+            "SELECT r.src_id AS id, r.dest_id AS cat FROM object_relations_PROD r WHERE r.fieldname = 'categories'"
+        ) as $row) {
+            $byCategory[$row['cat']][] = (int) $row['id'];
+        }
+        $linked = array_flip(array_map('intval', $this->db()->fetchFirstColumn(
+            "SELECT DISTINCT src_id FROM object_relations_PROD WHERE fieldname = ?", [self::ASSOCIATIONS[0][0]]
+        )));
+        $class = '\\Catlyn\\Model\\DataObject\\Product';
+        $done = 0;
+        foreach ($byCategory as $ids) {
+            foreach ($ids as $id) {
+                if (isset($linked[$id]) || count($ids) < 3) {
+                    continue;
+                }
+                $others = array_values(array_diff($ids, [$id]));
+                shuffle($others);
+                $product = $class::getById($id);
+                if (!$product) {
+                    continue;
+                }
+                $pick = static fn (array $list) => array_values(array_filter(array_map([$class, 'getById'], $list)));
+                $product->setRelated($pick(array_slice($others, 0, mt_rand(2, 4))));
+                $product->setUpSell($pick(array_slice($others, 4, mt_rand(0, 1))));
+                $product->setAccessories($pick(array_slice($others, 5, mt_rand(0, 3))));
+                $product->save();
+                $done++;
+            }
+        }
+        if ($done) {
+            $io->writeln(sprintf('Linked %d products', $done));
+        }
+    }
+
+    private function db(): \Doctrine\DBAL\Connection
+    {
+        return \Catlyn\Db::get();
     }
 
     /** @return Asset\Image[] */

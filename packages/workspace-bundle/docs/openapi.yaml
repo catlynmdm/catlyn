@@ -1182,7 +1182,10 @@ components:
               placeholder: { type: string }
               more: { type: boolean, description: "Behind 'More filters'" }
         search: { type: object, properties: { fields: { type: array, items: { type: string } } } }
-        detail: { type: object, additionalProperties: true }
+        detail:
+          type: object
+          description: "Detail page: header badges and meta fields, and per-section title, columns, hidden and display (fields or tabs)"
+          additionalProperties: true
         isDefault: { type: boolean, readOnly: true }
 
     FilterWidget:
@@ -1258,6 +1261,7 @@ components:
             modificationDate: { type: integer }
             versionCount: { type: integer }
             modifiedBy: { type: [string, 'null'] }
+            owner: { type: [string, 'null'] }
         header: { type: object, additionalProperties: true, description: "Title, identifier and image for the page head" }
         locale: { type: string }
         layoutId: { type: string }

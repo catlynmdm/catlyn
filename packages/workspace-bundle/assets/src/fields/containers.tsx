@@ -114,16 +114,48 @@ function InnerFields({ idPrefix, fields, layout, values, editing, className, loc
   );
 }
 
-function ItemCard({ title, actions, children }: { title: string; actions?: ReactNode; children: ReactNode }) {
+function ItemCard({
+  title,
+  actions,
+  children,
+  counter,
+  collapsible,
+}: {
+  title: string;
+  actions?: ReactNode;
+  children: ReactNode;
+  /** e.g. "3 / 5" filled keys of a classification group */
+  counter?: string;
+  collapsible?: boolean;
+}) {
+  const [open, setOpen] = useState(true);
+  const head = (
+    <>
+      {collapsible && <span className={`item-caret${open ? ' is-open' : ''}`} aria-hidden />}
+      <span className="item-title">{title}</span>
+      {counter && <span className="item-counter">{counter}</span>}
+    </>
+  );
   return (
-    <section className="item-card">
+    <section className={`item-card${open ? '' : ' is-collapsed'}`}>
       <header className="item-head">
-        <span className="item-title">{title}</span>
+        {collapsible ? (
+          <button type="button" className="item-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {head}
+          </button>
+        ) : (
+          head
+        )}
         {actions && <span className="item-actions">{actions}</span>}
       </header>
-      <div className="item-body">{children}</div>
+      {open && <div className="item-body">{children}</div>}
     </section>
   );
+}
+
+function filledKeys(g: CsGroup): string {
+  const filled = g.keys.filter((k) => !(getFieldTypeUi(k.field.type)?.isEmpty ?? isEmpty)(k.value)).length;
+  return `${filled} / ${g.keys.length}`;
 }
 
 function IconButton({ label, onClick, children, disabled, danger }: { label: string; onClick: () => void; children: ReactNode; disabled?: boolean; danger?: boolean }) {
@@ -339,7 +371,7 @@ function CsView({ value, field, i18n, className, locale }: ViewProps) {
   return (
     <div className="items">
       {groups.map((g) => (
-        <ItemCard key={g.id} title={g.title}>
+        <ItemCard key={g.id} title={g.title} counter={filledKeys(g)} collapsible>
           <InnerFields
             idPrefix={`${field.name}-${g.id}`}
             fields={Object.fromEntries(g.keys.map((k) => [String(k.id), k.field]))}
@@ -385,6 +417,8 @@ function CsEditor({ id, value, field, i18n, className, locale, onChange }: Edito
         <ItemCard
           key={g.id}
           title={g.title}
+          counter={filledKeys(g)}
+          collapsible
           actions={
             <IconButton label={t('container.removeNamed', { name: g.title })} danger onClick={() => set(cs.groups.filter((_, j) => j !== i))}>
               ×

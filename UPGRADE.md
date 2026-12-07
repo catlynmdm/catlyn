@@ -113,6 +113,7 @@ The full list, including PHP extensions and server tools, is on the [System Requ
 - Classes without a saved grid layout get a new default: a completeness column first, and the workflow status instead of *Published* when a workflow supports the class. Save a layout under *Settings → Classes* to keep the old columns.
 - Ctrl+K now searches assets and documents too. Turn that off with `catlyn_workspace.global_search.assets` / `.documents`.
 - Custom filter widgets keep working; they show as a button in the new filter row. Give them an `Inline` component to edit right in the row.
+- The detail page has a new header (status badges, configurable `detail.header` badges and meta fields) and its own section icons. The demo Product class gains an *Associations* panel (related products, up-sell, accessories); on an existing demo install run `bin/console catlyn:deployment:classes-rebuild -f`, then `catlyn:workspace:demo --products=0` to link them.
 
 ## Known issues
 

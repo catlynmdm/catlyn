@@ -176,6 +176,13 @@ Besides the class fields, every class has system columns: `@id`, `@key`, `@path`
 Simple fields (text, number, select, yes/no) can be changed in the grid by double-clicking a
 cell. A class can be left out of the sidebar or of the Ctrl+K search under *Search*.
 
+The detail page follows the class layout: each panel is a section with its own Edit, and the
+config can rename, hide, reorder or switch a section to one column. `display: tabs` shows a
+section's fields as tabs, one per field, which suits relation lists such as related products,
+up-sell and accessories. In `detail.header`, `badges` puts up to three fields as badges next to
+the title (e.g. a source field) and `meta` up to four under it (e.g. EAN and categories).
+Related objects link to their own page and show their identifier and published state.
+
 Completeness rules and channels live under *Settings → Completeness*. After bulk changes made
 outside the workspace, rebuild the scores with `bin/console catlyn:workspace:completeness`.
 

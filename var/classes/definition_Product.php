@@ -37,7 +37,7 @@ return \Catlyn\Model\DataObject\ClassDefinition::__set_state(array(
    'title' => 'Product',
    'description' => '',
    'creationDate' => NULL,
-   'modificationDate' => 1796564571,
+   'modificationDate' => 1796642079,
    'userOwner' => NULL,
    'userModification' => NULL,
    'parentClass' => '',
@@ -1105,6 +1105,152 @@ return \Catlyn\Model\DataObject\ClassDefinition::__set_state(array(
                  'respectTimezone' => true,
                  'columnType' => 'bigint(20)',
                  'defaultValueGenerator' => '',
+              )),
+            ),
+             'locked' => false,
+             'blockedVarsForExport' => 
+            array (
+            ),
+             'fieldtype' => 'panel',
+             'layout' => NULL,
+             'border' => false,
+             'icon' => NULL,
+             'labelWidth' => 100,
+             'labelAlign' => 'left',
+          )),
+          7 => 
+          \Catlyn\Model\DataObject\ClassDefinition\Layout\Panel::__set_state(array(
+             'name' => 'associations',
+             'type' => NULL,
+             'region' => NULL,
+             'title' => 'Associations',
+             'width' => 0,
+             'height' => 0,
+             'collapsible' => false,
+             'collapsed' => false,
+             'bodyStyle' => NULL,
+             'datatype' => 'layout',
+             'children' => 
+            array (
+              0 => 
+              \Catlyn\Model\DataObject\ClassDefinition\Data\ManyToManyObjectRelation::__set_state(array(
+                 'name' => 'related',
+                 'title' => 'Related products',
+                 'tooltip' => NULL,
+                 'mandatory' => false,
+                 'noteditable' => false,
+                 'index' => false,
+                 'locked' => false,
+                 'style' => NULL,
+                 'permissions' => NULL,
+                 'fieldtype' => '',
+                 'relationType' => true,
+                 'invisible' => false,
+                 'visibleGridView' => true,
+                 'visibleSearch' => true,
+                 'blockedVarsForExport' => 
+                array (
+                ),
+                 'classes' => 
+                array (
+                  0 => 
+                  array (
+                    'classes' => 'Product',
+                  ),
+                ),
+                 'displayMode' => NULL,
+                 'pathFormatterClass' => NULL,
+                 'maxItems' => NULL,
+                 'visibleFields' => NULL,
+                 'allowToCreateNewObject' => true,
+                 'allowToClearRelation' => true,
+                 'optimizedAdminLoading' => false,
+                 'enableTextSelection' => false,
+                 'visibleFieldDefinitions' => 
+                array (
+                ),
+                 'width' => NULL,
+                 'height' => NULL,
+              )),
+              1 => 
+              \Catlyn\Model\DataObject\ClassDefinition\Data\ManyToManyObjectRelation::__set_state(array(
+                 'name' => 'upSell',
+                 'title' => 'Up-sell',
+                 'tooltip' => NULL,
+                 'mandatory' => false,
+                 'noteditable' => false,
+                 'index' => false,
+                 'locked' => false,
+                 'style' => NULL,
+                 'permissions' => NULL,
+                 'fieldtype' => '',
+                 'relationType' => true,
+                 'invisible' => false,
+                 'visibleGridView' => true,
+                 'visibleSearch' => true,
+                 'blockedVarsForExport' => 
+                array (
+                ),
+                 'classes' => 
+                array (
+                  0 => 
+                  array (
+                    'classes' => 'Product',
+                  ),
+                ),
+                 'displayMode' => NULL,
+                 'pathFormatterClass' => NULL,
+                 'maxItems' => NULL,
+                 'visibleFields' => NULL,
+                 'allowToCreateNewObject' => true,
+                 'allowToClearRelation' => true,
+                 'optimizedAdminLoading' => false,
+                 'enableTextSelection' => false,
+                 'visibleFieldDefinitions' => 
+                array (
+                ),
+                 'width' => NULL,
+                 'height' => NULL,
+              )),
+              2 => 
+              \Catlyn\Model\DataObject\ClassDefinition\Data\ManyToManyObjectRelation::__set_state(array(
+                 'name' => 'accessories',
+                 'title' => 'Accessories',
+                 'tooltip' => NULL,
+                 'mandatory' => false,
+                 'noteditable' => false,
+                 'index' => false,
+                 'locked' => false,
+                 'style' => NULL,
+                 'permissions' => NULL,
+                 'fieldtype' => '',
+                 'relationType' => true,
+                 'invisible' => false,
+                 'visibleGridView' => true,
+                 'visibleSearch' => true,
+                 'blockedVarsForExport' => 
+                array (
+                ),
+                 'classes' => 
+                array (
+                  0 => 
+                  array (
+                    'classes' => 'Product',
+                  ),
+                ),
+                 'displayMode' => NULL,
+                 'pathFormatterClass' => NULL,
+                 'maxItems' => NULL,
+                 'visibleFields' => NULL,
+                 'allowToCreateNewObject' => true,
+                 'allowToClearRelation' => true,
+                 'optimizedAdminLoading' => false,
+                 'enableTextSelection' => false,
+                 'visibleFieldDefinitions' => 
+                array (
+                ),
+                 'width' => NULL,
+                 'height' => NULL,
               )),
             ),
              'locked' => false,

@@ -1,6 +1,8 @@
 import type { DetailPayload, ObjectCompleteness } from '../api/types';
 import { useI18n } from '../i18n';
+import { Icon } from '../layout/icons';
 import { scoreTone } from '../components/CompletenessRing';
+import { SectionHead } from './SectionHead';
 
 interface Props {
   data: ObjectCompleteness;
@@ -11,67 +13,82 @@ interface Props {
   onJump: (field: string) => void;
 }
 
-/** Channel × locale matrix and the required fields still missing for the current pair. */
+/** Channel × locale matrix: a bar per pair with the required fields still missing, each a link to its field. */
 export function CompletenessCard({ data, payload, channel, locale, onPick, onJump }: Props) {
   const { t } = useI18n();
   const locales = [...new Set(data.channels.flatMap((c) => c.activeLocales))];
   const score = (c: string, l: string) => data.scores.find((s) => s.channel === c && s.locale === l);
-  const current = score(channel, locale);
-  const channelName = data.channels.find((c) => c.code === channel)?.name ?? channel;
+  const overall = data.scores.length ? Math.round(data.scores.reduce((sum, s) => sum + s.score, 0) / data.scores.length) : null;
 
   return (
     <section id="section-_completeness" className="detail-section" aria-labelledby="h-_completeness">
-      <header className="section-head">
-        <h2 id="h-_completeness">{t('completeness.title')}</h2>
-      </header>
-      <div className="table-scroll">
-        <table className="matrix">
-          <thead>
-            <tr>
-              <th />
-              {locales.map((l) => (
-                <th key={l}>{l.toUpperCase()}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {data.channels.map((c) => (
-              <tr key={c.code}>
-                <th scope="row">{c.name}</th>
-                {locales.map((l) => {
-                  const s = c.activeLocales.includes(l) ? score(c.code, l) : undefined;
-                  const active = c.code === channel && l === locale;
-                  return (
-                    <td key={l}>
-                      {s ? (
-                        <button type="button" className={`score score-${scoreTone(s.score)}${active ? ' is-active' : ''}`} onClick={() => onPick(c.code, l)}>
-                          {s.score}%
-                        </button>
-                      ) : (
-                        <span className="muted">—</span>
-                      )}
-                    </td>
-                  );
-                })}
+      <SectionHead id="_completeness" icon="gauge" title={t("completeness.title")} sub={overall !== null ? t('completeness.overall', { score: overall }) : undefined} />
+      <div className="section-body">
+        <div className="table-scroll">
+          <table className="cmatrix">
+            <thead>
+              <tr>
+                <th scope="col">{t('app.channel')}</th>
+                {locales.map((l) => (
+                  <th key={l} scope="col">
+                    {l.toUpperCase()}
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <h3 className="subhead">{t('completeness.missing', { channel: channelName, locale: locale.toUpperCase() })}</h3>
-      {!current ? (
-        <p className="muted">{t('completeness.noRule')}</p>
-      ) : current.missing.length === 0 ? (
-        <p className="ok-text">{t('completeness.allFilled')}</p>
-      ) : (
-        <div className="chips chips-wrap">
-          {current.missing.map((f) => (
-            <button key={f} type="button" className="chip chip-link" onClick={() => onJump(f)}>
-              {payload.fields[f]?.title ?? f}
-            </button>
-          ))}
+            </thead>
+            <tbody>
+              {data.channels.map((c) => (
+                <tr key={c.code}>
+                  <th scope="row">{c.name}</th>
+                  {locales.map((l) => {
+                    const s = c.activeLocales.includes(l) ? score(c.code, l) : undefined;
+                    const active = c.code === channel && l === locale;
+                    if (!s) {
+                      return (
+                        <td key={l} className="muted">
+                          —
+                        </td>
+                      );
+                    }
+                    return (
+                      <td key={l} className={active ? 'is-active' : undefined}>
+                        <button
+                          type="button"
+                          className={`cbar cbar-${scoreTone(s.score)}`}
+                          aria-pressed={active}
+                          aria-label={`${c.name} · ${l.toUpperCase()}: ${s.score}%`}
+                          onClick={() => onPick(c.code, l)}
+                        >
+                          <span className="cbar-track">
+                            <span className="cbar-fill" style={{ width: `${s.score}%` }} />
+                          </span>
+                          <span className="cbar-value">{s.score}%</span>
+                        </button>
+                        {s.missing.length === 0 ? (
+                          <div className="cbar-note ok-text">
+                            <Icon name="check" size={12} strokeWidth={2.4} /> {t('completeness.allFilledShort')}
+                          </div>
+                        ) : (
+                          <div className="cbar-note">
+                            <span className="muted">{t('completeness.missingLabel')}</span>
+                            {s.missing.slice(0, 4).map((f) => (
+                              <button key={f} type="button" className="chip chip-missing" onClick={() => onJump(f)}>
+                                {payload.fields[f]?.title ?? f}
+                              </button>
+                            ))}
+                            {s.missing.length > 4 && <span className="muted small">+{s.missing.length - 4}</span>}
+                          </div>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      )}
+        {!score(channel, locale) && <p className="muted small">{t('completeness.noRule')}</p>}
+      </div>
     </section>
   );
 }
