@@ -295,7 +295,6 @@ class Installer
             $config = new Configuration();
 
             $db = DriverManager::getConnection($dbConfig, $config);
-            $db->getDatabasePlatform()->registerDoctrineTypeMapping('enum', 'string');
             $db->getDatabasePlatform()->registerDoctrineTypeMapping('bit', 'boolean');
 
             $this->dispatchStepEvent('check_prerequisites');
@@ -404,7 +403,6 @@ class Installer
             }
 
             $dbConfig['mapping_types'] = [
-                'enum' => 'string',
                 'bit' => 'boolean',
             ];
 

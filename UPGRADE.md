@@ -74,6 +74,7 @@ The full list, including PHP extensions and server tools, is on the [System Requ
 - Custom listing DAOs that call `getQueryPart()` must build their query with `Catlyn\Db\QueryBuilder` and use its getters.
 - `AbstractListing::quote()` takes `int|ParameterType|null` as its type.
 - doctrine-bundle 3: a connection can no longer set `url` together with `host`, `port`, `user`, `password` or `dbname`.
+- DBAL 4 maps `enum` columns itself. Remove `enum: string` from `mapping_types` in `config/local/database.yaml` (the installer used to write it): it makes Doctrine's schema comparison fail. Also update `server_version` there after upgrading the database server.
 
 ### Database
 

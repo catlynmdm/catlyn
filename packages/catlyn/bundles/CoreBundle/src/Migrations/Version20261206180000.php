@@ -103,7 +103,7 @@ final class Version20261206180000 extends AbstractMigration
         $this->abortIfNoInvisibleColumns();
 
         foreach (self::COLUMNS as $table => $columns) {
-            if (!$schema->hasTable($table)) {
+            if (!$this->tableExists($table)) {
                 continue;
             }
 
@@ -150,7 +150,7 @@ final class Version20261206180000 extends AbstractMigration
         }
 
         foreach (self::WHOLE_TABLE as $table) {
-            if ($schema->hasTable($table) && ($this->utf8mb3Columns($table) || $this->tableCharset($table) === 'utf8mb3')) {
+            if ($this->tableExists($table) && ($this->utf8mb3Columns($table) || $this->tableCharset($table) === 'utf8mb3')) {
                 $this->addSql(sprintf('ALTER TABLE `%s` CONVERT TO CHARACTER SET utf8mb4', $table));
             }
         }
@@ -159,7 +159,7 @@ final class Version20261206180000 extends AbstractMigration
     public function down(Schema $schema): void
     {
         foreach (self::COLUMNS as $table => $columns) {
-            if (!$schema->hasTable($table)) {
+            if (!$this->tableExists($table)) {
                 continue;
             }
             foreach (array_keys($columns) as $column) {
@@ -171,7 +171,7 @@ final class Version20261206180000 extends AbstractMigration
         }
 
         foreach (self::COLUMNS as $table => $columns) {
-            if (!$schema->hasTable($table)) {
+            if (!$this->tableExists($table)) {
                 continue;
             }
 
@@ -210,7 +210,7 @@ final class Version20261206180000 extends AbstractMigration
         }
 
         foreach (self::WHOLE_TABLE as $table) {
-            if ($schema->hasTable($table) && $this->tableCharset($table) === 'utf8mb4') {
+            if ($this->tableExists($table) && $this->tableCharset($table) === 'utf8mb4') {
                 $this->addSql(sprintf('ALTER TABLE `%s` CONVERT TO CHARACTER SET utf8mb3', $table));
             }
         }
@@ -249,6 +249,16 @@ final class Version20261206180000 extends AbstractMigration
         }
 
         return str_starts_with($collation, 'utf8mb4_') ? 'utf8mb4' : (preg_match('/^utf8(mb3)?_/', $collation) ? 'utf8mb3' : $collation);
+    }
+
+    // Not $schema->hasTable(): touching $schema makes Doctrine diff the whole schema afterwards,
+    // which fails on projects that still map enum columns to string.
+    private function tableExists(string $table): bool
+    {
+        return (bool) $this->connection->fetchOne(
+            'SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?',
+            [$table]
+        );
     }
 
     private function columnExists(string $table, string $column): bool
