@@ -60,6 +60,12 @@ abstract class IntegrationTestCase extends WebTestCase
         return self::getContainer()->get($id);
     }
 
+    /** Workspace URL for a path, under whatever base path the app configured. */
+    protected function url(string $path): string
+    {
+        return self::getContainer()->getParameter('catlyn_workspace.route_prefix') . $path;
+    }
+
     protected function countSql(string $sql, array $params = []): int
     {
         return (int) $this->db->fetchOne($sql, $params);

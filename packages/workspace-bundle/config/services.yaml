@@ -12,6 +12,10 @@ services:
             $frontendExtensions: '%catlyn_workspace.frontend_extensions%'
             $exportDir: '%catlyn_workspace.export_dir%'
             $dashboardDefault: '%catlyn_workspace.dashboard%'
+            $sessionTimeout: '%catlyn_workspace.session_timeout%'
+            $resetTokenTtl: '%catlyn_workspace.reset_token_ttl%'
+            $passwordPolicy: '%catlyn_workspace.password_policy%'
+            $ssoButtons: '%catlyn_workspace.sso_buttons%'
 
     Vezo\CatlynWorkspaceBundle\:
         resource: '../src/'
@@ -30,6 +34,7 @@ services:
             - '../src/Job/JobContext.php'
             - '../src/Job/RunJobMessage.php'
             - '../src/Dashboard/WidgetContext.php'
+            - '../src/Menu/MenuItem.php'
 
     Vezo\CatlynWorkspaceBundle\Controller\:
         resource: '../src/Controller/'

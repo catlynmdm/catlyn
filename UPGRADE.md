@@ -97,6 +97,19 @@ The full list, including PHP extensions and server tools, is on the [System Requ
 - TinyMCE now sandboxes iframes in edited content, except for common video hosts. Add hosts to `sandbox_iframes_exclusions`, or set `sandbox_iframes: false`, to keep the old behaviour.
 - The built admin and TinyMCE assets are part of the release. Projects that build them themselves need Node.js 22.18+, 24.11+ or 26, and Encore 7 configs must be ES modules (`webpack.config.mjs`).
 
+### Classic admin access
+
+- Opening the classic admin at `/admin` now needs the permission `catlyn_classic_admin_access` (*Classic admin (/admin)*), unless the user is an admin. Others get a 403 page that links to the product workspace.
+- The workspace migration gives this permission to every user and role that exists when it runs, so nobody loses access by upgrading. Users and roles created later don't get it: tick it under *Settings → Users / Roles* for anyone who needs the classic admin.
+
+### Product workspace
+
+- The workspace bundle is now `catlyn/workspace-bundle` (`CatlynWorkspaceBundle`); see its README, section *Upgrading from vezo/pim-workspace-bundle*. The migration keeps your data and renames the tables and permissions.
+- It has its own login page and session at `{base}/login`, with the same users and roles as the admin. Signing into one no longer signs you into the other.
+- The URL is now set by the parameter `catlyn_workspace.base_path`, which defaults to `/`. The old `route_prefix` parameter (default `/pim`) is gone. Installs with the CMS should set it, for example to `/app`; set it to `/pim` to keep old bookmarks working. The API follows at `{base}/api/v1`.
+- In `config/packages/security.yaml`, the firewall line stays `catlyn_workspace: '%catlyn_workspace.firewall_settings%'`, after the admin firewall.
+- Password reset mails from the workspace need the main domain set in the system settings.
+
 ## Known issues
 
 [KNOWN_ISSUES.md](KNOWN_ISSUES.md) lists what is not fixed yet, including the upstream security advisories and the empty `sql_mode` on database connections.

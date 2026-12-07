@@ -5,70 +5,169 @@ declare(strict_types=1);
 namespace Vezo\CatlynWorkspaceBundle\Controller;
 
 use Catlyn\Bundle\AdminBundle\Security\CsrfProtectionHandler;
+use Catlyn\Model\User;
 use Catlyn\Security\User\User as SecurityUser;
 use Catlyn\Tool;
+use Catlyn\Tool\Session;
+use Scheb\TwoFactorBundle\Security\Authentication\Token\TwoFactorTokenInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Session\Attribute\AttributeBagInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Vezo\CatlynWorkspaceBundle\Preference\PreferenceRepository;
+use Vezo\CatlynWorkspaceBundle\Security\LoginAuthenticator;
+use Vezo\CatlynWorkspaceBundle\Security\LoginTarget;
+use Vezo\CatlynWorkspaceBundle\Security\PasswordPolicy;
 use Vezo\CatlynWorkspaceBundle\Security\Permissions;
 
 /**
- * Serves the single-page app. Every non-API path under the prefix returns the same shell.
+ * Serves the single-page app. Every non-API path under the prefix returns the same shell;
+ * signed out, only the login pages do.
  */
 class WorkspaceController extends AbstractController
 {
     private const MANIFEST = '/../../public/build/.vite/manifest.json';
     private const ENTRY = 'src/main.tsx';
 
-    #[Route('', name: 'catlyn_workspace', methods: ['GET'])]
-    #[Route('/{path}', name: 'catlyn_workspace_path', requirements: ['path' => '(?!api/).*'], methods: ['GET'])]
-    public function app(Request $request, CsrfProtectionHandler $csrf, string $appTitle, string $routePrefix, int $defaultPageSize, array $frontendExtensions): Response
+    public function __construct(
+        private TokenStorageInterface $tokens,
+        private CsrfTokenManagerInterface $csrfTokens,
+        private PasswordPolicy $policy,
+        private LoginTarget $target,
+        private PreferenceRepository $preferences,
+        private string $appTitle,
+        private string $routePrefix,
+        private int $defaultPageSize,
+        private array $frontendExtensions,
+        private array $ssoButtons,
+    ) {
+    }
+
+    #[Route('/login', name: 'catlyn_workspace_login', methods: ['GET'])]
+    #[Route('/login/forgot', name: 'catlyn_workspace_forgot', methods: ['GET'])]
+    #[Route('/login/reset/{token}', name: 'catlyn_workspace_reset', requirements: ['token' => '[\w-]+'], methods: ['GET'])]
+    public function login(Request $request): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_CATLYN_USER');
-        $securityUser = $this->getUser();
-        if (!$securityUser instanceof SecurityUser) {
-            throw new AccessDeniedHttpException();
+        $user = $this->currentUser();
+        if ($user) {
+            $redirect = $request->query->get('redirect');
+
+            return new RedirectResponse($this->target->resolve($user, is_string($redirect) ? $redirect : null));
         }
-        $user = $securityUser->getUser();
+
+        return $this->guest($request);
+    }
+
+    #[Route('/login/2fa', name: 'catlyn_workspace_2fa', methods: ['GET'])]
+    public function twoFactor(Request $request): Response
+    {
+        if (!$this->tokens->getToken() instanceof TwoFactorTokenInterface) {
+            return $this->redirectToRoute('catlyn_workspace_login');
+        }
+
+        return $this->guest($request, twoFactor: true);
+    }
+
+    #[Route('/login/2fa-check', name: 'catlyn_workspace_2fa_check', methods: ['POST'])]
+    #[Route('/logout', name: 'catlyn_workspace_logout', methods: ['POST'])]
+    public function handledByFirewall(): never
+    {
+        throw new \LogicException('The workspace firewall handles this route.');
+    }
+
+    // low priority, so at the root it doesn't shadow other routes
+    #[Route('', name: 'catlyn_workspace', methods: ['GET'], priority: -100)]
+    #[Route('/{path}', name: 'catlyn_workspace_path', requirements: ['path' => '(?!api/|login(/|$)|admin(/|$)|bundles/|_).*'], methods: ['GET'], priority: -100)]
+    public function app(Request $request, CsrfProtectionHandler $csrf): Response
+    {
+        $user = $this->currentUser();
+        if (!$user) {
+            return $this->redirectToRoute('catlyn_workspace_login', ['redirect' => $request->getRequestUri()]);
+        }
         if (!$user->isAllowed(Permissions::ACCESS)) {
-            throw new AccessDeniedHttpException('No access to the product workspace.');
+            throw $this->createAccessDeniedException('No access to the workspace.');
         }
 
         $session = $request->getSession();
-        if (!$csrf->getCsrfToken($session)) {
-            $csrf->regenerateCsrfToken($session);
-        }
-
+        // seed the admin handler's token ourselves; its own generator also touches Twig globals
+        Session::useBag($session, static function (AttributeBagInterface $bag): void {
+            if (!$bag->get('csrfToken')) {
+                $bag->set('csrfToken', bin2hex(random_bytes(20)));
+            }
+        });
         $permissions = [];
-        foreach (Permissions::ALL as $key) {
+        foreach ([...Permissions::ALL, Permissions::CLASSIC_ADMIN, 'objects', 'assets', 'users'] as $key) {
             $permissions[$key] = $user->isAllowed($key);
         }
+        $preferences = $this->preferences->all($user->getId());
 
-        return $this->render('@CatlynWorkspace/workspace.html.twig', [
-            'title' => $appTitle,
-            'assets' => $this->assets(),
-            'bootstrap' => [
-                'title' => $appTitle,
-                'basePath' => $routePrefix,
-                'apiBase' => $routePrefix . '/api/v1',
-                'adminUrl' => '/admin',
-                'csrfToken' => $csrf->getCsrfToken($session),
-                'locales' => Tool::getValidLanguages(),
-                'defaultPageSize' => $defaultPageSize,
-                'extensions' => array_values($frontendExtensions),
-                'user' => [
-                    'id' => $user->getId(),
-                    'name' => $user->getName(),
-                    'displayName' => trim($user->getFirstname() . ' ' . $user->getLastname()) ?: $user->getName(),
-                    'email' => $user->getEmail(),
-                    'language' => $user->getLanguage() ?: 'en',
-                    'admin' => $user->isAdmin(),
-                    'permissions' => $permissions,
-                ],
+        return $this->shell($user->getLanguage() ?: 'en', [
+            'csrfToken' => $csrf->getCsrfToken($session),
+            'logoutToken' => $this->csrfTokens->getToken('catlyn_workspace_logout')->getValue(),
+            'adminUrl' => $user->isAdmin() || $user->isAllowed(Permissions::CLASSIC_ADMIN) ? '/admin' : null,
+            'preferences' => (object) $preferences,
+            'user' => [
+                'id' => $user->getId(),
+                'name' => $user->getName(),
+                'displayName' => trim($user->getFirstname() . ' ' . $user->getLastname()) ?: $user->getName(),
+                'email' => $user->getEmail(),
+                'language' => $user->getLanguage() ?: 'en',
+                'admin' => $user->isAdmin(),
+                'permissions' => $permissions,
+                'twoFactor' => (bool) $user->getTwoFactorAuthentication('enabled'),
             ],
         ]);
+    }
+
+    private function guest(Request $request, bool $twoFactor = false): Response
+    {
+        $language = $request->getPreferredLanguage(['en', 'de']) ?? 'en';
+
+        return $this->shell($language, [
+            'user' => null,
+            'loginCsrfToken' => $this->csrfTokens->getToken(LoginAuthenticator::CSRF_ID)->getValue(),
+            'twoFactorCsrfToken' => $twoFactor ? $this->csrfTokens->getToken('catlyn_workspace_2fa')->getValue() : null,
+            'ssoButtons' => $this->ssoButtons,
+        ]);
+    }
+
+    private function shell(string $language, array $bootstrap): Response
+    {
+        $response = $this->render('@CatlynWorkspace/workspace.html.twig', [
+            'title' => $this->appTitle,
+            'language' => $language,
+            'assets' => $this->assets(),
+            'bootstrap' => array_replace([
+                'title' => $this->appTitle,
+                'basePath' => $this->routePrefix,
+                'apiBase' => $this->routePrefix . '/api/v1',
+                'language' => $language,
+                'locales' => Tool::getValidLanguages(),
+                'defaultPageSize' => $this->defaultPageSize,
+                'extensions' => array_values($this->frontendExtensions),
+                'passwordPolicy' => $this->policy->rules(),
+                'csrfToken' => '',
+                'adminUrl' => null,
+            ], $bootstrap),
+        ]);
+        // the page carries CSRF tokens and user data
+        $response->headers->set('Cache-Control', 'no-store');
+        $response->headers->set('X-Frame-Options', 'DENY');
+
+        return $response;
+    }
+
+    /** Fully signed-in user; null while signed out or halfway through two-factor sign-in. */
+    private function currentUser(): ?User
+    {
+        $token = $this->tokens->getToken();
+        $user = $token?->getUser();
+
+        return !$token instanceof TwoFactorTokenInterface && $user instanceof SecurityUser ? $user->getUser() : null;
     }
 
     /** JS/CSS files of the Vite build for the entry point. */

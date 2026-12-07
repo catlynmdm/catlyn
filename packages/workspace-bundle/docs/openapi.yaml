@@ -3,11 +3,12 @@ info:
   title: Product Workspace API
   version: 1.0.0
   description: |
-    JSON API behind the product workspace (CatlynWorkspaceBundle). It shares the Catlyn
-    admin session: log in at /admin first, then send the session cookie.
+    JSON API behind the product workspace (CatlynWorkspaceBundle). It has its own firewall:
+    sign in with `POST /auth/login` (the same users as the admin), then send the session cookie.
 
-    Every write (POST, PUT, DELETE) needs the `x-catlyn-csrf-token` header. The token is in
-    the workspace page's bootstrap JSON (`csrfToken`).
+    Every write (POST, PUT, DELETE) needs the `x-catlyn-csrf-token` header. Signed in, the token
+    is in the workspace page's bootstrap JSON (`csrfToken`); the calls under `/auth` that work
+    signed out take the login page's `loginCsrfToken` instead.
 
     Errors always look like `{"error": <status>, "message": "..."}`; validation errors add
     `errors` keyed by field name.
@@ -15,12 +16,15 @@ info:
     Class names can be given as name (`Product`) or id (`PROD`). Localized values follow the
     `locale` parameter, defaulting to the first system language.
 servers:
-  - url: /pim/api/v1
-    description: Default route prefix (`catlyn_workspace.route_prefix`)
+  - url: /api/v1
+    description: Default base path (`catlyn_workspace.base_path` is `/`)
+  - url: /app/api/v1
+    description: With `catlyn_workspace.base_path` set to `/app`
 security:
   - session: []
 
 tags:
+  - name: Account
   - name: Classes
   - name: Objects
   - name: Views
@@ -31,6 +35,187 @@ tags:
   - name: Lookups
 
 paths:
+  /auth/login:
+    post:
+      tags: [Account]
+      summary: Sign in. Errors are generic, so they don't reveal which users exist
+      security: []
+      parameters: [{ $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string }
+                remember: { type: boolean, description: Sets a remember-me cookie }
+                redirect: { type: string, description: Workspace path to return to }
+      responses:
+        '200':
+          description: Signed in (`redirect`), or a TOTP code is needed (`twoFactor`); post it as `_auth_code` to `{base}/login/2fa-check`
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  redirect: { type: string }
+                  twoFactor: { type: boolean }
+        '401': { $ref: '#/components/responses/AuthError' }
+        '403': { $ref: '#/components/responses/AuthError' }
+        '429': { $ref: '#/components/responses/AuthError' }
+
+  /auth/forgot:
+    post:
+      tags: [Account]
+      summary: Mail a password reset link. Answers the same whether the user exists or not
+      security: []
+      parameters: [{ $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/AuthOk' }
+        '403': { $ref: '#/components/responses/AuthError' }
+        '429': { $ref: '#/components/responses/AuthError' }
+
+  /auth/reset/{token}:
+    get:
+      tags: [Account]
+      summary: Whether a reset link still works, and the password policy
+      security: []
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  valid: { type: boolean }
+                  policy: { $ref: '#/components/schemas/PasswordPolicy' }
+
+  /auth/reset:
+    post:
+      tags: [Account]
+      summary: Set a new password with a reset link. A link works once
+      security: []
+      parameters: [{ $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, password]
+              properties:
+                token: { type: string }
+                password: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/AuthOk' }
+        '400': { $ref: '#/components/responses/AuthError' }
+        '403': { $ref: '#/components/responses/AuthError' }
+        '422': { $ref: '#/components/responses/PolicyError' }
+
+  /auth/password:
+    post:
+      tags: [Account]
+      summary: Change the signed-in user's password
+      parameters: [{ $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [current, password]
+              properties:
+                current: { type: string }
+                password: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/AuthOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/PolicyError' }
+
+  /menu:
+    get:
+      tags: [Account]
+      summary: Sidebar sections and entries the user may open, from every registered menu provider
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sections:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string, examples: [overview, products, integrations, administration, configuration] }
+                        items:
+                          type: array
+                          items:
+                            type: object
+                            required: [id, label]
+                            properties:
+                              id: { type: string }
+                              label: { type: string, description: UI message key or plain text }
+                              path: { type: string, description: Path inside the workspace }
+                              href: { type: string, description: Any other URL }
+                              icon: { type: string, description: Built-in icon name or image URL }
+                              count: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /preferences:
+    get:
+      tags: [Account]
+      summary: The user's workspace preferences
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  preferences: { type: object, additionalProperties: true }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /preferences/{name}:
+    put:
+      tags: [Account]
+      summary: Save one preference; null removes it
+      parameters:
+        - { name: name, in: path, required: true, schema: { type: string, enum: [sidebar, lastPath, uiLanguage] } }
+        - { $ref: '#/components/parameters/csrf' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                value: { description: "sidebar: expanded or collapsed; lastPath: a workspace path; uiLanguage: e.g. de" }
+      responses:
+        '200': { description: Saved }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /classes:
     get:
       tags: [Classes]
@@ -730,7 +915,7 @@ components:
       type: apiKey
       in: cookie
       name: PHPSESSID
-      description: The Catlyn admin session cookie
+      description: The session cookie set by POST /auth/login
 
   parameters:
     class:
@@ -761,6 +946,21 @@ components:
       schema: { type: string }
 
   responses:
+    AuthOk:
+      description: Done
+      content: { application/json: { schema: { type: object, properties: { ok: { type: boolean } } } } }
+    AuthError:
+      description: "`invalid_credentials`, `no_access`, `too_many_attempts`, `csrf` or `invalid_token`"
+      content: { application/json: { schema: { type: object, properties: { error: { type: string } } } } }
+    PolicyError:
+      description: The password breaks the policy, or the current password is wrong
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: string, enum: [policy, wrong_password] }
+              violations: { type: array, items: { type: string, enum: [min_length, uppercase, lowercase, digit, symbol, username] } }
     Unauthorized:
       description: Not logged in
       content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
@@ -825,6 +1025,14 @@ components:
               custom: { type: boolean, description: "false while the default layout is shown" }
 
   schemas:
+    PasswordPolicy:
+      type: object
+      properties:
+        min_length: { type: integer }
+        uppercase: { type: boolean }
+        lowercase: { type: boolean }
+        digit: { type: boolean }
+        symbol: { type: boolean }
     Error:
       type: object
       required: [error, message]

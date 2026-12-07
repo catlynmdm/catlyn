@@ -3,8 +3,9 @@ imports:
     - { resource: doctrine_migrations.yaml }
 
 parameters:
-    # Override in the app config to serve the workspace somewhere else.
-    catlyn_workspace.route_prefix: '/pim'
+    # Where the workspace lives. '/' suits a PIM-only install; with the CMS, pick
+    # something like '/app' in the app config so it never clashes with website pages.
+    catlyn_workspace.base_path: '/'
 
 catlyn:
     assets:

@@ -2,7 +2,8 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Route, Routes } from 'react-router';
-import { bootstrap } from './bootstrap';
+import { bootstrap, isSignedIn } from './bootstrap';
+import { GuestApp } from './auth/GuestApp';
 import { I18nProvider } from './i18n';
 import { AppShell } from './layout/AppShell';
 import { DashboardPage } from './pages/DashboardPage';
@@ -18,13 +19,23 @@ import './fields/containers';
 import './dashboard/builtin';
 import './design/tokens.css';
 import './design/app.css';
+import './design/shell.css';
+import './design/auth.css';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
 });
 
+const root = createRoot(document.getElementById('root')!);
+
 // extensions register their field types before the first render
-loadExtensions().then(() => createRoot(document.getElementById('root')!).render(
+if (!isSignedIn()) {
+  root.render(
+    <StrictMode>
+      <GuestApp />
+    </StrictMode>,
+  );
+} else loadExtensions().then(() => root.render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <I18nProvider language={bootstrap.user.language}>

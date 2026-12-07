@@ -26,10 +26,16 @@
   --muted: #5d6c82;
   --link: #1a62c9;
 
-  --sidebar-bg: var(--c-navy);
-  --sidebar-text: #cbd5e1;
-  --sidebar-muted: #94a3b8;
-  --sidebar-active: rgba(0, 212, 255, 0.12);
+  /* filled buttons, the active menu pill, pressed toggles */
+  --c-action: var(--c-navy);
+  --c-action-hover: var(--c-navy-2);
+  --focus: #3b82f6;
+
+  --sidebar-bg: #f8fafc;
+  --sidebar-text: #334155;
+  --sidebar-muted: #5d6c82;
+  --sidebar-hover: #eef2f7;
+  --sidebar-w-collapsed: 60px;
 
   --radius-sm: 4px;
   --radius: 8px;
@@ -50,5 +56,5 @@
   --row-h: 44px;
   --header-h: 36px;
   --topbar-h: 52px;
-  --sidebar-w: 248px;
+  --sidebar-w: 240px;
 }

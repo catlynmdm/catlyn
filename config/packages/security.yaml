@@ -18,7 +18,7 @@ security:
         # Catlyn Admin Bundle firewall
         catlyn_admin: '%catlyn_admin_bundle.firewall_settings%'
 
-        # Product workspace (shares the admin session)
+        # Product workspace: same users, its own login and session
         catlyn_workspace: '%catlyn_workspace.firewall_settings%'
 
     access_control:

@@ -16,6 +16,6 @@ class OpenWorkspaceController extends AbstractController
     #[Route('/admin/catlyn-workspace', name: 'catlyn_workspace_open', methods: ['GET'])]
     public function open(string $routePrefix): RedirectResponse
     {
-        return $this->redirect($routePrefix);
+        return $this->redirect($routePrefix ?: '/');
     }
 }

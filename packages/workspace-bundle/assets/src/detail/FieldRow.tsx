@@ -39,7 +39,7 @@ export function FieldRow({ field, value, editing, dirty, error, className, local
 
   let body;
   if (!field.supported) {
-    body = objectId ? (
+    body = objectId && bootstrap.adminUrl ? (
       <a className="link-classic" href={`${bootstrap.adminUrl}/login/deeplink?object_${objectId}_object`} target="_blank" rel="noreferrer">
         {t('detail.editInClassic')} ↗
       </a>

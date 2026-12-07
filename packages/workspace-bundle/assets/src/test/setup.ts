@@ -8,8 +8,11 @@ shell.id = 'catlyn-workspace-bootstrap';
 shell.type = 'application/json';
 shell.textContent = JSON.stringify({
   title: 'Test',
-  basePath: '/pim',
-  apiBase: '/pim/api/v1',
+  basePath: '/app',
+  apiBase: '/app/api/v1',
+  language: 'en',
+  passwordPolicy: { min_length: 10, uppercase: true, lowercase: true, digit: true, symbol: false },
+  preferences: {},
   adminUrl: '/admin',
   csrfToken: 'test-token',
   locales: ['en', 'de'],

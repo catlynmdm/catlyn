@@ -282,7 +282,7 @@ export function ObjectListPage() {
                 const s = sort[0];
                 update({ sort: s ? `${s.desc ? '-' : ''}${s.id}` : null });
               }}
-              rowActions={rowActions}
+              rowActions={bootstrap.adminUrl ? rowActions : undefined}
               rowHref={rowHref}
               {...(canBulkEdit() || canExport() ? { selected, onSelectedChange } : {})}
               busy={listing.isFetching}
