@@ -163,12 +163,6 @@ export function TopBar({ suffix, onMenu, mobile }: { suffix: string; onMenu: () 
                 <Icon name="key" size={16} />
                 {t('user.password')}
               </Dropdown.Item>
-              {bootstrap.adminUrl && (
-                <Dropdown.Item className="menu-item menu-icon-item" onSelect={() => window.open(bootstrap.adminUrl!, '_blank', 'noopener')}>
-                  <Icon name="external" size={16} />
-                  {t('app.openClassic')}
-                </Dropdown.Item>
-              )}
               <Dropdown.Separator className="menu-sep" />
               <Dropdown.Item
                 className="menu-item menu-icon-item"

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ClassSchema } from '../api/types';
 import { field, renderUi } from '../test/render';
@@ -71,7 +71,7 @@ describe('FilterBar', () => {
     expect(onClear).toHaveBeenCalled();
   });
 
-  it('applies an edited filter from the popover', async () => {
+  it('applies an edited filter as you type, without an Apply button', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     renderUi(
@@ -80,7 +80,20 @@ describe('FilterBar', () => {
 
     await user.click(screen.getByRole('button', { name: /Name/ }));
     await user.type(await screen.findByRole('textbox'), 'tab');
-    await user.click(screen.getByRole('button', { name: 'Apply' }));
-    expect(onChange).toHaveBeenCalledWith('name', { op: 'contains', value: 'tab' });
+    expect(screen.queryByRole('button', { name: 'Apply' })).not.toBeInTheDocument();
+    await waitFor(() => expect(onChange).toHaveBeenLastCalledWith('name', { op: 'contains', value: 'tab' }));
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('applies a picked option at once and clears it again', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    renderUi(
+      <FilterBar schema={schema} filters={[{ field: '@published', widget: 'boolean' }]} value={{}} onChange={onChange} onClear={vi.fn()} ctx={{ className: 'Device', locale: 'en' }} />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Published/ }));
+    await user.click(await screen.findByRole('radio', { name: 'Yes' }));
+    expect(onChange).toHaveBeenCalledWith('@published', { is: 'yes' });
   });
 });

@@ -77,30 +77,6 @@ export function ObjectListPage() {
   );
   const groups = useMemo(() => [...(config?.grid.groups ?? []), { id: OTHER_GROUP, label: t('grid.otherFields') }], [config, t]);
 
-  const rowActions = useCallback(
-    (item: ListingItem) => (
-      <Tooltip.Root>
-        <Tooltip.Trigger asChild>
-          <a
-            className="icon-btn"
-            href={`${bootstrap.adminUrl}/login/deeplink?object_${item.id}_object`}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={t('list.openClassic')}
-          >
-            ↗
-          </a>
-        </Tooltip.Trigger>
-        <Tooltip.Portal>
-          <Tooltip.Content className="tooltip" side="left" sideOffset={4}>
-            {t('list.openClassic')}
-          </Tooltip.Content>
-        </Tooltip.Portal>
-      </Tooltip.Root>
-    ),
-    [t],
-  );
-
   // selection: picked ids, or "everything matching" once the user asks for it
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [allMatching, setAllMatching] = useState(false);
@@ -282,7 +258,6 @@ export function ObjectListPage() {
                 const s = sort[0];
                 update({ sort: s ? `${s.desc ? '-' : ''}${s.id}` : null });
               }}
-              rowActions={bootstrap.adminUrl ? rowActions : undefined}
               rowHref={rowHref}
               {...(canBulkEdit() || canExport() ? { selected, onSelectedChange } : {})}
               busy={listing.isFetching}

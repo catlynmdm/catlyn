@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import type { ClassSchema, FieldSchema, FilterConfig, FilterState, FilterValue } from '../api/types';
@@ -103,19 +103,40 @@ function FilterButton({
   const { t } = useI18n();
   const widget = getFilterWidget(filter.widget)!;
   const [draft, setDraft] = useState<FilterValue>(value ?? {});
+  const timer = useRef<number | undefined>(undefined);
   useEffect(() => {
     if (open) setDraft(value ?? {});
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const active = isActive(value);
   const label = filter.label || fieldLabel(field);
+
+  // filters apply as soon as they change; typing waits for a short pause
+  const commit = (v: FilterValue) => {
+    window.clearTimeout(timer.current);
+    timer.current = undefined;
+    const next = isActive(v) ? v : undefined;
+    if (JSON.stringify(next ?? null) !== JSON.stringify(isActive(value) ? value : null)) onChange(next);
+  };
+  const change = (v: FilterValue) => {
+    setDraft(v);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => commit(v), 350);
+  };
   const apply = (v?: FilterValue) => {
-    onChange(v ?? draft);
+    const next = v ?? draft;
+    setDraft(next);
+    commit(next);
     onOpenChange(false);
+  };
+  const openChange = (o: boolean) => {
+    if (!o && timer.current !== undefined) commit(draft);
+    onOpenChange(o);
   };
 
   return (
-    <Popover.Root open={open} onOpenChange={onOpenChange}>
+    <Popover.Root open={open} onOpenChange={openChange}>
       <div className={`fchip${active ? ' is-active' : ''}`}>
         <Popover.Trigger className="fchip-main">
           <span className="fchip-label">{label}</span>
@@ -138,13 +159,13 @@ function FilterButton({
       <Popover.Portal>
         <Popover.Content className="popover" align="start" sideOffset={6} collisionPadding={12}>
           <div className="popover-title">{label}</div>
-          <widget.Editor field={field} filter={filter} value={draft} onChange={setDraft} onApply={apply} ctx={ctx} />
+          <widget.Editor field={field} filter={filter} value={draft} onChange={change} onApply={apply} ctx={ctx} />
           <div className="popover-actions">
-            <button type="button" className="btn btn-sm" onClick={() => apply({})}>
+            <button type="button" className="btn-link" disabled={!isActive(draft)} onClick={() => change({})}>
               {t('filter.reset')}
             </button>
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => apply()}>
-              {t('filter.apply')}
+            <button type="button" className="btn btn-sm" onClick={() => apply()}>
+              {t('filter.done')}
             </button>
           </div>
         </Popover.Content>

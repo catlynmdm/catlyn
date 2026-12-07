@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import * as Popover from '@radix-ui/react-popover';
 import { useChannels, useClassSchema, useCreateObject, useFolders, useNewObject, useObject, useObjectCompleteness, useSaveObject, useWorkflow } from '../api/hooks';
-import type { DetailPayload, DetailSectionConfig } from '../api/types';
+import type { DetailPayload, DetailSectionConfig, GridColumnConfig } from '../api/types';
 import { ApiError } from '../api/client';
 import { bootstrap } from '../bootstrap';
 import { useI18n } from '../i18n';
@@ -14,6 +14,8 @@ import { HistoryCard } from '../detail/HistoryCard';
 import { ErrorState } from '../components/States';
 import { buildSections, type Section, type SectionItem } from '../detail/sections';
 import { FieldRow, fieldIsEmpty } from '../detail/FieldRow';
+import { resolveFieldUi } from '../fields/registry';
+import { Icon } from '../layout/icons';
 import { detailExtensions } from '../detail/extensions';
 import { sanitizeHtml } from '../fields/sanitize';
 
@@ -66,6 +68,7 @@ export function ObjectDetailPage({ mode }: { mode: DetailMode }) {
       className={className}
       payload={payload}
       sectionConfig={schemaQuery.data.config.detail?.sections ?? []}
+      gridColumns={schemaQuery.data.config.grid.columns}
       classTitle={schemaQuery.data.schema.class.title}
       locale={locale}
       setLocale={setLocale}
@@ -88,6 +91,7 @@ interface ViewProps {
   className: string;
   payload: DetailPayload;
   sectionConfig: DetailSectionConfig[];
+  gridColumns: GridColumnConfig[];
   classTitle: string;
   locale: string;
   setLocale: (l: string) => void;
@@ -96,7 +100,7 @@ interface ViewProps {
   stale: boolean;
 }
 
-function DetailView({ mode, className, payload, sectionConfig, classTitle, locale, setLocale, setLayout, refresh, stale }: ViewProps) {
+function DetailView({ mode, className, payload, sectionConfig, gridColumns, classTitle, locale, setLocale, setLayout, refresh, stale }: ViewProps) {
   const i18n = useI18n();
   const { t } = i18n;
   const navigate = useNavigate();
@@ -219,38 +223,65 @@ function DetailView({ mode, className, payload, sectionConfig, classTitle, local
   const thumb = payload.header.thumbnail?.thumbnail;
   const modified = obj.modificationDate ? i18n.relative(new Date(obj.modificationDate * 1000).toISOString()) : null;
   const title = mode === 'create' ? t('detail.newTitle', { cls: classTitle }) : payload.header.title || obj.key;
+  const channelName = (channels.data?.length ?? 0) > 1 ? channels.data!.find((c) => c.code === channel)?.name : undefined;
+  const fieldCount = Object.values(payload.fields).filter((f) => f.access.view).length;
+  // the next grid columns after title and identifier, as short facts under the title
+  const facts = mode === 'create' ? [] : gridColumns
+    .filter((c) => c.renderer !== 'thumbnail' && !c.field.startsWith('@') && c.field !== payload.header.titleField && c.field !== payload.header.identifierField)
+    .map((c) => ({ c, field: payload.fields[c.field] }))
+    .filter(({ c, field }) => field?.access.view && field.supported && !fieldIsEmpty(field, payload.values[c.field]))
+    .slice(0, 3)
+    .map(({ c, field }) => ({ name: c.field, label: c.label || field.title, node: resolveFieldUi(field).cell({ value: payload.values[c.field], field, i18n }) }));
 
   return (
     <div className={`page detail-page${stale ? ' is-stale' : ''}`}>
-      <header className="detail-header">
-        <button type="button" className="icon-btn" onClick={() => leave(mode === 'edit' ? viewUrl(obj.id) : listUrl)} aria-label={t('detail.back')}>
-          ←
-        </button>
-        {thumb ? <img className="detail-thumb" src={thumb} alt="" /> : <span className="detail-thumb detail-thumb-empty" aria-hidden />}
-        {showCompleteness && (
-          <button type="button" className="ring-btn" onClick={() => document.getElementById('section-_completeness')?.scrollIntoView({ behavior: 'smooth' })} title={t('completeness.title')}>
-            <CompletenessRing score={currentScore?.score} size={46} label={t('completeness.title')} />
+      <header className="detail-hero">
+        <div className="hero-main">
+          <button type="button" className="icon-btn hero-back" onClick={() => leave(mode === 'edit' ? viewUrl(obj.id) : listUrl)} aria-label={t('detail.back')}>
+            ←
           </button>
-        )}
-        <div className="detail-title">
-          <div className="crumbs muted small">
-            <Link to={listUrl}>{classTitle}</Link>
-            {obj.fullPath && <span className="mono"> · {obj.fullPath}</span>}
-          </div>
-          <h1>{title}</h1>
-          <div className="detail-meta small">
-            {payload.header.identifier && <span className="mono">{payload.header.identifier}</span>}
-            {mode !== 'create' && <span className={`pill ${obj.published ? 'pill-on' : 'pill-off'}`}>{obj.published ? t('value.published') : t('value.draft')}</span>}
+          {thumb ? <img className="hero-thumb" src={thumb} alt="" /> : <span className="hero-thumb hero-thumb-empty" aria-hidden>{(title || '?').slice(0, 1).toUpperCase()}</span>}
+          <div className="hero-text">
+            <div className="crumbs muted small">
+              <Link to={listUrl}>{classTitle}</Link>
+              {obj.fullPath && <span className="mono hero-path" title={obj.fullPath}>{obj.fullPath}</span>}
+            </div>
+            <h1 title={title}>{title}</h1>
+            <div className="hero-chips">
+              {mode !== 'create' && (
+                <span className={`hchip ${obj.published ? 'hchip-live' : 'hchip-draft'}`}>
+                  <span className="hchip-dot" aria-hidden />
+                  {obj.published ? t('value.published') : t('value.draft')}
+                </span>
+              )}
+              {dirty && <span className="hchip hchip-warn">{t('detail.unsaved')}</span>}
+              {payload.header.identifier && <span className="hero-fact mono">{payload.header.identifier}</span>}
+              {facts.map((f) => (
+                <span key={f.name} className="hero-fact">
+                  <span className="muted">{f.label}</span> {f.node}
+                </span>
+              ))}
+            </div>
             {modified && (
-              <span className="muted">
+              <div className="hero-changed muted small">
                 {t('detail.changed', { when: modified })}
                 {obj.modifiedBy ? ` · ${obj.modifiedBy}` : ''}
-              </span>
+              </div>
             )}
-            {dirty && <span className="pill pill-warn">{t('detail.unsaved')}</span>}
           </div>
-        </div>
-        <div className="detail-actions">
+          {showCompleteness && (
+            <button type="button" className="hero-score" onClick={() => document.getElementById('section-_completeness')?.scrollIntoView({ behavior: 'smooth' })}>
+              <CompletenessRing score={currentScore?.score} size={52} label={t('completeness.title')} />
+              <span className="hero-score-text">
+                <strong>{t('detail.complete')}</strong>
+                <span className="muted small">
+                  {locale.toUpperCase()}
+                  {channelName ? ` · ${channelName}` : ''}
+                </span>
+              </span>
+            </button>
+          )}
+          <div className="detail-actions">
           {headerExt.map(([name, e]) => (
             <e.component key={name} payload={payload} refresh={refresh} />
           ))}
@@ -263,11 +294,6 @@ function DetailView({ mode, className, payload, sectionConfig, classTitle, local
                 </option>
               ))}
             </select>
-          )}
-          {obj.id && bootstrap.adminUrl && (
-            <a className="btn" href={`${bootstrap.adminUrl}/login/deeplink?object_${obj.id}_object`} target="_blank" rel="noreferrer">
-              {t('list.openClassic')} ↗
-            </a>
           )}
           {mode === 'view' && obj.id && (
             <>
@@ -300,6 +326,43 @@ function DetailView({ mode, className, payload, sectionConfig, classTitle, local
             </>
           )}
         </div>
+        </div>
+        <div className="hero-toolbar">
+          <div className="hero-control">
+            <Icon name="language" size={15} />
+            <span className="muted small">{t('detail.language')}</span>
+            <div className="segmented segmented-sm" role="radiogroup" aria-label={t('detail.language')} title={dirty ? t('detail.saveFirst') : undefined}>
+              {bootstrap.locales.map((l) => (
+                <button key={l} type="button" role="radio" aria-checked={l === locale} className={l === locale ? 'is-on' : undefined} disabled={dirty && l !== locale} onClick={() => setLocale(l)}>
+                  {l.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
+          {(channels.data?.length ?? 0) > 1 && (
+            <label className="hero-control">
+              <Icon name="integrations" size={15} />
+              <span className="muted small">{t('app.channel')}</span>
+              <select className="input input-sm" value={channel} onChange={(e) => setChannel(e.target.value)}>
+                {channels.data!.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <span className="grow" />
+          <label className="switch">
+            <input type="checkbox" role="switch" checked={onlyEmpty} onChange={(e) => setOnlyEmpty(e.target.checked)} />
+            <span className="switch-track" aria-hidden />
+            <span>{t('detail.onlyEmpty')}</span>
+          </label>
+          <div className="hero-find">
+            <Icon name="search" size={15} />
+            <input className="input input-sm" type="search" aria-label={t('detail.findField')} placeholder={t('detail.findFieldCount', { n: fieldCount })} value={needle} onChange={(e) => setNeedle(e.target.value)} />
+          </div>
+        </div>
       </header>
 
       {conflict && (
@@ -324,36 +387,6 @@ function DetailView({ mode, className, payload, sectionConfig, classTitle, local
           {generalError}
         </div>
       )}
-
-      <div className="detail-toolbar">
-        <label className="inline">
-          <span className="muted small">{t('detail.language')}</span>
-          <select className="input input-sm" value={locale} disabled={dirty} title={dirty ? t('detail.saveFirst') : undefined} onChange={(e) => setLocale(e.target.value)}>
-            {bootstrap.locales.map((l) => (
-              <option key={l} value={l}>
-                {l.toUpperCase()}
-              </option>
-            ))}
-          </select>
-        </label>
-        {(channels.data?.length ?? 0) > 1 && (
-          <label className="inline">
-            <span className="muted small">{t('app.channel')}</span>
-            <select className="input input-sm" value={channel} onChange={(e) => setChannel(e.target.value)}>
-              {channels.data!.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <label className="check check-inline">
-          <input type="checkbox" checked={onlyEmpty} onChange={(e) => setOnlyEmpty(e.target.checked)} />
-          <span>{t('detail.onlyEmpty')}</span>
-        </label>
-        <input className="input input-sm detail-find" type="search" placeholder={t('detail.findField')} value={needle} onChange={(e) => setNeedle(e.target.value)} />
-      </div>
 
       <div className="detail-body">
         <SectionNav
@@ -417,7 +450,6 @@ function DetailView({ mode, className, payload, sectionConfig, classTitle, local
                         error={errors[name]}
                         className={className}
                         locale={locale}
-                        objectId={obj.id}
                         onChange={(v) => setValue(name, v)}
                       />
                     ) : null

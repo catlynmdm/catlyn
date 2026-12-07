@@ -1,6 +1,5 @@
 import * as Tooltip from '@radix-ui/react-tooltip';
 import type { DetailField } from '../api/types';
-import { bootstrap } from '../bootstrap';
 import { useI18n } from '../i18n';
 import type { MessageKey } from '../i18n/messages';
 import { getFieldTypeUi, isEmpty, resolveFieldUi } from '../fields/registry';
@@ -23,12 +22,13 @@ interface Props {
   error?: string;
   className: string;
   locale: string;
-  objectId: number | null;
+  /** Not used any more; kept so existing callers still type-check. */
+  objectId?: number | null;
   onChange: (value: unknown) => void;
 }
 
 /** One attribute: label with badges, then either the read-only view or the editor. */
-export function FieldRow({ field, value, editing, dirty, error, className, locale, objectId, onChange }: Props) {
+export function FieldRow({ field, value, editing, dirty, error, className, locale, onChange }: Props) {
   const i18n = useI18n();
   const { t } = i18n;
   const ui = getFieldTypeUi(field.type);
@@ -39,13 +39,7 @@ export function FieldRow({ field, value, editing, dirty, error, className, local
 
   let body;
   if (!field.supported) {
-    body = objectId && bootstrap.adminUrl ? (
-      <a className="link-classic" href={`${bootstrap.adminUrl}/login/deeplink?object_${objectId}_object`} target="_blank" rel="noreferrer">
-        {t('detail.editInClassic')} ↗
-      </a>
-    ) : (
-      <span className="muted">{t('detail.unsupportedNew')}</span>
-    );
+    body = <span className="muted">{t('detail.unsupported')}</span>;
   } else if (canEdit) {
     body = ui!.editor!({ id, value, field, i18n, className, locale, onChange, invalid: !!error });
   } else if (ui?.view) {
