@@ -169,10 +169,6 @@ class DbalProductSearch implements ProductSearchInterface
         }
     }
 
-    /**
-     * Objects the user may view, the way Catlyn decides it for one object: the workspace entry
-     * with the longest path above the object wins, the user's own before its roles'.
-     */
     private function applyWorkspaces(FilterContext $ctx, int $userId): void
     {
         $user = User::getById($userId);
@@ -181,15 +177,9 @@ class DbalProductSearch implements ProductSearchInterface
 
             return;
         }
-        if ($user->isAdmin()) {
-            return;
+        if ($condition = ObjectWorkspaces::condition($user, $ctx->builder())) {
+            $ctx->where($condition);
         }
-        $ids = array_map('intval', [$user->getId(), ...$user->getRoles()]);
-        $full = 'CONCAT(o.path, o.`key`)';
-        $ctx->where('COALESCE((SELECT w.`view` FROM users_workspaces_object w'
-            . ' WHERE w.userId IN (' . $ctx->listParam($ids, true) . ')'
-            . " AND (w.cpath = '/' OR w.cpath = $full OR LEFT($full, CHAR_LENGTH(w.cpath) + 1) = CONCAT(w.cpath, '/'))"
-            . ' ORDER BY CHAR_LENGTH(w.cpath) DESC, w.userId = ' . $ctx->param($user->getId(), \Doctrine\DBAL\ParameterType::INTEGER) . ' DESC, w.`view` DESC LIMIT 1), 0) = 1');
     }
 
     /** Every term has to match at least one of the search fields. */
