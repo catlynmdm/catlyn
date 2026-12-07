@@ -147,18 +147,18 @@ jobs:
             - name: Install with demo data
               run: |
                   vendor/bin/catlyn-install -n
-                  bin/console catlyn:bundle:install VezoPimWorkspaceBundle
-                  bin/console vezo:pim:demo
-                  bin/console vezo:pim:demo:devices
+                  bin/console catlyn:bundle:install CatlynWorkspaceBundle
+                  bin/console catlyn:workspace:demo
+                  bin/console catlyn:workspace:demo:devices
 
             - name: Unit tests
-              run: vendor/bin/phpunit -c packages/pim-workspace-bundle/phpunit.xml.dist --testsuite unit
+              run: vendor/bin/phpunit -c packages/workspace-bundle/phpunit.xml.dist --testsuite unit
 
             - name: Integration tests
               env:
                   APP_ENV: test
                   CATLYN_TEST_DB_DSN: mysql://root:root@127.0.0.1:3306/catlyn
-              run: vendor/bin/phpunit -c packages/pim-workspace-bundle/phpunit.xml.dist --testsuite integration
+              run: vendor/bin/phpunit -c packages/workspace-bundle/phpunit.xml.dist --testsuite integration
 
     static:
         name: Static analysis and audit

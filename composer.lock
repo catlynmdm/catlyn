@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "51c7f7188ba15dfb0362890aba2f5c13",
+    "content-hash": "85acc1c2db6929a915ce8934e8ae391a",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -495,6 +495,43 @@
                 "issues": "https://github.com/catlynmdm/catlyn/issues",
                 "source": "https://github.com/catlynmdm/catlyn"
             },
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "catlyn/workspace-bundle",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "packages/workspace-bundle",
+                "reference": "b9352e1c3ec41df2b927a0353506446e4d5060ba"
+            },
+            "require": {
+                "catlyn/admin-ui-classic-bundle": "^1.0",
+                "catlyn/catlyn": "^1.0",
+                "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
+                "phpoffice/phpspreadsheet": "^5.0"
+            },
+            "type": "catlyn-bundle",
+            "extra": {
+                "catlyn": {
+                    "bundles": [
+                        "Vezo\\CatlynWorkspaceBundle\\CatlynWorkspaceBundle"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Vezo\\CatlynWorkspaceBundle\\": "src/"
+                }
+            },
+            "license": [
+                "GPL-3.0-or-later"
+            ],
+            "description": "Modern, configurable product workspace for Catlyn",
+            "homepage": "https://github.com/catlynmdm/catlyn",
             "transport-options": {
                 "symlink": true,
                 "relative": true
@@ -12184,43 +12221,6 @@
             ],
             "time": "2026-11-24T12:48:40+00:00",
             "published-time": "2026-11-24T12:48:53+00:00"
-        },
-        {
-            "name": "vezo/pim-workspace-bundle",
-            "version": "1.0.0",
-            "dist": {
-                "type": "path",
-                "url": "packages/pim-workspace-bundle",
-                "reference": "9d6866075679a10815d5186540bf6c9f7cb18498"
-            },
-            "require": {
-                "catlyn/admin-ui-classic-bundle": "^1.0",
-                "catlyn/catlyn": "^1.0",
-                "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
-                "phpoffice/phpspreadsheet": "^5.0"
-            },
-            "type": "catlyn-bundle",
-            "extra": {
-                "catlyn": {
-                    "bundles": [
-                        "Vezo\\PimWorkspaceBundle\\VezoPimWorkspaceBundle"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Vezo\\PimWorkspaceBundle\\": "src/"
-                }
-            },
-            "license": [
-                "GPL-3.0-or-later"
-            ],
-            "description": "Modern, configurable product workspace for Catlyn",
-            "homepage": "https://github.com/catlynmdm/catlyn",
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
         },
         {
             "name": "willdurand/jsonp-callback-validator",

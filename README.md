@@ -30,7 +30,7 @@ API-first, built on Symfony. 100% open source, with no commercial license tier.
     <td valign="top" width="33%">
       <h4>Product Workspace</h4>
       <p>A modern, configurable workspace for product managers, content editors and reviewers.</p>
-      <a href="packages/pim-workspace-bundle">packages/pim-workspace-bundle →</a>
+      <a href="packages/workspace-bundle">packages/workspace-bundle →</a>
     </td>
   </tr>
 </table>
@@ -111,7 +111,7 @@ docker compose --profile test run --rm test-php vendor/bin/codecept run
 | `packages/catlyn` | Core framework: `catlyn/catlyn`, `Catlyn\` namespace |
 | `packages/admin-ui-classic-bundle` | Admin UI (ExtJS): `catlyn/admin-ui-classic-bundle` |
 | `packages/quill-bundle` | Quill WYSIWYG editor: `catlyn/quill-bundle` |
-| `packages/pim-workspace-bundle` | Product workspace |
+| `packages/workspace-bundle` | Product workspace |
 | `src/`, `config/`, `templates/` | Application code (your project) |
 | `.docker/` | Docker images and runtime config |
 | `branding/` | Logos, colours and typeface |

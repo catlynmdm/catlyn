@@ -7,7 +7,7 @@ on:
             - 'docs-site/**'
             - 'packages/*/README.md'
             - 'packages/*/doc/**'
-            - 'packages/pim-workspace-bundle/docs/**'
+            - 'packages/workspace-bundle/docs/**'
             - 'SECURITY.md'
             - 'KNOWN_ISSUES.md'
             - '.github/workflows/docs.yaml'
