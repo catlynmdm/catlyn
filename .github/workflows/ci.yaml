@@ -211,3 +211,35 @@ jobs:
 
             - name: Upstream security advisories
               run: python3 .github/scripts/upstream_advisories.py
+
+    assets:
+        name: Assets / ${{ matrix.bundle }}
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
+        strategy:
+            fail-fast: false
+            matrix:
+                bundle: ['packages/admin-ui-classic-bundle', 'packages/catlyn/bundles/TinymceBundle']
+        defaults:
+            run:
+                working-directory: ${{ matrix.bundle }}
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+                  cache-dependency-path: ${{ matrix.bundle }}/package-lock.json
+
+            - run: npm ci --no-fund
+
+            - name: npm audit
+              run: npm audit --audit-level=high
+
+            # the built files are committed, so they must match a fresh build
+            - name: Build and compare with the committed build
+              run: |
+                  npx encore production
+                  git status --porcelain -- public/build
+                  test -z "$(git status --porcelain -- public/build)"
