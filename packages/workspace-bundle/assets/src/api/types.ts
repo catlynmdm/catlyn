@@ -44,6 +44,7 @@ export interface FilterConfig {
 export interface FieldOption {
   value: string;
   label: string;
+  color?: string | null;
 }
 
 export interface FieldSchema {
@@ -108,6 +109,8 @@ export interface GridColumnConfig {
   sortable?: boolean;
   pinned?: 'left' | 'right';
   renderer?: string;
+  /** Field shown as a second, smaller line under the value. */
+  sub?: string;
 }
 
 export interface ClassConfig {

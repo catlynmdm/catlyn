@@ -3,6 +3,7 @@ import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { useClassWorkflows, useStartJob } from '../api/hooks';
 import type { ClassSchema, JobSelection } from '../api/types';
 import { useI18n } from '../i18n';
+import { Icon } from '../layout/icons';
 import { ActionDialog } from './ActionDialog';
 import { BulkEditDialog } from './BulkEditDialog';
 import { canBulkEdit, canExport } from './permissions';
@@ -45,14 +46,11 @@ export function BulkBar({ schema, count, selection, locale, exportFields, select
           {t('bulk.selectAll', { count: number(selectAll.total) })}
         </button>
       )}
-      <button type="button" className="btn-link" onClick={onClear}>
-        {t('bulk.clear')}
-      </button>
       <span className="grow" />
       {canBulkEdit() && (
         <>
           <button type="button" className="btn btn-sm" onClick={() => setEditing(true)}>
-            {t('bulk.edit')}
+            <Icon name="edit" size={14} /> {t('bulk.edit')}
           </button>
           <button type="button" className="btn btn-sm" onClick={() => setPending({ kind: 'publish' })}>
             {t('detail.publish')}
@@ -62,7 +60,9 @@ export function BulkBar({ schema, count, selection, locale, exportFields, select
           </button>
           {!!workflows.data?.length && (
             <Dropdown.Root>
-              <Dropdown.Trigger className="btn btn-sm">{t('workflow.actions')} ▾</Dropdown.Trigger>
+              <Dropdown.Trigger className="btn btn-sm">
+                {t('workflow.actions')} <Icon name="chevronDown" size={14} />
+              </Dropdown.Trigger>
               <Dropdown.Portal>
                 <Dropdown.Content className="menu" align="end" sideOffset={6}>
                   {workflows.data.map((w) => (
@@ -87,7 +87,9 @@ export function BulkBar({ schema, count, selection, locale, exportFields, select
       )}
       {canExport() && (
         <Dropdown.Root>
-          <Dropdown.Trigger className="btn btn-sm">{t('export.title')} ▾</Dropdown.Trigger>
+          <Dropdown.Trigger className="btn btn-sm">
+            <Icon name="download" size={14} /> {t('export.title')}
+          </Dropdown.Trigger>
           <Dropdown.Portal>
             <Dropdown.Content className="menu" align="end" sideOffset={6}>
               {(['csv', 'xlsx'] as const).map((f) => (
@@ -99,6 +101,9 @@ export function BulkBar({ schema, count, selection, locale, exportFields, select
           </Dropdown.Portal>
         </Dropdown.Root>
       )}
+      <button type="button" className="icon-btn" aria-label={t('bulk.clear')} onClick={onClear}>
+        <Icon name="close" size={16} />
+      </button>
 
       <BulkEditDialog
         open={editing}

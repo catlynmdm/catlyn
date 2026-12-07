@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react';
 import { flexRender, metaHelper, rowSortingFeature, tableFeatures, useTable, type ColumnDef, type SortingState } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { ClassSchema, FieldSchema, GridColumnConfig, ListingItem } from '../api/types';
-import { resolveFieldUi } from '../fields/registry';
+import { isEmpty, resolveFieldUi } from '../fields/registry';
 import { Link } from 'react-router';
 import { useI18n } from '../i18n';
 
@@ -36,7 +36,7 @@ interface ColumnMeta {
 const features = tableFeatures({ rowSortingFeature, columnMeta: metaHelper<ColumnMeta>() });
 type GridColumn = ColumnDef<typeof features, ListingItem>;
 
-const ACTIONS_WIDTH = 56;
+const ACTIONS_WIDTH = 84;
 const SELECT_WIDTH = 44;
 
 function defaultWidth(field: FieldSchema): number {
@@ -68,6 +68,8 @@ export function DataGrid({ schema, columns: configured, groups, titleField, item
       const field = schema.fields[col.field] ?? schema.systemFields[col.field];
       if (!field || !field.capabilities.grid) continue;
       const ui = resolveFieldUi(field, col.renderer);
+      const sub = col.sub ? (schema.fields[col.sub] ?? schema.systemFields[col.sub]) : undefined;
+      const subUi = sub ? resolveFieldUi(sub) : null;
       const meta: ColumnMeta = {
         width: col.width ?? (typeof field.width === 'number' && field.width > 60 ? field.width : defaultWidth(field)),
         align: ui.align ?? 'left',
@@ -82,13 +84,23 @@ export function DataGrid({ schema, columns: configured, groups, titleField, item
         enableSorting: meta.sortable,
         meta,
         cell: (ctx) => {
-          const content = ui.cell({ value: ctx.getValue(), field, i18n, row: ctx.row.original });
-          return meta.title && rowHref ? (
-            <Link className="cell-link" to={rowHref(ctx.row.original)}>
-              {content}
-            </Link>
-          ) : (
-            content
+          const row = ctx.row.original;
+          const content = ui.cell({ value: ctx.getValue(), field, i18n, row });
+          const main =
+            meta.title && rowHref ? (
+              <Link className="cell-link" to={rowHref(row)}>
+                {content}
+              </Link>
+            ) : (
+              content
+            );
+          const subValue = sub ? row.values[sub.name] : undefined;
+          if (!sub || isEmpty(subValue)) return main;
+          return (
+            <span className="cell-stack">
+              {main}
+              <span className="cell-sub">{subUi!.cell({ value: subValue, field: sub, i18n, row })}</span>
+            </span>
           );
         },
       };
@@ -226,7 +238,8 @@ export function DataGrid({ schema, columns: configured, groups, titleField, item
   const virtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scrollRef.current,
-    estimateSize: () => 44,
+    // rows grow with wrapped titles and second lines, so each one is measured
+    estimateSize: () => 64,
     overscan: 12,
   });
 
@@ -277,6 +290,8 @@ export function DataGrid({ schema, columns: configured, groups, titleField, item
             return (
               <div
                 key={row.id}
+                ref={virtualizer.measureElement}
+                data-index={v.index}
                 role="row"
                 aria-rowindex={v.index + 1}
                 className={`grid-row body-row${selected?.has(row.original.id) ? ' is-selected' : ''}`}

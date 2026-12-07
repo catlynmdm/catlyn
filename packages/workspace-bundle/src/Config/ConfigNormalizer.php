@@ -48,6 +48,8 @@ class ConfigNormalizer
                 'sortable' => isset($column['sortable']) ? (bool) $column['sortable'] : null,
                 'pinned' => in_array($column['pinned'] ?? null, ['left', 'right'], true) ? $column['pinned'] : null,
                 'renderer' => in_array($column['renderer'] ?? null, self::RENDERERS, true) ? $column['renderer'] : null,
+                // a second, smaller line under the value, e.g. the EAN under the SKU
+                'sub' => isset($column['sub']) && $column['sub'] !== $field && $can((string) $column['sub'], 'grid') ? (string) $column['sub'] : null,
             ], static fn ($v) => $v !== null);
         }
 

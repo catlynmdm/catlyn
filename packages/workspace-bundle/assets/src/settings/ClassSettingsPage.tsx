@@ -272,6 +272,7 @@ function GridTab({ schema, all, draft, setDraft, fieldTitle }: TabProps & { sche
                 <th>{t('settings.label')}</th>
                 <th>{t('settings.width')}</th>
                 <th>{t('settings.renderer')}</th>
+                <th>{t('settings.subLine')}</th>
                 <th>{t('settings.sortable')}</th>
                 <th>{t('settings.pinned')}</th>
                 <th />
@@ -310,6 +311,12 @@ function GridTab({ schema, all, draft, setDraft, fieldTitle }: TabProps & { sche
                       <select className="input" aria-label={`${fieldTitle(c.field)}: ${t('settings.renderer')}`} value={c.renderer ?? ''} onChange={(e) => setColumn(i, { renderer: e.target.value || undefined })}>
                         <option value="">{t('settings.rendererDefault')}</option>
                         {RENDERERS.map((r) => <option key={r} value={r}>{t(`settings.renderer.${r}` as never)}</option>)}
+                      </select>
+                    </td>
+                    <td>
+                      <select className="input" aria-label={`${fieldTitle(c.field)}: ${t('settings.subLine')}`} value={c.sub ?? ''} onChange={(e) => setColumn(i, { sub: e.target.value || undefined })}>
+                        <option value="">—</option>
+                        {gridFields.filter((g) => g.name !== c.field).map((g) => <option key={g.name} value={g.name}>{g.title}</option>)}
                       </select>
                     </td>
                     <td>
