@@ -421,3 +421,29 @@ export function useWidgetData<T>(widget: DashboardWidget, locale: string, channe
     placeholderData: keepPreviousData,
   });
 }
+
+export interface MenuItemData {
+  id: string;
+  label: string;
+  path?: string;
+  href?: string;
+  icon?: string;
+  count?: number;
+}
+
+export interface MenuSection {
+  id: string;
+  items: MenuItemData[];
+}
+
+export function useMenu() {
+  return useQuery({
+    queryKey: ['menu'],
+    queryFn: () => api<{ sections: MenuSection[] }>('/menu').then((r) => r.sections),
+    staleTime: 60_000,
+  });
+}
+
+export function savePreference(name: string, value: unknown) {
+  return api<{ value: unknown }>(`/preferences/${name}`, { method: 'PUT', body: JSON.stringify({ value }) });
+}

@@ -13,8 +13,6 @@ use Vezo\CatlynWorkspaceBundle\Security\Permissions;
  */
 final class PermissionTest extends IntegrationTestCase
 {
-    private const API = '/pim/api/v1';
-
     private function user(array $permissions, array $workspaces = [], bool $admin = false): User
     {
         $user = User::create([
@@ -40,8 +38,8 @@ final class PermissionTest extends IntegrationTestCase
 
     private function login(User $user): string
     {
-        $this->client->loginUser(new SecurityUser($user), 'catlyn_admin');
-        $this->client->request('GET', '/pim/');
+        $this->client->loginUser(new SecurityUser($user), 'catlyn_workspace');
+        $this->client->request('GET', $this->url('/'));
         preg_match('/"csrfToken":"([^"]+)"/', (string) $this->client->getResponse()->getContent(), $m);
 
         return $m[1] ?? '';
@@ -53,7 +51,7 @@ final class PermissionTest extends IntegrationTestCase
         if ($csrf !== null) {
             $server['HTTP_X_CATLYN_CSRF_TOKEN'] = $csrf;
         }
-        $this->client->request($method, self::API . $path, [], [], $server, $body === null ? null : json_encode($body));
+        $this->client->request($method, $this->url('/api/v1' . $path), [], [], $server, $body === null ? null : json_encode($body));
 
         return $this->client->getResponse()->getStatusCode();
     }

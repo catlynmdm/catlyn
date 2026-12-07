@@ -1,7 +1,7 @@
 # Product Workspace for Catlyn
 
-`CatlynWorkspaceBundle` adds a modern product workspace next to the classic admin, served at
-`/pim`: a configurable product grid with filters and saved views, detail, edit and create pages,
+`CatlynWorkspaceBundle` adds a modern product workspace next to the classic admin, with its own
+login, served at a base path you choose (`/` by default): a configurable product grid with filters and saved views, detail, edit and create pages,
 bulk edit and export jobs, completeness per channel and language, and a dashboard.
 
 It works from the class definitions, not from a fixed class. Every class you build in the
@@ -45,15 +45,24 @@ stores too.
    Vezo\CatlynWorkspaceBundle\CatlynWorkspaceBundle::class => ['all' => true],
    ```
 
-3. **Add the firewall** in `config/packages/security.yaml`, next to the admin one. Symfony
-   wants every firewall in one file. The workspace shares the admin session
-   (`context: catlyn_admin`):
+3. **Add the firewall** in `config/packages/security.yaml`, after the admin one. Symfony
+   wants every firewall in one file. The workspace uses the same users and roles as the admin,
+   but has its own login page, session token and logout:
 
    ```yaml
    security:
        firewalls:
            catlyn_admin: '%catlyn_admin_bundle.firewall_settings%'
            catlyn_workspace: '%catlyn_workspace.firewall_settings%'
+   ```
+
+   Pick where the workspace lives. The default `/` suits a PIM-only install. With Catlyn's CMS,
+   give it its own path so it never clashes with website pages:
+
+   ```yaml
+   # config/config.yaml
+   parameters:
+       catlyn_workspace.base_path: '/app'
    ```
 
 4. **Install** the bundle. This creates the tables and the permissions:
@@ -69,7 +78,9 @@ stores too.
    every deploy.
 
 5. **Give users access.** Under *Settings → Users / Roles*, tick *Product Workspace* (see
-   [Permissions](#permissions)). Admins have everything.
+   [Permissions](#permissions)). Admins have everything. The install also adds *Classic admin
+   (/admin)*; every user and role that exists at that moment gets it, so nobody loses the admin.
+   Take it away from people who should only use the workspace.
 
 6. **Run a worker** for jobs, if you don't already consume `catlyn_core`:
 
@@ -77,7 +88,8 @@ stores too.
    bin/console messenger:consume catlyn_core
    ```
 
-7. Open `/pim`, or use *Product Workspace* in the classic admin's menu.
+7. Open the base path (`/` or e.g. `/app`) and sign in. For password reset mails, set the main
+   domain under *Settings → System settings*; the link is built from it, never from the request.
 
 To try it out on an empty install, create the demo classes and data:
 
@@ -96,7 +108,9 @@ where it is; only the names change.
    `Vezo\CatlynWorkspaceBundle\CatlynWorkspaceBundle`.
 3. In `security.yaml`, the firewall is now
    `catlyn_workspace: '%catlyn_workspace.firewall_settings%'`.
-4. If you had a `vezo_pim_workspace:` config key, rename it to `catlyn_workspace:`.
+4. If you had a `vezo_pim_workspace:` config key, rename it to `catlyn_workspace:`. The old
+   `route_prefix` parameter (default `/pim`) is now `catlyn_workspace.base_path` (default `/`);
+   set it to `/pim` to keep the old URLs. Users now sign in on the workspace's own login page.
 5. Run the migrations:
 
    ```bash
@@ -122,14 +136,29 @@ catlyn_workspace:
     jobs_transport: catlyn_core      # null runs jobs during the request
     export_dir: '%kernel.project_dir%/var/catlyn-workspace-exports'
     frontend_extensions: []          # see "Other extension points"
+    session_timeout: 60              # idle minutes before signing in again; 0 = off
+    reset_token_ttl: 60              # minutes a password reset link works
+    password_policy:                 # for reset and change password in the workspace
+        min_length: 10
+        uppercase: true
+        lowercase: true
+        digit: true
+        symbol: false
+    sso_buttons:                     # extra buttons on the login page, e.g. from an SSO bundle
+        - { label: 'Sign in with Microsoft', url: '/sso/entra/start', icon: '/bundles/mysso/entra.svg' }
     dashboard:                       # default for users who haven't arranged their own
         widgets:
             - { type: totals, class: Product, size: 3 }
             - { type: quality, class: Product, range: 30d, size: 1, options: { threshold: 80 } }
 
 parameters:
-    catlyn_workspace.route_prefix: '/pim'
+    catlyn_workspace.base_path: '/app'   # default '/'; the API is at {base}/api/v1
 ```
+
+Sign-in security: five wrong passwords per user and IP lock the login for 15 minutes; the
+login and reset forms carry CSRF tokens; errors never say whether a user exists. Users who
+turned on two-factor login in the admin are asked for their TOTP code here too, with the same
+secret. "Remember me" keeps a user signed in for two weeks on that device.
 
 Per class, the grid columns, filters, search fields and detail sections are set up in the
 workspace itself (*Settings → Classes*, needs the configure permission). The settings are
@@ -148,6 +177,7 @@ outside the workspace, rebuild the scores with `bin/console catlyn:workspace:com
 | `catlyn_workspace_manage_shared_views` | Sharing saved views with roles, class default views |
 | `catlyn_workspace_bulk_edit` | Bulk edit, publish and workflow jobs |
 | `catlyn_workspace_export` | CSV and Excel exports |
+| `catlyn_classic_admin_access` | Opening the classic admin at `/admin`. Everyone else gets a 403 page that links to the workspace |
 
 On top of these, the usual Catlyn rights apply:
 
@@ -375,6 +405,32 @@ The widget then appears in *Add widget*. Users can set its class, date range, si
 options from `describe()`. Numbers get a number input. Options named `categoryField` or
 `imageField` get a field picker.
 
+## Adding a menu item
+
+The sidebar is built from services that implement `MenuProviderInterface`; autoconfigure tags
+them. Items the user lacks the permission for are left out.
+
+```php
+use Catlyn\Model\User;
+use Vezo\CatlynWorkspaceBundle\Menu\MenuItem;
+use Vezo\CatlynWorkspaceBundle\Menu\MenuProviderInterface;
+
+final class ShopifyMenu implements MenuProviderInterface
+{
+    public function items(User $user): iterable
+    {
+        yield new MenuItem('shopify', 'integrations', 'Shopify',
+            path: '/integrations/shopify',     // inside the workspace; or href: for any URL
+            icon: '/bundles/shopify/icon.svg', // a built-in icon name or an image URL
+            permission: 'shopify_sync',
+            count: 12);
+    }
+}
+```
+
+Sections are `overview`, `products`, `integrations`, `administration` and `configuration`; a new
+id makes a new section after those. Labels are UI message keys or plain text.
+
 ## Other extension points
 
 - **Detail page panels and buttons.** Use
@@ -410,10 +466,11 @@ npm run e2e         # Playwright smoke test against a running install (see below
 The Playwright smoke test logs in, filters the grid, opens an object, edits a section, saves,
 and then restores the old value. It also checks keyboard focus. `e2e/a11y.spec.ts` runs axe
 (WCAG 2.1 A/AA) on the dashboard, grid, an open filter, the detail page in edit mode,
-container fields and the settings.
+container fields and the settings. `e2e/auth.spec.ts` covers the login, logout, the sidebar
+(collapse, persistence, phone drawer) and opens every class in the menu.
 
-- `PIM_BASE_URL` (default `http://127.0.0.1:8090`), `PIM_USER` and `PIM_PASSWORD` (default
-  admin/admin) select the install.
+- `PIM_BASE_URL` (default `http://127.0.0.1:8090`), `PIM_BASE_PATH` (default `/app`),
+  `PIM_USER` and `PIM_PASSWORD` (default admin/admin) select the install.
 - `PIM_CLASS` (default `Product`) and `PIM_FIELD` (default `Brand`) pick a class and one of
   its text fields.
 - It uses the installed Chrome. To use Playwright's own browser, run

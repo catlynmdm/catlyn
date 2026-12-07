@@ -32,8 +32,24 @@ abstract class AbstractApiController extends AbstractController
         $this->csrf = $csrf;
     }
 
-    /** Current Catlyn user; also checks workspace access and CSRF for writes. */
+    /** Current Catlyn user; also checks workspace and object access, and CSRF for writes. */
     protected function guard(Request $request, ?string $permission = null): User
+    {
+        $user = $this->account($request);
+        foreach (array_filter(['objects', $permission]) as $key) {
+            if (!$user->isAllowed($key)) {
+                throw new AccessDeniedHttpException(sprintf('Missing permission "%s".', $key));
+            }
+        }
+
+        // the workspace is an editing tool: show unpublished objects like the admin does
+        DataObject::setHideUnpublished(false);
+
+        return $user;
+    }
+
+    /** Signed-in user with workspace access, for calls that are about the user, not the data. */
+    protected function account(Request $request): User
     {
         // not logged in: Symfony hands over to the entry point (401 for the API)
         $this->denyAccessUnlessGranted('ROLE_CATLYN_USER');
@@ -42,19 +58,12 @@ abstract class AbstractApiController extends AbstractController
             throw new AccessDeniedHttpException('Not logged in.');
         }
         $user = $securityUser->getUser();
-
-        foreach (array_filter([Permissions::ACCESS, 'objects', $permission]) as $key) {
-            if (!$user->isAllowed($key)) {
-                throw new AccessDeniedHttpException(sprintf('Missing permission "%s".', $key));
-            }
+        if (!$user->isAllowed(Permissions::ACCESS)) {
+            throw new AccessDeniedHttpException(sprintf('Missing permission "%s".', Permissions::ACCESS));
         }
-
         if (!$request->isMethodSafe()) {
             $this->csrf->checkCsrfToken($request);
         }
-
-        // the workspace is an editing tool: show unpublished objects like the admin does
-        DataObject::setHideUnpublished(false);
 
         return $user;
     }

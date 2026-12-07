@@ -1,4 +1,4 @@
-import { bootstrap } from '../bootstrap';
+import { appUrl, bootstrap } from '../bootstrap';
 
 export class ApiError extends Error {
   constructor(public status: number, message: string, public body?: unknown) {
@@ -32,8 +32,9 @@ export async function api<T>(path: string, init: RequestInit & { query?: Query }
   });
 
   if (response.status === 401) {
-    // session expired: back to the shared admin login
-    window.location.href = `${bootstrap.adminUrl}/login`;
+    // signed out or timed out: back to the login, then to this page
+    const here = window.location.pathname + window.location.search;
+    window.location.href = `${appUrl('/login')}?redirect=${encodeURIComponent(here)}`;
     throw new ApiError(401, 'Session expired');
   }
 

@@ -1,17 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { base, login } from './session';
 
-const user = process.env.PIM_USER ?? 'admin';
-const password = process.env.PIM_PASSWORD ?? 'admin';
 const className = process.env.PIM_CLASS ?? 'Product';
 
-async function login(page: Page) {
-  await page.goto('/admin/login');
-  await page.getByPlaceholder('Username').fill(user);
-  await page.getByPlaceholder('Password').fill(password);
-  await page.getByRole('button', { name: /login/i }).click();
-  await page.waitForURL(/\/admin(?!\/login)/);
-}
 
 /** WCAG 2.1 A and AA checks on the workspace only, not the Symfony toolbar. */
 async function audit(page: Page) {
@@ -27,20 +19,20 @@ async function audit(page: Page) {
 test.beforeEach(async ({ page }) => login(page));
 
 test('dashboard', async ({ page }) => {
-  await page.goto('/pim/');
+  await page.goto(`${base}/`);
   await expect(page.locator('.widget').first()).toBeVisible();
   await page.waitForLoadState('networkidle');
   await audit(page);
 });
 
 test('grid', async ({ page }) => {
-  await page.goto(`/pim/classes/${className}`);
+  await page.goto(`${base}/classes/${className}`);
   await expect(page.getByRole('grid').getByRole('row').nth(1)).toBeVisible();
   await audit(page);
 });
 
 test('grid with a filter open', async ({ page }) => {
-  await page.goto(`/pim/classes/${className}`);
+  await page.goto(`${base}/classes/${className}`);
   await expect(page.getByRole('grid').getByRole('row').nth(1)).toBeVisible();
   await page.getByRole('toolbar', { name: /filter/i }).getByRole('button').first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -48,7 +40,7 @@ test('grid with a filter open', async ({ page }) => {
 });
 
 test('detail in edit mode', async ({ page }) => {
-  await page.goto(`/pim/classes/${className}`);
+  await page.goto(`${base}/classes/${className}`);
   await page.getByRole('grid').getByRole('row').nth(1).getByRole('link').first().click();
   await page.getByRole('link', { name: 'Edit all' }).click();
   await expect(page.getByRole('button', { name: 'Save', exact: true }).first()).toBeVisible();
@@ -56,14 +48,14 @@ test('detail in edit mode', async ({ page }) => {
 });
 
 test('container fields', async ({ page }) => {
-  await page.goto('/pim/classes/Device');
+  await page.goto(`${base}/classes/Device`);
   await page.getByRole('grid').getByRole('row').nth(1).getByRole('link').first().click();
   await expect(page.locator('section.detail-section').first()).toBeVisible();
   await audit(page);
 });
 
 test('settings', async ({ page }) => {
-  await page.goto(`/pim/settings/classes/${className}`);
+  await page.goto(`${base}/settings/classes/${className}`);
   await expect(page.getByRole('tab').first()).toBeVisible();
   await audit(page);
 });

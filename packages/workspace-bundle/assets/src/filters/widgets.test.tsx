@@ -129,11 +129,11 @@ describe('filter widgets', () => {
   describe('with the API', () => {
     beforeEach(() => {
       vi.stubGlobal('fetch', vi.fn(stubApi({
-        '/pim/api/v1/classes/Product/relation-options': { options: [
+        '/app/api/v1/classes/Product/relation-options': { options: [
           { id: 5, label: 'Phones', path: '/Categories/Phones', depth: 2 },
           { id: 7, label: 'Tablets', path: '/Categories/Tablets', depth: 2 },
         ] },
-        '/pim/api/v1/users': { users: [{ id: 2, name: 'editor' }, { id: 3, name: 'admin' }] },
+        '/app/api/v1/users': { users: [{ id: 2, name: 'editor' }, { id: 3, name: 'admin' }] },
       })));
     });
     afterEach(() => vi.unstubAllGlobals());

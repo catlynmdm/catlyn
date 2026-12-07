@@ -95,7 +95,27 @@ final class Tables
             SELECT `id`, IF(IFNULL(`userOwner`, 0) = 0, 'import', 'admin') FROM `objects` WHERE `type` IN ('object', 'variant')",
     ];
 
+    /** Added in Version20261211000000. */
+    public const CREATE_ACCOUNT = [
+        'CREATE TABLE IF NOT EXISTS `catlyn_workspace_preference` (
+            `user_id` INT UNSIGNED NOT NULL,
+            `name` VARCHAR(100) NOT NULL,
+            `value` JSON NOT NULL,
+            PRIMARY KEY (`user_id`, `name`)
+        ) DEFAULT CHARSET=utf8mb4',
+        'CREATE TABLE IF NOT EXISTS `catlyn_workspace_password_reset` (
+            `token_hash` CHAR(64) NOT NULL,
+            `user_id` INT UNSIGNED NOT NULL,
+            `expires_at` INT UNSIGNED NOT NULL,
+            `used_at` INT UNSIGNED NULL,
+            PRIMARY KEY (`token_hash`),
+            KEY `user` (`user_id`)
+        ) DEFAULT CHARSET=utf8mb4',
+    ];
+
     public const DROP = [
+        'DROP TABLE IF EXISTS `catlyn_workspace_password_reset`',
+        'DROP TABLE IF EXISTS `catlyn_workspace_preference`',
         'DROP TABLE IF EXISTS `catlyn_workspace_object_source`',
         'DROP TABLE IF EXISTS `catlyn_workspace_dashboard`',
         'DROP TABLE IF EXISTS `catlyn_workspace_job`',

@@ -1,6 +1,10 @@
 imports:
     - { resource: 'local/' }
 
+parameters:
+    # the product workspace; Catlyn's CMS keeps the rest of the URL space
+    catlyn_workspace.base_path: '/app'
+
 
 catlyn:
 

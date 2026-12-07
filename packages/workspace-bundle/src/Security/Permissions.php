@@ -15,4 +15,7 @@ final class Permissions
     public const EXPORT = 'catlyn_workspace_export';
 
     public const ALL = [self::ACCESS, self::CONFIGURE, self::SHARED_VIEWS, self::BULK_EDIT, self::EXPORT];
+
+    /** Opens the classic ExtJS admin at /admin. Admins always may. */
+    public const CLASSIC_ADMIN = 'catlyn_classic_admin_access';
 }

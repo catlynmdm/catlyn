@@ -264,7 +264,7 @@ function DetailView({ mode, className, payload, sectionConfig, classTitle, local
               ))}
             </select>
           )}
-          {obj.id && (
+          {obj.id && bootstrap.adminUrl && (
             <a className="btn" href={`${bootstrap.adminUrl}/login/deeplink?object_${obj.id}_object`} target="_blank" rel="noreferrer">
               {t('list.openClassic')} ↗
             </a>

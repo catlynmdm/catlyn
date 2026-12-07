@@ -1,18 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
+import { base, login } from './session';
 
-const user = process.env.PIM_USER ?? 'admin';
-const password = process.env.PIM_PASSWORD ?? 'admin';
 // any class with an editable text field works; these match the demo data
 const className = process.env.PIM_CLASS ?? 'Product';
 const textField = process.env.PIM_FIELD ?? 'Brand';
 
-async function login(page: Page) {
-  await page.goto('/admin/login');
-  await page.getByPlaceholder('Username').fill(user);
-  await page.getByPlaceholder('Password').fill(password);
-  await page.getByRole('button', { name: /login/i }).click();
-  await page.waitForURL(/\/admin(?!\/login)/);
-}
 
 /** Edits the field in the first section that has it, saves and waits for the saved view. */
 async function editField(page: Page, value: string) {
@@ -31,7 +23,7 @@ async function editField(page: Page, value: string) {
 test('log in, filter the grid, open an object, edit a section and save', async ({ page }) => {
   await login(page);
 
-  await page.goto(`/pim/classes/${className}`);
+  await page.goto(`${base}/classes/${className}`);
   const grid = page.getByRole('grid');
   await expect(grid.getByRole('row').nth(1)).toBeVisible();
   const total = page.locator('.count-line');
@@ -47,7 +39,7 @@ test('log in, filter the grid, open an object, edit a section and save', async (
 
   // open the first object
   await grid.getByRole('row').nth(1).getByRole('link').first().click();
-  await expect(page).toHaveURL(new RegExp(`/pim/classes/${className}/\\d+`));
+  await expect(page).toHaveURL(new RegExp(`${base}/classes/${className}/\\d+`));
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
   // edit, save, check it stuck after a reload, then put the old value back
@@ -60,7 +52,7 @@ test('log in, filter the grid, open an object, edit a section and save', async (
 
 test('keyboard: the grid and filters can be reached with Tab and focus is visible', async ({ page }) => {
   await login(page);
-  await page.goto(`/pim/classes/${className}`);
+  await page.goto(`${base}/classes/${className}`);
   await expect(page.getByRole('grid').getByRole('row').nth(1)).toBeVisible();
 
   const seen = new Set<string>();
