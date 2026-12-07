@@ -451,6 +451,7 @@ const en = {
   "pw.saved": "Your password is changed.",
   "nav.users": "Users",
   "nav.roles": "Roles & permissions",
+  "nav.classEditor": "Classes",
 };
 
 export type MessageKey = keyof typeof en;
@@ -908,6 +909,7 @@ const de: Record<MessageKey, string> = {
   "pw.saved": "Ihr Passwort wurde geändert.",
   "nav.users": "Benutzer",
   "nav.roles": "Rollen & Berechtigungen",
+  "nav.classEditor": "Klassen",
 };
 
 export const messages: Record<string, Record<MessageKey, string>> = { en, de };
