@@ -133,7 +133,7 @@ Each step lands as a series of small commits on its own branch (`upgrade/step-N-
 | **5. Other PHP packages** | One package or tightly coupled group per commit: Carbon 3, Guzzle 8, PhpSpreadsheet 5, endroid/qr-code 6.1, browser.php 2, PHPUnit 13, PHPStan 2, plus the replacements for the unmaintained packages listed above. Each commit message has one line on the breaking changes handled. | Medium | Carbon 3 `diffIn*` return types in date fields and reports | Revert the single commit |
 | **6. Frontend** | Node 26 in the build image. Webpack Encore 4 → 7 and remove file-loader. TinyMCE 6 → 8. Minor updates for ace, chart.js and leaflet. Workspace bundle: React 19, Router 7, Vite 8, TypeScript 7, react-table 9. Add lockfiles everywhere. Fix high and critical `npm audit` findings. ExtJS core stays as is. | Medium | TinyMCE 8 plugin and API changes in the WYSIWYG editable | Built assets are committed per bundle. Revert the commit. |
 | **7. Release** | Docker images for PHP 8.5-fpm with MySQL 9.7 / MariaDB 12.3 options. Update `docker-compose.yaml`, install docs and the system requirements page. Write `UPGRADE.md` for existing Pimcore 11 / Catlyn 1.0 users (steps, config changes, database migration, rollback). Finalize `platform-support.md`. | Low | Missing steps in `UPGRADE.md` | Docs only |
-| **8. Product workspace** | The workspace (`/pim`) gets its own login, user management with roles and permissions, becomes the default entry point, and gets a collapsible left toolbar. Details in section 13. | Medium | The login and permission screens are security surfaces: a mistake lets a user see or grant more than allowed. | Feature commits on their own branch, never mixed with upgrade commits. Each part can be reverted alone. |
+| **8. Product workspace** | The workspace (`/pim`) gets its own login, user management with roles and permissions, becomes the default entry point, and gets a collapsible left toolbar. Details in section 14. | Medium | The login and permission screens are security surfaces: a mistake lets a user see or grant more than allowed. | Feature commits on their own branch, never mixed with upgrade commits. Each part can be reverted alone. |
 
 ## 5. Reuse from OpenDXP
 
@@ -338,7 +338,25 @@ This covers the admin UI and TinyMCE bundles. The workspace bundle's frontend (R
 - TinyMCE bundle: TinyMCE 8. A project that overrides the editor config keeps `license_key: 'gpl'` unless it sets its own key. Custom TinyMCE plugins written for 6 must follow Tiny's 7 and 8 migration guides. Content with iframes is sandboxed when edited; add hosts to `sandbox_iframes_exclusions`, or set `sandbox_iframes: false`, to keep the old behaviour.
 - Projects that build these bundles' assets themselves need Node 22.18+, 24.11+ or 26, and must rename a custom `webpack.config.js` to `.mjs` (Encore 7 is an ES module).
 
-## 13. Step 8: product workspace (requested 2026-12-06)
+## 13. Step 7 results (2026-12-07)
+
+The upgrade ships as Catlyn 1.0.0 (the previous release was 1.0.0-beta.1).
+
+| Item | Result |
+| --- | --- |
+| Docker image | Debian 13 instead of 12, PHP 8.5 by default and 8.4 with `CATLYN_PHP_VERSION`. The full suite passes in it. It cannot be built for PHP 8.6 yet: the released `amqp`, `apcu`, `imagick` and `redis` do not compile against 8.6. |
+| Databases | MariaDB 12.3 by default. `docker-compose.mysql.yaml` switches `db` and `test-db` to MySQL 9.7, with their own volumes. A fresh install works on both. |
+| Test profile | `test-php` could not write `var/` on a fresh checkout, so the documented test commands failed. Its `var/` and `public/var/` are now a tmpfs owned by `CATLYN_UID`. |
+| Docker test commands | `test-php` also sent messages to RabbitMQ, which the test profile never starts, so the core suite failed through Docker since the initial import. It now uses the default transports. The documented commands pass on MySQL 9.7 and MariaDB 12.3: core 618 tests (2 skipped), application 4. |
+| Docs | `UPGRADE.md` (steps, the utf8mb4 migration, rollback, changes for project code). On docs.catlyn.io: System Requirements now lists PHP 8.4/8.5 and the MySQL and MariaDB LTS versions and no longer links to Pimcore's images, skeleton and demo; the Docker page covers the MySQL option; a new page links to `UPGRADE.md`. The pages are in `docs-site/overlay/` and copied to Next and the 1.0 snapshot. The README's services table no longer says MariaDB 10.11. |
+| Platform support | `docs/platform-support.md` records why PHP 8.6 is still allowed to fail, and that CI's 8.6 jobs pass because their extension packages already work on 8.6. |
+
+### Before tagging 1.0.0
+
+- CI on `main` is green, including the docs build.
+- `KNOWN_ISSUES.md` is current: the upstream security advisories, the workflow `options` bug, the Twig sandbox deprecation and the empty `sql_mode` are still open.
+
+## 14. Step 8: product workspace (requested 2026-12-06)
 
 These are features, not upgrade work, so they get their own branch and commits. The workspace bundle is built in its own session, which owns `packages/pim-workspace-bundle`. Step 6 also moves the workspace to React 19 and Vite 8. Do that move first, or agree the order with that session, so the new screens are not written twice.
 
