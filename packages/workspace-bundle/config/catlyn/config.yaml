@@ -31,3 +31,13 @@ catlyn:
                             - { method: scaleByWidth, arguments: { width: 640, forceResize: false } }
                         format: WEBP
                         quality: 85
+                    catlyn_workspace_tile:
+                        id: catlyn_workspace_tile
+                        name: catlyn_workspace_tile
+                        description: 'Asset library tile'
+                        group: ''
+                        items:
+                            - { method: contain, arguments: { width: 240, height: 240, forceResize: false } }
+                        format: WEBP
+                        quality: 82
+                        highResolution: 2.0

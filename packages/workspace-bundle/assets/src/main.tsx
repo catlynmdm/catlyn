@@ -15,6 +15,7 @@ import { ClassSettingsPage } from './settings/ClassSettingsPage';
 import { UsersPage } from './access/UsersPage';
 import { RolesPage } from './access/RolesPage';
 import { ClassListPage } from './classes/ClassListPage';
+import { AssetsPage } from './dam/AssetsPage';
 import { ClassEditorPage } from './classes/ClassEditorPage';
 import { ReportsPage } from './reports/ReportsPage';
 import './filters/widgets';
@@ -60,6 +61,7 @@ if (!isSignedIn()) {
               <Route path="class-editor/:id" element={<ClassEditorPage />} />
               <Route path="reports" element={<ReportsPage />} />
               <Route path="reports/:id" element={<ReportsPage />} />
+              <Route path="assets" element={<AssetsPage />} />
               <Route path="*" element={<DashboardPage />} />
             </Route>
           </Routes>

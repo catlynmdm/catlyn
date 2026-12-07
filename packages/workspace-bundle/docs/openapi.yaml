@@ -38,6 +38,8 @@ tags:
     description: Grouped and list reports over a class, like Pimcore's custom reports without an SQL source. Viewing needs `catlyn_workspace_reports`, editing `catlyn_workspace_manage_reports`.
   - name: Class editor
     description: Create and change class definitions; saves the way the classic admin does. Needs the `classes` permission.
+  - name: Asset library
+    description: Digital asset management. Needs the `assets` permission; each action also needs the asset workspace right (list, view, create, rename, settings, publish, delete).
 
 paths:
   /auth/login:
@@ -1603,6 +1605,186 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /asset-library/folders:
+    get:
+      tags: [Asset library]
+      summary: Child folders of a folder the user may list
+      parameters: [{ name: parent, in: query, schema: { type: integer, default: 1 } }]
+      responses:
+        '200': { description: Folders, content: { application/json: { schema: { type: object, properties: { folders: { type: array, items: { $ref: '#/components/schemas/AssetFolder' } } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Asset library]
+      summary: Create a folder
+      parameters: [{ $ref: '#/components/parameters/csrf' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [name], properties: { parentId: { type: integer, default: 1 }, name: { type: string } } } } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { type: object, properties: { folder: { $ref: '#/components/schemas/AssetFolder' } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /asset-library/folders/{id}:
+    patch:
+      tags: [Asset library]
+      summary: Rename or move a folder
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }, { $ref: '#/components/parameters/csrf' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { name: { type: string }, parentId: { type: integer } } } } } }
+      responses:
+        '200': { description: Changed, content: { application/json: { schema: { type: object, properties: { folder: { $ref: '#/components/schemas/AssetFolder' } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+    delete:
+      tags: [Asset library]
+      summary: Delete a folder with everything in it
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }, { $ref: '#/components/parameters/csrf' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [confirm], properties: { confirm: { type: string, description: The folder name } } } } } }
+      responses:
+        '200': { description: Deleted, content: { application/json: { schema: { type: object, properties: { deleted: { type: boolean } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /asset-library:
+    get:
+      tags: [Asset library]
+      summary: One page of assets in a folder, or below it
+      parameters:
+        - { name: folder, in: query, schema: { type: integer, default: 1 } }
+        - { name: deep, in: query, description: Include subfolders; the default for the root, schema: { type: boolean } }
+        - { name: q, in: query, description: Part of the file name, schema: { type: string } }
+        - { name: type, in: query, schema: { type: string, enum: [image, video, audio, document, text, archive, unknown] } }
+        - { name: sort, in: query, schema: { type: string, enum: [name, date, type], default: name } }
+        - { name: desc, in: query, schema: { type: boolean } }
+        - { name: offset, in: query, schema: { type: integer, default: 0 } }
+        - { name: limit, in: query, schema: { type: integer, default: 60, maximum: 200 } }
+      responses:
+        '200':
+          description: Assets
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  assets: { type: array, items: { $ref: '#/components/schemas/AssetTile' } }
+                  total: { type: integer }
+                  folder: { type: object, properties: { id: { type: integer }, path: { type: string }, crumbs: { type: array, items: { type: object, properties: { id: { type: integer }, name: { type: string } } } } } }
+                  canUpload: { type: boolean }
+                  types: { type: array, items: { type: string } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /asset-library/upload:
+    post:
+      tags: [Asset library]
+      summary: Upload a file into a folder; a taken name gets a number
+      parameters: [{ $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { type: object, required: [file], properties: { file: { type: string, format: binary }, folderId: { type: integer, default: 1 } } }
+      responses:
+        '201': { description: Uploaded, content: { application/json: { schema: { type: object, properties: { asset: { $ref: '#/components/schemas/AssetTile' } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /asset-library/bulk:
+    post:
+      tags: [Asset library]
+      summary: Move or delete many assets; reports what was refused
+      parameters: [{ $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action, ids]
+              properties:
+                action: { type: string, enum: [move, delete] }
+                ids: { type: array, items: { type: integer }, maxItems: 500 }
+                folderId: { type: integer, description: Target folder for move }
+                force: { type: boolean, description: Also delete assets still in use }
+      responses:
+        '200':
+          description: Result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  done: { type: integer }
+                  failed: { type: array, items: { type: object, properties: { id: { type: integer }, reason: { type: string, enum: [not_found, permission, in_use, refused] } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /asset-library/{id}:
+    get:
+      tags: [Asset library]
+      summary: One asset with metadata, usage and rights
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses:
+        '200': { description: The asset, content: { application/json: { schema: { type: object, properties: { asset: { $ref: '#/components/schemas/AssetDetail' } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Asset library]
+      summary: Rename, move or change metadata
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                filename: { type: string }
+                parentId: { type: integer }
+                metadata: { $ref: '#/components/schemas/AssetMetadata' }
+      responses:
+        '200': { description: The asset, content: { application/json: { schema: { type: object, properties: { asset: { $ref: '#/components/schemas/AssetDetail' } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+    delete:
+      tags: [Asset library]
+      summary: Delete an asset; one in use needs force
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }, { $ref: '#/components/parameters/csrf' }]
+      requestBody: { content: { application/json: { schema: { type: object, properties: { force: { type: boolean } } } } } }
+      responses:
+        '200': { description: Deleted, content: { application/json: { schema: { type: object, properties: { deleted: { type: boolean } } } } } }
+        '409': { description: In use, content: { application/json: { schema: { type: object, properties: { error: { type: string, enum: [in_use] }, usage: { type: integer }, message: { type: string } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /asset-library/{id}/file:
+    post:
+      tags: [Asset library]
+      summary: Replace the file; the old one stays in the versions
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { type: object, required: [file], properties: { file: { type: string, format: binary } } }
+      responses:
+        '200': { description: The asset, content: { application/json: { schema: { type: object, properties: { asset: { $ref: '#/components/schemas/AssetDetail' } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /asset-library/{id}/download:
+    get:
+      tags: [Asset library]
+      summary: The file itself
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }, { name: inline, in: query, description: Show in the browser instead of saving, schema: { type: boolean } }]
+      responses:
+        '200': { description: The file, content: { application/octet-stream: { schema: { type: string, format: binary } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
 components:
   securitySchemes:
     session:
@@ -1845,6 +2027,48 @@ components:
       properties:
         document: { $ref: '#/components/schemas/ClassDocument' }
         writable: { type: boolean, description: false when the definition comes from configuration files }
+    AssetFolder:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        path: { type: string }
+        hasChildren: { type: boolean }
+    AssetTile:
+      type: object
+      properties:
+        id: { type: integer }
+        type: { type: string }
+        filename: { type: string }
+        extension: { type: string }
+        path: { type: string }
+        size: { type: integer }
+        mimetype: { type: [string, 'null'] }
+        thumbnail: { type: [string, 'null'] }
+        width: { type: integer }
+        height: { type: integer }
+        modificationDate: { type: integer }
+    AssetMetadata:
+      type: object
+      description: Title, alt text and copyright, each by locale
+      properties:
+        title: { type: object, additionalProperties: { type: string } }
+        alt: { type: object, additionalProperties: { type: string } }
+        copyright: { type: object, additionalProperties: { type: string } }
+    AssetDetail:
+      allOf:
+        - { $ref: '#/components/schemas/AssetTile' }
+        - type: object
+          properties:
+            preview: { type: [string, 'null'] }
+            creationDate: { type: integer }
+            parentId: { type: integer }
+            folder: { type: string }
+            versionCount: { type: integer }
+            dimensions: { type: object, properties: { width: { type: integer }, height: { type: integer } } }
+            metadata: { $ref: '#/components/schemas/AssetMetadata' }
+            usage: { type: object, properties: { total: { type: integer }, items: { type: array, items: { type: object, properties: { id: { type: integer }, type: { type: string }, path: { type: string }, className: { type: [string, 'null'] } } } } } }
+            permissions: { type: object, properties: { rename: { type: boolean }, move: { type: boolean }, edit: { type: boolean }, delete: { type: boolean } } }
     CustomLayoutSummary:
       type: object
       properties:

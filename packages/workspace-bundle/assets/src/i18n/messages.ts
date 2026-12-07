@@ -537,6 +537,7 @@ const en = {
   "report.notSet": "(not set)",
   "report.noData": "No objects match this report.",
   "report.showing": "Showing {shown} of {total}. Export the CSV for all rows.",
+  "nav.assets": "Assets",
 };
 
 export type MessageKey = keyof typeof en;
@@ -1080,6 +1081,7 @@ const de: Record<MessageKey, string> = {
   "report.notSet": "(nicht gesetzt)",
   "report.noData": "Keine Objekte passen zu diesem Bericht.",
   "report.showing": "{shown} von {total} angezeigt. Für alle Zeilen die CSV exportieren.",
+  "nav.assets": "Assets",
 };
 
 export const messages: Record<string, Record<MessageKey, string>> = { en, de };
