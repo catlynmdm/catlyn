@@ -68,6 +68,21 @@ Licensed under GPLv3 only. Every feature is in the open-source codebase, with no
 
 Requirements: Docker with Docker Compose.
 
+### Start a new project
+
+```bash
+COMPOSER_MEMORY_LIMIT=-1 composer create-project catlyn/skeleton my-project
+cd my-project
+docker compose up -d --build
+docker compose exec php vendor/bin/catlyn-install    # create the database schema and an admin user
+```
+
+While Catlyn is in beta, add `--stability=beta` to the `create-project` command.
+
+### Work on Catlyn itself
+
+Clone this repository. The packages in `packages/` are installed from the working tree.
+
 ```bash
 docker compose up -d --build                         # build images and start the stack
 docker compose exec php composer install             # install PHP dependencies

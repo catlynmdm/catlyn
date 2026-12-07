@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d5ca93c74cbaa59adb74a116dd9e4ece",
+    "content-hash": "d1e2656a149c71727a676cc71b82c2fb",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -138,7 +138,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/admin-ui-classic-bundle",
-                "reference": "1e2555a6e1a43c26e84adc0ea1706e21fcb002a6"
+                "reference": "56c286e625490bacd02d1926bf4e63a6cf0127bc"
             },
             "require": {
                 "catlyn/catlyn": "^1.0",
@@ -208,7 +208,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/catlyn",
-                "reference": "e3ecbd72ae17421bb9401929fa1fef99a7259e67"
+                "reference": "d287be4184d98ea264e881e80aebefbc86350d41"
             },
             "require": {
                 "composer-runtime-api": "^2.0",
@@ -443,7 +443,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/quill-bundle",
-                "reference": "d81aef334f6924dbefb7afd457c9a291eb87d9e3"
+                "reference": "2cb3d51fb7a15ebc64c6f3df0b524aa0e89d7049"
             },
             "require": {
                 "catlyn/catlyn": "^1.0",
@@ -12116,7 +12116,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/pim-workspace-bundle",
-                "reference": "275aaf537663ccb7036bc85459f72a3e102557ed"
+                "reference": "1102a14dcc6fb4fffca143be5d9e3155ffe873f5"
             },
             "require": {
                 "catlyn/admin-ui-classic-bundle": "^1.0",

@@ -9,7 +9,13 @@
       "type": "path",
       "url": "packages/*",
       "options": {
-        "symlink": true
+        "symlink": true,
+        "versions": {
+          "catlyn/catlyn": "1.0.0",
+          "catlyn/admin-ui-classic-bundle": "1.0.0",
+          "catlyn/quill-bundle": "1.0.0",
+          "vezo/pim-workspace-bundle": "1.0.0"
+        }
       }
     }
   ],

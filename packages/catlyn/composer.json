@@ -1,6 +1,5 @@
 {
   "name": "catlyn/catlyn",
-  "version": "1.0.0",
   "description": "Catlyn - open source PIM / MDM framework (fork of Pimcore 11.5)",
   "type": "library",
   "keywords": [
