@@ -1,0 +1,129 @@
+name: Split packages
+
+# Mirrors each package in packages/* and the generated project skeleton to its own read-only
+# repository, which is what Packagist reads. Pushes to main update each split repo's main branch;
+# a v* tag is tagged in every split repo too, so all packages release with the same version.
+#
+# Needs the secret SPLIT_TOKEN: a token that can push to the split repositories below
+# (a fine-grained token with "Contents: read and write" on them).
+
+on:
+    push:
+        branches: [main]
+        tags: ['v*']
+    workflow_dispatch:
+
+concurrency:
+    group: split-${{ github.ref }}
+    cancel-in-progress: false
+
+env:
+    GITHUB_TOKEN: ${{ secrets.SPLIT_TOKEN }}
+    SPLIT_ORG: catlynmdm
+    SPLIT_USER: github-actions[bot]
+    SPLIT_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+
+jobs:
+    packages:
+        name: Split ${{ matrix.package.path }}
+        if: github.repository == 'catlynmdm/catlyn'
+        runs-on: ubuntu-24.04
+        strategy:
+            fail-fast: false
+            matrix:
+                package:
+                    - { path: packages/catlyn, repo: catlyn-core }                                # catlyn/catlyn
+                    - { path: packages/admin-ui-classic-bundle, repo: admin-ui-classic-bundle }   # catlyn/admin-ui-classic-bundle
+                    - { path: packages/quill-bundle, repo: quill-bundle }                         # catlyn/quill-bundle
+                    - { path: packages/workspace-bundle, repo: workspace-bundle }                 # catlyn/workspace-bundle
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Push to main
+              if: github.ref_type != 'tag'
+              uses: symplify/monorepo-split-github-action@v2.3.0
+              with:
+                  package_directory: ${{ matrix.package.path }}
+                  repository_organization: ${{ env.SPLIT_ORG }}
+                  repository_name: ${{ matrix.package.repo }}
+                  branch: main
+                  user_name: ${{ env.SPLIT_USER }}
+                  user_email: ${{ env.SPLIT_EMAIL }}
+
+            - name: Push and tag ${{ github.ref_name }}
+              if: github.ref_type == 'tag'
+              uses: symplify/monorepo-split-github-action@v2.3.0
+              with:
+                  package_directory: ${{ matrix.package.path }}
+                  repository_organization: ${{ env.SPLIT_ORG }}
+                  repository_name: ${{ matrix.package.repo }}
+                  branch: main
+                  tag: ${{ github.ref_name }}
+                  user_name: ${{ env.SPLIT_USER }}
+                  user_email: ${{ env.SPLIT_EMAIL }}
+
+    skeleton:
+        name: Build and split the skeleton
+        if: github.repository == 'catlynmdm/catlyn'
+        runs-on: ubuntu-24.04
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Build catlyn/skeleton
+              run: .github/scripts/build-skeleton.sh build/skeleton "${{ github.ref_type == 'tag' && github.ref_name || '' }}"
+
+            - name: Push to main
+              if: github.ref_type != 'tag'
+              uses: symplify/monorepo-split-github-action@v2.3.0
+              with:
+                  package_directory: build/skeleton
+                  repository_organization: ${{ env.SPLIT_ORG }}
+                  repository_name: skeleton
+                  branch: main
+                  user_name: ${{ env.SPLIT_USER }}
+                  user_email: ${{ env.SPLIT_EMAIL }}
+
+            - name: Push and tag ${{ github.ref_name }}
+              if: github.ref_type == 'tag'
+              uses: symplify/monorepo-split-github-action@v2.3.0
+              with:
+                  package_directory: build/skeleton
+                  repository_organization: ${{ env.SPLIT_ORG }}
+                  repository_name: skeleton
+                  branch: main
+                  tag: ${{ github.ref_name }}
+                  user_name: ${{ env.SPLIT_USER }}
+                  user_email: ${{ env.SPLIT_EMAIL }}
+
+    demo:
+        name: Build and split the demo
+        if: github.repository == 'catlynmdm/catlyn'
+        runs-on: ubuntu-24.04
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Build catlyn/demo
+              run: .github/scripts/build-demo.sh build/demo "${{ github.ref_type == 'tag' && github.ref_name || '' }}"
+
+            - name: Push to main
+              if: github.ref_type != 'tag'
+              uses: symplify/monorepo-split-github-action@v2.3.0
+              with:
+                  package_directory: build/demo
+                  repository_organization: ${{ env.SPLIT_ORG }}
+                  repository_name: demo
+                  branch: main
+                  user_name: ${{ env.SPLIT_USER }}
+                  user_email: ${{ env.SPLIT_EMAIL }}
+
+            - name: Push and tag ${{ github.ref_name }}
+              if: github.ref_type == 'tag'
+              uses: symplify/monorepo-split-github-action@v2.3.0
+              with:
+                  package_directory: build/demo
+                  repository_organization: ${{ env.SPLIT_ORG }}
+                  repository_name: demo
+                  branch: main
+                  tag: ${{ github.ref_name }}
+                  user_name: ${{ env.SPLIT_USER }}
+                  user_email: ${{ env.SPLIT_EMAIL }}

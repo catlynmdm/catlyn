@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Builds the catlyn/demo project (what `composer create-project catlyn/demo` installs):
+# the skeleton plus the demo computer store from demo/.
+#
+# Usage: .github/scripts/build-demo.sh <output-dir> [tag]
+#
+# Like the skeleton, it is built from the committed files (HEAD), not the working tree.
+set -euo pipefail
+
+out=${1:?usage: build-demo.sh <output-dir> [tag]}
+tag=${2:-}
+root=$(git rev-parse --show-toplevel)
+
+"$root/.github/scripts/build-skeleton.sh" "$out" "$tag" > /dev/null
+
+# demo/src holds App\ classes and goes into the app's src/; the command reads its data from demo/data.
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+git -C "$root" archive --format=tar HEAD -- demo | tar -x -C "$tmp"
+cp -R "$tmp/demo/src/." "$out/src/"
+mkdir -p "$out/demo"
+cp -R "$tmp/demo/data" "$out/demo/data"
+
+jq '
+  .name = "catlyn/demo"
+  | .description = "Catlyn demo: a computer store with products, variants, categories and photos, to try Catlyn"
+  | .keywords = ["catlyn", "pim", "mdm", "dam", "demo"]
+' "$out/composer.json" > "$tmp/composer.json"
+mv "$tmp/composer.json" "$out/composer.json"
+
+cat > "$out/README.md" <<'EOF'
+# Catlyn demo
+
+A [Catlyn](https://github.com/catlynmdm/catlyn) application with a demo computer store: 99 products in
+13 categories, 44 variants and real product photos.
+
+```bash
+COMPOSER_MEMORY_LIMIT=-1 composer create-project catlyn/demo my-project
+cd my-project
+docker compose up -d --build
+docker compose exec php vendor/bin/catlyn-install
+docker compose exec php bin/console catlyn:bundle:install CatlynWorkspaceBundle
+docker compose exec php bin/console app:demo:install
+```
+
+Then open the admin UI at <http://localhost:8090/admin>.
+
+Brands, products, descriptions and EANs are fictional. The photos are public domain (CC0 or Public
+Domain Mark), see [demo/data/CREDITS.md](demo/data/CREDITS.md). Run `app:demo:install` again to
+reset the demo data.
+
+This repository is generated from the [catlynmdm/catlyn](https://github.com/catlynmdm/catlyn)
+monorepo. Do not send pull requests here: open them in the monorepo.
+
+Licensed under the GNU General Public License v3.0 (GPLv3). See [LICENSE.md](LICENSE.md).
+EOF
+
+echo "Demo written to $out"
