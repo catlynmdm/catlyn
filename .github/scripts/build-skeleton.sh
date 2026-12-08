@@ -28,6 +28,12 @@ rm -rf "$out"
 mkdir -p "$out"
 git -C "$root" archive --format=tar HEAD -- "${paths[@]}" | tar -x -C "$out"
 
+# no data model: the monorepo's classes are its test and demo fixtures. Like Pimcore's skeleton,
+# a project starts without classes.
+rm -rf "$out/var/classes"
+mkdir -p "$out/var/classes"
+touch "$out/var/classes/.gitkeep"
+
 stability=""
 case "$tag" in
   *-alpha*|*-ALPHA*) stability=alpha ;;
@@ -53,7 +59,7 @@ jq --arg stability "$stability" '
 # The workspace UI comes with its own package
 grep -v 'CatlynWorkspaceBundle' "$out/config/bundles.php" > "$out/config/bundles.php.tmp"
 mv "$out/config/bundles.php.tmp" "$out/config/bundles.php"
-# its firewall is added by the bundle itself once it is installed
+# its firewall line goes into security.yaml together with the bundle (see the README)
 awk '/^ *# Product workspace:/ { next } /catlyn_workspace.firewall_settings/ { next } { print }' \
   "$out/config/packages/security.yaml" > "$out/config/packages/security.yaml.tmp"
 mv "$out/config/packages/security.yaml.tmp" "$out/config/packages/security.yaml"
@@ -90,17 +96,20 @@ On Linux, if your user id is not 1000, run `export CATLYN_UID=$(id -u) CATLYN_GI
 The workspace, the product data UI at `/app`, is a bundle of its own. It works with whatever classes
 your project has: every class gets a list, filters and a detail page without extra configuration.
 
-Before `catlyn-install`, require it and the installer sets it up:
-
 ```bash
 docker compose exec php composer require catlyn/workspace-bundle
-docker compose exec php vendor/bin/catlyn-install
 ```
 
-In a project that is already installed, also enable it in `config/bundles.php`:
+Enable it in `config/bundles.php`:
 
 ```php
 Vezo\CatlynWorkspaceBundle\CatlynWorkspaceBundle::class => ['all' => true],
+```
+
+add its firewall to `config/packages/security.yaml`, under `firewalls`, after `catlyn_admin`:
+
+```yaml
+        catlyn_workspace: '%catlyn_workspace.firewall_settings%'
 ```
 
 and install it:
@@ -109,7 +118,8 @@ and install it:
 docker compose exec php bin/console catlyn:bundle:install CatlynWorkspaceBundle
 ```
 
-Then open <http://localhost:8090/app>.
+Then open <http://localhost:8090/app>. Done before `catlyn-install`, the installer runs the last step
+for you.
 
 This repository is generated from the [catlynmdm/catlyn](https://github.com/catlynmdm/catlyn)
 monorepo. Do not send pull requests here: open them in the monorepo.

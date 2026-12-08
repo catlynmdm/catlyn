@@ -31,6 +31,11 @@ jq --arg workspace "$workspace" '
 ' "$out/composer.json" > "$tmp/composer.json"
 mv "$tmp/composer.json" "$out/composer.json"
 git -C "$root" show HEAD:config/bundles.php > "$out/config/bundles.php"
+git -C "$root" show HEAD:config/packages/security.yaml > "$out/config/packages/security.yaml"
+# the demo store's data model; catlyn-install creates the classes from these
+for class in Product Category; do
+  git -C "$root" show "HEAD:var/classes/definition_$class.php" > "$out/var/classes/definition_$class.php"
+done
 
 # catlyn-install loads the demo store when it is done
 [ -n "$(tail -c1 "$out/config/installer.yaml")" ] && echo >> "$out/config/installer.yaml"

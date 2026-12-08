@@ -28,17 +28,6 @@ class CatlynWorkspaceExtension extends ConfigurableExtension implements PrependE
                 'messenger' => ['routing' => [\Vezo\CatlynWorkspaceBundle\Job\RunJobMessage::class => $transport]],
             ]);
         }
-
-        // a project that adds the bundle later needs no security.yaml change: the firewall comes along
-        $configured = false;
-        foreach ($container->getExtensionConfig('security') as $config) {
-            $configured = $configured || isset($config['firewalls']['catlyn_workspace']);
-        }
-        if (!$configured) {
-            $container->prependExtensionConfig('security', [
-                'firewalls' => ['catlyn_workspace' => '%catlyn_workspace.firewall_settings%'],
-            ]);
-        }
     }
 
     protected function loadInternal(array $mergedConfig, ContainerBuilder $container): void

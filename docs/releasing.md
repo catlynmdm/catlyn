@@ -32,7 +32,7 @@ docker compose up -d
 docker compose exec php vendor/bin/catlyn-install
 ```
 
-- `catlyn/skeleton` is lean: the admin UI at `/admin`, no workspace. The workspace UI (`catlyn/workspace-bundle`) is a separate package that a project adds with `composer require catlyn/workspace-bundle`. When it is there before `catlyn-install`, the installer enables and installs it. The bundle adds its own firewall, so `security.yaml` needs no change, and it works with any class model without configuration.
+- `catlyn/skeleton` is lean: the admin UI at `/admin`, no workspace. The workspace UI (`catlyn/workspace-bundle`) is a separate package that a project adds with `composer require catlyn/workspace-bundle`. Adding it means one line in `config/bundles.php`, one firewall line in `security.yaml` (as for Pimcore Studio) and `catlyn:bundle:install`; the skeleton README lists them. It works with any class model without configuration.
 - `catlyn/demo` brings the workspace bundle, and `catlyn-install` also loads the demo store, so the demo installs with the same four commands.
 
 ## Releasing a version
