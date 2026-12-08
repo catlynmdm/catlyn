@@ -420,6 +420,26 @@ final class ClassEditorTest extends IntegrationTestCase
         self::assertSame([], $this->json()['layouts']);
     }
 
+    public function testWorkspacesOfferTheLayoutsOfEachClassButNotBrickLayouts(): void
+    {
+        $csrf = $this->login(['classes', 'users']);
+        $doc = $this->classWithFields($csrf);
+        $this->call('POST', "/class-editor/classes/{$doc['id']}/layouts", ['name' => 'Short'], $csrf);
+        $short = (string) $this->json()['layout']['id'];
+        $brick = ClassDefinition\CustomLayout::create(['name' => 'Brick part', 'classId' => $doc['id'], 'layoutDefinitions' => ClassDefinition\CustomLayout::getById($short)->getLayoutDefinitions()]);
+        $brick->setId($short . '.brick.Specs');
+        $brick->save();
+
+        try {
+            self::assertSame(200, $this->call('GET', '/access/meta'), $this->body());
+            $ours = array_values(array_filter($this->json()['layouts'], static fn (array $l) => $l['classId'] === $doc['id']));
+            self::assertSame([$doc['id'] . '_0', $doc['id'] . '_' . $short], array_column($ours, 'id'));
+            self::assertTrue($ours[0]['main']);
+        } finally {
+            $brick->delete();
+        }
+    }
+
     public function testOnlyOneLayoutOfAClassIsTheDefault(): void
     {
         $csrf = $this->login();

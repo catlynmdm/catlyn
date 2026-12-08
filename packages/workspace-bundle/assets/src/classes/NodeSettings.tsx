@@ -8,8 +8,8 @@ import type { EditNode, TypeInfo } from './types';
 /** Keys the editor handles itself or that Catlyn sets. */
 const HIDDEN = new Set(['datatype', 'fieldtype', 'children', 'childs', 'relationType', 'blockedVarsForExport', '_id', '_origin', 'phpdocType']);
 const FLAGS = ['mandatory', 'noteditable', 'invisible', 'visibleGridView', 'visibleSearch', 'index', 'unique'];
-const NUMBERS = ['width', 'height', 'columnLength', 'minValue', 'maxValue', 'decimalPrecision', 'decimalSize', 'maxItems'];
-const TEXTS = ['title', 'tooltip', 'defaultValue', 'regex'];
+const NUMBERS = ['width', 'height', 'labelWidth', 'columnLength', 'minValue', 'maxValue', 'decimalPrecision', 'decimalSize', 'maxItems'];
+const TEXTS = ['title', 'tooltip', 'defaultValue', 'regex', 'style'];
 const RELATION = ['classes', 'objectsAllowed', 'assetsAllowed', 'documentsAllowed', 'assetTypes', 'documentTypes'];
 const OPTIONS = ['options', 'optionsProviderClass', 'optionsProviderType', 'optionsProviderData'];
 const PICKED = ['validUnits', 'defaultUnit', 'allowedTypes', 'allowedClassId'];
@@ -28,14 +28,16 @@ interface Props {
   fixedName?: boolean;
 }
 
-const OVERRIDES = new Set(['title', 'tooltip', 'noteditable', 'invisible', 'width', 'height']);
+const OVERRIDES = new Set(['title', 'tooltip', 'noteditable', 'invisible', 'width', 'height', 'labelWidth', 'labelAlign', 'style']);
+/** How a field looks: a custom layout may set these even where the class leaves them out. */
+const LOOKS = new Set(['labelWidth', 'labelAlign', 'style']);
 
 export function NodeSettings({ node, type, classes, errors, path, disabled, onChange, overridesOnly, fixedName }: Props) {
   const { c, typeName, setting } = useClassText();
-  const has = (key: string) => (!overridesOnly || OVERRIDES.has(key)) && (key in node || (type ? key in type.defaults : false));
+  const has = (key: string) => (!overridesOnly || OVERRIDES.has(key)) && ((overridesOnly && LOOKS.has(key)) || key in node || (type ? key in type.defaults : false));
   const err = (key: string) => errors[`${path}.${key}`];
   const isData = node.datatype === 'data';
-  const handled = new Set([...HIDDEN, 'name', ...FLAGS, ...NUMBERS, ...TEXTS, ...RELATION, ...OPTIONS, ...(overridesOnly ? [] : PICKED), 'html', 'icon']);
+  const handled = new Set([...HIDDEN, 'name', ...FLAGS, ...NUMBERS, ...TEXTS, 'labelAlign', ...RELATION, ...OPTIONS, ...(overridesOnly ? [] : PICKED), 'html', 'icon']);
   const rest = overridesOnly ? [] : Object.keys({ ...(type?.defaults ?? {}), ...node }).filter((k) => !handled.has(k) && !k.startsWith('_')).sort();
   const id = (key: string) => `ns-${node._id}-${key}`;
 
@@ -64,6 +66,17 @@ export function NodeSettings({ node, type, classes, errors, path, disabled, onCh
           {err(key) && <span className="form-error">{err(key)}</span>}
         </label>
       ))}
+
+      {has('labelAlign') && (
+        <label className="field" htmlFor={id('labelAlign')}>
+          <span>{setting('labelAlign')}</span>
+          <select id={id('labelAlign')} className="input" value={node.labelAlign == null ? '' : String(node.labelAlign)} disabled={disabled} onChange={(e) => onChange({ labelAlign: e.target.value || null })}>
+            <option value="">{c('settings.labelAlignDefault')}</option>
+            <option value="left">{c('settings.labelAlignLeft')}</option>
+            <option value="top">{c('settings.labelAlignTop')}</option>
+          </select>
+        </label>
+      )}
 
       {!isData && has('icon') && (
         <div className="field">

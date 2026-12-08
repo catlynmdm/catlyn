@@ -80,7 +80,7 @@ export interface AccessMeta {
   languages: string[];
   uiLanguages: string[];
   classes: { id: string; name: string; title: string }[];
-  layouts: { id: string; classId: string; name: string }[];
+  layouts: { id: string; classId: string; name: string; main?: boolean }[];
   docTypes: { id: string; name: string }[];
   perspectives: string[];
   passwordPolicy: { min_length: number; uppercase: boolean; lowercase: boolean; digit: boolean; symbol: boolean };
