@@ -26,7 +26,7 @@
   align-items: center;
   height: var(--topbar-h);
   flex: none;
-  padding: 0 18px;
+  padding: 0 20px;
   border-bottom: 1px solid var(--border);
 }
 .brand img {
@@ -210,8 +210,8 @@
   flex: none;
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 0 20px;
+  gap: 24px;
+  padding: 0 28px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
@@ -255,10 +255,10 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  flex: 0 1 340px;
+  flex: 0 1 380px;
   min-width: 150px;
-  height: 34px;
-  padding: 0 10px;
+  height: 38px;
+  padding: 0 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface-2);
@@ -280,11 +280,11 @@
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
 }
 .topbar .icon-btn {
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   color: var(--text-2);
 }
 .topbar .icon-btn-text {
@@ -301,12 +301,27 @@
   font-size: var(--fs-sm);
 }
 .locale select {
+  height: 38px;
   font: inherit;
   color: var(--text);
-  padding: 4px 8px;
+  padding: 0 10px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   background: var(--surface);
+}
+.topbar .user-btn {
+  position: relative;
+  margin-left: 8px;
+}
+/* a quiet divider between the controls and the account */
+.topbar .user-btn::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: var(--border);
 }
 .user-btn {
   display: flex;
@@ -413,7 +428,7 @@
   .quicksearch {
     flex: none;
     min-width: 0;
-    width: 34px;
+    width: 38px;
     padding: 0;
     justify-content: center;
   }
@@ -433,5 +448,11 @@
   }
   .topbar-actions {
     gap: 2px;
+  }
+  .topbar .user-btn {
+    margin-left: 0;
+  }
+  .topbar .user-btn::before {
+    content: none;
   }
 }
