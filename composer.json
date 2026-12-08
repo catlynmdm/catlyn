@@ -9,7 +9,13 @@
       "type": "path",
       "url": "packages/*",
       "options": {
-        "symlink": true
+        "symlink": true,
+        "versions": {
+          "catlyn/catlyn": "1.0.0",
+          "catlyn/admin-ui-classic-bundle": "1.0.0",
+          "catlyn/quill-bundle": "1.0.0",
+          "catlyn/workspace-bundle": "1.0.0"
+        }
       }
     }
   ],
@@ -35,8 +41,10 @@
     "catlyn/workspace-bundle": "^1.0"
   },
   "require-dev": {
+    "azure-oss/storage-blob-flysystem": "^2.2",
     "codeception/codeception": "^5.3",
     "codeception/module-symfony": "^3.11",
+    "league/flysystem-aws-s3-v3": "^3.29",
     "phpstan/phpstan": "^2.1",
     "phpstan/phpstan-symfony": "^2.0",
     "phpunit/phpunit": "^13.0",

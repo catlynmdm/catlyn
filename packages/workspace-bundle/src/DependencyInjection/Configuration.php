@@ -19,6 +19,7 @@ class Configuration implements ConfigurationInterface
                 ->scalarNode('grid_thumbnail')->defaultValue('catlyn_workspace_grid')->end()
                 ->scalarNode('upload_folder')->defaultValue('/Workspace uploads')->info('Asset folder for files uploaded from the detail page')->end()
                 ->integerNode('max_upload_mb')->defaultValue(20)->min(1)->end()
+                ->enumNode('asset_storage')->values(['auto', 'local', 's3', 'azure', 'other'])->defaultValue('auto')->info('Storage icon in the asset library; auto reads it from catlyn.asset.storage')->end()
                 ->scalarNode('jobs_transport')->defaultValue('catlyn_core')->info('Messenger transport for bulk and export jobs; null runs them during the request')->end()
                 ->scalarNode('export_dir')->defaultValue('%kernel.project_dir%/var/catlyn-workspace-exports')->end()
                 ->variableNode('dashboard')
