@@ -1,0 +1,70 @@
+---
+title: Configuration
+---
+
+# Configuration
+
+## Where the workspace lives
+
+The workspace runs at the path in the parameter `catlyn_workspace.base_path`. A standard install uses `/app`, set in `config/config.yaml`:
+
+```yaml
+parameters:
+    catlyn_workspace.base_path: '/app'   # default '/'; the API is at {base}/api/v1
+```
+
+Keep a path of its own when you use the CMS, so the workspace never clashes with website pages. A PIM-only install can use `/`.
+
+The workspace needs its firewall in `config/packages/security.yaml`, after the admin one:
+
+```yaml
+security:
+    firewalls:
+        catlyn_admin: '%catlyn_admin_bundle.firewall_settings%'
+        catlyn_workspace: '%catlyn_workspace.firewall_settings%'
+```
+
+## Workspace options
+
+All keys are optional. Put them in `config/packages/catlyn_workspace.yaml`:
+
+```yaml
+catlyn_workspace:
+    title: 'Catlyn PIM'                       # header and browser tab
+    default_page_size: 50                     # 10 to 500
+    grid_thumbnail: catlyn_workspace_grid     # thumbnail config for grid images
+    upload_folder: '/Workspace uploads'       # where uploads from the workspace go
+    max_upload_mb: 20
+    jobs_transport: catlyn_core               # null runs jobs during the request
+    export_dir: '%kernel.project_dir%/var/catlyn-workspace-exports'
+    frontend_extensions: []                   # ES modules to load, see Extending
+    session_timeout: 60                       # idle minutes before signing in again; 0 = off
+    reset_token_ttl: 60                       # minutes a password reset link works
+    password_policy:                          # for password reset in the workspace
+        min_length: 10
+        uppercase: true
+        lowercase: true
+        digit: true
+        symbol: false
+    global_search:                            # Ctrl+K
+        assets: true                          # search asset file names
+        documents: true                       # search document names and page titles
+        per_group: 5                          # results per class or kind
+    sso_buttons:                              # extra buttons on the sign-in page
+        - { label: 'Sign in with Microsoft', url: '/sso/entra/start', icon: '/bundles/mysso/entra.svg' }
+    dashboard:                                # default for users who haven't arranged their own
+        widgets:
+            - { type: totals, class: Product, size: 3 }
+            - { type: quality, class: Product, range: 30d, size: 1, options: { threshold: 80 } }
+```
+
+| Key | Notes |
+| --- | --- |
+| `jobs_transport` | Bulk edits and exports are sent to this Messenger transport. Make sure a worker consumes it. `null` runs them during the request, which is fine for small installs. |
+| `session_timeout` | Applies to the workspace only. "Remember me" sessions last two weeks. |
+| `reset_token_ttl` | Reset mails need the main domain set in the admin UI under *Settings → System settings*. The link is built from it, never from the request. |
+| `sso_buttons` | Only adds buttons. The SSO flow itself comes from another bundle. |
+
+## Per-class settings
+
+Columns, filters, search fields, detail sections and completeness rules are set in the workspace under **Settings**, not in YAML. See [Class settings](./workspace/class-settings.mdx). They are stored in the database; move them between environments with `catlyn:workspace:config:export` and `catlyn:workspace:config:import`.

@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -357,9 +358,20 @@ function RelationList({ refs, onRemove }: { refs: RelationRef[]; onRemove?: (r: 
     <ul className="rel-list">
       {refs.map((r) => (
         <li key={`${r.type}-${r.id}`}>
-          <span className="rel-type">{r.type}</span>
-          <span className="rel-label">{r.label}</span>
-          {r.path && <span className="rel-path muted">{r.path}</span>}
+          {r.type !== 'object' && <span className="rel-type">{r.type}</span>}
+          <span className="rel-main">
+            {r.className && !onRemove ? (
+              <Link className="rel-label rel-link" to={`/classes/${encodeURIComponent(r.className)}/${r.id}`}>
+                {r.label}
+              </Link>
+            ) : (
+              <span className="rel-label">{r.label}</span>
+            )}
+            {r.identifier ? <span className="rel-path mono">{r.identifier}</span> : r.path && <span className="rel-path muted">{r.path}</span>}
+          </span>
+          {r.published !== undefined && !onRemove && (
+            <span className={`pill ${r.published ? 'pill-on' : 'pill-off'}`}>{r.published ? t('value.published') : t('value.draft')}</span>
+          )}
           {onRemove && (
             <button type="button" className="icon-btn icon-danger" aria-label={t('settings.remove', { name: r.label })} onClick={() => onRemove(r)}>
               ×

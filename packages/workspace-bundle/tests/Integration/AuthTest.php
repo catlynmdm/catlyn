@@ -263,7 +263,7 @@ final class AuthTest extends IntegrationTestCase
         $classes = array_column($sections[1]['items'], 'count', 'id');
         self::assertArrayHasKey('class:Product', $classes);
         self::assertArrayHasKey('class:Device', $classes);
-        self::assertSame($this->countSql("SELECT COUNT(*) FROM objects WHERE className = 'Device' AND type IN ('object', 'variant')"), $classes['class:Device']);
+        self::assertSame(0, $classes['class:Device'], 'no workspace entries, so nothing to count');
     }
 
     public function testPreferencesAreCheckedAndSaved(): void

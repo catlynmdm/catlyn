@@ -20,8 +20,6 @@ GITHUB = 'https://github.com/catlynmdm/catlyn'
 PAGES = {
     'packages/admin-ui-classic-bundle/README.md': 'docs/bundles/admin-ui/README.md',
     'packages/quill-bundle/README.md': 'docs/bundles/quill/README.md',
-    'packages/quill-bundle/doc/00_Installation.md': 'docs/bundles/quill/00_Installation.md',
-    'packages/quill-bundle/doc/01_Migration_to_Quill.md': 'docs/bundles/quill/01_Migration_to_Quill.md',
     'packages/workspace-bundle/README.md': 'docs/bundles/workspace/README.md',
 }
 FILES = {

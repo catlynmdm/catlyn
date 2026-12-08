@@ -19,8 +19,7 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Built from upstream and from the repo by scripts/ (see README.md)
-/static/platform
+# Built from the repo by scripts/sync-repo-docs.py (see README.md)
 /static/bundles
 /docs/bundles/admin-ui
 /docs/bundles/quill

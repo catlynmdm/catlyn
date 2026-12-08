@@ -40,7 +40,7 @@ export function JobsMenu() {
     <>
       <Popover.Root>
         <Popover.Trigger className={`jobs-btn${running ? ' is-running' : ''}`} aria-label={t('job.title')}>
-          <span aria-hidden>⇅</span> {t('job.title')}
+          <span aria-hidden>⇅</span> <span className="jobs-label">{t('job.title')}</span>
           {running > 0 && <span className="jobs-count">{running}</span>}
         </Popover.Trigger>
         <Popover.Portal>

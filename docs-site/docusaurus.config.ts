@@ -15,9 +15,8 @@ const config: Config = {
   projectName: 'catlyn',
   trailingSlash: true,
 
-  // the imported upstream pages still have a few dead links; they should not stop a deploy
-  onBrokenLinks: 'warn',
-  onBrokenAnchors: 'ignore',
+  onBrokenLinks: 'throw',
+  onBrokenAnchors: 'warn',
 
   future: {
     v4: true,
@@ -25,12 +24,15 @@ const config: Config = {
   },
 
   markdown: {
-    // .md is CommonMark, so upstream pages with raw {, < and HTML render as written; .mdx stays MDX
     format: 'detect',
-    hooks: {onBrokenMarkdownLinks: 'warn', onBrokenMarkdownImages: 'warn'},
+    hooks: {onBrokenMarkdownLinks: 'throw', onBrokenMarkdownImages: 'throw'},
   },
 
   i18n: {defaultLocale: 'en', locales: ['en']},
+
+  headTags: [
+    {tagName: 'link', attributes: {rel: 'preload', href: '/fonts/Outfit-Variable.ttf', as: 'font', type: 'font/ttf', crossorigin: 'anonymous'}},
+  ],
 
   presets: [
     [
@@ -40,11 +42,6 @@ const config: Config = {
           sidebarPath: './sidebars.ts',
           editUrl: `${github}/edit/main/docs-site/`,
           showLastUpdateTime: false,
-          lastVersion: '1.0',
-          versions: {
-            current: {label: 'Next', path: 'next', banner: 'unreleased'},
-            '1.0': {label: 'Latest', path: ''},
-          },
         },
         blog: false,
         theme: {customCss: './src/css/custom.css'},
@@ -62,51 +59,55 @@ const config: Config = {
   themeConfig: {
     image: 'img/catlyn-app-icon-512.png',
     colorMode: {respectPrefersColorScheme: true},
-    docs: {sidebar: {hideable: true, autoCollapseCategories: true}},
+    docs: {sidebar: {hideable: true, autoCollapseCategories: false}},
     navbar: {
       logo: {alt: 'Catlyn', src: 'img/catlyn-logo-light-bg.svg', srcDark: 'img/catlyn-logo-dark-bg.svg'},
       items: [
-        {type: 'docSidebar', sidebarId: 'platform', position: 'left', label: 'Platform'},
+        {type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Docs'},
         {type: 'docSidebar', sidebarId: 'bundles', position: 'left', label: 'Bundles'},
-        {to: '/releases', label: 'Releases', position: 'left'},
-        {to: '/security', label: 'Security', position: 'left'},
-        {type: 'docsVersionDropdown', position: 'right'},
+        {to: '/docs/api', label: 'API', position: 'left'},
+        {to: '/releases', label: 'Releases', position: 'right'},
+        {to: '/security', label: 'Security', position: 'right'},
         {href: github, position: 'right', className: 'header-github-link', 'aria-label': 'GitHub repository'},
       ],
     },
     footer: {
       style: 'dark',
+      logo: {alt: 'Catlyn', src: 'img/catlyn-logo-dark-bg.svg', height: 32},
       links: [
         {
-          title: 'Documentation',
+          title: 'Get started',
           items: [
-            {label: 'Platform', to: '/docs/platform'},
-            {label: 'Bundles', to: '/docs/bundles'},
-            {label: 'Installation', to: '/docs/platform/Getting_Started/Installation/Docker_Based_Installation'},
+            {label: 'Install with Docker', to: '/docs/getting-started/install-docker'},
+            {label: 'First steps', to: '/docs/getting-started/first-steps'},
+            {label: 'Requirements', to: '/docs/getting-started/requirements'},
           ],
         },
         {
-          title: 'Resources',
+          title: 'Guides',
           items: [
-            {label: 'Issue Tracker', href: `${github}/issues`},
+            {label: 'Workspace guide', to: '/docs/workspace/overview'},
+            {label: 'Users and permissions', to: '/docs/administration/users-and-permissions'},
+            {label: 'Extending', to: '/docs/extending'},
+            {label: 'Bundles', to: '/docs/bundles'},
+          ],
+        },
+        {
+          title: 'Project',
+          items: [
+            {label: 'GitHub', href: github},
+            {label: 'Issue tracker', href: `${github}/issues`},
             {label: 'Releases', to: '/releases'},
-            {label: 'Security Advisories', to: '/security'},
+            {label: 'Security', to: '/security'},
             {label: 'Notice', href: `${github}/blob/main/NOTICE.md`},
           ],
         },
-        {
-          title: 'Connect',
-          items: [
-            {label: 'catlyn.io', href: 'https://catlyn.io'},
-            {label: 'GitHub', href: github},
-          ],
-        },
       ],
-      copyright: `© ${new Date().getFullYear()} Catlyn Contributors. Licensed under GPLv3. Platform docs based on the upstream Pimcore® 11.5 documentation, © Pimcore GmbH. Pimcore® is a trademark of Pimcore GmbH.`,
+      copyright: `© ${new Date().getFullYear()} Catlyn Contributors · Licensed under GPLv3`,
     },
     prism: {
       theme: prismThemes.github,
-      darkTheme: prismThemes.dracula,
+      darkTheme: prismThemes.vsDark,
       additionalLanguages: ['php', 'bash', 'yaml', 'json', 'nginx', 'apacheconf', 'sql', 'ini', 'diff'],
     },
   } satisfies Preset.ThemeConfig,
