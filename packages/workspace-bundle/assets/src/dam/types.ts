@@ -25,9 +25,51 @@ export interface AssetPage {
   folder: { id: number; path: string; crumbs: { id: number; name: string }[] };
   canUpload: boolean;
   types: string[];
+  storage: Storage;
+  chunkSize: number;
+  maxUploadMb: number;
 }
 
-export type Metadata = Record<'title' | 'alt' | 'copyright', Record<string, string>>;
+export type Storage = 'local' | 's3' | 'azure' | 'other';
+
+export type MetaValue = string | boolean | null;
+
+/** One metadata field: a predefined definition or an entry already on the asset. */
+export interface MetaField {
+  name: string;
+  type: string;
+  editable: boolean;
+  localized: boolean;
+  group: string | null;
+  description: string | null;
+  options: string[];
+  /** language ('' for all languages) => value */
+  values: Record<string, MetaValue>;
+}
+
+/** What a save sends: {name: {language: value}}; an empty value removes the entry. */
+export type MetadataInput = Record<string, Record<string, MetaValue>>;
+
+export interface Tag {
+  id: number;
+  name: string;
+  path: string;
+}
+
+export interface Version {
+  id: number;
+  date: number;
+  user: string | null;
+  note: string | null;
+  public: boolean;
+}
+
+export interface Thumbnail {
+  name: string;
+  description: string | null;
+  group: string | null;
+  url: string;
+}
 
 export interface AssetDetail extends AssetTile {
   preview: string | null;
@@ -36,7 +78,13 @@ export interface AssetDetail extends AssetTile {
   folder: string;
   versionCount: number;
   dimensions?: { width: number; height: number };
-  metadata: Metadata;
+  publicUrl: string;
+  storage: Storage;
+  metadata: MetaField[];
+  embedded: Record<string, string>;
+  tags: Tag[];
+  thumbnails: Thumbnail[];
+  versions: Version[];
   usage: { total: number; items: { id: number; type: string; path: string; className: string | null }[] };
   permissions: { rename: boolean; move: boolean; edit: boolean; delete: boolean };
 }

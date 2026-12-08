@@ -8,10 +8,11 @@ import type { AssetFolder } from './types';
 interface Props {
   current: number;
   onOpen: (folder: { id: number; name: string }) => void;
-  onNew: (parent: { id: number; name: string }) => void;
-  onRename: (folder: AssetFolder) => void;
-  onDelete: (folder: AssetFolder) => void;
-  onDropAssets: (folderId: number, ids: number[]) => void;
+  /** Without these the tree only browses, as in the asset picker. */
+  onNew?: (parent: { id: number; name: string }) => void;
+  onRename?: (folder: AssetFolder) => void;
+  onDelete?: (folder: AssetFolder) => void;
+  onDropAssets?: (folderId: number, ids: number[]) => void;
 }
 
 /** The folder panel: All assets, then the folders below the root, opened on demand. */
@@ -21,9 +22,11 @@ export function FolderTree(props: Props) {
     <nav className="dam-folders panel" aria-label={d('folders')}>
       <div className="dam-folders-head">
         <h2 className="dam-h">{d('folders')}</h2>
-        <button type="button" className="icon-btn" aria-label={d('newFolder')} title={d('newFolder')} onClick={() => props.onNew({ id: props.current, name: '' })}>
-          <span aria-hidden>+</span>
-        </button>
+        {props.onNew && (
+          <button type="button" className="icon-btn" aria-label={d('newFolder')} title={d('newFolder')} onClick={() => props.onNew?.({ id: props.current, name: '' })}>
+            <span aria-hidden>+</span>
+          </button>
+        )}
       </div>
       <ul className="dam-tree" role="tree" aria-label={d('folders')}>
         <li role="treeitem" aria-selected={props.current === 1} aria-level={1}>
@@ -61,19 +64,19 @@ function Node({ folder, depth, ...props }: Props & { folder: AssetFolder; depth:
             <button type="button" className={`dam-folder${on ? ' is-on' : ''}`} onClick={() => props.onOpen({ id: folder.id, name: folder.name })} title={folder.path}>
               <DamIcon name="folder" /> <span className="dam-folder-name">{folder.name}</span>
             </button>
-            <Menu.Root modal={false}>
+            {props.onNew && props.onRename && props.onDelete && <Menu.Root modal={false}>
               <Menu.Trigger asChild>
                 <button type="button" className="icon-btn dam-folder-more" aria-label={d('folderActions', { name: folder.name })}><DamIcon name="more" /></button>
               </Menu.Trigger>
               <Menu.Portal>
                 <Menu.Content className="menu" align="start" sideOffset={4}>
-                  <Menu.Item className="menu-item" onSelect={() => props.onNew({ id: folder.id, name: folder.name })}>{d('newFolderIn', { name: folder.name })}</Menu.Item>
-                  <Menu.Item className="menu-item" onSelect={() => props.onRename(folder)}>{d('renameFolder')}</Menu.Item>
+                  <Menu.Item className="menu-item" onSelect={() => props.onNew?.({ id: folder.id, name: folder.name })}>{d('newFolderIn', { name: folder.name })}</Menu.Item>
+                  <Menu.Item className="menu-item" onSelect={() => props.onRename?.(folder)}>{d('renameFolder')}</Menu.Item>
                   <Menu.Separator className="menu-sep" />
-                  <Menu.Item className="menu-item menu-danger" onSelect={() => props.onDelete(folder)}>{d('deleteFolder')}</Menu.Item>
+                  <Menu.Item className="menu-item menu-danger" onSelect={() => props.onDelete?.(folder)}>{d('deleteFolder')}</Menu.Item>
                 </Menu.Content>
               </Menu.Portal>
-            </Menu.Root>
+            </Menu.Root>}
           </div>
         </FolderDrop>
       </li>
@@ -87,12 +90,12 @@ function FolderDrop({ id, onDropAssets, children }: { id: number; onDropAssets: 
   const [over, setOver] = useState(false);
   return (
     <div className={over ? 'dam-drop-target' : undefined}
-      onDragOver={(e) => { if (e.dataTransfer.types.includes('application/x-catlyn-assets')) { e.preventDefault(); setOver(true); } }}
+      onDragOver={(e) => { if (onDropAssets && e.dataTransfer.types.includes('application/x-catlyn-assets')) { e.preventDefault(); setOver(true); } }}
       onDragLeave={() => setOver(false)}
       onDrop={(e) => {
         setOver(false);
         const raw = e.dataTransfer.getData('application/x-catlyn-assets');
-        if (!raw) return;
+        if (!raw || !onDropAssets) return;
         e.preventDefault();
         e.stopPropagation();
         onDropAssets(id, JSON.parse(raw) as number[]);
