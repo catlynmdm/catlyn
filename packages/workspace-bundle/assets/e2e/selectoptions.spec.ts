@@ -47,7 +47,6 @@ test('create select options, fix a duplicate value, reorder, then delete them', 
 
   await page.getByRole('button', { name: `Delete ${id}` }).click();
   await page.getByRole('dialog').getByRole('button', { name: `Delete ${id}` }).click();
-  // deleting the config file makes the dev server rebuild its container
-  await expect(page).toHaveURL(new RegExp(`${base}/class-editor/selectoptions$`), { timeout: 30_000 });
+  await expect(page).toHaveURL(new RegExp(`${base}/class-editor/selectoptions$`));
   await expect(page.getByRole('link', { name: id })).toHaveCount(0);
 });

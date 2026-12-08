@@ -36,10 +36,33 @@ export interface SelectOptionSet {
 
 const base = '/class-editor/selectoptions';
 const one = (id: string) => `${base}/${encodeURIComponent(id)}`;
+const LIST = ['class-editor', 'selectoptions'];
+
+const summaryOf = (s: SelectOptionSet): SelectOptionSummary => ({ id: s.id, group: s.group, enumName: s.enumName, options: s.options.length, usage: s.usage, writable: s.writable });
+
+/** The list with `saved` added or replaced, or with `removed` taken out, sorted by ID like the server sorts it. */
+export function patchSets(list: SelectOptionSummary[], saved?: SelectOptionSet, removed?: string): SelectOptionSummary[] {
+  const rest = list.filter((x) => x.id !== (saved?.id ?? removed));
+  return (saved ? [...rest, summaryOf(saved)] : rest).sort((a, b) => a.id.localeCompare(b.id, undefined, { sensitivity: 'base' }));
+}
+
+/**
+ * Select options live in config files on most servers, and a read straight after a write can
+ * still see the old config. So the cache is updated from the write's response, not refetched.
+ */
+function useSetChanged() {
+  const client = useQueryClient();
+  return (saved?: SelectOptionSet, removed?: string) => {
+    if (saved) client.setQueryData([...LIST, saved.id], saved);
+    if (removed) client.removeQueries({ queryKey: [...LIST, removed], exact: true });
+    client.setQueryData<{ selectOptions: SelectOptionSummary[]; provider: string }>(LIST, (r) => (r ? { ...r, selectOptions: patchSets(r.selectOptions, saved, removed) } : r));
+    return client.invalidateQueries({ queryKey: LIST, exact: true, refetchType: 'none' });
+  };
+}
 
 export function useSelectOptionSets(enabled = true) {
   return useQuery({
-    queryKey: ['class-editor', 'selectoptions'],
+    queryKey: LIST,
     queryFn: () => api<{ selectOptions: SelectOptionSummary[]; provider: string }>(base),
     enabled,
   });
@@ -47,37 +70,36 @@ export function useSelectOptionSets(enabled = true) {
 
 export function useSelectOptionSet(id: string) {
   return useQuery({
-    queryKey: ['class-editor', 'selectoptions', id],
+    queryKey: [...LIST, id],
     queryFn: () => api<{ selectOptions: SelectOptionSet }>(one(id)).then((r) => r.selectOptions),
+    // a set just created or saved is in the cache already; see useSetChanged
+    staleTime: 10_000,
   });
 }
 
 export function useCreateSelectOptionSet() {
-  const client = useQueryClient();
+  const changed = useSetChanged();
   return useMutation({
     mutationFn: (input: { id: string; group: string }) =>
       api<{ selectOptions: SelectOptionSet }>(base, { method: 'POST', body: JSON.stringify(input) }).then((r) => r.selectOptions),
-    onSuccess: () => client.invalidateQueries({ queryKey: ['class-editor', 'selectoptions'] }),
+    onSuccess: (r) => changed(r),
   });
 }
 
 export function useSaveSelectOptionSet(id: string) {
-  const client = useQueryClient();
+  const changed = useSetChanged();
   return useMutation({
     mutationFn: (input: Pick<SelectOptionSet, 'group' | 'useTraits' | 'implementsInterfaces' | 'options'>) =>
       api<{ selectOptions: SelectOptionSet }>(one(id), { method: 'PUT', body: JSON.stringify(input) }).then((r) => r.selectOptions),
-    onSuccess: (r) => {
-      client.setQueryData(['class-editor', 'selectoptions', id], r);
-      return client.invalidateQueries({ queryKey: ['class-editor', 'selectoptions'], exact: true });
-    },
+    onSuccess: (r) => changed(r),
   });
 }
 
 export function useDeleteSelectOptionSet() {
-  const client = useQueryClient();
+  const changed = useSetChanged();
   return useMutation({
     mutationFn: (id: string) => api<{ deleted: string }>(one(id), { method: 'DELETE' }),
-    onSuccess: () => client.invalidateQueries({ queryKey: ['class-editor', 'selectoptions'] }),
+    onSuccess: (_, id) => changed(undefined, id),
   });
 }
 
