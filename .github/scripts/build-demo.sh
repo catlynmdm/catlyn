@@ -21,12 +21,25 @@ cp -R "$tmp/demo/src/." "$out/src/"
 mkdir -p "$out/demo"
 cp -R "$tmp/demo/data" "$out/demo/data"
 
-jq '
+# the demo shows the workspace UI, so it brings the bundle the skeleton leaves out
+workspace=$(jq -r '.require."catlyn/workspace-bundle"' "$root/composer.json")
+jq --arg workspace "$workspace" '
   .name = "catlyn/demo"
   | .description = "Catlyn demo: a computer store with products, variants, categories and photos, to try Catlyn"
   | .keywords = ["catlyn", "pim", "mdm", "dam", "demo"]
+  | .require["catlyn/workspace-bundle"] = $workspace
 ' "$out/composer.json" > "$tmp/composer.json"
 mv "$tmp/composer.json" "$out/composer.json"
+git -C "$root" show HEAD:config/bundles.php > "$out/config/bundles.php"
+git -C "$root" show HEAD:config/packages/security.yaml > "$out/config/packages/security.yaml"
+# the demo store's data model; catlyn-install creates the classes from these
+for class in Product Category; do
+  git -C "$root" show "HEAD:var/classes/definition_$class.php" > "$out/var/classes/definition_$class.php"
+done
+
+# catlyn-install loads the demo store when it is done
+[ -n "$(tail -c1 "$out/config/installer.yaml")" ] && echo >> "$out/config/installer.yaml"
+printf '    App\\EventSubscriber\\DemoDataSubscriber: ~\n' >> "$out/config/installer.yaml"
 
 cat > "$out/README.md" <<'EOF'
 # Catlyn demo
@@ -35,15 +48,17 @@ A [Catlyn](https://github.com/catlynmdm/catlyn) application with a demo computer
 13 categories, 44 variants and real product photos.
 
 ```bash
-COMPOSER_MEMORY_LIMIT=-1 composer create-project catlyn/demo my-project
+docker run -u "$(id -u):$(id -g)" --rm -v "$PWD":/var/www/html catlyn/php:8.5 \
+    composer create-project catlyn/demo my-project
 cd my-project
-docker compose up -d --build
+docker compose up -d
 docker compose exec php vendor/bin/catlyn-install
-docker compose exec php bin/console catlyn:bundle:install CatlynWorkspaceBundle
-docker compose exec php bin/console app:demo:install
 ```
 
-Then open the admin UI at <http://localhost:8090/admin>.
+Then open the workspace at <http://localhost:8090/app> or the admin UI at <http://localhost:8090/admin>.
+
+On Linux, if your user id is not 1000, run `export CATLYN_UID=$(id -u) CATLYN_GID=$(id -g)` before
+`docker compose up`.
 
 Brands, products, descriptions and EANs are fictional. The photos are public domain (CC0 or Public
 Domain Mark), see [demo/data/CREDITS.md](demo/data/CREDITS.md). Run `app:demo:install` again to
