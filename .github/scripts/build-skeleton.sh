@@ -118,8 +118,7 @@ and install it:
 docker compose exec php bin/console catlyn:bundle:install CatlynWorkspaceBundle
 ```
 
-Then open <http://localhost:8090/app>. Done before `catlyn-install`, the installer runs the last step
-for you.
+Then open <http://localhost:8090/app>.
 
 This repository is generated from the [catlynmdm/catlyn](https://github.com/catlynmdm/catlyn)
 monorepo. Do not send pull requests here: open them in the monorepo.

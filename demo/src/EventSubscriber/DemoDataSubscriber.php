@@ -23,8 +23,9 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\Process\Process;
 
 /**
- * Loads the demo store once catlyn-install is done, so the demo installs with one command like the
- * skeleton does. Runs as its own process: the installer's kernel is not the application's.
+ * Installs the workspace and loads the demo store once catlyn-install is done, so the demo
+ * installs with one command like the skeleton does. Each step runs as its own process: the
+ * installer's kernel is not the application's.
  */
 class DemoDataSubscriber implements EventSubscriberInterface
 {
@@ -39,11 +40,14 @@ class DemoDataSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $process = new Process([Console::getPhpCli(), CATLYN_PROJECT_ROOT . '/bin/console', 'app:demo:install', '--no-interaction']);
-        $process->setTimeout(null);
-        $process->run(static fn (string $type, string $out) => print $out);
-        if (!$process->isSuccessful()) {
-            throw new \RuntimeException('The demo data could not be installed. Run "bin/console app:demo:install" to try again.');
+        // the workspace first: the demo store writes its list and filter setup there
+        foreach ([['catlyn:bundle:install', 'CatlynWorkspaceBundle'], ['app:demo:install']] as $command) {
+            $process = new Process([Console::getPhpCli(), CATLYN_PROJECT_ROOT . '/bin/console', ...$command, '--no-interaction']);
+            $process->setTimeout(null);
+            $process->run(static fn (string $type, string $out) => print $out);
+            if (!$process->isSuccessful()) {
+                throw new \RuntimeException(sprintf('"bin/console %s" failed. Run it again to finish the demo.', implode(' ', $command)));
+            }
         }
     }
 }
