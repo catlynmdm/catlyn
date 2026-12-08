@@ -34,6 +34,9 @@ class Dao extends Model\Dao\AbstractDao
      */
     const TABLE_PREFIX = 'translations_';
 
+    /** translation tables known to exist in this process */
+    private static array $existingTables = [];
+
     public function getDatabaseTableName(): string
     {
         return self::TABLE_PREFIX . $this->model->getDomain();
@@ -191,6 +194,17 @@ class Dao extends Model\Dao\AbstractDao
             throw new Exception('Domain is missing to create new translation domain');
         }
 
+        // CREATE TABLE commits the open transaction even when the table exists, so only run it
+        // for a domain that has no table yet
+        if (isset(self::$existingTables[$table])) {
+            return;
+        }
+        if ($this->db->fetchOne('SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?', [$table])) {
+            self::$existingTables[$table] = true;
+
+            return;
+        }
+
         $this->db->executeQuery('CREATE TABLE IF NOT EXISTS `' . $table . "` (
                           `key` varchar(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '',
                           `type` varchar(10) DEFAULT NULL,
@@ -203,6 +217,7 @@ class Dao extends Model\Dao\AbstractDao
                           PRIMARY KEY (`key`,`language`),
                           KEY `language` (`language`)
                         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
+        self::$existingTables[$table] = true;
     }
 
     protected function updateModificationInfos(): void

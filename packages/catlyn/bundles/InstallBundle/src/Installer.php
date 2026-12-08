@@ -473,9 +473,17 @@ class Installer
             $this->markMigrationsAsDone();
         }
 
-        if (!empty($this->bundlesToInstall) && in_array('install_bundles', $stepsToRun)) {
-            $this->dispatchStepEvent('install_bundles');
-            $this->installBundles();
+        if (in_array('install_bundles', $stepsToRun)) {
+            // nothing chosen (e.g. --no-interaction): set up the required bundles and those the
+            // project already enables, so their tables exist; bundles.php stays as it is
+            $writeConfig = !empty($this->bundlesToInstall);
+            if (!$writeConfig) {
+                $this->useEnabledBundles();
+            }
+            if (!empty($this->bundlesToInstall)) {
+                $this->dispatchStepEvent('install_bundles');
+                $this->installBundles($writeConfig);
+            }
         }
 
         if (in_array('clear_cache', $stepsToRun)) {
@@ -554,9 +562,11 @@ class Installer
         ], 'Installing class definitions');
     }
 
-    private function installBundles(): void
+    private function installBundles(bool $writeConfig = true): void
     {
-        $this->writeBundlesToConfig();
+        if ($writeConfig) {
+            $this->writeBundlesToConfig();
+        }
         foreach ($this->bundlesToInstall as $bundle) {
             if (in_array($bundle, $this->availableBundles) && !$this->isBundleInstalled($bundle)) {
                 $this->runCommand([
@@ -565,6 +575,22 @@ class Installer
                 ], 'Installing ' . $bundle);
             }
         }
+    }
+
+    /** The required bundles and the installable ones that config/bundles.php enables for all environments. */
+    private function useEnabledBundles(): void
+    {
+        $event = $this->dispatchBundleSetupEvent();
+        $available = $event->getAvailableBundles();
+        $file = CATLYN_PROJECT_ROOT . '/config/bundles.php';
+        $enabled = is_file($file) ? include $file : [];
+        $enabled = is_array($enabled) ? array_keys(array_filter($enabled, static fn ($envs) => ($envs['all'] ?? false) === true)) : [];
+
+        $this->setBundlesToInstall(
+            array_merge($event->getInstallableBundles([]), array_keys(array_intersect($available, $enabled))),
+            $available,
+            $event->getExcludeBundlesFromPhpBundles(),
+        );
     }
 
     private function writeBundlesToConfig(): void
