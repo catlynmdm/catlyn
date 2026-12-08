@@ -113,7 +113,34 @@ final class Tables
         ) DEFAULT CHARSET=utf8mb4',
     ];
 
+    /** Added in Version20261213000000. */
+    public const CREATE_ACCESS = [
+        // Catlyn roles have no description or lock flag of their own
+        'CREATE TABLE IF NOT EXISTS `catlyn_workspace_role_meta` (
+            `role_id` INT UNSIGNED NOT NULL,
+            `description` TEXT NULL,
+            `locked` TINYINT(1) NOT NULL DEFAULT 0,
+            PRIMARY KEY (`role_id`)
+        ) DEFAULT CHARSET=utf8mb4',
+        'CREATE TABLE IF NOT EXISTS `catlyn_workspace_audit` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            `created` INT UNSIGNED NOT NULL,
+            `user_id` INT UNSIGNED NOT NULL,
+            `user_name` VARCHAR(50) NOT NULL,
+            `action` VARCHAR(50) NOT NULL,
+            `target_type` VARCHAR(20) NOT NULL,
+            `target_id` INT UNSIGNED NOT NULL,
+            `target_name` VARCHAR(50) NOT NULL,
+            `changes` JSON NOT NULL,
+            PRIMARY KEY (`id`),
+            KEY `target` (`target_type`, `target_id`, `created`),
+            KEY `created` (`created`)
+        ) DEFAULT CHARSET=utf8mb4',
+    ];
+
     public const DROP = [
+        'DROP TABLE IF EXISTS `catlyn_workspace_audit`',
+        'DROP TABLE IF EXISTS `catlyn_workspace_role_meta`',
         'DROP TABLE IF EXISTS `catlyn_workspace_password_reset`',
         'DROP TABLE IF EXISTS `catlyn_workspace_preference`',
         'DROP TABLE IF EXISTS `catlyn_workspace_object_source`',

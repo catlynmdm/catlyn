@@ -33,6 +33,7 @@ tags:
   - name: Dashboard
   - name: History
   - name: Lookups
+  - name: Access
 
 paths:
   /auth/login:
@@ -946,6 +947,286 @@ paths:
             application/json:
               schema: { type: object, properties: { roles: { type: array, items: { $ref: '#/components/schemas/NamedId' } } } }
 
+  /access/meta:
+    get:
+      tags: [Access]
+      summary: Options for the user and role screens
+      description: "Permission catalogue, roles, languages, classes, custom layouts, document types, perspectives and the password policy. Needs the `users` permission, like everything under /access."
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  permissions: { type: array, items: { $ref: '#/components/schemas/PermissionDefinition' } }
+                  roles: { type: array, items: { $ref: '#/components/schemas/NamedId' } }
+                  languages: { type: array, items: { type: string } }
+                  uiLanguages: { type: array, items: { type: string } }
+                  classes: { type: array, items: { type: object, properties: { id: { type: string }, name: { type: string }, title: { type: string } } } }
+                  layouts: { type: array, items: { type: object, properties: { id: { type: string, description: "classId_layoutId" }, classId: { type: string }, name: { type: string } } } }
+                  docTypes: { type: array, items: { type: object, properties: { id: { type: string }, name: { type: string } } } }
+                  perspectives: { type: array, items: { type: string } }
+                  passwordPolicy: { $ref: '#/components/schemas/PasswordPolicy' }
+                  actor: { type: object, properties: { id: { type: integer }, admin: { type: boolean } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /access/users:
+    get:
+      tags: [Access]
+      summary: Users
+      parameters:
+        - { name: q, in: query, description: "Matches username, name and email", schema: { type: string } }
+        - { name: role, in: query, schema: { type: integer } }
+        - { name: status, in: query, schema: { type: string, enum: [all, active, inactive] } }
+        - { name: kind, in: query, description: Admins only or non-admins only, schema: { type: string, enum: [all, admin, user] } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: object, properties: { users: { type: array, items: { $ref: '#/components/schemas/UserSummary' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Access]
+      summary: Create a user
+      description: "With `invite` and an email address, the user gets a link to set a password. Only administrators can create administrators, and nobody can grant rights they do not have."
+      parameters: [{ $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: '#/components/schemas/UserInput' }
+                - { type: object, required: [username], properties: { username: { type: string }, invite: { type: boolean } } }
+      responses:
+        '201': { $ref: '#/components/responses/AccessUser' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /access/users/{id}:
+    get:
+      tags: [Access]
+      summary: A user with all their rights
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200': { $ref: '#/components/responses/AccessUser' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Access]
+      summary: Change a user
+      description: "Only the keys sent change. `permissions` and each `workspaces` type replace the whole list."
+      parameters: [{ $ref: '#/components/parameters/id' }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/UserInput' } } }
+      responses:
+        '200': { $ref: '#/components/responses/AccessUser' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+    delete:
+      tags: [Access]
+      summary: Delete a user
+      parameters: [{ $ref: '#/components/parameters/id' }, { $ref: '#/components/parameters/csrf' }]
+      responses:
+        '200': { $ref: '#/components/responses/AuthOk' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /access/users/{id}/reset-password:
+    post:
+      tags: [Access]
+      summary: Reset a user's password
+      description: "`email` sends a one-time reset link. `temporary` sets a random password and returns it once."
+      parameters: [{ $ref: '#/components/parameters/id' }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        content: { application/json: { schema: { type: object, properties: { mode: { type: string, enum: [email, temporary] } } } } }
+      responses:
+        '200':
+          description: Done
+          content: { application/json: { schema: { type: object, properties: { sent: { type: boolean }, password: { type: string } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /access/users/{id}/reset-2fa:
+    post:
+      tags: [Access]
+      summary: Reset two-factor authentication
+      description: The user sets it up again at the next sign-in.
+      parameters: [{ $ref: '#/components/parameters/id' }, { $ref: '#/components/parameters/csrf' }]
+      responses:
+        '200': { $ref: '#/components/responses/AccessUser' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /access/users/{id}/avatar:
+    get:
+      tags: [Access]
+      summary: The user's picture, 96 px PNG
+      description: Managers see every picture; other users only their own.
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200': { description: PNG image, content: { image/png: { schema: { type: string, format: binary } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Access]
+      summary: Upload a picture
+      description: PNG, JPEG, GIF or WebP, at most 2 MB. Stored where the classic admin keeps it.
+      parameters: [{ $ref: '#/components/parameters/id' }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { type: object, required: [file], properties: { file: { type: string, format: binary } } }
+      responses:
+        '200': { $ref: '#/components/responses/AccessUser' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+    delete:
+      tags: [Access]
+      summary: Remove the picture
+      parameters: [{ $ref: '#/components/parameters/id' }, { $ref: '#/components/parameters/csrf' }]
+      responses:
+        '200': { $ref: '#/components/responses/AccessUser' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /access/users/{id}/effective:
+    get:
+      tags: [Access]
+      summary: Rights after merging the user's own and their roles'
+      description: "Each permission and workspace row says where it comes from: `user` or a role name."
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  admin: { type: boolean }
+                  permissions: { type: array, items: { type: object, properties: { key: { type: string }, source: { type: array, items: { type: string } } } } }
+                  workspaces: { $ref: '#/components/schemas/Workspaces' }
+                  classes: { type: array, items: { type: string } }
+                  docTypes: { type: array, items: { type: string } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /access/roles:
+    get:
+      tags: [Access]
+      summary: Roles with user and permission counts
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: object, properties: { roles: { type: array, items: { $ref: '#/components/schemas/RoleSummary' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Access]
+      summary: Create a role, or duplicate one with copyFrom
+      parameters: [{ $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: '#/components/schemas/RoleInput' }
+                - { type: object, required: [name], properties: { copyFrom: { type: integer } } }
+      responses:
+        '201': { $ref: '#/components/responses/AccessRole' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /access/roles/{id}:
+    get:
+      tags: [Access]
+      summary: A role with all its rights
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200': { $ref: '#/components/responses/AccessRole' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Access]
+      summary: Change a role
+      description: "Locked roles can only be changed by administrators, and only they can lock or unlock."
+      parameters: [{ $ref: '#/components/parameters/id' }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/RoleInput' } } }
+      responses:
+        '200': { $ref: '#/components/responses/AccessRole' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+    delete:
+      tags: [Access]
+      summary: Delete a role
+      description: Users who had it lose it.
+      parameters: [{ $ref: '#/components/parameters/id' }, { $ref: '#/components/parameters/csrf' }]
+      responses:
+        '200': { $ref: '#/components/responses/AuthOk' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /access/elements:
+    get:
+      tags: [Access]
+      summary: Paths for the workspace picker
+      description: Folders first, at most 20, only elements the signed-in user can list.
+      parameters:
+        - { name: type, in: query, required: true, schema: { type: string, enum: [object, asset, document] } }
+        - { name: q, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: object, properties: { elements: { type: array, items: { type: object, properties: { id: { type: integer }, path: { type: string }, type: { type: string } } } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /access/audit:
+    get:
+      tags: [Access]
+      summary: Changes to users and roles, newest first
+      parameters:
+        - { name: type, in: query, schema: { type: string, enum: [user, role] } }
+        - { name: id, in: query, schema: { type: integer } }
+        - { name: limit, in: query, schema: { type: integer, maximum: 500 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  entries:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        date: { type: string, format: date-time }
+                        user: { $ref: '#/components/schemas/NamedId' }
+                        action: { type: string, enum: [create, update, delete, reset_password, reset_2fa] }
+                        target: { type: object, properties: { type: { type: string }, id: { type: integer }, name: { type: string } } }
+                        changes: { type: object, additionalProperties: true, description: "key: [before, after]" }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
 components:
   securitySchemes:
     session:
@@ -1060,6 +1341,30 @@ components:
                     options: { type: object, additionalProperties: true }
               widgets: { type: array, items: { $ref: '#/components/schemas/Widget' } }
               custom: { type: boolean, description: "false while the default layout is shown" }
+
+    AccessUser:
+      description: The user
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              user:
+                allOf:
+                  - { $ref: '#/components/schemas/UserSummary' }
+                  - { type: object, properties: { firstname: { type: string }, lastname: { type: string }, language: { type: string }, contentLanguages: { type: array, items: { type: string } }, twoFactorRequired: { type: boolean }, state: { $ref: '#/components/schemas/AccessState' } } }
+              invited: { type: boolean, description: "POST with invite only: whether the mail went out" }
+    AccessRole:
+      description: The role
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              role:
+                allOf:
+                  - { $ref: '#/components/schemas/RoleSummary' }
+                  - { type: object, properties: { state: { $ref: '#/components/schemas/AccessState' } } }
 
   schemas:
     PasswordPolicy:
@@ -1391,3 +1696,98 @@ components:
         size: { type: integer }
         mimetype: { type: string }
         thumbnail: { type: [string, 'null'] }
+
+    PermissionDefinition:
+      type: object
+      properties:
+        key: { type: string }
+        group: { type: string, description: "Module the key belongs to: data, assets, documents, tags, collaboration, translations, system or a bundle's category" }
+        category: { type: string }
+        label: { type: string }
+
+    WorkspaceRow:
+      type: object
+      required: [path]
+      properties:
+        path: { type: string }
+        list: { type: boolean }
+        view: { type: boolean }
+        save: { type: boolean, description: Objects and documents }
+        publish: { type: boolean }
+        unpublish: { type: boolean, description: Objects and documents }
+        delete: { type: boolean }
+        rename: { type: boolean }
+        create: { type: boolean }
+        settings: { type: boolean }
+        versions: { type: boolean }
+        properties: { type: boolean }
+        lView: { type: array, items: { type: string }, description: "Objects only: languages of localized fields to show" }
+        lEdit: { type: array, items: { type: string }, description: "Objects only: languages of localized fields to edit" }
+        layouts: { type: array, items: { type: string }, description: "Objects only: allowed custom layouts as classId_layoutId" }
+
+    Workspaces:
+      type: object
+      properties:
+        object: { type: array, items: { $ref: '#/components/schemas/WorkspaceRow' } }
+        asset: { type: array, items: { $ref: '#/components/schemas/WorkspaceRow' } }
+        document: { type: array, items: { $ref: '#/components/schemas/WorkspaceRow' } }
+
+    AccessState:
+      type: object
+      description: "Rights shared by users and roles. Empty `classes`, `docTypes` and language lists mean no limit."
+      properties:
+        permissions: { type: array, items: { type: string } }
+        workspaces: { $ref: '#/components/schemas/Workspaces' }
+        classes: { type: array, items: { type: string } }
+        docTypes: { type: array, items: { type: string } }
+        perspectives: { type: array, items: { type: string } }
+        translationLanguages: { type: object, properties: { view: { type: array, items: { type: string } }, edit: { type: array, items: { type: string } } } }
+
+    UserSummary:
+      type: object
+      properties:
+        id: { type: integer }
+        username: { type: string }
+        name: { type: string }
+        email: { type: string }
+        admin: { type: boolean }
+        active: { type: boolean }
+        roles: { type: array, items: { type: integer } }
+        lastLogin: { type: [string, 'null'], format: date-time }
+        avatar: { type: boolean, description: A picture was uploaded }
+        twoFactor: { type: boolean }
+
+    UserInput:
+      allOf:
+        - { $ref: '#/components/schemas/AccessState' }
+        - type: object
+          properties:
+            firstname: { type: string }
+            lastname: { type: string }
+            email: { type: string }
+            language: { type: string }
+            contentLanguages: { type: array, items: { type: string }, description: Data languages; empty means all }
+            admin: { type: boolean }
+            active: { type: boolean }
+            twoFactorRequired: { type: boolean }
+            password: { type: string, description: Checked against the password policy }
+            roles: { type: array, items: { type: integer } }
+
+    RoleSummary:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        description: { type: string }
+        locked: { type: boolean }
+        users: { type: integer }
+        permissions: { type: integer }
+
+    RoleInput:
+      allOf:
+        - { $ref: '#/components/schemas/AccessState' }
+        - type: object
+          properties:
+            name: { type: string }
+            description: { type: string }
+            locked: { type: boolean, description: Administrators only }
