@@ -19,6 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Vezo\CatlynWorkspaceBundle\Asset\AssetStorage;
 use Vezo\CatlynWorkspaceBundle\Preference\PreferenceRepository;
 use Vezo\CatlynWorkspaceBundle\Security\LoginAuthenticator;
 use Vezo\CatlynWorkspaceBundle\Security\LoginTarget;
@@ -40,6 +41,7 @@ class WorkspaceController extends AbstractController
         private PasswordPolicy $policy,
         private LoginTarget $target,
         private PreferenceRepository $preferences,
+        private AssetStorage $assetStorage,
         private string $appTitle,
         private string $routePrefix,
         private int $defaultPageSize,
@@ -149,6 +151,7 @@ class WorkspaceController extends AbstractController
                 'language' => $language,
                 'locales' => Tool::getValidLanguages(),
                 'flags' => $this->flags(),
+                'assetStorage' => $this->assetStorage->kind(),
                 'defaultPageSize' => $this->defaultPageSize,
                 'extensions' => array_values($this->frontendExtensions),
                 'passwordPolicy' => $this->policy->rules(),
