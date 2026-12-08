@@ -99,28 +99,6 @@ export function TopBar({ suffix, onMenu, mobile }: { suffix: string; onMenu: () 
           <span>{t('app.dataLocale')}</span>
           <LocaleSelect label={t('app.dataLocale')} value={locale} onChange={setLocale} />
         </div>
-        <Dropdown.Root>
-          <Dropdown.Trigger className="icon-btn icon-btn-text">
-            <Flag locale={user.language} />
-            <span className="sr-only">{t('top.uiLanguage')}: </span>
-            {user.language.slice(0, 2).toUpperCase()}
-          </Dropdown.Trigger>
-          <Dropdown.Portal>
-            <Dropdown.Content className="menu" align="end" sideOffset={6}>
-              <Dropdown.Label className="menu-label">{t('top.uiLanguage')}</Dropdown.Label>
-              {UI_LANGUAGES.map((l) => (
-                <Dropdown.Item
-                  key={l}
-                  className={`menu-item${user.language === l ? ' is-current' : ''}`}
-                  onSelect={() => chooseLanguage(l)}
-                >
-                  <Flag locale={l} />
-                  {l === 'de' ? 'Deutsch' : 'English'}
-                </Dropdown.Item>
-              ))}
-            </Dropdown.Content>
-          </Dropdown.Portal>
-        </Dropdown.Root>
         <Popover.Root>
           <Popover.Trigger className="icon-btn" aria-label={t('top.notifications')}>
             <Icon name="bell" />
@@ -159,6 +137,18 @@ export function TopBar({ suffix, onMenu, mobile }: { suffix: string; onMenu: () 
                 <Icon name="key" size={16} />
                 {t('user.password')}
               </Dropdown.Item>
+              <Dropdown.Separator className="menu-sep" />
+              <Dropdown.Label className="menu-label">{t('top.uiLanguage')}</Dropdown.Label>
+              {UI_LANGUAGES.map((l) => (
+                <Dropdown.Item
+                  key={l}
+                  className={`menu-item menu-icon-item${user.language === l ? ' is-current' : ''}`}
+                  onSelect={() => chooseLanguage(l)}
+                >
+                  <Flag locale={l} />
+                  {l === 'de' ? 'Deutsch' : 'English'}
+                </Dropdown.Item>
+              ))}
               <Dropdown.Separator className="menu-sep" />
               <Dropdown.Item
                 className="menu-item menu-icon-item"
