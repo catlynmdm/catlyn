@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import * as Tooltip from '@radix-ui/react-tooltip';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { bootstrap, isSignedIn } from './bootstrap';
 import { GuestApp } from './auth/GuestApp';
@@ -45,6 +46,8 @@ if (!isSignedIn()) {
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <I18nProvider language={bootstrap.user.language}>
+        {/* one provider for every tooltip, so a page needs no own provider for them to work */}
+        <Tooltip.Provider delayDuration={300}>
         <BrowserRouter basename={bootstrap.basePath}>
           <Routes>
             <Route element={<AppShell />}>
@@ -66,6 +69,7 @@ if (!isSignedIn()) {
             </Route>
           </Routes>
         </BrowserRouter>
+        </Tooltip.Provider>
       </I18nProvider>
     </QueryClientProvider>
   </StrictMode>,
