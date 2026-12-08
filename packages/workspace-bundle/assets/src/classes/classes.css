@@ -537,3 +537,101 @@
 .ce-general.is-compact .ce-index {
   flex-wrap: wrap;
 }
+
+/* classes, field collections and object bricks */
+.ce-defnav {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.ce-defnav a {
+  padding: 8px 14px;
+  margin-bottom: -1px;
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  font-weight: 500;
+}
+.ce-defnav a:hover {
+  color: var(--text);
+}
+.ce-defnav a.is-on {
+  color: var(--c-navy);
+  border-bottom-color: var(--c-primary);
+}
+.ce-allowed {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: grid;
+  gap: 8px;
+}
+.ce-allowed legend {
+  font-weight: 600;
+  padding: 0 4px;
+}
+.ce-allowed ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.ce-allowed li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ce-allowed li .mono {
+  flex: 1;
+}
+.ce-removed {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+
+/* classification stores: a list beside the item being edited */
+.cs-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+  gap: 20px;
+  padding-top: 12px;
+}
+.cs-list {
+  min-width: 0;
+}
+.cs-detail {
+  border-left: 1px solid var(--border);
+  padding-left: 20px;
+}
+.cs-list tr.is-selected td {
+  background: var(--bg);
+}
+.cs-more {
+  margin-top: 8px;
+}
+.cs-ordered {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+.cs-ordered li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+@media (max-width: 900px) {
+  .cs-split {
+    grid-template-columns: 1fr;
+  }
+  .cs-detail {
+    border-left: 0;
+    padding-left: 0;
+  }
+}

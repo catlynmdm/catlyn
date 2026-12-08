@@ -20,6 +20,8 @@ final class ClassValidator
     public const CLASS_ID = '/^[A-Za-z0-9_]{1,20}$/';
     public const FIELD_NAME = '/^[A-Za-z][A-Za-z0-9_]{0,62}$/';
 
+    private const CONTEXT_NAMES = ['object' => 'class', 'objectbrick' => 'object brick', 'fieldcollection' => 'field collection', 'classificationstore' => 'classification store key'];
+
     public function __construct(
         private TypeCatalogue $types,
         #[Autowire(service: 'catlyn.implementation_loader.object.data')] private LoaderInterface $dataTypes,
@@ -65,8 +67,19 @@ final class ClassValidator
             return $errors + ['layout' => 'The layout is missing.'];
         }
 
+        return $errors + $this->layout($layout, 'object');
+    }
+
+    /**
+     * Checks the nodes of a layout tree for a class, object brick or field collection.
+     *
+     * @return array<string, string>
+     */
+    public function layout(array $layout, string $context): array
+    {
+        $errors = [];
         $seen = [];
-        ClassDocument::each($layout, function (array $node, string $path, bool $inLocalized) use (&$errors, &$seen): void {
+        ClassDocument::each($layout, function (array $node, string $path, bool $inLocalized) use (&$errors, &$seen, $context): void {
             if ($path === 'layout') {
                 return;
             }
@@ -79,6 +92,11 @@ final class ClassValidator
                 return;
             }
             if ($kind === 'layout') {
+                return;
+            }
+            if (!$this->types->allows($type, $context)) {
+                $errors[$path . '.fieldtype'] = sprintf('A %s cannot hold a "%s" field.', self::CONTEXT_NAMES[$context] ?? $context, $type);
+
                 return;
             }
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { canContain, duplicate, flatten, insert, move, newNode, pathOf, remove, renames, shift, toDefTree, toEditTree, update } from './tree';
 import type { DefNode, TypeInfo } from './types';
 
-const t = (type: string, kind: 'data' | 'layout', container = false): TypeInfo => ({ kind, type, group: '', container, defaults: { mandatory: false } });
+const t = (type: string, kind: 'data' | 'layout', container = false): TypeInfo => ({ kind, type, group: '', container, allowIn: ['object'], defaults: { mandatory: false } });
 const types = new Map(
   [t('panel', 'layout', true), t('tabpanel', 'layout', true), t('text', 'layout'), t('input', 'data'), t('localizedfields', 'data', true), t('block', 'data', true)].map((x) => [x.type, x]),
 );

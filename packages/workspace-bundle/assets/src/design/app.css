@@ -2352,6 +2352,10 @@ a {
 .segmented button > .flag {
   margin-right: 6px;
 }
+/* as high as the other top bar controls */
+.topbar .locale-select {
+  height: 38px;
+}
 .locale .locale-select span {
   display: inline;
 }

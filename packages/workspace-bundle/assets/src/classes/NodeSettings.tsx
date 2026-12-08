@@ -22,11 +22,13 @@ interface Props {
   onChange: (patch: Record<string, unknown>) => void;
   /** In a custom layout a field keeps its class definition; only these settings change. */
   overridesOnly?: boolean;
+  /** The name is set once, e.g. for classification store keys. */
+  fixedName?: boolean;
 }
 
 const OVERRIDES = new Set(['title', 'tooltip', 'noteditable', 'invisible', 'width', 'height']);
 
-export function NodeSettings({ node, type, classes, errors, path, disabled, onChange, overridesOnly }: Props) {
+export function NodeSettings({ node, type, classes, errors, path, disabled, onChange, overridesOnly, fixedName }: Props) {
   const { c, typeName, setting } = useClassText();
   const has = (key: string) => (!overridesOnly || OVERRIDES.has(key)) && (key in node || (type ? key in type.defaults : false));
   const err = (key: string) => errors[`${path}.${key}`];
@@ -44,7 +46,7 @@ export function NodeSettings({ node, type, classes, errors, path, disabled, onCh
 
       <label className="field" htmlFor={id('name')}>
         <span>{c('settings.name')}</span>
-        <input id={id('name')} className="input mono" value={String(node.name ?? '')} disabled={disabled || overridesOnly || node.fieldtype === 'localizedfields'}
+        <input id={id('name')} className="input mono" value={String(node.name ?? '')} disabled={disabled || overridesOnly || fixedName || node.fieldtype === 'localizedfields'}
           aria-invalid={!!err('name')} onChange={(e) => onChange({ name: e.target.value })} />
         {isData && <small className="muted">{overridesOnly ? c('layouts.overridesHint') : c('settings.nameHint')}</small>}
         {err('name') && <span className="form-error">{err('name')}</span>}

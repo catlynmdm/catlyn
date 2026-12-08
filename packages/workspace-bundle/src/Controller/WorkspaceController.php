@@ -103,7 +103,7 @@ class WorkspaceController extends AbstractController
             }
         });
         $permissions = [];
-        foreach ([...Permissions::ALL, Permissions::CLASSIC_ADMIN, 'objects', 'assets', 'users'] as $key) {
+        foreach ([...Permissions::ALL, Permissions::CLASSIC_ADMIN, 'objects', 'assets', 'users', 'classes', 'fieldcollections', 'objectbricks', 'classificationstore'] as $key) {
             $permissions[$key] = $user->isAllowed($key);
         }
         $preferences = $this->preferences->all($user->getId());

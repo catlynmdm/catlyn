@@ -33,6 +33,19 @@ final class TypeCatalogue
         'geo' => ['geopoint', 'geobounds', 'geopolygon', 'geopolyline'],
     ];
 
+    /** Where a definition places fields: a class, an object brick, a field collection or a classification store key. */
+    public const CONTEXTS = ['object', 'objectbrick', 'fieldcollection', 'classificationstore'];
+
+    /** Data types that only a class may hold, as the classic editor decides. */
+    private const CLASS_ONLY = ['classificationstore', 'consent', 'fieldcollections', 'objectbricks', 'reverseObjectRelation'];
+
+    /** Data types a classification store key may have. */
+    private const STORE_TYPES = [
+        'booleanSelect', 'calculatedValue', 'checkbox', 'country', 'countrymultiselect', 'date', 'datetime', 'encryptedField',
+        'input', 'inputQuantityValue', 'language', 'languagemultiselect', 'multiselect', 'numeric', 'password', 'quantityValue',
+        'quantityValueRange', 'rgbaColor', 'select', 'slider', 'table', 'textarea', 'time', 'user', 'wysiwyg',
+    ];
+
     /** @var array<string, array>|null */
     private ?array $types = null;
 
@@ -41,7 +54,7 @@ final class TypeCatalogue
     }
 
     /**
-     * @return array<string, array{kind: string, type: string, group: string, container: bool, defaults: array}>
+     * @return array<string, array{kind: string, type: string, group: string, container: bool, allowIn: list<string>, defaults: array}>
      */
     public function all(): array
     {
@@ -127,7 +140,26 @@ final class TypeCatalogue
         $defaults = json_decode(json_encode($node, JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR);
         unset($defaults['children'], $defaults['childs']);
 
-        return ['kind' => $kind, 'type' => $type, 'group' => $group, 'container' => $container, 'defaults' => $defaults];
+        return ['kind' => $kind, 'type' => $type, 'group' => $group, 'container' => $container, 'allowIn' => self::contexts($kind, $type), 'defaults' => $defaults];
+    }
+
+    /** Whether a definition of this context may hold the type. */
+    public function allows(string $type, string $context): bool
+    {
+        return in_array($context, $this->get($type)['allowIn'] ?? [], true);
+    }
+
+    /** @return list<string> */
+    private static function contexts(string $kind, string $type): array
+    {
+        if ($kind === 'layout') {
+            return ['object', 'objectbrick', 'fieldcollection'];
+        }
+        if (in_array($type, self::CLASS_ONLY, true)) {
+            return ['object'];
+        }
+
+        return in_array($type, self::STORE_TYPES, true) ? self::CONTEXTS : ['object', 'objectbrick', 'fieldcollection'];
     }
 
     private function group(string $type): string
