@@ -13,8 +13,10 @@ state every day at 07:00 IST.
 | Reset    | `/etc/cron.d/catlyn-demo-reset`: `reset.sh` at 01:30 UTC, log in `/var/log/catlyn-demo-reset.log` |
 | Snapshot | `/opt/catlyn-demo/snapshot` (database dump and `var/`, `public/var`), made by `snapshot.sh` |
 
-Visitors sign in at <https://demo.catlyn.io/app> with the demo users (password `Catlyn-Demo-2026!`,
-see the demo README). The admin UI's `admin` user has the password in the secrets file:
+Visitors sign in at <https://demo.catlyn.io/app> as `demouser` / `enterpriseadmin` (product
+manager's role, not an admin), which the login page shows through
+`app/config/packages/demo_login.yaml`. The team users from the demo README (password
+`Catlyn-Demo-2026!`) work too. The admin UI's `admin` user has the password in the secrets file:
 `ssh vezo-vps 'grep ADMIN /opt/catlyn-demo-env/.env'`.
 
 ## Commands on the server
@@ -48,7 +50,9 @@ docker compose -p catlyn-demo up -d && sleep 40
 docker compose -p catlyn-demo exec -T php vendor/bin/catlyn-install --no-interaction
 printf 'APP_ENV=prod\nAPP_DEBUG=0\nAPP_SECRET=%s\nSYMFONY_TRUSTED_PROXIES=private_ranges\n' "$APP_SECRET" > .env.local
 chown 1000:1000 .env.local
+printf 'catlyn_workspace:\n    demo_login: { username: demouser, password: enterpriseadmin }\n' > config/packages/demo_login.yaml
 docker compose -p catlyn-demo exec -T php bin/console cache:clear
+# then create the user demouser with the product-manager role (admin UI or a short script)
 /opt/catlyn-demo/snapshot.sh
 echo '30 1 * * * root /opt/catlyn-demo/reset.sh >> /var/log/catlyn-demo-reset.log 2>&1' > /etc/cron.d/catlyn-demo-reset
 ```
