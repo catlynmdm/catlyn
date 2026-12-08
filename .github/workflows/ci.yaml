@@ -160,6 +160,73 @@ jobs:
                   CATLYN_TEST_DB_DSN: mysql://root:root@127.0.0.1:3306/catlyn
               run: vendor/bin/phpunit -c packages/workspace-bundle/phpunit.xml.dist --testsuite integration
 
+
+    storage:
+        name: Asset storage / ${{ matrix.storage }}
+        runs-on: ubuntu-24.04
+        timeout-minutes: 30
+        strategy:
+            fail-fast: false
+            matrix:
+                storage: [s3, azure]
+        services:
+            db:
+                image: mariadb:12.3
+                env:
+                    MARIADB_ROOT_PASSWORD: root
+                    MARIADB_DATABASE: catlyn
+                ports: ['3306:3306']
+                options: >-
+                    --health-cmd="healthcheck.sh --connect --innodb_initialized"
+                    --health-interval=5s --health-timeout=5s --health-retries=30
+        env:
+            APP_ENV: dev
+            CATLYN_INSTALL_MYSQL_HOST_SOCKET: 127.0.0.1
+            CATLYN_INSTALL_MYSQL_PORT: 3306
+            CATLYN_INSTALL_MYSQL_USERNAME: root
+            CATLYN_INSTALL_MYSQL_PASSWORD: root
+            CATLYN_INSTALL_MYSQL_DATABASE: catlyn
+            CATLYN_INSTALL_ADMIN_USERNAME: admin
+            CATLYN_INSTALL_ADMIN_PASSWORD: ci-admin-password
+            CATLYN_TEST_ASSET_STORAGE: ${{ matrix.storage }}
+        steps:
+            - uses: actions/checkout@v4
+
+            # MinIO no longer publishes images; RustFS speaks the same S3 API on the same port
+            - name: Start the storage emulator
+              run: |
+                  if [ "${{ matrix.storage }}" = s3 ]; then
+                      docker run -d -p 9000:9000 -e RUSTFS_ACCESS_KEY=minioadmin -e RUSTFS_SECRET_KEY=minioadmin rustfs/rustfs:latest
+                  else
+                      docker run -d -p 10000:10000 mcr.microsoft.com/azure-storage/azurite azurite-blob --blobHost 0.0.0.0 --skipApiVersionCheck
+                  fi
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.5'
+                  extensions: ${{ env.PHP_EXTENSIONS }}
+                  ini-values: memory_limit=-1
+                  coverage: none
+
+            - uses: ramsey/composer-install@v3
+
+            - name: Install with demo data
+              run: |
+                  vendor/bin/catlyn-install -n
+                  bin/console catlyn:bundle:install CatlynWorkspaceBundle
+                  bin/console catlyn:workspace:demo
+                  bin/console catlyn:workspace:demo:devices
+
+            - name: Create the bucket or container
+              run: |
+                  for i in $(seq 1 30); do php packages/workspace-bundle/tests/storage-setup.php && break; sleep 2; done
+
+            - name: Storage tests
+              env:
+                  APP_ENV: test
+                  CATLYN_TEST_DB_DSN: mysql://root:root@127.0.0.1:3306/catlyn
+              run: vendor/bin/phpunit -c packages/workspace-bundle/phpunit.xml.dist --filter AssetStorage
+
     static:
         name: Static analysis and audit
         runs-on: ubuntu-24.04
