@@ -988,6 +988,7 @@ paths:
         - { name: q, in: query, description: "Matches username, name and email", schema: { type: string } }
         - { name: role, in: query, schema: { type: integer } }
         - { name: status, in: query, schema: { type: string, enum: [all, active, inactive] } }
+        - { name: kind, in: query, description: Admins only or non-admins only, schema: { type: string, enum: [all, admin, user] } }
       responses:
         '200':
           description: OK
@@ -1065,6 +1066,40 @@ paths:
       tags: [Access]
       summary: Reset two-factor authentication
       description: The user sets it up again at the next sign-in.
+      parameters: [{ $ref: '#/components/parameters/id' }, { $ref: '#/components/parameters/csrf' }]
+      responses:
+        '200': { $ref: '#/components/responses/AccessUser' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /access/users/{id}/avatar:
+    get:
+      tags: [Access]
+      summary: The user's picture, 96 px PNG
+      description: Managers see every picture; other users only their own.
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200': { description: PNG image, content: { image/png: { schema: { type: string, format: binary } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Access]
+      summary: Upload a picture
+      description: PNG, JPEG, GIF or WebP, at most 2 MB. Stored where the classic admin keeps it.
+      parameters: [{ $ref: '#/components/parameters/id' }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { type: object, required: [file], properties: { file: { type: string, format: binary } } }
+      responses:
+        '200': { $ref: '#/components/responses/AccessUser' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+    delete:
+      tags: [Access]
+      summary: Remove the picture
       parameters: [{ $ref: '#/components/parameters/id' }, { $ref: '#/components/parameters/csrf' }]
       responses:
         '200': { $ref: '#/components/responses/AccessUser' }
@@ -2271,7 +2306,7 @@ components:
               user:
                 allOf:
                   - { $ref: '#/components/schemas/UserSummary' }
-                  - { type: object, properties: { firstname: { type: string }, lastname: { type: string }, language: { type: string }, twoFactorRequired: { type: boolean }, state: { $ref: '#/components/schemas/AccessState' } } }
+                  - { type: object, properties: { firstname: { type: string }, lastname: { type: string }, language: { type: string }, contentLanguages: { type: array, items: { type: string } }, twoFactorRequired: { type: boolean }, state: { $ref: '#/components/schemas/AccessState' } } }
               invited: { type: boolean, description: "POST with invite only: whether the mail went out" }
     AccessRole:
       description: The role
@@ -2841,6 +2876,7 @@ components:
         active: { type: boolean }
         roles: { type: array, items: { type: integer } }
         lastLogin: { type: [string, 'null'], format: date-time }
+        avatar: { type: boolean, description: A picture was uploaded }
         twoFactor: { type: boolean }
 
     UserInput:
@@ -2852,6 +2888,7 @@ components:
             lastname: { type: string }
             email: { type: string }
             language: { type: string }
+            contentLanguages: { type: array, items: { type: string }, description: Data languages; empty means all }
             admin: { type: boolean }
             active: { type: boolean }
             twoFactorRequired: { type: boolean }

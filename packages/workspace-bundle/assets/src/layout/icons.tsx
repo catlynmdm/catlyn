@@ -30,6 +30,7 @@ const paths: Record<string, string> = {
   edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
   download: 'M12 4v11M7 10l5 5 5-5M4 20h16',
+  upload: 'M12 20V8M6 14l6-6 6 6M4 4h16',
   plus: 'M12 5v14M5 12h14',
   columns: 'M4 5h16v14H4zM9.5 5v14M14.5 5v14',
   filterOff: 'M4 5h16l-6 7.5V19l-4-2v-4.5zM3 3l18 18',
