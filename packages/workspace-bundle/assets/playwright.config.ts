@@ -4,6 +4,9 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: 'e2e',
   timeout: 60_000,
+  // a request after a config write (class, layout, select options) rebuilds the dev
+  // container first, and the single-process test server queues everything behind it
+  expect: { timeout: 15_000 },
   retries: 0,
   reporter: [['list']],
   use: {

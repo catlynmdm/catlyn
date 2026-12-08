@@ -279,7 +279,10 @@ class LocationAwareConfigRepository
         // invalidate container config cache if debug flag on kernel is set
         $servicesConfig = CATLYN_PROJECT_ROOT . '/config/services.yaml';
         if (is_file($servicesConfig)) {
-            touch($servicesConfig);
+            // file times count whole seconds, and a container built earlier in this second
+            // (often by this very request) counts as fresh against a touch now, so move it
+            // into the next second
+            touch($servicesConfig, time() + 1);
         }
     }
 
