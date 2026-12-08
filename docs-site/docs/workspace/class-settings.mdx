@@ -1,0 +1,57 @@
+---
+title: Class settings
+sidebar_position: 5
+---
+
+import Shot from '@site/src/components/Shot';
+
+# Class settings
+
+**Settings** lists every class. Open one to decide how it looks in the workspace: its grid, filters, search and detail page. You need the *configure classes* permission.
+
+<Shot src="class-settings" alt="The Product class settings on the Grid & groups tab" />
+
+Until you save, you see a layout generated from the class definition, and the list shows a *Default layout* tag. **Save** stores your version for everyone. **Reset to generated layout** deletes it again.
+
+## Grid & groups
+
+- **Title column** and **identifier column**: the fields that name an object across the workspace, for example *Product name* and *SKU*. Quick search, links and dialogs use them.
+- **Default sort** and **page size**.
+- **Column groups**: the labelled bands above the columns. Add, rename and reorder them here.
+- **Columns**: for each column, its group, label, width and display (default, badge, chip, monospace, two lines, thumbnail or relative time), an optional **second line** shown under the value, whether it can be sorted, and whether it is pinned to the left or right edge.
+
+Besides the class's own fields, every class has system columns: ID, key, path, published, created, modified, last editor, owner, completeness and, when a workflow covers the class, the workflow status.
+
+## Filters
+
+Pick the fields to filter on and the widget for each: text, range, single or multiple choice, yes/no, date range, object picker, has value, or user. Each filter either sits in the **filter bar** or under **More filters**. You can also give it its own label and placeholder text.
+
+## Quick search
+
+- **Quick search fields**: what the list's search box and <kbd>Ctrl</kbd>+<kbd>K</kbd> look in.
+- **Visibility**: leave the class out of <kbd>Ctrl</kbd>+<kbd>K</kbd>, or out of the sidebar. A hidden class can still be opened by its address.
+
+## Detail page
+
+The sections of the detail page follow the class layout from the class editor. Here you can rename, hide and reorder them, and switch a section to one column.
+
+## Completeness
+
+Completeness says how ready an object is for a channel and a language. For each channel, pick the fields that must be filled and how much each one counts. A rule for *All languages* applies wherever a language has no rule of its own.
+
+Channels themselves, such as *Web shop* or *Print catalogue*, are managed on the **Settings** page. A channel can be limited to some languages.
+
+Scores are stored when an object is saved, so lists can sort and filter by them. After changing rules, or after changes made outside the workspace, recalculate them:
+
+```bash
+bin/console catlyn:workspace:completeness
+```
+
+## Moving settings between environments
+
+Settings live in the database. Export them from one install and import them into another:
+
+```bash
+bin/console catlyn:workspace:config:export
+bin/console catlyn:workspace:config:import
+```

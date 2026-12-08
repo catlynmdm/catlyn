@@ -1,0 +1,39 @@
+---
+title: Detail pages
+sidebar_position: 2.5
+---
+
+import Shot from '@site/src/components/Shot';
+
+# Detail pages
+
+Opening an object from a list shows its detail page. The sections follow the class layout, so every class gets one without setup.
+
+<Shot src="product-detail" alt="A product's detail page" />
+
+## The header
+
+The header stays at the top while you scroll. It shows the title, the workflow status and whether the object is published, and any badges the administrator picked (for example a source or product type). Under the title come the identifier and other key fields such as the EAN or the category.
+
+On the right:
+
+- **Completeness**: the score for the current channel and language. Click it to jump to the full matrix.
+- **Workflow**: the current status and the steps you can take from it. Some steps ask for a comment.
+- **Edit all**: edit every section at once.
+- **⋯**: switch layout, publish or unpublish, or open the object in the classic admin.
+
+Below the header you choose the **data language** and the **channel**, show **only empty fields**, or filter the attributes by name.
+
+## Sections
+
+The list on the left shows every section with how many of its fields are filled. Each section has its own **Edit**: change the fields, then **Save** or **Cancel**. A section being edited is outlined, and its fields are checked again on save. Fields you may not change show a lock; hover it to see why.
+
+Relations such as related products, up-sell and accessories can be shown as tabs, one per field. Each related object links to its own page and shows its identifier and whether it is published. Classification store groups fold open and closed and count their filled keys.
+
+## Workflow and versions
+
+<Shot src="product-workflow" alt="Workflow, versions and completeness on a detail page" />
+
+**Workflow & status** shows where the object is in its workflow, its owner, whether it is published, and the comment left on the last workflow step. Every save is a version: **Changes** on a version shows which fields it changed, side by side.
+
+**Completeness** lists every channel and language with its score and the required fields still missing. Click a missing field to jump to it.

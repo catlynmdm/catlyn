@@ -2,6 +2,17 @@ import type { AssetRef, RelationRef } from '../api/types';
 import { Empty, isEmpty, optionLabel, registerFieldType, registerRenderer, type CellProps } from './registry';
 import { CompletenessRing } from '../components/CompletenessRing';
 
+/** Dot and label on a light tint of the place colour. */
+export function StatusBadge({ label, color }: { label: string; color?: string | null }) {
+  const style = color ? ({ '--status': color } as React.CSSProperties) : undefined;
+  return (
+    <span className="status-badge" style={style}>
+      <span className="status-dot" aria-hidden />
+      {label}
+    </span>
+  );
+}
+
 function Text({ value, i18n }: CellProps) {
   if (isEmpty(value)) return <Empty i18n={i18n} />;
   return (
@@ -89,9 +100,23 @@ registerFieldType('system.published', {
 });
 
 registerFieldType(['system.key', 'system.path'], { cell: Text });
+registerFieldType('system.workflow', {
+  // no stored place yet means the workflow's initial place
+  cell: ({ value, field }) => {
+    const initial = (field.config?.initial as string[] | undefined)?.[0];
+    const places = isEmpty(value) ? (initial ? [initial] : []) : String(value).split(',');
+    return (
+      <span className="chips">
+        {places.map((p) => (
+          <StatusBadge key={p} label={optionLabel(field, p)} color={field.config?.options?.find((o) => o.value === p)?.color} />
+        ))}
+      </span>
+    );
+  },
+});
 registerFieldType('system.completeness', {
   align: 'center',
-  cell: ({ value }) => <CompletenessRing score={value as number | null} />,
+  cell: ({ value, i18n }) => (value === null || value === undefined ? <Empty i18n={i18n} /> : <CompletenessRing score={value as number} size={40} />),
 });
 registerFieldType('system.id', { align: 'right', cell: ({ value }) => <span className="mono">{String(value)}</span> });
 registerFieldType('system.user', {
@@ -119,7 +144,9 @@ registerRenderer('badge', {
         </span>
       );
     }
-    return isEmpty(value) ? <Empty i18n={i18n} /> : <span className="chip">{optionLabel(field, String(value))}</span>;
+    if (isEmpty(value)) return <Empty i18n={i18n} />;
+    const option = field.config?.options?.find((o) => o.value === String(value));
+    return <StatusBadge label={option?.label ?? String(value)} color={option?.color} />;
   },
 });
 registerRenderer('chip', {

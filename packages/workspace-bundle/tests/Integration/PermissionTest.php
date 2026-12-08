@@ -91,6 +91,21 @@ final class PermissionTest extends IntegrationTestCase
         self::assertSame(0, $this->json()['total'], 'devices sit outside the user\'s workspace');
     }
 
+    public function testMenuCountsFollowWorkspaces(): void
+    {
+        $this->login($this->user([Permissions::ACCESS, 'objects'], ['/Devices' => ['list' => true, 'view' => true]]));
+
+        self::assertSame(200, $this->call('GET', '/menu'));
+        $counts = [];
+        foreach ($this->json()['sections'] as $section) {
+            foreach ($section['items'] as $item) {
+                $counts[$item['id']] = $item['count'] ?? null;
+            }
+        }
+        self::assertSame(0, $counts['class:Product']);
+        self::assertSame($this->countSql("SELECT COUNT(*) FROM objects WHERE className = 'Device'"), $counts['class:Device']);
+    }
+
     public function testDeeperWorkspaceEntryWins(): void
     {
         $hidden = (string) $this->db->fetchOne("SELECT CONCAT(path, `key`) FROM objects WHERE className = 'Device' ORDER BY id LIMIT 1");

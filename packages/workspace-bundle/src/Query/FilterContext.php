@@ -71,6 +71,11 @@ final class FilterContext
         );
     }
 
+    public function builder(): QueryBuilder
+    {
+        return $this->qb;
+    }
+
     public function where(string $expression): void
     {
         $this->qb->andWhere($expression);

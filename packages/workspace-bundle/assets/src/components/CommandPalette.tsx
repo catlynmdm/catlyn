@@ -1,14 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { useQueries } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { api } from '../api/client';
-import { listingQuery, useClasses } from '../api/hooks';
-import type { ClassConfig, ClassSchema } from '../api/types';
+import { useClasses } from '../api/hooks';
+import { bootstrap } from '../bootstrap';
 import { useI18n } from '../i18n';
 
-const PER_CLASS = 5;
-const MAX_CLASSES = 6;
+interface SearchGroup {
+  kind: 'objects' | 'assets' | 'documents';
+  class?: string;
+  title: string;
+  total: number;
+  items: { id: number; title: string; sub: string | null; path: string; url?: string }[];
+}
 
 interface Entry {
   key: string;
@@ -18,7 +23,7 @@ interface Entry {
   go: () => void;
 }
 
-/** Ctrl/Cmd+K: jump to a class or find records across classes by their search fields. */
+/** Ctrl/Cmd+K: jump to a class, or find objects, assets and documents by name. */
 export function CommandPalette({ locale }: { locale: string }) {
   const { t } = useI18n();
   const navigate = useNavigate();
@@ -44,27 +49,22 @@ export function CommandPalette({ locale }: { locale: string }) {
     return () => window.clearTimeout(id);
   }, [q]);
 
-  const searchable = (classes.data ?? []).filter((c) => c.count > 0).slice(0, MAX_CLASSES);
-  const schemas = useQueries({
-    queries: searchable.map((c) => ({
-      queryKey: ['schema', c.name],
-      queryFn: () => api<{ schema: ClassSchema; config: ClassConfig }>(`/classes/${encodeURIComponent(c.name)}/schema`),
-      enabled: open,
-      staleTime: 5 * 60_000,
-    })),
-  });
-  const results = useQueries({
-    queries: searchable.map((c) => ({
-      queryKey: ['palette', c.name, term, locale],
-      queryFn: () => listingQuery(c.name, { page: 1, pageSize: PER_CLASS, locale, q: term, fields: ['@key'] }),
-      enabled: open && term.length > 1,
-      staleTime: 30_000,
-    })),
+  const results = useQuery({
+    queryKey: ['search', term, locale],
+    queryFn: () => api<{ groups: SearchGroup[] }>(`/search?q=${encodeURIComponent(term)}&locale=${encodeURIComponent(locale)}`),
+    enabled: open && term.length > 1,
+    staleTime: 30_000,
   });
 
   const close = () => {
     setOpen(false);
     setQ('');
+  };
+
+  // assets and documents open in the classic admin when it is there, else their own URL
+  const openElement = (type: 'asset' | 'document', item: SearchGroup['items'][number]) => {
+    const url = bootstrap.adminUrl ? `${bootstrap.adminUrl}/login/deeplink?${type}_${item.id}_${type === 'asset' ? 'image' : 'page'}` : item.url;
+    if (url) window.open(url, '_blank', 'noopener');
   };
 
   const entries = useMemo<Entry[]>(() => {
@@ -76,35 +76,33 @@ export function CommandPalette({ locale }: { locale: string }) {
         out.push({ key: `c-${c.id}`, title: c.title, kind: t('palette.class'), go: () => navigate(`/classes/${c.name}`) }),
       );
     if (term.length > 1) {
-      searchable.forEach((c, i) => {
-        const config = schemas[i]?.data?.config;
-        const items = results[i]?.data?.items ?? [];
-        items.forEach((item) => {
-          const title = config?.grid.titleField ? item.values[config.grid.titleField] : null;
-          const ident = config?.grid.identifierField ? item.values[config.grid.identifierField] : null;
+      for (const g of results.data?.groups ?? []) {
+        const kind = g.kind === 'objects' ? g.title : t(`palette.${g.kind}`);
+        g.items.forEach((item) =>
           out.push({
-            key: `o-${item.id}`,
-            title: String(title ?? item.key),
-            sub: [ident, item.path + item.key].filter(Boolean).join(' · '),
-            kind: c.title,
-            go: () => navigate(`/classes/${c.name}/${item.id}`),
-          });
-        });
-        if ((results[i]?.data?.total ?? 0) > items.length) {
+            key: `${g.class ?? g.kind}-${item.id}`,
+            title: item.title,
+            sub: [item.sub, item.path].filter(Boolean).join(' · '),
+            kind,
+            go: () =>
+              g.kind === 'objects' ? navigate(`/classes/${g.class}/${item.id}`) : openElement(g.kind === 'assets' ? 'asset' : 'document', item),
+          }),
+        );
+        if (g.kind === 'objects' && g.total > g.items.length) {
           out.push({
-            key: `all-${c.id}`,
-            title: t('palette.allIn', { term, cls: c.title, count: results[i]!.data!.total }),
-            kind: c.title,
-            go: () => navigate(`/classes/${c.name}?q=${encodeURIComponent(term)}`),
+            key: `all-${g.class}`,
+            title: t('palette.allIn', { term, cls: g.title, count: g.total }),
+            kind,
+            go: () => navigate(`/classes/${g.class}?q=${encodeURIComponent(term)}`),
           });
         }
-      });
+      }
     }
     return out;
-  }, [classes.data, q, term, results, schemas, searchable, navigate, t]);
+  }, [classes.data, q, term, results.data, navigate, t]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => setActive(0), [term, q]);
-  const loading = results.some((r) => r.isFetching);
+  const loading = results.isFetching;
 
   return (
     <Dialog.Root open={open} onOpenChange={(o) => (o ? setOpen(true) : close())}>

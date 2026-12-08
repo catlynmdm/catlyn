@@ -30,7 +30,7 @@ export function ClassListPage() {
         <div className="toolbar">
           <div className="searchbox">
             <span className="searchbox-icon"><Icon name="search" size={16} /></span>
-            <input type="search" placeholder={c('list.search')} aria-label={c('list.search')} value={q} onChange={(e) => setQ(e.target.value)} />
+            <input className="input" type="search" placeholder={c('list.search')} aria-label={c('list.search')} value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
         </div>
         {classes.isError ? <ErrorState message={classes.error.message} onRetry={() => classes.refetch()} /> : (

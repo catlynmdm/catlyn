@@ -17,6 +17,7 @@ export interface UserFilters {
   q?: string;
   role?: number;
   status?: 'all' | 'active' | 'inactive';
+  kind?: 'all' | 'admin' | 'user';
 }
 
 const json = (body: unknown) => JSON.stringify(body);
@@ -110,6 +111,20 @@ export function useResetTwoFactor() {
   const invalidate = useInvalidate();
   return useMutation({
     mutationFn: (id: number) => api<{ user: UserDetail }>(`/access/users/${id}/reset-2fa`, { method: 'POST' }),
+    onSuccess: invalidate,
+  });
+}
+
+/** Upload a picture (File) or remove it (null). */
+export function useUserAvatar() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: ({ id, file }: { id: number; file: File | null }) => {
+      if (!file) return api<{ user: UserDetail }>(`/access/users/${id}/avatar`, { method: 'DELETE' });
+      const body = new FormData();
+      body.append('file', file);
+      return api<{ user: UserDetail }>(`/access/users/${id}/avatar`, { method: 'POST', body });
+    },
     onSuccess: invalidate,
   });
 }

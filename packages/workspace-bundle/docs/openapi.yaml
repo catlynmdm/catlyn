@@ -154,6 +154,43 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '422': { $ref: '#/components/responses/PolicyError' }
 
+  /search:
+    get:
+      tags: [Account]
+      summary: Ctrl+K search across classes (by each class's search fields), asset file names and document keys
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, minLength: 2, maxLength: 200 } }
+        - { name: locale, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: Groups with matches only; objects are grouped per class
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  groups:
+                    type: array
+                    items:
+                      type: object
+                      required: [kind, title, total, items]
+                      properties:
+                        kind: { type: string, enum: [objects, assets, documents] }
+                        class: { type: string, description: 'Class name, for object groups' }
+                        title: { type: string }
+                        total: { type: integer, description: 'All matches; items holds the first few' }
+                        items:
+                          type: array
+                          items:
+                            type: object
+                            required: [id, title, path]
+                            properties:
+                              id: { type: integer }
+                              title: { type: string }
+                              sub: { type: [string, 'null'] }
+                              path: { type: string }
+                              url: { type: string, description: Public URL of an asset or document }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /menu:
     get:
       tags: [Account]
@@ -949,6 +986,7 @@ paths:
         - { name: q, in: query, description: "Matches username, name and email", schema: { type: string } }
         - { name: role, in: query, schema: { type: integer } }
         - { name: status, in: query, schema: { type: string, enum: [all, active, inactive] } }
+        - { name: kind, in: query, description: Admins only or non-admins only, schema: { type: string, enum: [all, admin, user] } }
       responses:
         '200':
           description: OK
@@ -1026,6 +1064,40 @@ paths:
       tags: [Access]
       summary: Reset two-factor authentication
       description: The user sets it up again at the next sign-in.
+      parameters: [{ $ref: '#/components/parameters/id' }, { $ref: '#/components/parameters/csrf' }]
+      responses:
+        '200': { $ref: '#/components/responses/AccessUser' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /access/users/{id}/avatar:
+    get:
+      tags: [Access]
+      summary: The user's picture, 96 px PNG
+      description: Managers see every picture; other users only their own.
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200': { description: PNG image, content: { image/png: { schema: { type: string, format: binary } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Access]
+      summary: Upload a picture
+      description: PNG, JPEG, GIF or WebP, at most 2 MB. Stored where the classic admin keeps it.
+      parameters: [{ $ref: '#/components/parameters/id' }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { type: object, required: [file], properties: { file: { type: string, format: binary } } }
+      responses:
+        '200': { $ref: '#/components/responses/AccessUser' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+    delete:
+      tags: [Access]
+      summary: Remove the picture
       parameters: [{ $ref: '#/components/parameters/id' }, { $ref: '#/components/parameters/csrf' }]
       responses:
         '200': { $ref: '#/components/responses/AccessUser' }
@@ -1941,7 +2013,7 @@ components:
               user:
                 allOf:
                   - { $ref: '#/components/schemas/UserSummary' }
-                  - { type: object, properties: { firstname: { type: string }, lastname: { type: string }, language: { type: string }, twoFactorRequired: { type: boolean }, state: { $ref: '#/components/schemas/AccessState' } } }
+                  - { type: object, properties: { firstname: { type: string }, lastname: { type: string }, language: { type: string }, contentLanguages: { type: array, items: { type: string } }, twoFactorRequired: { type: boolean }, state: { $ref: '#/components/schemas/AccessState' } } }
               invited: { type: boolean, description: "POST with invite only: whether the mail went out" }
     AccessRole:
       description: The role
@@ -2216,7 +2288,10 @@ components:
               placeholder: { type: string }
               more: { type: boolean, description: "Behind 'More filters'" }
         search: { type: object, properties: { fields: { type: array, items: { type: string } } } }
-        detail: { type: object, additionalProperties: true }
+        detail:
+          type: object
+          description: "Detail page: header badges and meta fields, and per-section title, columns, hidden and display (fields or tabs)"
+          additionalProperties: true
         isDefault: { type: boolean, readOnly: true }
 
     FilterWidget:
@@ -2292,6 +2367,8 @@ components:
             modificationDate: { type: integer }
             versionCount: { type: integer }
             modifiedBy: { type: [string, 'null'] }
+            owner: { type: [string, 'null'] }
+            publishedDate: { type: [integer, 'null'], description: "When the object went live: the first save of its latest run of published versions" }
         header: { type: object, additionalProperties: true, description: "Title, identifier and image for the page head" }
         locale: { type: string }
         layoutId: { type: string }
@@ -2478,6 +2555,7 @@ components:
         active: { type: boolean }
         roles: { type: array, items: { type: integer } }
         lastLogin: { type: [string, 'null'], format: date-time }
+        avatar: { type: boolean, description: A picture was uploaded }
         twoFactor: { type: boolean }
 
     UserInput:
@@ -2489,6 +2567,7 @@ components:
             lastname: { type: string }
             email: { type: string }
             language: { type: string }
+            contentLanguages: { type: array, items: { type: string }, description: Data languages; empty means all }
             admin: { type: boolean }
             active: { type: boolean }
             twoFactorRequired: { type: boolean }

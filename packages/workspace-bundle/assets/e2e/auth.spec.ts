@@ -64,7 +64,8 @@ test('every class in the menu opens its grid', async ({ page }) => {
   expect(count).toBeGreaterThanOrEqual(2);
   for (let i = 0; i < count; i++) {
     const link = page.locator('#sidebar a[href*="/classes/"]').nth(i);
-    const name = (await link.getAttribute('href'))!.split('/classes/')[1];
+    // links keep the data language, e.g. /classes/Product?locale=en
+    const name = (await link.getAttribute('href'))!.split('/classes/')[1].split('?')[0];
     await link.click();
     await expect(page).toHaveURL(new RegExp(`/classes/${name}`));
     await expect(page.getByRole('grid')).toBeVisible();

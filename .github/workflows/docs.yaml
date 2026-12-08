@@ -6,7 +6,6 @@ on:
         paths:
             - 'docs-site/**'
             - 'packages/*/README.md'
-            - 'packages/*/doc/**'
             - 'packages/workspace-bundle/docs/**'
             - 'SECURITY.md'
             - 'KNOWN_ISSUES.md'
@@ -37,13 +36,6 @@ jobs:
                   node-version: 22
                   cache: npm
                   cache-dependency-path: docs-site/package-lock.json
-
-            # the platform images come from the upstream release the docs are based on
-            - name: Fetch upstream images
-              run: |
-                  git clone -q --depth 1 --filter=blob:none --sparse --branch v11.5.14.1 https://github.com/pimcore/pimcore.git "$RUNNER_TEMP/upstream"
-                  git -C "$RUNNER_TEMP/upstream" sparse-checkout set doc
-                  python3 scripts/import-upstream.py --assets-only "$RUNNER_TEMP/upstream/doc"
 
             - run: npm ci
 

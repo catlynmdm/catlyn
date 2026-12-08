@@ -1,10 +1,11 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { flexRender, metaHelper, rowSortingFeature, tableFeatures, useTable, type ColumnDef, type SortingState } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { ClassSchema, FieldSchema, GridColumnConfig, ListingItem } from '../api/types';
-import { resolveFieldUi } from '../fields/registry';
+import { isEmpty, resolveFieldUi } from '../fields/registry';
 import { Link } from 'react-router';
 import { useI18n } from '../i18n';
+import { canEditInline, InlineEditor } from './InlineEditor';
 
 interface Props {
   schema: ClassSchema;
@@ -22,6 +23,8 @@ interface Props {
   /** Gets an updater so quick successive clicks don't drop each other. */
   onSelectedChange?: (update: (prev: Set<number>) => Set<number>) => void;
   busy?: boolean;
+  /** Enables double-click editing of simple fields; rejects with a message on failure. */
+  onCellSave?: (item: ListingItem, field: string, value: unknown) => Promise<void>;
 }
 
 interface ColumnMeta {
@@ -36,7 +39,7 @@ interface ColumnMeta {
 const features = tableFeatures({ rowSortingFeature, columnMeta: metaHelper<ColumnMeta>() });
 type GridColumn = ColumnDef<typeof features, ListingItem>;
 
-const ACTIONS_WIDTH = 56;
+const ACTIONS_WIDTH = 84;
 const SELECT_WIDTH = 44;
 
 function defaultWidth(field: FieldSchema): number {
@@ -52,13 +55,17 @@ function pinOrder(columns: GridColumnConfig[]): GridColumnConfig[] {
   return [...columns].sort((a, b) => rank(a) - rank(b));
 }
 
-export function DataGrid({ schema, columns: configured, groups, titleField, items, sort, onSortChange, rowActions, rowHref, selected, onSelectedChange, busy }: Props) {
+export function DataGrid({ schema, columns: configured, groups, titleField, items, sort, onSortChange, rowActions, rowHref, selected, onSelectedChange, busy, onCellSave }: Props) {
   const i18n = useI18n();
   const scrollRef = useRef<HTMLDivElement>(null);
   // read at render time, so column defs stay stable and checkboxes keep focus when toggled
   const selection = useRef({ selected, onSelectedChange, items });
   selection.current = { selected, onSelectedChange, items };
   const selectable = !!(selected && onSelectedChange);
+  // the cell being edited; read through a ref so column defs stay stable
+  const [editing, setEditing] = useState<{ row: number; field: string } | null>(null);
+  const edit = useRef({ editing, setEditing, onCellSave });
+  edit.current = { editing, setEditing, onCellSave };
 
   const columns = useMemo<GridColumn[]>(() => {
     // consecutive columns of the same group share one band cell
@@ -68,6 +75,9 @@ export function DataGrid({ schema, columns: configured, groups, titleField, item
       const field = schema.fields[col.field] ?? schema.systemFields[col.field];
       if (!field || !field.capabilities.grid) continue;
       const ui = resolveFieldUi(field, col.renderer);
+      const sub = col.sub ? (schema.fields[col.sub] ?? schema.systemFields[col.sub]) : undefined;
+      const subUi = sub ? resolveFieldUi(sub) : null;
+      const inline = col.field !== titleField && canEditInline(field);
       const meta: ColumnMeta = {
         width: col.width ?? (typeof field.width === 'number' && field.width > 60 ? field.width : defaultWidth(field)),
         align: ui.align ?? 'left',
@@ -82,13 +92,44 @@ export function DataGrid({ schema, columns: configured, groups, titleField, item
         enableSorting: meta.sortable,
         meta,
         cell: (ctx) => {
-          const content = ui.cell({ value: ctx.getValue(), field, i18n, row: ctx.row.original });
-          return meta.title && rowHref ? (
-            <Link className="cell-link" to={rowHref(ctx.row.original)}>
-              {content}
-            </Link>
-          ) : (
-            content
+          const row = ctx.row.original;
+          const content = ui.cell({ value: ctx.getValue(), field, i18n, row });
+          const main =
+            meta.title && rowHref ? (
+              <Link className="cell-link" to={rowHref(row)}>
+                {content}
+              </Link>
+            ) : (
+              content
+            );
+          const subValue = sub ? row.values[sub.name] : undefined;
+          const shown =
+            !sub || isEmpty(subValue) ? (
+              main
+            ) : (
+              <span className="cell-stack">
+                {main}
+                <span className="cell-sub">{subUi!.cell({ value: subValue, field: sub, i18n, row })}</span>
+              </span>
+            );
+          if (!inline) return shown;
+          const { editing: current, setEditing: open, onCellSave: save } = edit.current;
+          if (!save) return shown;
+          if (current?.row === row.id && current.field === col.field) {
+            return (
+              <InlineEditor
+                field={field}
+                value={ctx.getValue()}
+                label={`${col.label || field.title}, ${row.key}`}
+                onSave={(v) => save(row, col.field, v).then(() => open(null))}
+                onCancel={() => open(null)}
+              />
+            );
+          }
+          return (
+            <span className="cell-editable" title={i18n.t('grid.doubleClickEdit')} onDoubleClick={() => open({ row: row.id, field: col.field })}>
+              {shown}
+            </span>
           );
         },
       };
@@ -226,7 +267,8 @@ export function DataGrid({ schema, columns: configured, groups, titleField, item
   const virtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scrollRef.current,
-    estimateSize: () => 44,
+    // rows grow with wrapped titles and second lines, so each one is measured
+    estimateSize: () => 64,
     overscan: 12,
   });
 
@@ -277,6 +319,8 @@ export function DataGrid({ schema, columns: configured, groups, titleField, item
             return (
               <div
                 key={row.id}
+                ref={virtualizer.measureElement}
+                data-index={v.index}
                 role="row"
                 aria-rowindex={v.index + 1}
                 className={`grid-row body-row${selected?.has(row.original.id) ? ' is-selected' : ''}`}

@@ -87,6 +87,11 @@ class DbalProductSearch implements ProductSearchInterface
         $qb->leftJoin('o', CompletenessStore::TABLE, 'c', 'c.object_id = o.id AND c.channel = :c_channel AND c.locale = :c_locale')
             ->setParameter('c_channel', $channel['code'] ?? '')
             ->setParameter('c_locale', $locale);
+        // the primary key (cid, ctype, workflow) keeps this one row per object too
+        if (isset($schema['systemFields']['@workflow'])) {
+            $qb->leftJoin('o', 'element_workflow_state', 'w', "w.cid = o.id AND w.ctype = 'object' AND w.workflow = :w_name")
+                ->setParameter('w_name', $schema['systemFields']['@workflow']['config']['workflow']);
+        }
 
         $ctx = new FilterContext($qb, $this->db);
         $this->applyFilters($ctx, $schema, $config, $request->filters, $class, $locale);
@@ -109,6 +114,11 @@ class DbalProductSearch implements ProductSearchInterface
             $names = array_filter($request->fields, static fn ($f) => !empty($known[$f]['capabilities']['grid']));
         } else {
             $names = array_map(static fn (array $c) => $c['field'], $config['grid']['columns']);
+        }
+        foreach ($config['grid']['columns'] as $column) {
+            if (isset($column['sub']) && in_array($column['field'], $names, true)) {
+                $names[] = $column['sub'];
+            }
         }
         foreach (['titleField', 'identifierField'] as $key) {
             if (!empty($config['grid'][$key])) {
@@ -141,7 +151,7 @@ class DbalProductSearch implements ProductSearchInterface
             }
 
             if (SystemFields::has($field)) {
-                $sql = SystemFields::buildFilter($ctx, $field, $widget, $filter);
+                $sql = SystemFields::buildFilter($ctx, $field, $widget, $filter, $info);
             } elseif (!empty($info['nested'])) {
                 [$container, $path] = explode('.', $field, 2);
                 $definition = $this->definition($class, $container);
@@ -159,10 +169,6 @@ class DbalProductSearch implements ProductSearchInterface
         }
     }
 
-    /**
-     * Objects the user may view, the way Catlyn decides it for one object: the workspace entry
-     * with the longest path above the object wins, the user's own before its roles'.
-     */
     private function applyWorkspaces(FilterContext $ctx, int $userId): void
     {
         $user = User::getById($userId);
@@ -171,15 +177,9 @@ class DbalProductSearch implements ProductSearchInterface
 
             return;
         }
-        if ($user->isAdmin()) {
-            return;
+        if ($condition = ObjectWorkspaces::condition($user, $ctx->builder())) {
+            $ctx->where($condition);
         }
-        $ids = array_map('intval', [$user->getId(), ...$user->getRoles()]);
-        $full = 'CONCAT(o.path, o.`key`)';
-        $ctx->where('COALESCE((SELECT w.`view` FROM users_workspaces_object w'
-            . ' WHERE w.userId IN (' . $ctx->listParam($ids, true) . ')'
-            . " AND (w.cpath = '/' OR w.cpath = $full OR LEFT($full, CHAR_LENGTH(w.cpath) + 1) = CONCAT(w.cpath, '/'))"
-            . ' ORDER BY CHAR_LENGTH(w.cpath) DESC, w.userId = ' . $ctx->param($user->getId(), \Doctrine\DBAL\ParameterType::INTEGER) . ' DESC, w.`view` DESC LIMIT 1), 0) = 1');
     }
 
     /** Every term has to match at least one of the search fields. */
@@ -259,7 +259,7 @@ class DbalProductSearch implements ProductSearchInterface
             foreach ($fieldNames as $name) {
                 if (SystemFields::has($name)) {
                     $values[$name] = $this->systemValue($name, $row[SystemFields::column($name)] ?? null);
-                    if ($name === '@userModification' && $values[$name]) {
+                    if (($name === '@userModification' || $name === '@owner') && $values[$name]) {
                         $userIds[] = $values[$name];
                     }
                     continue;
@@ -289,7 +289,7 @@ class DbalProductSearch implements ProductSearchInterface
 
         foreach ($items as &$item) {
             foreach ($item['values'] as $name => &$value) {
-                if ($name === '@userModification') {
+                if ($name === '@userModification' || $name === '@owner') {
                     $value = $value ? ($users[$value] ?? ['id' => $value, 'name' => '#' . $value]) : null;
                     continue;
                 }
@@ -307,7 +307,7 @@ class DbalProductSearch implements ProductSearchInterface
     private function systemValue(string $name, mixed $raw): mixed
     {
         return match ($name) {
-            '@id', '@userModification', '@completeness' => $raw === null ? null : (int) $raw,
+            '@id', '@userModification', '@owner', '@completeness' => $raw === null ? null : (int) $raw,
             '@published' => (bool) $raw,
             '@creationDate', '@modificationDate' => $raw ? date(DATE_ATOM, (int) $raw) : null,
             default => $raw,

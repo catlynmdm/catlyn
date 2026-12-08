@@ -26,7 +26,7 @@ test('log in, filter the grid, open an object, edit a section and save', async (
   await page.goto(`${base}/classes/${className}`);
   const grid = page.getByRole('grid');
   await expect(grid.getByRole('row').nth(1)).toBeVisible();
-  const total = page.locator('.count-line');
+  const total = page.locator('.list-sub');
   const unfiltered = await total.textContent();
 
   // narrow the grid to the first row through the search box; works whatever filters a class has
@@ -46,8 +46,8 @@ test('log in, filter the grid, open an object, edit a section and save', async (
   const marker = `Smoke ${Date.now().toString(36)}`;
   const original = await editField(page, marker);
   await page.reload();
-  // the history section may list the value too once a version exists
-  await expect(page.locator('.detail-section:not(#section-_history)').getByText(marker, { exact: true })).toBeVisible();
+  // the history card shows the same value in its diff, so look at the field row
+  await expect(page.locator('.field-row').getByText(marker, { exact: true })).toBeVisible();
   await editField(page, original || marker);
 });
 
@@ -65,11 +65,11 @@ test('keyboard: the grid and filters can be reached with Tab and focus is visibl
       const style = getComputedStyle(el);
       const outline = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0;
       const ring = style.boxShadow && style.boxShadow !== 'none';
-      return { where: el.closest('[role=toolbar], [role=grid], nav, header')?.getAttribute('role') ?? el.closest('nav, header')?.tagName ?? 'other', visible: outline || !!ring };
+      return { where: el.closest('.filters, [role=grid], nav, header')?.getAttribute('role') ?? el.closest('nav, header')?.tagName ?? 'other', visible: outline || !!ring };
     });
     if (!info) continue;
     expect(info.visible, `focus ring on element ${i}`).toBe(true);
     seen.add(info.where);
   }
-  expect(seen).toContain('toolbar');
+  expect(seen).toContain('group');
 });
