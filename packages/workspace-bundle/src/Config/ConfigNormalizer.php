@@ -91,7 +91,18 @@ class ConfigNormalizer
                 'title' => isset($section['title']) && $section['title'] !== '' ? $this->text($section['title'], 100) : null,
                 'hidden' => !empty($section['hidden']) ? true : null,
                 'columns' => in_array($section['columns'] ?? null, [1, 2], true) ? $section['columns'] : null,
+                // one tab per field, e.g. related products, up-sell and accessories
+                'display' => ($section['display'] ?? null) === 'tabs' ? 'tabs' : null,
             ], static fn ($v) => $v !== null);
+        }
+
+        // header: small badges next to the title (e.g. a source field) and a meta line under it
+        $header = [];
+        foreach (['badges' => 3, 'meta' => 4] as $part => $max) {
+            $header[$part] = array_slice(array_values(array_unique(array_filter(
+                array_map('strval', (array) ($config['detail']['header'][$part] ?? [])),
+                static fn ($f) => isset($schema['fields'][$f]) && $can($f, 'grid')
+            ))), 0, $max);
         }
 
         $title = $grid['titleField'] ?? null;
@@ -111,7 +122,7 @@ class ConfigNormalizer
             'search' => ['fields' => $search, 'global' => (bool) ($config['search']['global'] ?? true)],
             // false hides the class from the sidebar; links and the API still work
             'menu' => (bool) ($config['menu'] ?? true),
-            'detail' => ['sections' => array_values($sections)],
+            'detail' => ['header' => $header, 'sections' => array_values($sections)],
         ];
     }
 

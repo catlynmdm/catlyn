@@ -119,7 +119,7 @@ export interface ClassConfig {
   search: { fields: string[]; global?: boolean };
   /** False hides the class from the sidebar. */
   menu?: boolean;
-  detail: { sections: DetailSectionConfig[] };
+  detail: { header?: { badges: string[]; meta: string[] }; sections: DetailSectionConfig[] };
   grid: {
     pageSize: number;
     titleField: string | null;
@@ -160,6 +160,10 @@ export interface RelationRef {
   id: number;
   label: string;
   path: string | null;
+  /** Objects only: enough to link to their detail page and show their state. */
+  className?: string;
+  identifier?: string;
+  published?: boolean;
 }
 
 export interface RelationOption {
@@ -228,6 +232,7 @@ export interface DetailPayload {
     creationDate: number | null;
     modificationDate: number | null;
     modifiedBy: string | null;
+    owner?: string | null;
     versionCount: number;
     classId: string;
     className: string;
@@ -255,6 +260,8 @@ export interface DetailSectionConfig {
   title?: string;
   hidden?: boolean;
   columns?: 1 | 2;
+  /** One tab per field instead of stacked fields. */
+  display?: 'tabs';
 }
 
 export interface Channel {
@@ -307,6 +314,7 @@ export interface WorkflowInfo {
   label: string;
   places: WorkflowPlace[];
   transitions: WorkflowTransition[];
+  note?: { text: string; title: string; user: string | null; date: number } | null;
 }
 
 export interface VersionEntry {

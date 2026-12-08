@@ -92,7 +92,9 @@ class ObjectPresenter
             }
         }
 
-        $owner = $object->getUserModification() ? User::getById($object->getUserModification()) : null;
+        $name = static fn (?User $u) => $u ? (trim($u->getFirstname() . ' ' . $u->getLastname()) ?: $u->getName()) : null;
+        $modifier = $object->getUserModification() ? User::getById($object->getUserModification()) : null;
+        $owner = $object->getUserOwner() ? User::getById($object->getUserOwner()) : null;
         $payload = [
             'object' => [
                 'id' => $object->getId(),
@@ -103,7 +105,8 @@ class ObjectPresenter
                 'published' => $object->getPublished(),
                 'creationDate' => $object->getCreationDate(),
                 'modificationDate' => $object->getModificationDate(),
-                'modifiedBy' => $owner ? (trim($owner->getFirstname() . ' ' . $owner->getLastname()) ?: $owner->getName()) : null,
+                'modifiedBy' => $name($modifier),
+                'owner' => $name($owner),
                 'versionCount' => $object->getVersionCount(),
                 'classId' => $ctx->class->getId(),
                 'className' => $ctx->class->getName(),

@@ -23,6 +23,7 @@ import './design/app.css';
 import './design/shell.css';
 import './design/auth.css';
 import './design/list.css';
+import './design/detail.css';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
