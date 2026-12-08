@@ -24,6 +24,12 @@ class Installer extends SettingsStoreAwareInstaller
         parent::install();
     }
 
+    /** install.sql already has the latest table, so installing marks the migrations as done */
+    public function getLastMigrationVersionClassName(): ?string
+    {
+        return Migrations\Version20230203160742::class;
+    }
+
     public function uninstall(): void
     {
         $this->uninstallDatabaseTable();
