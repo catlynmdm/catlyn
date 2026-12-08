@@ -39,7 +39,11 @@ final class DefinitionEditorTest extends IntegrationTestCase
             ($kind === 'objectbricks' ? Objectbrick\Definition::getByKey($key) : Fieldcollection\Definition::getByKey($key))?->delete();
         }
         foreach ($this->classes as $name) {
-            ClassDefinition::getByName($name)?->delete();
+            if ($class = ClassDefinition::getByName($name)) {
+                // the backup taken on save would otherwise meet the next class that gets this id
+                $this->db->executeStatement('DELETE FROM catlyn_workspace_class_backup WHERE class_id = ?', [$class->getId()]);
+                $class->delete();
+            }
         }
         foreach ($this->users as $user) {
             $user->delete();
