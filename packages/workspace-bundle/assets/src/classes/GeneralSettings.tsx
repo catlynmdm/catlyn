@@ -1,4 +1,5 @@
 import { Glyph } from '../access/ui';
+import { useEditorTypes } from './api';
 import { IconPicker } from './IconPicker';
 import { useClassText, type ClassKey } from './text';
 import type { ClassDocument } from './types';
@@ -20,6 +21,9 @@ export function GeneralSettings({ doc, errors, disabled, compact, onChange }: { 
   const visibility = (doc.propertyVisibility ?? { grid: {}, search: {} }) as Record<'grid' | 'search', Record<string, boolean>>;
   const indices = (Array.isArray(doc.compositeIndices) ? doc.compositeIndices : []) as Index[];
   const setIndices = (next: Index[]) => onChange({ compositeIndices: next });
+  // table encryption needs a key on the database server; keep the switch for a class that already uses it
+  const canEncrypt = !!useEditorTypes().data?.encryption || !!doc.encryption;
+  const flags = canEncrypt ? FLAGS : FLAGS.filter((k) => k !== 'encryption');
 
   return (
     <div className={`ce-general${compact ? ' is-compact' : ''}`}>
@@ -51,13 +55,15 @@ export function GeneralSettings({ doc, errors, disabled, compact, onChange }: { 
       <fieldset className="ce-group">
         <legend>{c('general.behaviour')}</legend>
         <div className="ce-flags">
-          {FLAGS.map((k) => (
+          {flags.map((k) => (
             <label key={k} className="check">
-              <input type="checkbox" checked={!!doc[k]} disabled={disabled} onChange={(e) => onChange({ [k]: e.target.checked })} />
+              <input type="checkbox" checked={!!doc[k]} disabled={disabled} aria-invalid={!!errors[k]} onChange={(e) => onChange({ [k]: e.target.checked })} />
               {c(`general.${k}` as ClassKey)}
             </label>
           ))}
         </div>
+        {!canEncrypt && <p className="muted small">{c('general.encryptionOff')}</p>}
+        {errors.encryption && <p className="form-error">{errors.encryption}</p>}
       </fieldset>
 
       <fieldset className="ce-group">

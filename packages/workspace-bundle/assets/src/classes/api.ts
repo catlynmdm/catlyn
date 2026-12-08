@@ -10,10 +10,18 @@ export interface EditorClass {
   writable: boolean;
 }
 
+export interface Choice { id: string; label: string }
+export interface EditorTypes {
+  types: TypeInfo[];
+  classes: { id: string; name: string }[];
+  encryption?: boolean;
+  choices?: { units: Choice[]; fieldcollections: Choice[]; objectbricks: Choice[]; selectOptions: Choice[] };
+}
+
 export function useEditorTypes() {
   return useQuery({
     queryKey: ['class-editor', 'types'],
-    queryFn: () => api<{ types: TypeInfo[]; classes: { id: string; name: string }[] }>('/class-editor/types'),
+    queryFn: () => api<EditorTypes>('/class-editor/types'),
     staleTime: 300_000,
   });
 }

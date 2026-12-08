@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Vezo\CatlynWorkspaceBundle\Controller\Api;
 
 use Catlyn\Db;
+use Catlyn\Model\DataObject;
 use Catlyn\Model\DataObject\ClassDefinition;
 use Catlyn\Model\User;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -17,6 +18,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Vezo\CatlynWorkspaceBundle\ClassEditor\ClassBackups;
 use Vezo\CatlynWorkspaceBundle\ClassEditor\ClassDocument;
 use Vezo\CatlynWorkspaceBundle\ClassEditor\ClassEditor;
+use Vezo\CatlynWorkspaceBundle\ClassEditor\ClassValidator;
 use Vezo\CatlynWorkspaceBundle\ClassEditor\CustomLayouts;
 use Vezo\CatlynWorkspaceBundle\ClassEditor\TypeCatalogue;
 use Vezo\CatlynWorkspaceBundle\ClassEditor\TypeIcons;
@@ -34,7 +36,7 @@ class ClassEditorController extends AbstractApiController
         'material' => '/bundles/catlynadmin/img/material-icons',
     ];
 
-    public function __construct(private ClassEditor $editor, private ClassBackups $backups, private TypeCatalogue $types, private CustomLayouts $layouts, private TypeIcons $icons)
+    public function __construct(private ClassEditor $editor, private ClassBackups $backups, private TypeCatalogue $types, private CustomLayouts $layouts, private TypeIcons $icons, private ClassValidator $validator)
     {
     }
 
@@ -46,7 +48,32 @@ class ClassEditorController extends AbstractApiController
         return $this->ok([
             'types' => array_values(array_map(fn (array $t) => $t + ['icon' => $this->icons->for($t['type'])], $this->types->all())),
             'classes' => array_map(static fn (ClassDefinition $c) => ['id' => (string) $c->getId(), 'name' => (string) $c->getName()], (new ClassDefinition\Listing())->load()),
+            'encryption' => $this->validator->encryptionAvailable(),
+            'choices' => self::choices(),
         ]);
+    }
+
+    /**
+     * What some field settings pick from: quantity units, field collections and bricks
+     * a field may hold, and predefined select option sets.
+     *
+     * @return array<string, list<array{id: string, label: string}>>
+     */
+    private static function choices(): array
+    {
+        $units = array_map(static fn (DataObject\QuantityValue\Unit $u) => ['id' => (string) $u->getId(), 'label' => trim($u->getAbbreviation() . ($u->getLongname() ? ' · ' . $u->getLongname() : ''))], (new DataObject\QuantityValue\Unit\Listing())->getUnits());
+        $keys = static fn (array $defs) => array_values(array_map(static fn ($d) => ['id' => (string) $d->getKey(), 'label' => (string) ($d->getTitle() ?: $d->getKey())], $defs));
+        $options = [];
+        foreach ((new DataObject\SelectOptions\Config\Listing())->getSelectOptions() as $config) {
+            $options[] = ['id' => $config->getId(), 'label' => $config->getId()];
+        }
+
+        return [
+            'units' => $units,
+            'fieldcollections' => $keys((new DataObject\Fieldcollection\Definition\Listing())->load()),
+            'objectbricks' => $keys((new DataObject\Objectbrick\Definition\Listing())->load()),
+            'selectOptions' => $options,
+        ];
     }
 
     /** The icon sets of the classic admin, for class, panel and tab icons. */

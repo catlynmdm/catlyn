@@ -315,6 +315,57 @@ final class ClassEditorTest extends IntegrationTestCase
         self::assertSame(404, $this->call('POST', "/class-editor/deleted/{$row['id']}/restore", [], $csrf));
     }
 
+    public function testCodeSettingsMustNameExistingPhp(): void
+    {
+        $csrf = $this->login();
+        $doc = $this->create($csrf);
+        $bad = [
+            'parentClass' => 'App\\Nope',
+            'listingParentClass' => 'DateTime',
+            'implementsInterfaces' => 'JsonSerializable, App\\NoInterface',
+            'useTraits' => 'App\\NoTrait',
+            'listingUseTraits' => 'DateTime',
+            'linkGeneratorReference' => '@no.such.service',
+            'previewGeneratorReference' => 'DateTime',
+        ];
+        self::assertSame(422, $this->call('PUT', "/class-editor/classes/{$doc['id']}", ['document' => $bad + $doc], $csrf));
+        self::assertEqualsCanonicalizing(array_keys($bad), array_keys($this->json()['errors']));
+        self::assertStringContainsString('App\\NoInterface', $this->json()['errors']['implementsInterfaces']);
+
+        $good = ['parentClass' => '\\' . \Catlyn\Model\DataObject\Concrete::class, 'listingParentClass' => \Catlyn\Model\DataObject\Listing\Concrete::class];
+        self::assertSame(200, $this->call('PUT', "/class-editor/classes/{$doc['id']}", ['document' => $good + $doc], $csrf), $this->body());
+
+        $this->call('GET', '/class-editor/types');
+        if (!$this->json()['encryption']) {
+            $this->call('GET', "/class-editor/classes/{$doc['id']}");
+            $doc = $this->json()['class']['document'];
+            self::assertSame(422, $this->call('PUT', "/class-editor/classes/{$doc['id']}", ['document' => ['encryption' => true] + $doc], $csrf));
+            self::assertArrayHasKey('encryption', $this->json()['errors']);
+        }
+    }
+
+    public function testSettingsThatNameOtherThingsMustNameOnesThatExist(): void
+    {
+        $csrf = $this->login();
+        $doc = $this->create($csrf);
+        $fields = [
+            self::field('color', 'select') + ['optionsProviderType' => 'select_options', 'optionsProviderData' => 'NoSuchSet'],
+            self::field('size', 'select') + ['optionsProviderType' => 'class', 'optionsProviderClass' => 'DateTime'],
+            self::field('weight', 'quantityValue') + ['validUnits' => ['no-unit'], 'defaultUnit' => 'no-unit'],
+            self::field('extras', 'fieldcollections') + ['allowedTypes' => ['NoSuchCollection']],
+            self::field('links', 'advancedManyToManyObjectRelation') + ['allowedClassId' => 'NoSuchClass'],
+        ];
+        self::assertSame(422, $this->call('PUT', "/class-editor/classes/{$doc['id']}", ['document' => self::withFields($doc, $fields)], $csrf));
+        $errors = array_map(static fn (string $k) => preg_replace('/^layout\.0\.\d+\./', '', $k), array_keys($this->json()['errors']));
+        self::assertEqualsCanonicalizing(['optionsProviderData', 'optionsProviderClass', 'validUnits', 'defaultUnit', 'allowedTypes', 'allowedClassId'], $errors);
+
+        $fields = [
+            self::field('size', 'select') + ['optionsProviderType' => 'class', 'optionsProviderClass' => \Catlyn\Model\DataObject\ClassDefinition\DynamicOptionsProvider\CountryOptionsProvider::class],
+            self::field('links', 'advancedManyToManyObjectRelation') + ['allowedClassId' => $doc['name']],
+        ];
+        self::assertSame(200, $this->call('PUT', "/class-editor/classes/{$doc['id']}", ['document' => self::withFields($doc, $fields)], $csrf), $this->body());
+    }
+
     /** A class with sku and name in a panel, saved; returns its document. */
     private function classWithFields(string $csrf): array
     {

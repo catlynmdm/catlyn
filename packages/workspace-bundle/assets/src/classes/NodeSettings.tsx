@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Glyph } from '../access/ui';
+import { useEditorTypes, type Choice } from './api';
 import { IconPicker } from './IconPicker';
 import { useClassText, type ClassKey } from './text';
 import type { EditNode, TypeInfo } from './types';
@@ -11,6 +12,7 @@ const NUMBERS = ['width', 'height', 'columnLength', 'minValue', 'maxValue', 'dec
 const TEXTS = ['title', 'tooltip', 'defaultValue', 'regex'];
 const RELATION = ['classes', 'objectsAllowed', 'assetsAllowed', 'documentsAllowed', 'assetTypes', 'documentTypes'];
 const OPTIONS = ['options', 'optionsProviderClass', 'optionsProviderType', 'optionsProviderData'];
+const PICKED = ['validUnits', 'defaultUnit', 'allowedTypes', 'allowedClassId'];
 
 interface Props {
   node: EditNode;
@@ -33,7 +35,7 @@ export function NodeSettings({ node, type, classes, errors, path, disabled, onCh
   const has = (key: string) => (!overridesOnly || OVERRIDES.has(key)) && (key in node || (type ? key in type.defaults : false));
   const err = (key: string) => errors[`${path}.${key}`];
   const isData = node.datatype === 'data';
-  const handled = new Set([...HIDDEN, 'name', ...FLAGS, ...NUMBERS, ...TEXTS, ...RELATION, ...OPTIONS, 'html', 'icon']);
+  const handled = new Set([...HIDDEN, 'name', ...FLAGS, ...NUMBERS, ...TEXTS, ...RELATION, ...OPTIONS, ...(overridesOnly ? [] : PICKED), 'html', 'icon']);
   const rest = overridesOnly ? [] : Object.keys({ ...(type?.defaults ?? {}), ...node }).filter((k) => !handled.has(k) && !k.startsWith('_')).sort();
   const id = (key: string) => `ns-${node._id}-${key}`;
 
@@ -108,6 +110,7 @@ export function NodeSettings({ node, type, classes, errors, path, disabled, onCh
       )}
 
       {has('options') && <OptionsEditor node={node} disabled={disabled} errors={errors} path={path} onChange={onChange} />}
+      {!overridesOnly && PICKED.some(has) && <PickedSettings node={node} has={has} classes={classes} disabled={disabled} onChange={onChange} errors={errors} path={path} />}
       {RELATION.some(has) && <RelationEditor node={node} has={has} classes={classes} disabled={disabled} onChange={onChange} />}
 
       {rest.length > 0 && (
@@ -127,43 +130,142 @@ export function NodeSettings({ node, type, classes, errors, path, disabled, onCh
 
 const toNumber = (value: string) => (value.trim() === '' ? null : Number.isNaN(Number(value)) ? value : Number(value));
 
+type Source = 'configure' | 'select_options' | 'class';
+
 function OptionsEditor({ node, disabled, errors, path, onChange }: { node: EditNode; disabled: boolean; errors: Record<string, string>; path: string; onChange: Props['onChange'] }) {
   const { c } = useClassText();
+  const sets = useEditorTypes().data?.choices?.selectOptions ?? [];
   const options = Array.isArray(node.options) ? (node.options as { key: string; value: string }[]) : [];
   const set = (next: { key: string; value: string }[]) => onChange({ options: next });
   const provider = typeof node.optionsProviderClass === 'string' ? node.optionsProviderClass : '';
+  const data = typeof node.optionsProviderData === 'string' ? node.optionsProviderData : '';
+  const source: Source = node.optionsProviderType === 'select_options' ? 'select_options' : node.optionsProviderType === 'class' || (!node.optionsProviderType && provider) ? 'class' : 'configure';
+  const choose = (next: Source) => onChange({
+    optionsProviderType: next,
+    optionsProviderClass: next === 'class' ? provider || null : null,
+    optionsProviderData: next === source ? data || null : null,
+  });
+  const err = (k: string) => errors[`${path}.${k}`];
   return (
     <fieldset className="ce-group">
       <legend>{c('settings.options')}</legend>
-      <table className="ce-options">
-        <thead>
-          <tr><th scope="col">{c('settings.optionKey')}</th><th scope="col">{c('settings.optionValue')}</th><th /></tr>
-        </thead>
-        <tbody>
-          {options.map((o, i) => (
-            <tr key={i} className={errors[`${path}.options.${i}`] ? 'has-error' : undefined}>
-              <td><input className="input input-sm" aria-label={`${c('settings.optionKey')} ${i + 1}`} value={o.key ?? ''} disabled={disabled}
-                onChange={(e) => set(options.map((x, j) => (j === i ? { ...x, key: e.target.value } : x)))} /></td>
-              <td><input className="input input-sm mono" aria-label={`${c('settings.optionValue')} ${i + 1}`} value={o.value ?? ''} disabled={disabled}
-                onChange={(e) => set(options.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)))} /></td>
-              <td>
-                <button type="button" className="icon-btn icon-danger" aria-label={c('settings.removeOption', { n: i + 1 })} disabled={disabled}
-                  onClick={() => set(options.filter((_, j) => j !== i))}><Glyph name="bin" size={14} /></button>
-              </td>
-            </tr>
+      <div className="ce-segment" role="radiogroup" aria-label={c('settings.optionsSource')}>
+        {(['configure', 'select_options', 'class'] as const).map((k) => (
+          <label key={k} className="check check-inline">
+            <input type="radio" name={`src-${node._id}`} checked={source === k} disabled={disabled} onChange={() => choose(k)} />
+            {c(`settings.source.${k}`)}
+          </label>
+        ))}
+      </div>
+      {source === 'configure' && (
+        <>
+          <table className="ce-options">
+            <thead>
+              <tr><th scope="col">{c('settings.optionKey')}</th><th scope="col">{c('settings.optionValue')}</th><th /></tr>
+            </thead>
+            <tbody>
+              {options.map((o, i) => (
+                <tr key={i} className={errors[`${path}.options.${i}`] ? 'has-error' : undefined}>
+                  <td><input className="input input-sm" aria-label={`${c('settings.optionKey')} ${i + 1}`} value={o.key ?? ''} disabled={disabled}
+                    onChange={(e) => set(options.map((x, j) => (j === i ? { ...x, key: e.target.value } : x)))} /></td>
+                  <td><input className="input input-sm mono" aria-label={`${c('settings.optionValue')} ${i + 1}`} value={o.value ?? ''} disabled={disabled}
+                    onChange={(e) => set(options.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)))} /></td>
+                  <td>
+                    <button type="button" className="icon-btn icon-danger" aria-label={c('settings.removeOption', { n: i + 1 })} disabled={disabled}
+                      onClick={() => set(options.filter((_, j) => j !== i))}><Glyph name="bin" size={14} /></button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {Object.entries(errors).filter(([k]) => k.startsWith(`${path}.options.`)).map(([k, v]) => <p key={k} className="form-error">{v}</p>)}
+          <button type="button" className="btn btn-sm" disabled={disabled} onClick={() => set([...options, { key: '', value: '' }])}>
+            <Glyph name="plus" size={14} /> {c('settings.addOption')}
+          </button>
+        </>
+      )}
+      {source === 'select_options' && (
+        <label className="field">
+          <span>{c('settings.optionSet')}</span>
+          <select className="input" value={data} disabled={disabled} aria-invalid={!!err('optionsProviderData')} onChange={(e) => onChange({ optionsProviderData: e.target.value || null })}>
+            <option value="">{c('settings.choose')}</option>
+            {data && !sets.some((x) => x.id === data) && <option value={data}>{data}</option>}
+            {sets.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+          </select>
+          {sets.length === 0 && <small className="muted">{c('settings.noOptionSets')}</small>}
+          {err('optionsProviderData') && <span className="form-error">{err('optionsProviderData')}</span>}
+        </label>
+      )}
+      {source === 'class' && (
+        <div className="ce-grid2">
+          <label className="field">
+            <span>{c('settings.optionsProvider')}</span>
+            <input className="input mono" value={provider} disabled={disabled} placeholder="App\\OptionsProvider\\… / @service" aria-invalid={!!err('optionsProviderClass')}
+              onChange={(e) => onChange({ optionsProviderClass: e.target.value || null })} />
+            <small className="muted">{c('settings.optionsProviderHint')}</small>
+            {err('optionsProviderClass') && <span className="form-error">{err('optionsProviderClass')}</span>}
+          </label>
+          <label className="field">
+            <span>{c('settings.optionsProviderData')}</span>
+            <input className="input mono" value={data} disabled={disabled} onChange={(e) => onChange({ optionsProviderData: e.target.value || null })} />
+          </label>
+        </div>
+      )}
+    </fieldset>
+  );
+}
+
+/** Settings whose values name other things: units, collections, bricks, a class. */
+function PickedSettings({ node, has, classes, disabled, onChange, errors, path }: { node: EditNode; has: (k: string) => boolean; classes: { id: string; name: string }[]; disabled: boolean; onChange: Props['onChange']; errors: Record<string, string>; path: string }) {
+  const { c } = useClassText();
+  const choices = useEditorTypes().data?.choices;
+  const list = (k: string) => (Array.isArray(node[k]) ? (node[k] as unknown[]).map(String) : []);
+  const chips = (k: string, all: Choice[], label: ClassKey, empty: ClassKey) => {
+    const on = list(k);
+    return (
+      <div className="ce-relgroup">
+        <span className="small">{c(label)}{on.length === 0 && <span className="muted"> · {c(empty)}</span>}</span>
+        <div className="ce-chips">
+          {all.length === 0 && <span className="muted small">{c('settings.noneDefined')}</span>}
+          {all.map((x) => (
+            <label key={x.id} className="check check-inline">
+              <input type="checkbox" checked={on.includes(x.id)} disabled={disabled}
+                onChange={(e) => onChange({ [k]: e.target.checked ? [...on, x.id] : on.filter((v) => v !== x.id) })} />
+              {x.label}
+            </label>
           ))}
-        </tbody>
-      </table>
-      {Object.entries(errors).filter(([k]) => k.startsWith(`${path}.options.`)).map(([k, v]) => <p key={k} className="form-error">{v}</p>)}
-      <button type="button" className="btn btn-sm" disabled={disabled} onClick={() => set([...options, { key: '', value: '' }])}>
-        <Glyph name="plus" size={14} /> {c('settings.addOption')}
-      </button>
-      <label className="field">
-        <span>{c('settings.optionsProvider')}</span>
-        <input className="input mono" value={provider} disabled={disabled} placeholder="App\\OptionsProvider\\…"
-          onChange={(e) => onChange({ optionsProviderClass: e.target.value || null, optionsProviderType: e.target.value ? 'class' : null })} />
-        <small className="muted">{c('settings.optionsProviderHint')}</small>
-      </label>
+        </div>
+      </div>
+    );
+  };
+  const units = choices?.units ?? [];
+  const valid = list('validUnits');
+  const defaults = valid.length ? units.filter((u) => valid.includes(u.id)) : units;
+  const types = node.fieldtype === 'objectbricks' ? choices?.objectbricks ?? [] : choices?.fieldcollections ?? [];
+  return (
+    <fieldset className="ce-group">
+      <legend>{c('settings.picked')}</legend>
+      {has('validUnits') && chips('validUnits', units, 'settings.validUnits', 'settings.anyUnit')}
+      {has('defaultUnit') && (
+        <label className="field">
+          <span>{c('settings.defaultUnit')}</span>
+          <select className="input" value={node.defaultUnit == null ? '' : String(node.defaultUnit)} disabled={disabled} onChange={(e) => onChange({ defaultUnit: e.target.value || null })}>
+            <option value="">{c('settings.noUnit')}</option>
+            {defaults.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}
+          </select>
+        </label>
+      )}
+      {has('allowedTypes') && chips('allowedTypes', types, node.fieldtype === 'objectbricks' ? 'settings.allowedBricks' : 'settings.allowedCollections', 'settings.anyType')}
+      {has('allowedClassId') && (
+        <label className="field">
+          <span>{c('settings.allowedClassId')}</span>
+          <select className="input" value={node.allowedClassId == null ? '' : String(node.allowedClassId)} disabled={disabled} onChange={(e) => onChange({ allowedClassId: e.target.value || null })}>
+            <option value="">{c('settings.choose')}</option>
+            {classes.map((x) => <option key={x.id} value={x.name}>{x.name}</option>)}
+          </select>
+        </label>
+      )}
+      {PICKED.map((k) => errors[`${path}.${k}`] && <p key={k} className="form-error">{errors[`${path}.${k}`]}</p>)}
     </fieldset>
   );
 }

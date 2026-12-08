@@ -1259,6 +1259,15 @@ paths:
                         defaults: { type: object, additionalProperties: true }
                         icon: { type: [string, 'null'], description: The type's icon in the classic class editor }
                   classes: { type: array, items: { type: object, properties: { id: { type: string }, name: { type: string } } } }
+                  encryption: { type: boolean, description: Whether the database can encrypt class tables }
+                  choices:
+                    type: object
+                    description: What units, allowed types and option set settings pick from
+                    properties:
+                      units: { $ref: '#/components/schemas/Choices' }
+                      fieldcollections: { $ref: '#/components/schemas/Choices' }
+                      objectbricks: { $ref: '#/components/schemas/Choices' }
+                      selectOptions: { $ref: '#/components/schemas/Choices' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
   /class-editor/classes:
@@ -1290,7 +1299,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
     post:
       tags: [Class editor]
-      summary: Create an empty class
+      summary: Create a class, empty or from an export file
       parameters: [{ $ref: '#/components/parameters/csrf' }]
       requestBody:
         required: true
@@ -1301,11 +1310,54 @@ paths:
               required: [name]
               properties:
                 name: { type: string }
-                title: { type: string }
+                title: { type: string, description: Overrides the file's title }
                 id: { type: string, description: Defaults to the next number }
+                document: { type: object, description: 'A class export file; nothing is kept if it is invalid' }
       responses:
         '201': { $ref: '#/components/responses/ClassEditorClass' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /class-editor/deleted:
+    get:
+      tags: [Class editor]
+      summary: Deleted classes that can be restored from their last backup
+      responses:
+        '200':
+          description: The latest backup of each deleted class whose name is free
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  classes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer, description: Backup id }
+                        classId: { type: string }
+                        name: { type: string }
+                        date: { type: integer }
+                        user: { type: [string, 'null'] }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /class-editor/deleted/{backup}/restore:
+    post:
+      tags: [Class editor]
+      summary: Build a deleted class again from its backup
+      description: Keeps the old id when it is free, otherwise takes the next number.
+      parameters:
+        - { name: backup, in: path, required: true, schema: { type: integer } }
+        - { $ref: '#/components/parameters/csrf' }
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { name: { type: string, description: 'Another name, if the old one is taken' } } }
+      responses:
+        '201': { $ref: '#/components/responses/ClassEditorClass' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
         '422': { $ref: '#/components/responses/Invalid' }
 
   /class-editor/classes/{id}:
@@ -1429,13 +1481,20 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
     post:
       tags: [Class editor]
-      summary: Create an empty field collection or object brick
+      summary: Create a field collection or object brick, empty or from an export file
       parameters: [{ name: kind, in: path, required: true, schema: { type: string, enum: [fieldcollections, objectbricks] } }, { $ref: '#/components/parameters/csrf' }]
       requestBody:
         required: true
         content:
           application/json:
-            schema: { type: object, required: [key], properties: { key: { type: string }, title: { type: string }, group: { type: string } } }
+            schema:
+              type: object
+              required: [key]
+              properties:
+                key: { type: string }
+                title: { type: string, description: Overrides the file's title }
+                group: { type: string, description: Overrides the file's group }
+                document: { type: object, description: 'An export file; nothing is kept if it is invalid' }
       responses:
         '201': { description: Created, content: { application/json: { schema: { type: object, properties: { definition: { $ref: '#/components/schemas/Definition' } } } } } }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -2406,6 +2465,9 @@ components:
                   - { type: object, properties: { state: { $ref: '#/components/schemas/AccessState' } } }
 
   schemas:
+    Choices:
+      type: array
+      items: { type: object, properties: { id: { type: string }, label: { type: string } } }
     ReportSummary:
       type: object
       properties:
