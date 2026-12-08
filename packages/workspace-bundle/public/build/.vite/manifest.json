@@ -12,12 +12,12 @@
     "src": "src/design/logo-light.svg"
   },
   "src/main.tsx": {
-    "file": "assets/main-mSWgVdNk.js",
+    "file": "assets/main-n1khpNtg.js",
     "name": "main",
     "src": "src/main.tsx",
     "isEntry": true,
     "css": [
-      "assets/main-De49mO_B.css"
+      "assets/main-Dd8McSvK.css"
     ],
     "assets": [
       "assets/logo-dark-Dwjmx-SJ.svg",
