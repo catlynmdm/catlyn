@@ -150,7 +150,7 @@ function KeysPane({ store, toast }: { store: number; toast: Toast }) {
         <div className="toolbar">
           <div className="searchbox">
             <span className="searchbox-icon"><Icon name="search" size={16} /></span>
-            <input type="search" placeholder={c('stores.searchKeys')} aria-label={c('stores.searchKeys')} value={q} onChange={(e) => setQ(e.target.value)} />
+            <input className="input" type="search" placeholder={c('stores.searchKeys')} aria-label={c('stores.searchKeys')} value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
           <label className="inline small"><input type="checkbox" checked={disabled} onChange={(e) => setDisabled(e.target.checked)} /> {c('stores.showDisabled')}</label>
           <button type="button" className="btn btn-sm" onClick={() => setCreating(true)}><Glyph name="plus" /> {c('stores.newKey')}</button>
