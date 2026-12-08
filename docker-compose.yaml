@@ -40,7 +40,7 @@ services:
 
     php:
         user: '${CATLYN_UID:-1000}:${CATLYN_GID:-1000}'
-        image: catlyn/php:${CATLYN_PHP_VERSION:-8.5}
+        image: catlynmdm/php:${CATLYN_PHP_VERSION:-8.5}
         build:
             context: .docker/php
             target: php
@@ -63,7 +63,7 @@ services:
 
     supervisord:
         user: '${CATLYN_UID:-1000}:${CATLYN_GID:-1000}'
-        image: catlyn/php:${CATLYN_PHP_VERSION:-8.5}-supervisord
+        image: catlynmdm/php:${CATLYN_PHP_VERSION:-8.5}-supervisord
         build:
             context: .docker/php
             target: supervisord

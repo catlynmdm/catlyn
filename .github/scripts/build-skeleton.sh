@@ -7,6 +7,10 @@
 # The skeleton gets the tracked app files, and a composer.json that installs the Catlyn
 # packages from Packagist instead of from packages/*. With a pre-release tag such as
 # v1.0.0-beta.2, minimum-stability is lowered so that the skeleton can install it.
+#
+# Like Pimcore's skeleton it stays lean: the workspace UI (catlyn/workspace-bundle) is a separate
+# package that a project adds with composer require, and docker compose pulls the published
+# catlynmdm/php image instead of building it.
 set -euo pipefail
 
 out=${1:?usage: build-skeleton.sh <output-dir> [tag]}
@@ -24,6 +28,12 @@ rm -rf "$out"
 mkdir -p "$out"
 git -C "$root" archive --format=tar HEAD -- "${paths[@]}" | tar -x -C "$out"
 
+# no data model: the monorepo's classes are its test and demo fixtures. Like Pimcore's skeleton,
+# a project starts without classes.
+rm -rf "$out/var/classes"
+mkdir -p "$out/var/classes"
+touch "$out/var/classes/.gitkeep"
+
 stability=""
 case "$tag" in
   *-alpha*|*-ALPHA*) stability=alpha ;;
@@ -37,6 +47,7 @@ jq --arg stability "$stability" '
   | .homepage = "https://catlyn.io"
   | .keywords = ["catlyn", "pim", "mdm", "dam", "skeleton"]
   | del(.repositories)
+  | .require |= del(."catlyn/workspace-bundle")
   | del(."autoload-dev")
   | ."require-dev" |= del(
       ."codeception/codeception", ."codeception/module-symfony",
@@ -45,19 +56,69 @@ jq --arg stability "$stability" '
   | if $stability != "" then ."minimum-stability" = $stability else . end
 ' "$root/composer.json" > "$out/composer.json"
 
+# The workspace UI comes with its own package
+grep -v 'CatlynWorkspaceBundle' "$out/config/bundles.php" > "$out/config/bundles.php.tmp"
+mv "$out/config/bundles.php.tmp" "$out/config/bundles.php"
+# its firewall line goes into security.yaml together with the bundle (see the README)
+awk '/^ *# Product workspace:/ { next } /catlyn_workspace.firewall_settings/ { next } { print }' \
+  "$out/config/packages/security.yaml" > "$out/config/packages/security.yaml.tmp"
+mv "$out/config/packages/security.yaml.tmp" "$out/config/packages/security.yaml"
+
+# pull the published image instead of building it: drop the build: blocks of the services
+awk '
+  /^        build:$/ { skip = 1; next }
+  skip && /^          / { next }
+  { skip = 0; print }
+' "$out/docker-compose.yaml" > "$out/docker-compose.yaml.tmp"
+mv "$out/docker-compose.yaml.tmp" "$out/docker-compose.yaml"
+
 cat > "$out/README.md" <<'EOF'
 # Catlyn project skeleton
 
 An empty [Catlyn](https://github.com/catlynmdm/catlyn) application to start a project from.
+You need Docker, nothing else.
 
 ```bash
-COMPOSER_MEMORY_LIMIT=-1 composer create-project catlyn/skeleton my-project
+docker run -u "$(id -u):$(id -g)" --rm -v "$PWD":/var/www/html catlynmdm/php:8.5 \
+    composer create-project catlyn/skeleton my-project
 cd my-project
-docker compose up -d --build
+docker compose up -d
 docker compose exec php vendor/bin/catlyn-install
 ```
 
 Then open the admin UI at <http://localhost:8090/admin>.
+
+On Linux, if your user id is not 1000, run `export CATLYN_UID=$(id -u) CATLYN_GID=$(id -g)` before
+`docker compose up`.
+
+## Add the Catlyn workspace UI
+
+The workspace, the product data UI at `/app`, is a bundle of its own. It works with whatever classes
+your project has: every class gets a list, filters and a detail page without extra configuration.
+
+```bash
+docker compose exec php composer require catlyn/workspace-bundle
+```
+
+Enable it in `config/bundles.php`:
+
+```php
+Vezo\CatlynWorkspaceBundle\CatlynWorkspaceBundle::class => ['all' => true],
+```
+
+add its firewall to `config/packages/security.yaml`, under `firewalls`, after `catlyn_admin`:
+
+```yaml
+        catlyn_workspace: '%catlyn_workspace.firewall_settings%'
+```
+
+and install it:
+
+```bash
+docker compose exec php bin/console catlyn:bundle:install CatlynWorkspaceBundle
+```
+
+Then open <http://localhost:8090/app>.
 
 This repository is generated from the [catlynmdm/catlyn](https://github.com/catlynmdm/catlyn)
 monorepo. Do not send pull requests here: open them in the monorepo.

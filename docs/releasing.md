@@ -18,6 +18,22 @@ Development happens in this monorepo. The [Split packages](../.github/workflows/
 3. Run the workflow once (Actions → Split packages → Run workflow), so that the split repositories have content.
 4. On [packagist.org](https://packagist.org), submit each split repository. Submit the libraries and bundles first, then the skeleton and the demo.
 5. Turn on automatic updates. Install the Packagist GitHub app, or add the Packagist webhook to each split repository.
+6. On [Docker Hub](https://hub.docker.com), create an access token with read and write rights for the `catlynmdm` account. Save the account name and the token as the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` secrets of this repository, then run the [Docker image](../.github/workflows/docker.yaml) workflow once (Actions → Docker image → Run workflow).
+
+## What users get
+
+Like Pimcore, a project needs only Docker. The [Docker image](../.github/workflows/docker.yaml) workflow publishes the PHP runtime as `catlynmdm/php:8.4` and `catlynmdm/php:8.5` (with `-supervisord` variants, and a `-vX.Y.Z` tag per release). The skeleton's `docker-compose.yaml` pulls these instead of building them.
+
+```bash
+docker run -u "$(id -u):$(id -g)" --rm -v "$PWD":/var/www/html catlynmdm/php:8.5 \
+    composer create-project catlyn/skeleton my-project   # or catlyn/demo
+cd my-project
+docker compose up -d
+docker compose exec php vendor/bin/catlyn-install
+```
+
+- `catlyn/skeleton` is lean: the admin UI at `/admin`, no workspace. The workspace UI (`catlyn/workspace-bundle`) is a separate package that a project adds with `composer require catlyn/workspace-bundle`. Adding it means one line in `config/bundles.php`, one firewall line in `security.yaml` (as for Pimcore Studio) and `catlyn:bundle:install`; the skeleton README lists them. It works with any class model without configuration.
+- `catlyn/demo` brings the workspace bundle, and `catlyn-install` also loads the demo store, so the demo installs with the same four commands.
 
 ## Releasing a version
 
