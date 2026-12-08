@@ -29,7 +29,7 @@ test('associations show as tabs and link to the related object', async ({ page }
 test('a workflow comment shows as the review note', async ({ page }) => {
   await login(page);
   await openFirst(page, 'Product', 5);
-  const workflow = page.getByRole('button', { name: 'Workflow' });
+  const workflow = page.getByRole('button', { name: /^Status/ });
   // the workflow loads after the object; classes without one never show the button
   await workflow.waitFor({ timeout: 5000 }).catch(() => undefined);
   test.skip(!(await workflow.count()), 'no workflow for this class');
@@ -55,13 +55,23 @@ test('a workflow comment shows as the review note', async ({ page }) => {
   await page.getByRole('dialog').getByRole('button', { name: /Submit for review/ }).click();
   await expect(card.getByText(note)).toBeVisible();
   await expect(card.locator('.stepper [aria-current="step"]')).toContainText('In review');
+  await expect(workflow).toContainText('In review');
 
   // back to draft, so the test can run again
-  await page.getByRole('button', { name: 'Workflow' }).click();
+  await page.getByRole('button', { name: /^Status/ }).click();
   await page.getByRole('menuitem', { name: /Reject/ }).click();
   await page.getByRole('dialog').getByRole('textbox').fill('Back to draft after the e2e run');
   await page.getByRole('dialog').getByRole('button', { name: /Reject/ }).click();
   await expect(card.locator('.stepper [aria-current="step"]')).toContainText('Draft');
+});
+
+test('the header shows the PIM id, publish and update times', async ({ page }) => {
+  await login(page);
+  await openFirst(page, 'Device');
+  const facts = page.locator('.detail-facts');
+  await expect(facts.getByText('PIM ID')).toBeVisible();
+  await expect(facts.getByText('Last updated')).toBeVisible();
+  await expect(facts.locator('.fact').nth(1).locator('dd')).not.toBeEmpty();
 });
 
 test('versions open their changes, missing fields jump to the field', async ({ page }) => {

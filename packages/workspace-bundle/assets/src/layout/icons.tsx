@@ -47,6 +47,8 @@ const paths: Record<string, string> = {
   layers: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',
   gauge: 'M3.5 16a9 9 0 1 1 17 0M12 13l4-5M12 13h.01',
   text: 'M4 6h16M4 10h16M4 14h10M4 18h7',
+  copy: 'M9 9h10v10H9zM5 15V5h10',
+  arrowRight: 'M5 12h14M13 6l6 6-6 6',
   alert: 'M12 3l10 18H2zM12 10v4M12 17h.01',
   check: 'M5 12.5l4.5 4.5L19 7.5',
   shield: 'M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z',

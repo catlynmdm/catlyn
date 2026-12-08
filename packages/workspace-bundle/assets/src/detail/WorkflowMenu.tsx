@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useApplyTransition } from '../api/hooks';
@@ -24,7 +24,8 @@ export function WorkflowMenu({
   const [pending, setPending] = useState<{ workflow: string; transition: WorkflowTransition } | null>(null);
   const [note, setNote] = useState('');
   const transitions = workflows.flatMap((w) => w.transitions.map((tr) => ({ workflow: w, transition: tr })));
-  const placeLabel = (w: WorkflowInfo, place: string) => w.places.find((p) => p.place === place)?.label ?? place;
+  const placeOf = (w: WorkflowInfo, place: string) => w.places.find((p) => p.place === place);
+  const current = workflows.flatMap((w) => w.places.filter((p) => p.active));
 
   const run = (workflow: string, transition: WorkflowTransition, withNote = '') =>
     apply.mutateAsync({ workflow, transition: transition.name, note: withNote }).then(() => {
@@ -35,14 +36,25 @@ export function WorkflowMenu({
   return (
     <>
       <Dropdown.Root>
-        <Dropdown.Trigger className="btn" disabled={disabled || apply.isPending} title={disabled ? t('detail.saveFirst') : undefined}>
-          <Icon name="workflow" size={15} /> {t('workflow.actions')} <Icon name="chevronDown" size={14} />
+        <Dropdown.Trigger className="wf-trigger" disabled={disabled || apply.isPending} title={disabled ? t('detail.saveFirst') : undefined}>
+          <span className="wf-trigger-label">{t('workflow.status')}</span>
+          {current.length ? (
+            current.map((p) => (
+              <span key={p.place} className="wf-trigger-place" style={p.color ? ({ '--status': p.color } as CSSProperties) : undefined}>
+                <span className="status-dot" aria-hidden />
+                {p.label}
+              </span>
+            ))
+          ) : (
+            <span className="wf-trigger-place">{t('workflow.actions')}</span>
+          )}
+          <Icon name="chevronDown" size={14} className="wf-trigger-caret" />
         </Dropdown.Trigger>
         <Dropdown.Portal>
           <Dropdown.Content className="menu workflow-menu" align="end" sideOffset={6}>
             {workflows.map((w) => (
               <div key={w.name} className="workflow-menu-head">
-                <span className="muted small">{workflows.length > 1 ? w.label : t('workflow.current')}</span>
+                <span className="wf-head-label">{workflows.length > 1 ? w.label : t('workflow.current')}</span>
                 {w.places
                   .filter((p) => p.active)
                   .map((p) => (
@@ -50,16 +62,27 @@ export function WorkflowMenu({
                   ))}
               </div>
             ))}
+            {transitions.length > 0 && <div className="menu-head">{t('workflow.transitions')}</div>}
             {transitions.map(({ workflow, transition }) => (
               <Dropdown.Item
                 key={`${workflow.name}-${transition.name}`}
-                className="menu-item menu-item-2"
+                className="menu-item wf-item"
                 onSelect={() =>
                   transition.commentEnabled || transition.commentRequired ? setPending({ workflow: workflow.name, transition }) : run(workflow.name, transition).catch(() => undefined)
                 }
               >
-                <span>{transition.label}</span>
-                <span className="muted small">{t('workflow.moveTo', { place: transition.to.map((p) => placeLabel(workflow, p)).join(', ') })}</span>
+                <span className="wf-item-icon" aria-hidden>
+                  <Icon name="arrowRight" size={14} />
+                </span>
+                <span className="wf-item-text">
+                  <span className="wf-item-label">{transition.label}</span>
+                  <span className="wf-item-to">
+                    {transition.to.map((p) => {
+                      const place = placeOf(workflow, p);
+                      return <StatusBadge key={p} label={place?.label ?? p} color={place?.color} />;
+                    })}
+                  </span>
+                </span>
               </Dropdown.Item>
             ))}
             {!transitions.length && <div className="menu-empty muted small">{t('workflow.noTransitions')}</div>}
