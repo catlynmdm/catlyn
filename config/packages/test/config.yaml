@@ -1,5 +1,6 @@
 imports:
     - { resource: ../dev/config.yaml }
+    - { resource: asset_storage.php }
 
 doctrine:
     dbal:
