@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Vezo\CatlynWorkspaceBundle\Asset;
 
 use Catlyn\Model\Asset;
+use Catlyn\Model\Element\Tag;
+use Catlyn\Model\Metadata\Predefined;
 use Catlyn\Model\User;
+use Catlyn\Model\Version;
 use Catlyn\Tool;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
@@ -23,12 +26,17 @@ final class AssetLibrary
     /** Asset types Catlyn knows, for the type filter. */
     public const TYPES = ['image', 'video', 'audio', 'document', 'text', 'archive', 'unknown'];
 
-    /** Metadata the library edits per language; the names the classic admin predefines. */
+    /** Metadata offered when no predefined definitions exist; the names the classic admin uses. */
     public const METADATA = ['title', 'alt', 'copyright'];
+
+    /** Metadata types the library edits; text is per language, the others hold one value. */
+    public const EDITABLE = ['input', 'textarea', 'checkbox', 'date', 'select'];
+
+    private const LOCALIZED = ['input', 'textarea'];
 
     private const SORTS = ['name' => 'a.filename', 'date' => 'a.modificationDate', 'type' => 'a.type'];
 
-    public function __construct(private Connection $db)
+    public function __construct(private Connection $db, private AssetStorage $storage)
     {
     }
 
@@ -101,7 +109,13 @@ final class AssetLibrary
             'parentId' => $asset->getParentId(),
             'folder' => $asset->getParent()?->getRealFullPath() ?? '/',
             'versionCount' => $asset->getVersionCount(),
+            'publicUrl' => $asset->getFrontendFullPath(),
+            'storage' => $this->storage->kind(),
             'metadata' => $this->metadata($asset),
+            'embedded' => $this->embedded($asset),
+            'tags' => $this->tags($asset),
+            'thumbnails' => $this->thumbnails($asset),
+            'versions' => $this->versions($asset),
             'usage' => $this->usage($user, $asset),
             'permissions' => [
                 'rename' => $asset->isAllowed('rename', $user),
@@ -124,40 +138,235 @@ final class AssetLibrary
             $out['thumbnail'] = $asset->getThumbnail(self::TILE_THUMBNAIL)->getPath(['deferredAllowed' => true]);
         }
         $out['modificationDate'] = $asset->getModificationDate();
+        $out['size'] = (int) $asset->getFileSize();
         $out['extension'] = strtolower(pathinfo((string) $asset->getFilename(), PATHINFO_EXTENSION));
 
         return $out;
     }
 
-    /** @return array<string, array<string, string>> name => locale => value */
+    /**
+     * Metadata fields for the drawer: the predefined definitions for this asset type (or
+     * title, alt and copyright when there are none), then any other entries the asset has.
+     * Text fields carry a value per language plus '' for all languages.
+     *
+     * @return list<array{name: string, type: string, editable: bool, localized: bool, group: ?string, description: ?string, options: list<string>, values: array<string, mixed>}>
+     */
     public function metadata(Asset $asset): array
     {
-        $out = [];
-        foreach (self::METADATA as $name) {
-            foreach (Tool::getValidLanguages() as $locale) {
-                $value = $asset->getMetadata($name, $locale, true);
-                $out[$name][$locale] = is_scalar($value) ? (string) $value : '';
+        $fields = [];
+        $definitions = Predefined\Listing::getByTargetType('asset', [$asset->getType()]) ?? [];
+        foreach ($definitions as $definition) {
+            $name = (string) $definition->getName();
+            $fields[$name] ??= $this->field($name, (string) $definition->getType(), $definition->getGroup(), $definition->getDescription(), (string) $definition->getConfig());
+        }
+        if (!$definitions) {
+            foreach (self::METADATA as $name) {
+                $fields[$name] = $this->field($name, 'input');
             }
+        }
+        $raw = $asset->getMetadata(null, null, false, true) ?? [];
+        foreach ($raw as $entry) {
+            $name = (string) ($entry['name'] ?? '');
+            if ($name !== '') {
+                $fields[$name] ??= $this->field($name, (string) ($entry['type'] ?? 'input'));
+            }
+        }
+        foreach ($raw as $entry) {
+            $name = (string) ($entry['name'] ?? '');
+            if (!isset($fields[$name])) {
+                continue;
+            }
+            $language = $fields[$name]['localized'] ? (string) ($entry['language'] ?? '') : '';
+            $fields[$name]['values'][$language] = $this->display($fields[$name]['type'], $entry['data'] ?? null);
+        }
+
+        return array_values($fields);
+    }
+
+    /**
+     * Sets metadata from {name: {language: value}}; '' is "all languages". Names left out
+     * stay as they are, an empty value removes the entry.
+     *
+     * @param array<string, array<string, mixed>> $values
+     *
+     * @throws \Vezo\CatlynWorkspaceBundle\Detail\ValidationFailed
+     */
+    public function setMetadata(Asset $asset, array $values): void
+    {
+        $fields = array_column($this->metadata($asset), null, 'name');
+        $locales = ['', ...Tool::getValidLanguages()];
+        $errors = [];
+        $raw = $asset->getMetadata(null, null, false, true) ?? [];
+        foreach ($values as $name => $byLanguage) {
+            $name = (string) $name;
+            $field = $fields[$name] ?? $this->field($name, 'input');
+            if (!$field['editable'] || !is_array($byLanguage)) {
+                $errors["metadata.$name"] = 'This metadata cannot be edited here.';
+                continue;
+            }
+            foreach ($byLanguage as $language => $value) {
+                $language = $field['localized'] ? (string) $language : '';
+                if (!in_array($language, $locales, true)) {
+                    $errors["metadata.$name"] = "Unknown language $language.";
+                    continue;
+                }
+                try {
+                    $data = $this->stored($field, $value);
+                } catch (\InvalidArgumentException $e) {
+                    $errors["metadata.$name"] = $e->getMessage();
+                    continue;
+                }
+                $raw = array_values(array_filter($raw, static fn (array $m) => ($m['name'] ?? null) !== $name || (string) ($m['language'] ?? '') !== $language));
+                if ($data !== null) {
+                    $raw[] = ['name' => $name, 'type' => $field['type'], 'data' => $data, 'language' => $language];
+                }
+            }
+        }
+        if ($errors) {
+            throw new \Vezo\CatlynWorkspaceBundle\Detail\ValidationFailed($errors);
+        }
+        $asset->setMetadataRaw($raw);
+    }
+
+    /** EXIF, IPTC and other embedded data, as read on upload; read only. */
+    public function embedded(Asset $asset): array
+    {
+        $data = method_exists($asset, 'getEmbeddedMetaData') ? $asset->getEmbeddedMetaData(false) : [];
+        $out = [];
+        foreach ($data as $key => $value) {
+            if (is_scalar($value) && count($out) < 250) {
+                $out[(string) $key] = (string) $value;
+            }
+        }
+        ksort($out, SORT_NATURAL | SORT_FLAG_CASE);
+
+        return $out;
+    }
+
+    /** @return list<array{id: int, name: string, path: string}> */
+    public function tags(Asset $asset): array
+    {
+        return array_map(self::tag(...), array_values(Tag::getTagsForElement('asset', (int) $asset->getId())));
+    }
+
+    /** @return list<array{id: int, name: string, path: string}> */
+    public function allTags(): array
+    {
+        $out = array_map(self::tag(...), (new Tag\Listing())->load());
+        usort($out, static fn ($a, $b) => strnatcasecmp($a['path'], $b['path']));
+
+        return $out;
+    }
+
+    public static function tag(Tag $tag): array
+    {
+        return ['id' => (int) $tag->getId(), 'name' => $tag->getName(), 'path' => ltrim($tag->getNamePath(), '/')];
+    }
+
+    /** The configured image thumbnails, each with a link to its file for this image. */
+    public function thumbnails(Asset $asset): array
+    {
+        if (!$asset instanceof Asset\Image) {
+            return [];
+        }
+        $out = [];
+        foreach ((new Asset\Image\Thumbnail\Config\Listing())->load() as $config) {
+            if (str_starts_with($config->getName(), 'catlyn_workspace')) {
+                continue;
+            }
+            $out[] = [
+                'name' => $config->getName(),
+                'description' => $config->getDescription() ?: null,
+                'group' => $config->getGroup() ?: null,
+                'url' => $asset->getThumbnail($config)->getPath(['deferredAllowed' => true]),
+            ];
+        }
+        usort($out, static fn ($a, $b) => strnatcasecmp($a['name'], $b['name']));
+
+        return $out;
+    }
+
+    /** @return list<array{id: int, date: int, user: ?string, note: ?string, public: bool}> */
+    public function versions(Asset $asset): array
+    {
+        $listing = new Version\Listing();
+        $listing->setCondition('cid = ? AND ctype = ?', [$asset->getId(), 'asset']);
+        $listing->setOrderKey('id')->setOrder('DESC')->setLimit(50);
+        $names = [];
+        $out = [];
+        foreach ($listing->load() as $version) {
+            $uid = (int) $version->getUserId();
+            if ($uid && !array_key_exists($uid, $names)) {
+                $user = User::getById($uid);
+                $names[$uid] = $user ? (trim($user->getFirstname() . ' ' . $user->getLastname()) ?: $user->getName()) : '#' . $uid;
+            }
+            $out[] = [
+                'id' => (int) $version->getId(),
+                'date' => (int) $version->getDate(),
+                'user' => $uid ? $names[$uid] : null,
+                'note' => $version->getNote() ?: null,
+                'public' => (bool) $version->getPublic(),
+            ];
         }
 
         return $out;
     }
 
-    /** @param array<string, array<string, mixed>> $values */
-    public function setMetadata(Asset $asset, array $values): void
+    /** Assets the user may see whose file has this MD5, for the duplicate warning on upload. */
+    public function duplicates(User $user, string $md5): array
     {
-        $locales = Tool::getValidLanguages();
-        $keep = array_values(array_filter($asset->getMetadata(null, null, false, true) ?? [], static fn (array $m) =>
-            !in_array($m['name'] ?? null, self::METADATA, true) || !in_array($m['language'] ?? null, $locales, true)));
-        $asset->setMetadataRaw($keep);
-        foreach (self::METADATA as $name) {
-            foreach ($locales as $locale) {
-                $value = trim((string) ($values[$name][$locale] ?? $this->metadata($asset)[$name][$locale] ?? ''));
-                if ($value !== '') {
-                    $asset->addMetadata($name, 'input', $value, $locale);
-                }
-            }
+        [$rights, $params] = $this->rights($user, 'view');
+        $ids = $this->db->fetchFirstColumn(
+            "SELECT a.id FROM assets a WHERE a.type <> 'folder' AND a.customSettings LIKE ? AND $rights LIMIT 5",
+            ['%s:8:"checksum";s:32:"' . $md5 . '"%', ...$params],
+        );
+
+        return array_values(array_filter(array_map(static fn ($id) => ($a = Asset::getById((int) $id)) ? self::tile($a) + ['path' => $a->getRealFullPath()] : null, $ids)));
+    }
+
+    public function storage(): string
+    {
+        return $this->storage->kind();
+    }
+
+    private function field(string $name, string $type, ?string $group = null, ?string $description = null, string $config = ''): array
+    {
+        return [
+            'name' => $name,
+            'type' => $type,
+            'editable' => in_array($type, self::EDITABLE, true),
+            'localized' => in_array($type, self::LOCALIZED, true),
+            'group' => $group ?: null,
+            'description' => $description ?: null,
+            'options' => $type === 'select' ? array_values(array_filter(array_map('trim', explode(',', $config)), static fn (string $o) => $o !== '')) : [],
+            'values' => [],
+        ];
+    }
+
+    private function display(string $type, mixed $data): mixed
+    {
+        return match (true) {
+            $type === 'checkbox' => (bool) $data,
+            $type === 'date' => $data ? date('Y-m-d', (int) $data) : null,
+            $data instanceof \Catlyn\Model\Element\ElementInterface => $data->getRealFullPath(),
+            is_scalar($data) => (string) $data,
+            default => null,
+        };
+    }
+
+    /** The value to store for a field, or null to remove it. */
+    private function stored(array $field, mixed $value): mixed
+    {
+        if ($value === null || $value === '' || $value === false && $field['type'] !== 'checkbox') {
+            return null;
         }
+
+        return match ($field['type']) {
+            'checkbox' => $value ? true : null,
+            'date' => ($ts = strtotime((string) $value)) !== false ? $ts : throw new \InvalidArgumentException('Use a date like 2026-12-31.'),
+            'select' => in_array((string) $value, $field['options'], true) ? (string) $value : throw new \InvalidArgumentException('Pick one of the listed options.'),
+            default => trim((string) $value) === '' ? null : trim((string) $value),
+        };
     }
 
     /** Elements that use the asset; objects carry their class for a link. */

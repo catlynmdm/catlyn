@@ -70,6 +70,36 @@ final class AssetLibraryTest extends IntegrationTestCase
         return json_decode((string) $this->client->getResponse()->getContent(), true);
     }
 
+    /** @return array<string, mixed> language => value of one metadata field in a detail payload */
+    private function meta(array $detail, string $name): array
+    {
+        foreach ($detail['metadata'] as $field) {
+            if ($field['name'] === $name) {
+                return $field['values'];
+            }
+        }
+        self::fail("No metadata field $name.");
+    }
+
+    private function put(string $path, string $content, string $csrf): int
+    {
+        $this->client->request('PUT', $this->url('/api/v1' . $path), [], [], ['CONTENT_TYPE' => 'application/octet-stream', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_CATLYN_CSRF_TOKEN' => $csrf], $content);
+
+        return $this->client->getResponse()->getStatusCode();
+    }
+
+    /** Sends $data in parts of $part bytes; returns the upload id. */
+    private function chunked(string $name, string $data, int $part, string $csrf): string
+    {
+        self::assertSame(201, $this->call('POST', '/asset-library/uploads', ['name' => $name, 'size' => strlen($data), 'folderId' => $this->root->getId()], $csrf));
+        $id = $this->json()['id'];
+        foreach ($data === '' ? [] : str_split($data, $part) as $i => $chunk) {
+            self::assertSame(200, $this->put("/asset-library/uploads/$id/$i", $chunk, $csrf));
+        }
+
+        return $id;
+    }
+
     private function image(string $name, ?Asset\Folder $in = null): Asset
     {
         return Asset::create(($in ?? $this->root)->getId(), ['filename' => $name, 'data' => base64_decode(self::PNG)]);
@@ -134,8 +164,8 @@ final class AssetLibraryTest extends IntegrationTestCase
         ], $csrf), (string) $this->client->getResponse()->getContent());
         $detail = $this->json()['asset'];
         self::assertSame('laptop-front.png', $detail['filename']);
-        self::assertSame('Laptop, vorne', $detail['metadata']['alt']['de']);
-        self::assertSame('Front', $detail['metadata']['title']['en']);
+        self::assertSame('Laptop, vorne', $this->meta($detail, 'alt')['de']);
+        self::assertSame('Front', $this->meta($detail, 'title')['en']);
         self::assertSame(['width' => 2, 'height' => 2], $detail['dimensions']);
         self::assertSame('Laptop, front', Asset::getById($asset->getId(), ['force' => true])->getMetadata('alt', 'en'));
 
@@ -211,5 +241,137 @@ final class AssetLibraryTest extends IntegrationTestCase
         self::assertContains('visible.png', $names);
         self::assertNotContains('hidden.png', $names);
         self::assertSame(403, $this->call('GET', '/asset-library/' . $hidden->getId()));
+    }
+
+    public function testChunkedUploadWarnsAboutDuplicatesAndCanBeCancelled(): void
+    {
+        $csrf = $this->login();
+        $png = base64_decode(self::PNG);
+
+        $id = $this->chunked('parts.png', $png, 20, $csrf);
+        self::assertSame(422, $this->put("/asset-library/uploads/$id/9", 'x', $csrf), 'parts arrive in order');
+        self::assertSame(201, $this->call('POST', "/asset-library/uploads/$id/complete", [], $csrf));
+        $first = $this->json()['asset'];
+        self::assertSame('parts.png', $first['filename']);
+        self::assertSame($png, Asset::getById($first['id'], ['force' => true])->getData());
+
+        $again = $this->chunked('copy.png', $png, 1000, $csrf);
+        self::assertSame(409, $this->call('POST', "/asset-library/uploads/$again/complete", [], $csrf));
+        self::assertContains($first['id'], array_column($this->json()['duplicates'], 'id'));
+        self::assertSame(201, $this->call('POST', "/asset-library/uploads/$again/complete", ['duplicates' => 'keep'], $csrf));
+
+        $cancelled = $this->chunked('gone.png', $png, 1000, $csrf);
+        self::assertSame(200, $this->call('DELETE', "/asset-library/uploads/$cancelled", null, $csrf));
+        self::assertSame(404, $this->call('POST', "/asset-library/uploads/$cancelled/complete", [], $csrf));
+
+        $empty = $this->chunked('empty.txt', '', 10, $csrf);
+        self::assertSame(201, $this->call('POST', "/asset-library/uploads/$empty/complete", ['duplicates' => 'keep'], $csrf));
+    }
+
+    public function testUploadsBelongToTheirUser(): void
+    {
+        $csrf = $this->login();
+        $id = $this->chunked('mine.png', base64_decode(self::PNG), 1000, $csrf);
+        $other = $this->login();
+        self::assertSame(404, $this->call('POST', "/asset-library/uploads/$id/complete", [], $other));
+    }
+
+    public function testDownloadsSeveralFilesAsZip(): void
+    {
+        $this->login();
+        $a = $this->image('same.png');
+        $sub = Asset\Service::createFolderByPath($this->root->getRealFullPath() . '/Other');
+        $b = $this->image('same.png', $sub);
+
+        $this->client->request('GET', $this->url('/api/v1/asset-library/zip') . '?ids=' . $a->getId() . ',' . $b->getId());
+        $response = $this->client->getResponse();
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame('application/zip', $response->headers->get('Content-Type'));
+        $zipData = (string) $this->client->getInternalResponse()->getContent();
+        $file = tempnam(sys_get_temp_dir(), 'zip');
+        file_put_contents($file, $zipData);
+        $zip = new \ZipArchive();
+        self::assertTrue($zip->open($file) === true);
+        self::assertSame(['same.png', 'same-2.png'], [$zip->getNameIndex(0), $zip->getNameIndex(1)]);
+        $zip->close();
+        unlink($file);
+    }
+
+    public function testTagsAreCreatedAssignedAndAddedInBulk(): void
+    {
+        $csrf = $this->login();
+        $a = $this->image('a.png');
+        $b = $this->image('b.png');
+        $name = 'ws-dam-' . bin2hex(random_bytes(3));
+
+        self::assertSame(201, $this->call('POST', '/asset-library/tags', ['name' => "$name/Front"], $csrf));
+        $front = $this->json()['tag'];
+        self::assertSame("$name/Front", $front['path']);
+        self::assertSame(201, $this->call('POST', '/asset-library/tags', ['name' => "$name/Back"], $csrf));
+        $back = $this->json()['tag'];
+
+        try {
+            self::assertSame(200, $this->call('PATCH', '/asset-library/' . $a->getId(), ['tags' => [$front['id']]], $csrf));
+            self::assertSame([$front['id']], array_column($this->json()['asset']['tags'], 'id'));
+
+            self::assertSame(200, $this->call('POST', '/asset-library/bulk', ['action' => 'tag', 'ids' => [$a->getId(), $b->getId()], 'tagIds' => [$back['id']]], $csrf));
+            self::assertSame(2, $this->json()['done']);
+            $this->call('GET', '/asset-library/' . $a->getId());
+            $ids = array_column($this->json()['asset']['tags'], 'id');
+            sort($ids);
+            self::assertSame([$front['id'], $back['id']], $ids);
+        } finally {
+            \Catlyn\Model\Element\Tag::getByPath($name)?->delete();
+        }
+    }
+
+    public function testBulkMetadataAndClearingAValue(): void
+    {
+        $csrf = $this->login();
+        $a = $this->image('a.png');
+        $b = $this->image('b.png');
+
+        self::assertSame(200, $this->call('POST', '/asset-library/bulk', ['action' => 'metadata', 'ids' => [$a->getId(), $b->getId()], 'metadata' => ['copyright' => ['' => 'Acme']]], $csrf));
+        self::assertSame(2, $this->json()['done']);
+        self::assertSame('Acme', Asset::getById($b->getId(), ['force' => true])->getMetadata('copyright'));
+
+        self::assertSame(422, $this->call('POST', '/asset-library/bulk', ['action' => 'metadata', 'ids' => [$a->getId()], 'metadata' => []], $csrf));
+        self::assertSame(200, $this->call('PATCH', '/asset-library/' . $a->getId(), ['metadata' => ['copyright' => ['' => '']]], $csrf));
+        self::assertNull(Asset::getById($a->getId(), ['force' => true])->getMetadata('copyright'));
+    }
+
+    public function testDetailHasEmbeddedDataThumbnailsVersionsAndUrl(): void
+    {
+        $this->login();
+        $asset = $this->image('detail.png');
+        $this->call('GET', '/asset-library/' . $asset->getId());
+        $detail = $this->json()['asset'];
+
+        foreach (['embedded', 'thumbnails', 'versions', 'tags', 'publicUrl', 'storage'] as $key) {
+            self::assertArrayHasKey($key, $detail);
+        }
+        self::assertStringEndsWith('/detail.png', $detail['publicUrl']);
+        self::assertContains($detail['storage'], ['local', 's3', 'azure', 'other']);
+        self::assertNotContains('catlyn_workspace_tile', array_column($detail['thumbnails'], 'name'));
+    }
+
+    public function testAnOlderVersionCanBeRestored(): void
+    {
+        $csrf = $this->login();
+        $asset = $this->image('v.png');
+        $original = $asset->getData();
+
+        $replacement = tempnam(sys_get_temp_dir(), 'replace') . '.png';
+        $image = imagecreatetruecolor(5, 5);
+        imagepng($image, $replacement);
+        $this->client->request('POST', $this->url('/api/v1/asset-library/' . $asset->getId() . '/file'), [], ['file' => new UploadedFile($replacement, 'v.png', 'image/png', null, true)], ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_CATLYN_CSRF_TOKEN' => $csrf]);
+        self::assertSame(200, $this->client->getResponse()->getStatusCode());
+        $versions = $this->json()['asset']['versions'];
+        self::assertGreaterThanOrEqual(2, count($versions));
+
+        $oldest = end($versions);
+        self::assertSame(200, $this->call('POST', '/asset-library/' . $asset->getId() . '/versions/' . $oldest['id'] . '/restore', [], $csrf), (string) $this->client->getResponse()->getContent());
+        self::assertSame($original, Asset::getById($asset->getId(), ['force' => true])->getData());
+        self::assertSame(404, $this->call('POST', '/asset-library/' . $asset->getId() . '/versions/999999999/restore', [], $csrf));
     }
 }

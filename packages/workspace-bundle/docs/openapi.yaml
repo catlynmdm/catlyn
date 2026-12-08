@@ -2143,10 +2143,92 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '422': { $ref: '#/components/responses/Invalid' }
 
+  /asset-library/uploads:
+    post:
+      tags: [Asset library]
+      summary: Start an upload in parts, for large files
+      parameters: [{ $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [name, size, folderId], properties: { name: { type: string }, size: { type: integer }, folderId: { type: integer } } }
+      responses:
+        '201': { description: Started, content: { application/json: { schema: { type: object, properties: { id: { type: string }, chunkSize: { type: integer } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /asset-library/uploads/{upload}/{index}:
+    put:
+      tags: [Asset library]
+      summary: Send part {index} (from 0) as the raw body; parts go in order
+      parameters: [{ name: upload, in: path, required: true, schema: { type: string } }, { name: index, in: path, required: true, schema: { type: integer } }, { $ref: '#/components/parameters/csrf' }]
+      requestBody: { required: true, content: { application/octet-stream: { schema: { type: string, format: binary } } } }
+      responses:
+        '200': { description: Received, content: { application/json: { schema: { type: object, properties: { received: { type: integer }, size: { type: integer } } } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /asset-library/uploads/{upload}/complete:
+    post:
+      tags: [Asset library]
+      summary: Finish an upload; a file already in the library answers 409 unless duplicates is keep
+      parameters: [{ name: upload, in: path, required: true, schema: { type: string } }, { $ref: '#/components/parameters/csrf' }]
+      requestBody: { content: { application/json: { schema: { type: object, properties: { duplicates: { type: string, enum: [ask, keep] } } } } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { type: object, properties: { asset: { $ref: '#/components/schemas/AssetTile' } } } } } }
+        '409': { description: Already in the library, content: { application/json: { schema: { type: object, properties: { error: { type: string, enum: [duplicate] }, message: { type: string }, duplicates: { type: array, items: { $ref: '#/components/schemas/AssetTile' } } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /asset-library/uploads/{upload}:
+    delete:
+      tags: [Asset library]
+      summary: Cancel an upload
+      parameters: [{ name: upload, in: path, required: true, schema: { type: string } }, { $ref: '#/components/parameters/csrf' }]
+      responses:
+        '200': { description: Cancelled, content: { application/json: { schema: { type: object, properties: { cancelled: { type: boolean } } } } } }
+
+  /asset-library/zip:
+    get:
+      tags: [Asset library]
+      summary: Several files in one ZIP
+      parameters: [{ name: ids, in: query, required: true, description: "Comma separated asset ids, at most 500", schema: { type: string } }]
+      responses:
+        '200': { description: The ZIP, content: { application/zip: { schema: { type: string, format: binary } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /asset-library/tags:
+    get:
+      tags: [Asset library]
+      summary: All tags and whether the user may assign or create them
+      responses:
+        '200': { description: Tags, content: { application/json: { schema: { type: object, properties: { tags: { type: array, items: { $ref: '#/components/schemas/AssetTag' } }, canAssign: { type: boolean }, canCreate: { type: boolean } } } } } }
+    post:
+      tags: [Asset library]
+      summary: Create a tag; a/b makes b under a
+      parameters: [{ $ref: '#/components/parameters/csrf' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [name], properties: { name: { type: string } } } } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { type: object, properties: { tag: { $ref: '#/components/schemas/AssetTag' } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /asset-library/{id}/versions/{versionId}/restore:
+    post:
+      tags: [Asset library]
+      summary: Put the asset back to an older version
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }, { name: versionId, in: path, required: true, schema: { type: integer } }, { $ref: '#/components/parameters/csrf' }]
+      responses:
+        '200': { description: The asset, content: { application/json: { schema: { type: object, properties: { asset: { $ref: '#/components/schemas/AssetDetail' } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /asset-library/bulk:
     post:
       tags: [Asset library]
-      summary: Move or delete many assets; reports what was refused
+      summary: Move, delete, tag or set metadata on many assets; reports what was refused
       parameters: [{ $ref: '#/components/parameters/csrf' }]
       requestBody:
         required: true
@@ -2156,10 +2238,12 @@ paths:
               type: object
               required: [action, ids]
               properties:
-                action: { type: string, enum: [move, delete] }
+                action: { type: string, enum: [move, delete, tag, metadata] }
                 ids: { type: array, items: { type: integer }, maxItems: 500 }
                 folderId: { type: integer, description: Target folder for move }
                 force: { type: boolean, description: Also delete assets still in use }
+                tagIds: { type: array, items: { type: integer }, description: Tags to add }
+                metadata: { $ref: '#/components/schemas/AssetMetadataInput' }
       responses:
         '200':
           description: Result
@@ -2195,7 +2279,8 @@ paths:
               properties:
                 filename: { type: string }
                 parentId: { type: integer }
-                metadata: { $ref: '#/components/schemas/AssetMetadata' }
+                metadata: { $ref: '#/components/schemas/AssetMetadataInput' }
+                tags: { type: array, items: { type: integer }, description: "Tag ids, replacing the tags of the asset" }
       responses:
         '200': { description: The asset, content: { application/json: { schema: { type: object, properties: { asset: { $ref: '#/components/schemas/AssetDetail' } } } } } }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -2529,13 +2614,28 @@ components:
         width: { type: integer }
         height: { type: integer }
         modificationDate: { type: integer }
-    AssetMetadata:
+    AssetMetadataInput:
       type: object
-      description: Title, alt text and copyright, each by locale
+      description: "{name: {language: value}}; the language '' is all languages, an empty value removes the entry"
+      additionalProperties: { type: object, additionalProperties: {} }
+    AssetMetadataField:
+      type: object
+      description: One metadata field, from the predefined definitions or already on the asset
       properties:
-        title: { type: object, additionalProperties: { type: string } }
-        alt: { type: object, additionalProperties: { type: string } }
-        copyright: { type: object, additionalProperties: { type: string } }
+        name: { type: string }
+        type: { type: string }
+        editable: { type: boolean }
+        localized: { type: boolean }
+        group: { type: [string, 'null'] }
+        description: { type: [string, 'null'] }
+        options: { type: array, items: { type: string } }
+        values: { type: object, additionalProperties: {}, description: "language ('' for all) => value" }
+    AssetTag:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        path: { type: string }
     AssetDetail:
       allOf:
         - { $ref: '#/components/schemas/AssetTile' }
@@ -2547,7 +2647,13 @@ components:
             folder: { type: string }
             versionCount: { type: integer }
             dimensions: { type: object, properties: { width: { type: integer }, height: { type: integer } } }
-            metadata: { $ref: '#/components/schemas/AssetMetadata' }
+            publicUrl: { type: string }
+            storage: { type: string, enum: [local, s3, azure, other] }
+            metadata: { type: array, items: { $ref: '#/components/schemas/AssetMetadataField' } }
+            embedded: { type: object, additionalProperties: { type: string }, description: "EXIF, IPTC and other data read from the file" }
+            tags: { type: array, items: { $ref: '#/components/schemas/AssetTag' } }
+            thumbnails: { type: array, items: { type: object, properties: { name: { type: string }, description: { type: [string, 'null'] }, group: { type: [string, 'null'] }, url: { type: string } } } }
+            versions: { type: array, items: { type: object, properties: { id: { type: integer }, date: { type: integer }, user: { type: [string, 'null'] }, note: { type: [string, 'null'] }, public: { type: boolean } } } }
             usage: { type: object, properties: { total: { type: integer }, items: { type: array, items: { type: object, properties: { id: { type: integer }, type: { type: string }, path: { type: string }, className: { type: [string, 'null'] } } } } } }
             permissions: { type: object, properties: { rename: { type: boolean }, move: { type: boolean }, edit: { type: boolean }, delete: { type: boolean } } }
     CustomLayoutSummary:

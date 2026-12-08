@@ -123,6 +123,13 @@ class DeviceDemoCommand extends Command
         $blockLoc->addChild($this->input('headline', 'Headline'));
         $block->addChild($blockLoc);
         $marketing->addChild($block);
+        $marketing->addChild($this->field(new Data\ImageGallery(), ['name' => 'gallery', 'title' => 'Gallery']));
+        $marketing->addChild($this->field(new Data\ManyToManyRelation(), [
+            'name' => 'downloads',
+            'title' => 'Downloads',
+            'assetsAllowed' => true,
+            'assetTypes' => [['assetTypes' => 'document']],
+        ]));
 
         $tabs = $this->field(new ClassDefinition\Layout\Tabpanel(), ['name' => 'tabs']);
         foreach ([$general, $specs, $attributes, $certs, $marketing] as $panel) {

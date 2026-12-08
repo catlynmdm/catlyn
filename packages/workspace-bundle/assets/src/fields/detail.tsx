@@ -1,9 +1,9 @@
 import { Link } from 'react-router';
 import { useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
-import * as Dialog from '@radix-ui/react-dialog';
 import type { DetailAsset, RelationRef } from '../api/types';
-import { useAssets, useRelationOptions, useUploadAsset } from '../api/hooks';
+import { useRelationOptions } from '../api/hooks';
+import { AssetPickerDialog } from '../dam/AssetPicker';
 import { useI18n } from '../i18n';
 import { Empty, isEmpty, optionLabel, registerFieldType, type EditorProps, type ViewProps } from './registry';
 import { sanitizeHtml } from './sanitize';
@@ -282,51 +282,24 @@ function AssetCard({ asset }: { asset: DetailAsset }) {
   );
 }
 
-function AssetPicker({ onPick, type }: { onPick: (a: DetailAsset) => void; type?: string }) {
-  const { t } = useI18n();
+/** Opens the asset library; picks one file, or several when multiple. */
+function AssetPicker({ onPick, types, multiple = false, exclude, label }: { onPick: (a: DetailAsset[]) => void; types?: string[]; multiple?: boolean; exclude?: number[]; label: string }) {
   const [open, setOpen] = useState(false);
-  const [q, setQ] = useState('');
-  const assets = useAssets(q, type, open);
-  const upload = useUploadAsset();
-  const pick = (a: DetailAsset) => {
-    onPick(a);
-    setOpen(false);
-  };
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger className="btn btn-sm">{t('editor.chooseAsset')}</Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Overlay className="overlay" />
-        <Dialog.Content className="dialog dialog-wide" aria-describedby={undefined}>
-          <Dialog.Title className="dialog-title">{t('editor.chooseAsset')}</Dialog.Title>
-          <div className="inline">
-            <input className="input grow" autoFocus placeholder={t('filter.searchOptions')} value={q} onChange={(e) => setQ(e.target.value)} />
-            <label className="btn">
-              {upload.isPending ? t('editor.uploading') : t('editor.upload')}
-              <input
-                type="file"
-                hidden
-                accept={type === 'image' ? 'image/*' : undefined}
-                onChange={async (e) => {
-                  const file = e.target.files?.[0];
-                  if (file) pick(await upload.mutateAsync(file));
-                }}
-              />
-            </label>
-          </div>
-          {upload.isError && <div className="form-error">{upload.error.message}</div>}
-          <div className="asset-grid">
-            {assets.data?.map((a) => (
-              <button key={a.id} type="button" className="asset-tile" onClick={() => pick(a)} title={a.path}>
-                {a.thumbnail ? <img src={a.thumbnail} alt="" loading="lazy" /> : <span className="thumb-empty" />}
-                <span className="asset-tile-name">{a.filename}</span>
-              </button>
-            ))}
-            {assets.data && !assets.data.length && <div className="muted">{t('filter.noOptions')}</div>}
-          </div>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+    <>
+      <button type="button" className="btn btn-sm" onClick={() => setOpen(true)}>{label}</button>
+      <AssetPickerDialog
+        open={open}
+        multiple={multiple}
+        types={types}
+        exclude={exclude}
+        onClose={() => setOpen(false)}
+        onPick={(picked) => {
+          setOpen(false);
+          onPick(picked.map((a) => ({ ...a, mimetype: a.mimetype ?? '' })));
+        }}
+      />
+    </>
   );
 }
 
@@ -337,7 +310,7 @@ registerFieldType('image', {
     <div className="stack">
       {value ? <AssetCard asset={value as DetailAsset} /> : null}
       <span className="inline">
-        <AssetPicker type="image" onPick={(a) => onChange(a)} />
+        <AssetPicker types={['image']} label={i18n.t('editor.chooseAsset')} onPick={([a]) => onChange(a)} />
         {value ? (
           <button type="button" className="btn btn-sm" onClick={() => onChange(null)}>
             {i18n.t('editor.remove')}
@@ -346,6 +319,52 @@ registerFieldType('image', {
       </span>
     </div>
   ),
+});
+
+/* galleries */
+
+function GalleryView({ items, onChange, i18n }: { items: DetailAsset[]; onChange?: (next: DetailAsset[]) => void; i18n: ViewProps['i18n'] }) {
+  const move = (i: number, by: number) => {
+    const next = [...items];
+    [next[i], next[i + by]] = [next[i + by], next[i]];
+    onChange?.(next);
+  };
+  return (
+    <ul className="gallery">
+      {items.map((a, i) => (
+        <li key={a.id} className="gallery-item" title={a.path}>
+          {a.thumbnail ? <img src={a.thumbnail} alt={a.filename} loading="lazy" /> : <span className="thumb thumb-empty" />}
+          {onChange && (
+            <span className="gallery-tools">
+              <button type="button" className="icon-btn" disabled={i === 0} aria-label={i18n.t('editor.moveEarlier', { name: a.filename })} onClick={() => move(i, -1)}>‹</button>
+              <button type="button" className="icon-btn" disabled={i === items.length - 1} aria-label={i18n.t('editor.moveLater', { name: a.filename })} onClick={() => move(i, 1)}>›</button>
+              <button type="button" className="icon-btn icon-danger" aria-label={i18n.t('settings.remove', { name: a.filename })} onClick={() => onChange(items.filter((x) => x !== a))}>×</button>
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+registerFieldType('imageGallery', {
+  wide: true,
+  isEmpty: (v) => !Array.isArray(v) || v.length === 0,
+  view: ({ value, i18n }) => {
+    const items = (value as DetailAsset[]) ?? [];
+    return items.length ? <GalleryView items={items} i18n={i18n} /> : <Empty i18n={i18n} />;
+  },
+  editor: ({ value, onChange, i18n }) => {
+    const items = (value as DetailAsset[]) ?? [];
+    return (
+      <div className="stack">
+        {items.length > 0 && <GalleryView items={items} i18n={i18n} onChange={onChange} />}
+        <span className="inline">
+          <AssetPicker multiple types={['image']} exclude={items.map((a) => a.id)} label={`+ ${i18n.t('editor.addImages')}`} onPick={(picked) => onChange([...items, ...picked])} />
+        </span>
+      </div>
+    );
+  },
 });
 
 /* relations */
@@ -427,19 +446,35 @@ registerFieldType(RELATIONS, {
     const refs = (value as RelationRef[]) ?? [];
     return refs.length ? <RelationList refs={refs} /> : <Empty i18n={i18n} />;
   },
-  editor: ({ value, onChange, field, className, locale }) => {
+  editor: ({ value, onChange, field, className, locale, i18n }) => {
     const refs = (value as RelationRef[]) ?? [];
     const multiple = field.config?.multiple !== false;
     return (
       <div className="stack">
         {refs.length > 0 && <RelationList refs={refs} onRemove={(r) => onChange(refs.filter((x) => x !== r))} />}
-        <RelationPicker
-          className={className}
-          field={field}
-          locale={locale}
-          selected={refs}
-          onAdd={(r) => onChange(multiple ? [...refs, r] : [r])}
-        />
+        <span className="inline">
+          {field.config?.objects !== false && (
+            <RelationPicker
+              className={className}
+              field={field}
+              locale={locale}
+              selected={refs}
+              onAdd={(r) => onChange(multiple ? [...refs, r] : [r])}
+            />
+          )}
+          {field.config?.assets === true && (
+            <AssetPicker
+              multiple={multiple}
+              types={(field.config.assetTypes as string[] | undefined) ?? []}
+              exclude={refs.filter((r) => r.type === 'asset').map((r) => r.id)}
+              label={`+ ${i18n.t('editor.addAsset')}`}
+              onPick={(picked) => {
+                const added = picked.map((a) => ({ type: 'asset', id: a.id, label: a.filename, path: a.path }));
+                onChange(multiple ? [...refs, ...added] : added.slice(0, 1));
+              }}
+            />
+          )}
+        </span>
       </div>
     );
   },
