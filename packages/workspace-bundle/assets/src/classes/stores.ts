@@ -30,6 +30,8 @@ export interface KeyDoc {
   enabled: boolean;
   definition: DefNode;
   groups: { id: number; name: string }[];
+  /** values objects hold for this key */
+  values: number;
 }
 
 export interface GroupRow {

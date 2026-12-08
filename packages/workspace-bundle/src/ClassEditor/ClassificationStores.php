@@ -10,6 +10,10 @@ use Catlyn\Model\DataObject\Classificationstore\GroupConfig;
 use Catlyn\Model\DataObject\Classificationstore\KeyConfig;
 use Catlyn\Model\DataObject\Classificationstore\KeyGroupRelation;
 use Catlyn\Model\DataObject\Classificationstore\StoreConfig;
+use Catlyn\Model\DataObject\ClassDefinition;
+use Catlyn\Model\DataObject\Fieldcollection;
+use Catlyn\Model\DataObject\Objectbrick;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Vezo\CatlynWorkspaceBundle\Detail\ValidationFailed;
@@ -128,6 +132,7 @@ final class ClassificationStores
                 'SELECT g.id, g.name FROM classificationstore_relations r JOIN classificationstore_groups g ON g.id = r.groupId WHERE r.keyId = ? ORDER BY g.name',
                 [$key->getId()]
             )),
+            'values' => $this->values([(int) $key->getId()]),
         ];
     }
 
@@ -361,5 +366,110 @@ final class ClassificationStores
     {
         $this->db->delete('classificationstore_collectionrelations', ['colId' => $collection->getId()]);
         $collection->delete();
+    }
+
+    /**
+     * Removes a key, its place in groups and every value objects hold for it.
+     * The key's name confirms the data loss.
+     *
+     * @return int the values removed
+     */
+    public function deleteKey(KeyConfig $key, string $confirm): int
+    {
+        if ($confirm !== $key->getName()) {
+            throw new ValidationFailed(['confirm' => 'Type the key name to confirm.']);
+        }
+
+        return $this->db->transactional(function () use ($key): int {
+            $removed = $this->dropValues([(int) $key->getId()]);
+            $key->delete();
+
+            return $removed;
+        });
+    }
+
+    /**
+     * Removes a store with its keys, groups, collections and values. Refused while a
+     * class, brick or field collection still has a field on it.
+     */
+    public function deleteStore(StoreConfig $store, string $confirm): void
+    {
+        $users = $this->fieldsOn((int) $store->getId());
+        if ($users) {
+            throw new ValidationFailed(['_' => sprintf('Still used by %s. Remove those fields first.', implode(', ', $users))]);
+        }
+        if ($confirm !== $store->getName()) {
+            throw new ValidationFailed(['confirm' => 'Type the store name to confirm.']);
+        }
+        $id = (int) $store->getId();
+        $this->db->transactional(function () use ($store, $id): void {
+            $keys = array_map('intval', $this->db->fetchFirstColumn('SELECT id FROM classificationstore_keys WHERE storeId = ?', [$id]));
+            $this->dropValues($keys);
+            $this->db->executeStatement('DELETE r FROM classificationstore_collectionrelations r JOIN classificationstore_collections c ON c.id = r.colId WHERE c.storeId = ?', [$id]);
+            foreach (['classificationstore_collections', 'classificationstore_groups', 'classificationstore_keys'] as $table) {
+                $this->db->delete($table, ['storeId' => $id]);
+            }
+            $store->delete();
+        });
+    }
+
+    /**
+     * Fields that hold the store, as Class.field.
+     *
+     * @return list<string>
+     */
+    public function fieldsOn(int $storeId): array
+    {
+        $owners = [];
+        foreach ((new ClassDefinition\Listing())->load() as $class) {
+            $owners[(string) $class->getName()] = $class->getFieldDefinitions();
+        }
+        foreach ((new Objectbrick\Definition\Listing())->load() as $brick) {
+            $owners[(string) $brick->getKey()] = $brick->getFieldDefinitions();
+        }
+        foreach ((new Fieldcollection\Definition\Listing())->load() as $collection) {
+            $owners[(string) $collection->getKey()] = $collection->getFieldDefinitions();
+        }
+        $found = [];
+        foreach ($owners as $owner => $fields) {
+            foreach ($fields as $field) {
+                if ($field instanceof ClassDefinition\Data\Classificationstore && $field->getStoreId() === $storeId) {
+                    $found[] = $owner . '.' . $field->getName();
+                }
+            }
+        }
+
+        return $found;
+    }
+
+    /** @param list<int> $keys */
+    private function values(array $keys): int
+    {
+        $n = 0;
+        foreach ($keys ? $this->valueTables() : [] as $table) {
+            $n += (int) $this->db->fetchOne("SELECT COUNT(*) FROM `$table` WHERE keyId IN (?)", [$keys], [ArrayParameterType::INTEGER]);
+        }
+
+        return $n;
+    }
+
+    /** @param list<int> $keys */
+    private function dropValues(array $keys): int
+    {
+        $n = 0;
+        foreach ($keys ? $this->valueTables() : [] as $table) {
+            $n += (int) $this->db->executeStatement("DELETE FROM `$table` WHERE keyId IN (?)", [$keys], [ArrayParameterType::INTEGER]);
+        }
+
+        return $n;
+    }
+
+    /** @return list<string> */
+    private function valueTables(): array
+    {
+        return array_values(array_filter(
+            $this->db->fetchFirstColumn("SHOW TABLES LIKE 'object\\_classificationstore\\_data\\_%'"),
+            static fn ($t) => (bool) preg_match('/^object_classificationstore_data_\w+$/', (string) $t)
+        ));
     }
 }

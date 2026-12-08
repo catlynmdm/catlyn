@@ -1598,6 +1598,21 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '422': { $ref: '#/components/responses/Invalid' }
+    delete:
+      tags: [Classification stores]
+      summary: Delete a store with its keys, groups, collections and stored values
+      description: Refused (422) while a class, brick or field collection has a field on the store.
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer }, description: Store id }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [confirm], properties: { confirm: { type: string, description: The store name } } }
+      responses:
+        '200': { description: Deleted, content: { application/json: { schema: { type: object, properties: { deleted: { type: integer } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
 
   /class-editor/stores/{id}/keys:
     get:
@@ -1634,7 +1649,7 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
     put:
       tags: [Classification stores]
-      summary: Save a key's description, enabled flag and field definition. Keys are disabled, never deleted
+      summary: Save a key's description, enabled flag and field definition
       parameters: [{ name: id, in: path, required: true, schema: { type: integer }, description: Store id }, { name: key, in: path, required: true, schema: { type: integer } }, { $ref: '#/components/parameters/csrf' }]
       requestBody:
         required: true
@@ -1643,6 +1658,20 @@ paths:
             schema: { type: object, properties: { description: { type: string }, enabled: { type: boolean }, definition: { type: object, additionalProperties: true } } }
       responses:
         '200': { description: OK, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+    delete:
+      tags: [Classification stores]
+      summary: Delete a key, its place in groups and every value objects hold for it
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer }, description: Store id }, { name: key, in: path, required: true, schema: { type: integer } }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [confirm], properties: { confirm: { type: string, description: The key name } } }
+      responses:
+        '200': { description: Deleted, content: { application/json: { schema: { type: object, properties: { deleted: { type: integer }, values: { type: integer, description: Stored values removed } } } } } }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '422': { $ref: '#/components/responses/Invalid' }

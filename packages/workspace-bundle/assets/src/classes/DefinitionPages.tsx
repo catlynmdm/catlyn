@@ -380,7 +380,8 @@ function AllowedIn({ value, targets, errors, disabled, onChange }: {
   );
 }
 
-function DeleteDialog({ name, busy, error, onClose, onConfirm }: { name: string; busy: boolean; error?: string; onClose: () => void; onConfirm: (typed: string) => void }) {
+/** Deleting that loses data: the name is typed to confirm. */
+export function DeleteDialog({ name, busy, error, body, confirmLabel, onClose, onConfirm }: { name: string; busy: boolean; error?: string; body?: string; confirmLabel?: string; onClose: () => void; onConfirm: (typed: string) => void }) {
   const { c } = useClassText();
   const [typed, setTyped] = useState('');
   return (
@@ -389,9 +390,9 @@ function DeleteDialog({ name, busy, error, onClose, onConfirm }: { name: string;
         <Dialog.Overlay className="overlay" />
         <Dialog.Content className="dialog dialog-sm" aria-describedby={undefined}>
           <Dialog.Title className="dialog-title">{c('defs.delete', { name })}</Dialog.Title>
-          <p>{c('defs.deleteBody', { name })}</p>
+          <p>{body ?? c('defs.deleteBody', { name })}</p>
           <label className="field">
-            <span>{c('defs.deleteConfirm')}</span>
+            <span>{confirmLabel ?? c('defs.deleteConfirm')}</span>
             <input className="input mono" autoFocus value={typed} onChange={(e) => setTyped(e.target.value)} />
           </label>
           {error && <p className="form-error" role="alert">{error}</p>}
