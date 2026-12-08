@@ -15,6 +15,7 @@ import { ClassSettingsPage } from './settings/ClassSettingsPage';
 import { UsersPage } from './access/UsersPage';
 import { RolesPage } from './access/RolesPage';
 import './filters/widgets';
+import './filters/inline';
 import './fields/types';
 import './fields/detail';
 import './fields/containers';
@@ -23,6 +24,8 @@ import './design/tokens.css';
 import './design/app.css';
 import './design/shell.css';
 import './design/auth.css';
+import './design/list.css';
+import './design/detail.css';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },

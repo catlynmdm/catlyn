@@ -6,40 +6,35 @@ The source of [docs.catlyn.io](https://docs.catlyn.io), built with [Docusaurus](
 
 | Path | What it is |
 | --- | --- |
-| `docs/platform/` | Core framework docs, imported from upstream (see below). Edit them here. |
-| `overlay/platform/` | Catlyn pages that replace imported ones, e.g. the installation guides |
-| `docs/bundles/README.md` | Bundles overview. The bundle pages are copied from `packages/*` on every build. |
-| `versioned_docs/` | Released versions. `docs/` is "Next". |
-| `scripts/sync-repo-docs.py` | Copies bundle READMEs, `SECURITY.md`, `KNOWN_ISSUES.md` and the GitHub releases into the site |
-| `scripts/import-upstream.py` | Imports the upstream `doc/` folder and renames Pimcore to Catlyn |
+| `docs/` | The guides: getting started, the workspace guide, administration, developers and operations. The order is in `sidebars.ts`. |
+| `docs/bundles/README.md` | Bundles overview. The bundle pages are copied from `packages/*/README.md` on every build. |
+| `src/pages/index.tsx` | The homepage |
+| `src/components/Shot.tsx` | Screenshot frame for doc pages: `<Shot src="product-list" alt="…" />` in an `.mdx` page |
+| `static/img/screenshots/` | Workspace screenshots, made by `scripts/screenshots.mjs` |
+| `scripts/sync-repo-docs.py` | Copies the bundle READMEs, `SECURITY.md`, `KNOWN_ISSUES.md` and the GitHub releases into the site |
 
 Bundle pages, the security page and the releases page are generated, so edit their source in the repo (`packages/*/README.md`, `SECURITY.md`, `KNOWN_ISSUES.md`).
 
+Pages that show screenshots are `.mdx`. Plain `.md` pages are read as CommonMark, so they can't import components.
+
 ## Local preview
-
-Images of the platform docs come from upstream and are not kept in git. Fetch them once:
-
-```bash
-git clone --depth 1 --filter=blob:none --sparse --branch v11.5.14.1 https://github.com/pimcore/pimcore.git /tmp/upstream
-git -C /tmp/upstream sparse-checkout set doc
-python3 scripts/import-upstream.py --assets-only /tmp/upstream/doc
-```
-
-Then:
 
 ```bash
 npm ci
 npm start          # http://localhost:3000
-npm run build      # static site in build/
+npm run build      # static site in build/; fails on broken links
 ```
 
-## Re-importing the upstream docs
+## Screenshots
 
-`python3 scripts/import-upstream.py /tmp/upstream/doc` rewrites `docs/platform/` from scratch and then applies `overlay/platform/`. Local edits to imported pages are lost, so move them into `overlay/` first.
+The screenshots come from a real workspace with the demo data (`bin/console catlyn:workspace:demo` and `catlyn:workspace:demo:devices`). With an install running, regenerate them all:
 
-## Releasing a version
+```bash
+(cd ../packages/workspace-bundle/assets && npm ci)    # Playwright comes from here
+WORKSPACE_URL=http://127.0.0.1:8090/app node scripts/screenshots.mjs
+```
 
-When a release is tagged, snapshot the docs: `npx docusaurus docs:version 1.1`, then set `lastVersion` in `docusaurus.config.ts`.
+`WORKSPACE_USER` and `WORKSPACE_PASSWORD` default to admin/admin. Set `CHROME` to a browser binary if Playwright's own Chromium isn't installed, or `PLAYWRIGHT_DIR` to another folder that has Playwright. The script needs `cwebp` to write the WebP files.
 
 ## Deployment
 

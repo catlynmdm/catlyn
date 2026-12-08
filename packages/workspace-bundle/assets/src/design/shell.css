@@ -432,7 +432,19 @@
   }
   .quicksearch-text,
   .quicksearch kbd,
-  .locale {
+  .locale,
+  .breadcrumb li:first-child,
+  .jobs-btn .jobs-label {
     display: none;
+  }
+  .breadcrumb {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .breadcrumb li + li::before {
+    content: none;
+  }
+  .topbar-actions {
+    gap: 2px;
   }
 }

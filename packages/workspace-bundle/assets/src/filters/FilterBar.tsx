@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import type { ClassSchema, FieldSchema, FilterConfig, FilterState, FilterValue } from '../api/types';
 import { useI18n } from '../i18n';
+import { Icon } from '../layout/icons';
 import { isActive } from '../listState';
 import { getFilterWidget, type FilterContextInfo } from './registry';
 
@@ -13,16 +14,21 @@ interface Props {
   onChange: (field: string, value: FilterValue | undefined) => void;
   onClear: () => void;
   ctx: FilterContextInfo;
+  /** Extra fields placed first, e.g. the free-text search. */
+  leading?: ReactNode;
+  /** Shows "Clear filters" even without active filters, e.g. while a search is set. */
+  clearable?: boolean;
 }
 
-export function FilterBar({ schema, filters, value, onChange, onClear, ctx }: Props) {
+/** One row of labelled filter fields; simple widgets edit in place, the others open their editor. */
+export function FilterBar({ schema, filters, value, onChange, onClear, ctx, leading, clearable }: Props) {
   const { t } = useI18n();
   const [extra, setExtra] = useState<string[]>([]);
   const [open, setOpen] = useState<string | null>(null);
   const fieldOf = (name: string): FieldSchema | undefined =>
     schema.fields[name] ?? schema.systemFields[name] ?? schema.filterFields?.[name];
 
-  // filters that came in through a link or view but are not configured still need a button
+  // filters that came in through a link or view but are not configured still need a field
   const configured = new Set(filters.map((f) => f.field));
   const adhoc: FilterConfig[] = Object.keys(value)
     .filter((name) => !configured.has(name) && fieldOf(name)?.filterWidgets?.length)
@@ -34,9 +40,10 @@ export function FilterBar({ schema, filters, value, onChange, onClear, ctx }: Pr
   const activeCount = Object.keys(value).filter((k) => isActive(value[k])).length;
 
   return (
-    <div className="filterbar" role="toolbar" aria-label={t('filter.bar')}>
+    <div className="filters" role="group" aria-label={t('filter.bar')}>
+      {leading}
       {shown.map((f) => (
-        <FilterButton
+        <FilterField
           key={f.field}
           filter={f}
           field={fieldOf(f.field)!}
@@ -47,33 +54,44 @@ export function FilterBar({ schema, filters, value, onChange, onClear, ctx }: Pr
           ctx={ctx}
         />
       ))}
-      {hidden.length > 0 && (
-        <Dropdown.Root>
-          <Dropdown.Trigger className="btn btn-ghost btn-sm">+ {t('filter.more')}</Dropdown.Trigger>
-          <Dropdown.Portal>
-            <Dropdown.Content className="menu menu-scroll" align="start" sideOffset={4}>
-              {hidden.map((f) => (
-                <Dropdown.Item
-                  key={f.field}
-                  className="menu-item"
-                  onSelect={() => {
-                    setExtra((e) => [...e, f.field]);
-                    // open after the menu has closed and the button exists
-                    setTimeout(() => setOpen(f.field), 0);
-                  }}
-                >
-                  {f.label || fieldLabel(fieldOf(f.field)!)}
-                </Dropdown.Item>
-              ))}
-            </Dropdown.Content>
-          </Dropdown.Portal>
-        </Dropdown.Root>
-      )}
-      {activeCount > 0 && (
-        <button type="button" className="btn-link" onClick={() => { setExtra([]); onClear(); }}>
-          {t('filter.clear')}
+      <div className="filters-end">
+        {hidden.length > 0 && (
+          <Dropdown.Root>
+            <Dropdown.Trigger className="btn btn-ghost btn-sm">
+              <Icon name="plus" size={14} /> {t('filter.more')}
+            </Dropdown.Trigger>
+            <Dropdown.Portal>
+              <Dropdown.Content className="menu menu-scroll" align="end" sideOffset={4}>
+                {hidden.map((f) => (
+                  <Dropdown.Item
+                    key={f.field}
+                    className="menu-item"
+                    onSelect={() => {
+                      setExtra((e) => [...e, f.field]);
+                      const ui = getFilterWidget(f.widget);
+                      // popover widgets open once the menu has closed and the field exists
+                      if (!ui?.Inline) setTimeout(() => setOpen(f.field), 0);
+                    }}
+                  >
+                    {f.label || fieldLabel(fieldOf(f.field)!)}
+                  </Dropdown.Item>
+                ))}
+              </Dropdown.Content>
+            </Dropdown.Portal>
+          </Dropdown.Root>
+        )}
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          disabled={activeCount === 0 && !clearable}
+          onClick={() => {
+            setExtra([]);
+            onClear();
+          }}
+        >
+          <Icon name="filterOff" size={14} /> {t('filter.clear')}
         </button>
-      )}
+      </div>
     </div>
   );
 }
@@ -83,7 +101,7 @@ export function fieldLabel(field: FieldSchema): string {
   return field.group ? `${field.group.split(' › ').pop()} › ${field.title}` : field.title;
 }
 
-function FilterButton({
+function FilterField({
   filter,
   field,
   value,
@@ -101,6 +119,7 @@ function FilterButton({
   ctx: FilterContextInfo;
 }) {
   const { t } = useI18n();
+  const id = useId();
   const widget = getFilterWidget(filter.widget)!;
   const [draft, setDraft] = useState<FilterValue>(value ?? {});
   useEffect(() => {
@@ -109,46 +128,62 @@ function FilterButton({
 
   const active = isActive(value);
   const label = filter.label || fieldLabel(field);
+  const Inline = widget.Inline && (widget.inlineFits?.(value) ?? true) ? widget.Inline : null;
   const apply = (v?: FilterValue) => {
-    onChange(v ?? draft);
+    const next = v ?? draft;
+    onChange(isActive(next) ? next : undefined);
     onOpenChange(false);
   };
 
   return (
-    <Popover.Root open={open} onOpenChange={onOpenChange}>
-      <div className={`fchip${active ? ' is-active' : ''}`}>
-        <Popover.Trigger className="fchip-main">
-          <span className="fchip-label">{label}</span>
-          {active && value ? (
-            <span className="fchip-value">
-              <widget.Summary field={field} value={value} ctx={ctx} />
-            </span>
-          ) : (
-            <span className="fchip-caret" aria-hidden>
-              ▾
-            </span>
-          )}
-        </Popover.Trigger>
-        {active && (
-          <button type="button" className="fchip-clear" aria-label={t('filter.remove', { name: label })} onClick={() => onChange(undefined)}>
-            ×
-          </button>
-        )}
-      </div>
-      <Popover.Portal>
-        <Popover.Content className="popover" align="start" sideOffset={6} collisionPadding={12}>
-          <div className="popover-title">{label}</div>
-          <widget.Editor field={field} filter={filter} value={draft} onChange={setDraft} onApply={apply} ctx={ctx} />
-          <div className="popover-actions">
-            <button type="button" className="btn btn-sm" onClick={() => apply({})}>
-              {t('filter.reset')}
-            </button>
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => apply()}>
-              {t('filter.apply')}
-            </button>
+    <div className={`ffield ffield-${filter.widget}${active ? ' is-active' : ''}`}>
+      <label className="ffield-label" htmlFor={id}>
+        {label}
+      </label>
+      <Popover.Root open={open} onOpenChange={onOpenChange}>
+        <Popover.Anchor asChild>
+          <div className="ffield-control">
+            {Inline ? (
+              <Inline
+                field={field}
+                filter={filter}
+                value={value}
+                onChange={onChange}
+                id={id}
+                label={label}
+                openEditor={() => onOpenChange(true)}
+                ctx={ctx}
+              />
+            ) : (
+              <Popover.Trigger id={id} className={`input fselect${active ? ' is-set' : ''}`}>
+                <span className="fselect-text">
+                  {active && value ? <widget.Summary field={field} value={value} ctx={ctx} /> : filter.placeholder || t('filter.any')}
+                </span>
+                <Icon name="chevronDown" size={14} />
+              </Popover.Trigger>
+            )}
+            {active && !Inline && (
+              <button type="button" className="ffield-clear" aria-label={t('filter.remove', { name: label })} onClick={() => onChange(undefined)}>
+                <Icon name="close" size={12} />
+              </button>
+            )}
           </div>
-        </Popover.Content>
-      </Popover.Portal>
-    </Popover.Root>
+        </Popover.Anchor>
+        <Popover.Portal>
+          <Popover.Content className="popover" align="start" sideOffset={6} collisionPadding={12}>
+            <div className="popover-title">{label}</div>
+            <widget.Editor field={field} filter={filter} value={draft} onChange={setDraft} onApply={apply} ctx={ctx} />
+            <div className="popover-actions">
+              <button type="button" className="btn btn-sm" onClick={() => apply({})}>
+                {t('filter.reset')}
+              </button>
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => apply()}>
+                {t('filter.apply')}
+              </button>
+            </div>
+          </Popover.Content>
+        </Popover.Portal>
+      </Popover.Root>
+    </div>
   );
 }

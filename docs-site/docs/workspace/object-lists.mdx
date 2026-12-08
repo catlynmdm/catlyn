@@ -1,0 +1,55 @@
+---
+title: Object lists
+sidebar_position: 2
+---
+
+import Shot from '@site/src/components/Shot';
+
+# Object lists
+
+Every class has a list: a grid of its objects with filters above it. The lists are generated from the class definition, so a new class has a usable list straight away, and an administrator can then [tune it](./class-settings.mdx).
+
+<Shot src="product-list" alt="The Product list" />
+
+## Reading the grid
+
+- **Column groups** show as a blue band above related columns, such as *Product information* or *Commercial*.
+- **Second lines** show a smaller value under the main one, such as the EAN under the SKU or the brand under the name.
+- **Completeness** shows as a ring: green when the object is complete for the selected channel and language, amber when it isn't.
+- **Status** shows the object's place in its workflow, or *Published* and *Unpublished* when the class has no workflow.
+- **Dates** show as relative times ("4 hours ago"); hover for the exact time.
+
+Click a column header to sort by it, and click again to reverse. The list shows 50 objects per page by default; change that at the bottom.
+
+## Opening an object
+
+Click the object's title, or the pencil at the end of the row, to open its [detail page](./detail-pages.mdx). The **⋯** menu has the same link and, if you may use it, *Open in classic admin*.
+
+## Editing in the grid
+
+Double-click a cell to change simple values such as text, numbers, single choices and yes/no fields. <kbd>Enter</kbd> or clicking elsewhere saves; <kbd>Esc</kbd> cancels. If the value is rejected, the cell stays open and shows why. Every change is saved as a new version with the note *Edited in grid*.
+
+Fields that need more than a text box, such as relations, images or localized text, are edited on the detail page.
+
+## Columns
+
+**Columns** lets you show, hide and reorder columns for yourself. **Back to class layout** returns to the layout the administrator set up.
+
+## Saved views
+
+A view stores your columns, filters, search, sort and page size under a name. Open the **View** menu to:
+
+- save the current state as a new view, or save changes to the view you are on;
+- set a view as **your default** for that class;
+- share a view with roles, if you may manage shared views. Views shared with you are listed under *Shared with me*;
+- publish a view as the **class default** for everyone.
+
+The address bar always holds the current state, so you can also bookmark a filtered list or send it to a colleague.
+
+## Export
+
+**Export** writes the current view, with its filters and columns, to CSV or Excel. The export runs as a background job; when it is done, download the file from **Jobs**.
+
+## Creating objects
+
+**Create _Class_** opens an empty form. Enter a key (the object's name in the tree), pick a folder and fill in the fields.

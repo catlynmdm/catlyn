@@ -80,7 +80,10 @@ export function useSaveConfig(className: string) {
   return useMutation({
     mutationFn: (config: Partial<ClassConfig>) =>
       api<{ config: ClassConfig }>(`/classes/${enc(className)}/config`, { method: 'PUT', body: JSON.stringify(config) }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['schema', className] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['schema', className] });
+      qc.invalidateQueries({ queryKey: ['menu'] });
+    },
   });
 }
 
@@ -88,7 +91,10 @@ export function useResetConfig(className: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: () => api<{ config: ClassConfig }>(`/classes/${enc(className)}/config`, { method: 'DELETE' }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['schema', className] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['schema', className] });
+      qc.invalidateQueries({ queryKey: ['menu'] });
+    },
   });
 }
 
