@@ -108,6 +108,16 @@ await page.waitForTimeout(800);
 await save(page, 'bulk-edit');
 await page.keyboard.press('Escape');
 
+// detail page of a product with an image, then its workflow and completeness cards
+await page.goto(`${base}/classes/Product`);
+await settle(page);
+await page.locator('.body-row a.cell-link').nth(3).click();
+await settle(page);
+await save(page, 'product-detail');
+await page.locator('#section-_history').evaluate((el) => el.scrollIntoView());
+await settle(page, 800);
+await save(page, 'product-workflow');
+
 await page.goto(`${base}/classes/Device`);
 await settle(page);
 await save(page, 'device-list');
