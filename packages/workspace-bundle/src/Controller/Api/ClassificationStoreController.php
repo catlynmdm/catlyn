@@ -50,6 +50,20 @@ class ClassificationStoreController extends AbstractApiController
         return $this->run(fn () => ['store' => ['id' => $this->stores->saveStore($store, (string) ($data['name'] ?? ''), (string) ($data['description'] ?? ''))->getId()]]);
     }
 
+    #[Route('/class-editor/stores/{id}', name: 'catlyn_workspace_api_stores_delete', requirements: ['id' => '\d+'], methods: ['DELETE'])]
+    public function delete(int $id, Request $request): JsonResponse
+    {
+        $this->editor($request);
+        $store = $this->stores->store($id);
+        $confirm = (string) ($this->body($request)['confirm'] ?? '');
+
+        return $this->run(function () use ($store, $id, $confirm) {
+            $this->stores->deleteStore($store, $confirm);
+
+            return ['deleted' => $id];
+        });
+    }
+
     #[Route('/class-editor/stores/{id}/keys', name: 'catlyn_workspace_api_stores_keys', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function keys(int $id, Request $request): JsonResponse
     {
@@ -86,6 +100,16 @@ class ClassificationStoreController extends AbstractApiController
         $data = $this->body($request);
 
         return $this->run(fn () => ['key' => $this->stores->keyDocument($this->stores->saveKey($config, $data))]);
+    }
+
+    #[Route('/class-editor/stores/{id}/keys/{key}', name: 'catlyn_workspace_api_stores_key_delete', requirements: ['id' => '\d+', 'key' => '\d+'], methods: ['DELETE'])]
+    public function deleteKey(int $id, int $key, Request $request): JsonResponse
+    {
+        $this->editor($request);
+        $config = $this->inStore($id, $this->stores->key($key));
+        $confirm = (string) ($this->body($request)['confirm'] ?? '');
+
+        return $this->run(fn () => ['deleted' => $key, 'values' => $this->stores->deleteKey($config, $confirm)]);
     }
 
     #[Route('/class-editor/stores/{id}/groups', name: 'catlyn_workspace_api_stores_groups', requirements: ['id' => '\d+'], methods: ['GET'])]

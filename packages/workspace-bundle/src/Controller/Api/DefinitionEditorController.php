@@ -52,6 +52,25 @@ class DefinitionEditorController extends AbstractApiController
         } catch (ValidationFailed $e) {
             return $this->invalid($e);
         }
+        // a classic export file: the new definition is built from it, or not kept at all
+        if (is_array($data['document'] ?? null)) {
+            $doc = $data['document'];
+            foreach (['title', 'group'] as $k) {
+                if (trim((string) ($data[$k] ?? '')) !== '') {
+                    $doc[$k] = trim((string) $data[$k]);
+                }
+            }
+            try {
+                $this->definitions->save($def, $doc, []);
+            } catch (\Throwable $e) {
+                $this->definitions->delete($def);
+                if ($e instanceof ValidationFailed) {
+                    return $this->invalid($e);
+                }
+                throw $e;
+            }
+            $def = $this->target($kind, $def->getKey());
+        }
 
         return $this->ok(['definition' => $this->definitions->document($def)], Response::HTTP_CREATED);
     }

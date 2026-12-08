@@ -324,6 +324,8 @@
   height: 16px;
 }
 .dam-thumb {
+  position: relative;
+  overflow: hidden;
   display: grid;
   place-items: center;
   aspect-ratio: 1;
@@ -334,6 +336,9 @@
   cursor: pointer;
 }
 .dam-thumb img {
+  /* out of the flow, so a tall image cannot stretch its tile */
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;

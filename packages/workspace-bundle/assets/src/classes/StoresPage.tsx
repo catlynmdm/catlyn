@@ -6,7 +6,7 @@ import { ErrorState } from '../components/States';
 import { Icon } from '../layout/icons';
 import { Confirm, Glyph, Tabs, fieldErrors, useToast } from '../access/ui';
 import { useEditorTypes } from './api';
-import { DefinitionNav } from './DefinitionPages';
+import { DefinitionNav, DeleteDialog } from './DefinitionPages';
 import { NodeSettings } from './NodeSettings';
 import {
   fetchAllKeys, useCollection, useCollections, useGroup, useGroups, useKey, useKeys, useStores, useStoreWrite,
@@ -24,7 +24,8 @@ export function StoresPage() {
   const { c } = useClassText();
   const stores = useStores();
   const [params, setParams] = useSearchParams();
-  const [dialog, setDialog] = useState<null | 'new' | 'edit'>(null);
+  const [dialog, setDialog] = useState<null | 'new' | 'edit' | 'delete'>(null);
+  const write = useStoreWrite();
   const toast = useToast();
   const list = stores.data ?? [];
   const storeId = Number(params.get('store')) || list[0]?.id || 0;
@@ -50,6 +51,7 @@ export function StoresPage() {
             </label>
           )}
           {store && <button type="button" className="btn" onClick={() => setDialog('edit')}><Glyph name="pencil" /> {c('stores.edit')}</button>}
+          {store && <button type="button" className="icon-btn icon-danger" aria-label={c('defs.delete', { name: store.name })} title={c('defs.delete', { name: store.name })} onClick={() => { write.reset(); setDialog('delete'); }}><Glyph name="bin" /></button>}
           <button type="button" className="btn btn-primary" onClick={() => setDialog('new')}><Glyph name="plus" /> {c('stores.new')}</button>
         </div>
       </div>
@@ -68,7 +70,15 @@ export function StoresPage() {
           {tab === 'collections' && <CollectionsPane key={store.id} store={store.id} toast={toast} />}
         </div>
       )}
-      {dialog && <StoreDialog store={dialog === 'edit' ? store : undefined} onClose={() => setDialog(null)} onSaved={(id) => { setDialog(null); set({ store: String(id) }); }} />}
+      {dialog === 'delete' && store && (
+        <DeleteDialog name={store.name} busy={write.isPending} error={write.error ? fieldErrors(write.error)._ ?? write.error.message : undefined}
+          body={c('stores.deleteBody', { name: store.name, keys: store.keys, groups: store.groups, collections: store.collections })} confirmLabel={c('stores.deleteConfirm')}
+          onClose={() => setDialog(null)}
+          onConfirm={(typed) => write.mutate({ path: `/${store.id}`, method: 'DELETE', body: { confirm: typed } }, {
+            onSuccess: () => { setDialog(null); toast.show(c('stores.deleted', { name: store.name })); setParams((p) => { p.delete('store'); return p; }, { replace: true }); },
+          })} />
+      )}
+      {(dialog === 'new' || dialog === 'edit') && <StoreDialog store={dialog === 'edit' ? store : undefined} onClose={() => setDialog(null)} onSaved={(id) => { setDialog(null); set({ store: String(id) }); }} />}
       {toast.node}
     </div>
   );
@@ -188,7 +198,7 @@ function KeysPane({ store, toast }: { store: number; toast: Toast }) {
         )}
       </div>
       <div className="cs-detail">
-        {selected === null ? <p className="state">{c('stores.pickKey')}</p> : <KeyEditor key={selected} store={store} id={selected} toast={toast} />}
+        {selected === null ? <p className="state">{c('stores.pickKey')}</p> : <KeyEditor key={selected} store={store} id={selected} toast={toast} onDeleted={() => setSelected(null)} />}
       </div>
       {creating && <NewKeyDialog store={store} onClose={() => setCreating(false)} onCreated={(id) => { setCreating(false); setSelected(id); }} />}
     </div>
@@ -222,7 +232,7 @@ function NewKeyDialog({ store, onClose, onCreated }: { store: number; onClose: (
   );
 }
 
-function KeyEditor({ store, id, toast }: { store: number; id: number; toast: Toast }) {
+function KeyEditor({ store, id, toast, onDeleted }: { store: number; id: number; toast: Toast; onDeleted: () => void }) {
   const { c, typeName } = useClassText();
   const key = useKey(store, id);
   const types = useStoreTypes();
@@ -231,6 +241,8 @@ function KeyEditor({ store, id, toast }: { store: number; id: number; toast: Toa
   const [node, setNode] = useState<EditNode | null>(null);
   const [description, setDescription] = useState('');
   const [enabled, setEnabled] = useState(true);
+  const [deleting, setDeleting] = useState(false);
+  const remove = useStoreWrite();
   useEffect(() => {
     if (!key.data) return;
     setNode(toEditTree(key.data.definition));
@@ -254,8 +266,17 @@ function KeyEditor({ store, id, toast }: { store: number; id: number; toast: Toa
       <div className="inline">
         <h2 className="ce-h grow mono">{key.data.name}</h2>
         <button type="button" className="btn btn-primary btn-sm" disabled={write.isPending} onClick={save}>{c('defs.save')}</button>
+        <button type="button" className="icon-btn icon-danger" aria-label={c('defs.delete', { name: key.data.name })} title={c('defs.delete', { name: key.data.name })} onClick={() => { remove.reset(); setDeleting(true); }}><Glyph name="bin" /></button>
       </div>
       {Object.keys(errors).length > 0 && <p className="banner banner-error" role="alert">{errors._ ?? c('editor.errors')}</p>}
+      {deleting && (
+        <DeleteDialog name={key.data.name} busy={remove.isPending} error={remove.error?.message}
+          body={c('stores.deleteKeyBody', { name: key.data.name, groups: key.data.groups.length, values: key.data.values })}
+          onClose={() => setDeleting(false)}
+          onConfirm={(typed) => remove.mutate({ path: `/${store}/keys/${id}`, method: 'DELETE', body: { confirm: typed } }, {
+            onSuccess: () => { setDeleting(false); toast.show(c('stores.deleted', { name: key.data.name })); onDeleted(); },
+          })} />
+      )}
       <label className="inline small"><input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} /> {c('stores.enabled')}</label>
       <p className="muted small">{c('stores.disableHint')}</p>
       <label className="field">

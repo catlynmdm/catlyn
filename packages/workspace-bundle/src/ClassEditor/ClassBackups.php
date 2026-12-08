@@ -68,6 +68,51 @@ final class ClassBackups
         return is_string($json) ? json_decode($json, true, 512, JSON_THROW_ON_ERROR) : null;
     }
 
+    /**
+     * Classes that were deleted and not created again: the backup taken on delete.
+     *
+     * @return list<array{id: int, classId: string, name: string, date: string, user: ?string}>
+     */
+    public function deleted(): array
+    {
+        $rows = $this->db->fetchAllAssociative(
+            "SELECT b.id, b.class_id, b.class_name, b.created, b.user_name FROM catlyn_workspace_class_backup b
+             WHERE b.reason = 'delete'
+               AND b.id = (SELECT MAX(x.id) FROM catlyn_workspace_class_backup x WHERE x.class_id = b.class_id)
+             ORDER BY b.id DESC"
+        );
+        $live = array_map(static fn ($c) => (string) $c->getName(), (new ClassDefinition\Listing())->load());
+        $out = [];
+        foreach ($rows as $r) {
+            if (in_array($r['class_name'], $live, true)) {
+                continue;
+            }
+            $out[] = [
+                'id' => (int) $r['id'],
+                'classId' => (string) $r['class_id'],
+                'name' => (string) $r['class_name'],
+                'date' => date(DATE_ATOM, (int) $r['created']),
+                'user' => $r['user_name'],
+            ];
+        }
+
+        return $out;
+    }
+
+    /** @return array{classId: string, name: string, document: array}|null a delete backup */
+    public function deletedOne(int $id): ?array
+    {
+        foreach ($this->deleted() as $row) {
+            if ($row['id'] === $id) {
+                $json = (string) $this->db->fetchOne('SELECT definition FROM catlyn_workspace_class_backup WHERE id = ?', [$id]);
+
+                return ['classId' => $row['classId'], 'name' => $row['name'], 'document' => json_decode($json, true, 512, JSON_THROW_ON_ERROR)];
+            }
+        }
+
+        return null;
+    }
+
     /** Raw export JSON, as the classic admin writes it, for downloads. */
     public static function exportJson(ClassDefinition $class): string
     {

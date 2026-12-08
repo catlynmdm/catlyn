@@ -194,7 +194,7 @@ final class Definitions
         $out = [];
         $errors = [];
         foreach (is_array($entries) ? array_values($entries) : [] as $i => $entry) {
-            $class = ClassDefinition::getByName((string) ($entry['classname'] ?? ''));
+            $class = self::classOf((string) ($entry['classname'] ?? ''));
             $field = (string) ($entry['fieldname'] ?? '');
             if (!$class) {
                 $errors["classDefinitions.$i"] = 'Choose a class.';
