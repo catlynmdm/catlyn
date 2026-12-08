@@ -22,7 +22,7 @@ export function CompletenessCard({ data, payload, channel, locale, onPick, onJum
 
   return (
     <section id="section-_completeness" className="detail-section" aria-labelledby="h-_completeness">
-      <SectionHead id="_completeness" icon="gauge" title={t("completeness.title")} sub={overall !== null ? t('completeness.overall', { score: overall }) : undefined} />
+      <SectionHead id="_completeness" icon="/bundles/catlynadmin/img/flat-color-icons/approval.svg" title={t("completeness.title")} sub={overall !== null ? t('completeness.overall', { score: overall }) : undefined} />
       <div className="section-body">
         <div className="table-scroll">
           <table className="cmatrix">

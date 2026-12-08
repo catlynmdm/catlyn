@@ -158,7 +158,7 @@ class DemoDataCommand extends Command
             ],
             'search' => ['fields' => ['sku', 'ean', 'mpn', 'name', '@key']],
             'detail' => [
-                'header' => ['badges' => ['productType'], 'meta' => ['ean', 'categories']],
+                'header' => ['badges' => [], 'meta' => []],
                 // listed in page order; associations show as one tab per relation
                 'sections' => array_map(
                     static fn ($id) => ['id' => $id] + ($id === 'associations' ? ['display' => 'tabs'] : []),

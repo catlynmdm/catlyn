@@ -38,6 +38,19 @@ final class DetailTest extends IntegrationTestCase
         self::assertSame((bool) $row['published'], $ref['published']);
     }
 
+    public function testPublishTimeIsShownOnlyForPublishedObjects(): void
+    {
+        $published = (int) $this->db->fetchOne('SELECT id FROM objects WHERE published = 1 AND className = ? ORDER BY id LIMIT 1', ['Device']);
+        $object = $this->detail($published)['object'];
+        self::assertIsInt($object['publishedDate']);
+        self::assertLessThanOrEqual($object['modificationDate'], $object['publishedDate']);
+
+        $draft = $this->db->fetchOne('SELECT id FROM objects WHERE published = 0 AND type = ? ORDER BY id LIMIT 1', ['object']);
+        if ($draft) {
+            self::assertNull($this->detail((int) $draft)['object']['publishedDate']);
+        }
+    }
+
     public function testOwnerIsNamed(): void
     {
         $id = (int) $this->db->fetchOne('SELECT id FROM object_DEV ORDER BY id LIMIT 1');

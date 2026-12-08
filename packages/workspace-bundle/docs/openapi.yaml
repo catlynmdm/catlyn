@@ -1262,6 +1262,7 @@ components:
             versionCount: { type: integer }
             modifiedBy: { type: [string, 'null'] }
             owner: { type: [string, 'null'] }
+            publishedDate: { type: [integer, 'null'], description: "When the object went live: the first save of its latest run of published versions" }
         header: { type: object, additionalProperties: true, description: "Title, identifier and image for the page head" }
         locale: { type: string }
         layoutId: { type: string }
