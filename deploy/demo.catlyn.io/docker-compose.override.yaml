@@ -1,0 +1,53 @@
+# demo.catlyn.io: runs the catlyn/demo project behind Coolify's Traefik on the shared VPS.
+# Only nginx joins the "coolify" network; everything else stays on the project's own network.
+services:
+    redis:
+        restart: unless-stopped
+    rabbitmq:
+        restart: unless-stopped
+    db:
+        restart: unless-stopped
+        environment:
+            - MARIADB_ROOT_PASSWORD=${DB_ROOT_PASSWORD}
+            - MARIADB_DATABASE=catlyn
+            - MARIADB_USER=catlyn
+            - MARIADB_PASSWORD=${DB_PASSWORD}
+            - MARIADB_AUTO_UPGRADE=1
+    nginx:
+        restart: unless-stopped
+        ports: !reset []
+        networks: [default, coolify]
+        labels:
+            traefik.enable: "true"
+            traefik.docker.network: coolify
+            traefik.http.routers.catlyn-demo-http.rule: Host(`demo.catlyn.io`)
+            traefik.http.routers.catlyn-demo-http.entrypoints: http
+            traefik.http.routers.catlyn-demo-http.middlewares: catlyn-demo-https
+            traefik.http.middlewares.catlyn-demo-https.redirectscheme.scheme: https
+            traefik.http.routers.catlyn-demo.rule: Host(`demo.catlyn.io`)
+            traefik.http.routers.catlyn-demo.entrypoints: https
+            traefik.http.routers.catlyn-demo.tls: "true"
+            traefik.http.routers.catlyn-demo.tls.certresolver: letsencrypt
+            traefik.http.routers.catlyn-demo.service: catlyn-demo
+            traefik.http.services.catlyn-demo.loadbalancer.server.port: "80"
+            # the bare domain opens the workspace
+            traefik.http.routers.catlyn-demo-root.rule: Host(`demo.catlyn.io`) && Path(`/`)
+            traefik.http.routers.catlyn-demo-root.entrypoints: https
+            traefik.http.routers.catlyn-demo-root.tls: "true"
+            traefik.http.routers.catlyn-demo-root.tls.certresolver: letsencrypt
+            traefik.http.routers.catlyn-demo-root.middlewares: catlyn-demo-app
+            traefik.http.routers.catlyn-demo-root.service: catlyn-demo
+            traefik.http.middlewares.catlyn-demo-app.redirectregex.regex: ^https://demo.catlyn.io/$$
+            traefik.http.middlewares.catlyn-demo-app.redirectregex.replacement: https://demo.catlyn.io/app/
+    php:
+        restart: unless-stopped
+        environment:
+            CATLYN_INSTALL_MYSQL_PASSWORD: ${DB_PASSWORD}
+            CATLYN_INSTALL_ADMIN_USERNAME: admin
+            CATLYN_INSTALL_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    supervisord:
+        restart: unless-stopped
+
+networks:
+    coolify:
+        external: true
