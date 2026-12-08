@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../api/client';
 import { bootstrap } from '../bootstrap';
-import type { AssetDetail, AssetFolder, AssetPage, AssetTile, ListParams, Metadata } from './types';
+import type { AssetDetail, AssetFolder, AssetPage, ListParams, MetadataInput, Tag } from './types';
 
 const PAGE = 60;
 const json = (body: unknown) => JSON.stringify(body);
@@ -36,6 +36,7 @@ export function useAssetDetail(id: number | null) {
 }
 
 export const downloadUrl = (id: number, inline = false) => `${bootstrap.apiBase}/asset-library/${id}/download${inline ? '?inline=1' : ''}`;
+export const zipUrl = (ids: number[]) => `${bootstrap.apiBase}/asset-library/zip?ids=${ids.join(',')}`;
 
 /** Everything that shows assets reloads after a change. */
 function useChanged() {
@@ -46,33 +47,6 @@ function useChanged() {
   };
 }
 
-/** Uploads one file at a time with progress, so a big batch never times out. */
-export function uploadFile(file: File, folderId: number, onProgress: (share: number) => void): Promise<AssetTile> {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    const body = new FormData();
-    body.append('file', file);
-    body.append('folderId', String(folderId));
-    xhr.open('POST', `${bootstrap.apiBase}/asset-library/upload`);
-    xhr.setRequestHeader('Accept', 'application/json');
-    xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
-    xhr.setRequestHeader('x-catlyn-csrf-token', bootstrap.csrfToken);
-    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
-    xhr.onload = () => {
-      let data: { asset?: AssetTile; message?: string; errors?: Record<string, string> } = {};
-      try {
-        data = JSON.parse(xhr.responseText);
-      } catch {
-        /* not json */
-      }
-      if (xhr.status >= 200 && xhr.status < 300 && data.asset) resolve(data.asset);
-      else reject(new Error(data.errors?.file ?? data.message ?? xhr.statusText));
-    };
-    xhr.onerror = () => reject(new Error('Network error'));
-    xhr.send(body);
-  });
-}
-
 export function useUploadsDone() {
   return useChanged();
 }
@@ -81,7 +55,7 @@ export function useUpdateAsset(id: number) {
   const changed = useChanged();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: { filename?: string; parentId?: number; metadata?: Metadata }) =>
+    mutationFn: (input: { filename?: string; parentId?: number; metadata?: MetadataInput; tags?: number[] }) =>
       api<{ asset: AssetDetail }>(`/asset-library/${id}`, { method: 'PATCH', body: json(input) }).then((r) => r.asset),
     onSuccess: (asset) => {
       qc.setQueryData(['dam', 'asset', id], asset);
@@ -113,7 +87,7 @@ export function useDeleteAsset() {
 export function useBulk() {
   const changed = useChanged();
   return useMutation({
-    mutationFn: (input: { action: 'move' | 'delete'; ids: number[]; folderId?: number; force?: boolean }) =>
+    mutationFn: (input: { action: 'move' | 'delete' | 'tag' | 'metadata'; ids: number[]; folderId?: number; force?: boolean; tagIds?: number[]; metadata?: MetadataInput }) =>
       api<{ done: number; failed: { id: number; reason: string }[] }>('/asset-library/bulk', { method: 'POST', body: json(input) }),
     onSuccess: changed,
   });
@@ -137,4 +111,34 @@ export function useFolderActions() {
     onSuccess: changed,
   });
   return { create, update, remove };
+}
+
+export function useTags(enabled = true) {
+  return useQuery({
+    queryKey: ['dam', 'tags'],
+    queryFn: () => api<{ tags: Tag[]; canAssign: boolean; canCreate: boolean }>('/asset-library/tags'),
+    enabled,
+    staleTime: 60_000,
+  });
+}
+
+export function useCreateTag() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) => api<{ tag: Tag }>('/asset-library/tags', { method: 'POST', body: json({ name }) }).then((r) => r.tag),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['dam', 'tags'] }),
+  });
+}
+
+export function useRestoreVersion(id: number) {
+  const changed = useChanged();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (versionId: number) =>
+      api<{ asset: AssetDetail }>(`/asset-library/${id}/versions/${versionId}/restore`, { method: 'POST' }).then((r) => r.asset),
+    onSuccess: (asset) => {
+      qc.setQueryData(['dam', 'asset', id], asset);
+      changed();
+    },
+  });
 }

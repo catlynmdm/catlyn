@@ -5,16 +5,18 @@ import { ApiError } from '../api/client';
 import { ErrorState } from '../components/States';
 import { useI18n } from '../i18n';
 import { useToast } from '../access/ui';
-import { downloadUrl, uploadFile, useAssetPages, useBulk, useFolderActions, useFolders, useUploadsDone } from './api';
-import { AssetDrawer } from './AssetDrawer';
+import { bootstrap } from '../bootstrap';
+import { downloadUrl, useAssetDetail, useAssetPages, useBulk, useFolderActions, useFolders, useUploadsDone, zipUrl } from './api';
+import { AssetDrawer, StorageMark } from './AssetDrawer';
+import { MetaInput, metaLabel, TagEditor } from './controls';
+import { UploadList } from './UploadList';
+import { useUploadQueue } from './useUploadQueue';
 import { FolderTree } from './FolderTree';
 import { iso, rangeSelect, tileMeta } from './format';
 import { DamIcon, typeIcon } from './icons';
 import { useDamText, type DamKey } from './text';
-import type { AssetFolder, AssetTile, ListParams } from './types';
+import type { AssetFolder, AssetTile, ListParams, MetadataInput, MetaValue, Tag } from './types';
 import './dam.css';
-
-type Upload = { name: string; share: number; error?: string };
 
 /** The asset library: folders on the left, a filterable grid or list of files on the right. */
 export function AssetsPage() {
@@ -38,7 +40,6 @@ export function AssetsPage() {
   const head = pages.data?.pages[0];
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [anchor, setAnchor] = useState<number | null>(null);
-  const [uploads, setUploads] = useState<Upload[]>([]);
   const [dragOver, setDragOver] = useState(false);
   const [dialog, setDialog] = useState<
     | { kind: 'newFolder'; parent: { id: number; name: string } }
@@ -46,6 +47,8 @@ export function AssetsPage() {
     | { kind: 'deleteFolder'; folder: AssetFolder }
     | { kind: 'move'; ids: number[] }
     | { kind: 'delete'; ids: number[] }
+    | { kind: 'tags'; ids: number[] }
+    | { kind: 'metadata'; ids: number[] }
     | null
   >(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -66,23 +69,18 @@ export function AssetsPage() {
   }, [q]);
   useEffect(() => setSelected(new Set()), [folder, list.q, list.type]);
 
-  const upload = async (files: File[]) => {
+  const queue = useUploadQueue({
+    maxMb: head?.maxUploadMb ?? 0,
+    tooLarge: (mb) => d('tooLarge', { mb }),
+    onSettled: (done, total) => {
+      uploadsDone();
+      toast.show(d('uploaded', { n: done }), done < total);
+    },
+  });
+  const upload = (files: File[]) => {
     if (!files.length) return;
     if (head && !head.canUpload) return toast.show(d('noUpload'), true);
-    setUploads(files.map((f) => ({ name: f.name, share: 0 })));
-    let ok = 0;
-    for (let i = 0; i < files.length; i++) {
-      try {
-        await uploadFile(files[i], folder, (share) => setUploads((u) => u.map((x, j) => (j === i ? { ...x, share } : x))));
-        ok++;
-        setUploads((u) => u.map((x, j) => (j === i ? { ...x, share: 1 } : x)));
-      } catch (e) {
-        setUploads((u) => u.map((x, j) => (j === i ? { ...x, error: (e as Error).message } : x)));
-      }
-    }
-    uploadsDone();
-    toast.show(d('uploaded', { n: ok }), ok < files.length);
-    window.setTimeout(() => setUploads((u) => u.filter((x) => x.error)), 1500);
+    queue.add(files, folder);
   };
 
   const pick = (a: AssetTile, e: { shiftKey: boolean }) => {
@@ -111,7 +109,7 @@ export function AssetsPage() {
             <DamIcon name="upload" /> {d('upload')}
           </button>
           <input ref={fileInput} type="file" multiple hidden aria-hidden tabIndex={-1}
-            onChange={(e) => { void upload([...(e.target.files ?? [])]); e.target.value = ''; }} />
+            onChange={(e) => { upload([...(e.target.files ?? [])]); e.target.value = ''; }} />
         </div>
       </div>
 
@@ -162,6 +160,9 @@ export function AssetsPage() {
           {selected.size > 0 && (
             <div className="dam-bulk" role="region" aria-label={d('selected', { n: selected.size })}>
               <strong>{d('selected', { n: selected.size })}</strong>
+              <a className="btn btn-sm" href={zipUrl([...selected])} download><DamIcon name="zip" /> {d('downloadZip')}</a>
+              <button type="button" className="btn btn-sm" onClick={() => setDialog({ kind: 'tags', ids: [...selected] })}><DamIcon name="tag" /> {d('addTags')}</button>
+              <button type="button" className="btn btn-sm" onClick={() => setDialog({ kind: 'metadata', ids: [...selected] })}>{d('editMetadata')}</button>
               <button type="button" className="btn btn-sm" onClick={() => setDialog({ kind: 'move', ids: [...selected] })}>{d('moveTo')}</button>
               <button type="button" className="btn btn-sm btn-danger" onClick={() => setDialog({ kind: 'delete', ids: [...selected] })}>{d('delete')}</button>
               <span className="grow" />
@@ -176,21 +177,12 @@ export function AssetsPage() {
             onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), fileInput.current?.click())}
             onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDragOver(true); } }}
             onDragLeave={() => setDragOver(false)}
-            onDrop={(e) => { if (!e.dataTransfer.files.length) return; e.preventDefault(); setDragOver(false); void upload([...e.dataTransfer.files]); }}>
+            onDrop={(e) => { if (!e.dataTransfer.files.length) return; e.preventDefault(); setDragOver(false); upload([...e.dataTransfer.files]); }}>
             <DamIcon name="cloud" size={22} />
             <span>{dragOver ? d('dropHere', { folder: head?.folder.path ?? '/' }) : d('drop')}</span>
           </div>
 
-          {uploads.length > 0 && (
-            <ul className="dam-uploads" aria-live="polite" aria-label={d('uploading', { n: uploads.length })}>
-              {uploads.map((u, i) => (
-                <li key={i} className={u.error ? 'has-error' : undefined}>
-                  <span className="dam-upload-name">{u.error ? d('uploadFailed', { name: u.name, message: u.error }) : u.name}</span>
-                  {!u.error && <progress max={1} value={u.share} aria-label={u.name} />}
-                </li>
-              ))}
-            </ul>
-          )}
+          <UploadList queue={queue} />
 
           {pages.isError && <ErrorState message={pages.error.message} onRetry={() => pages.refetch()} />}
           {pages.isLoading && <p className="state">{d('common.loading')}</p>}
@@ -215,6 +207,7 @@ export function AssetsPage() {
                     <span className="dam-name" title={a.filename}>{a.filename}</span>
                     <span className="dam-meta">
                       {tileMeta(a.extension, a.size)}
+                      {head && <StorageMark kind={head.storage} size={13} />}
                       <a className="dam-dl" href={downloadUrl(a.id)} download aria-label={d('download', { name: a.filename })} title={d('download', { name: a.filename })}><DamIcon name="download" size={14} /></a>
                     </span>
                   </div>
@@ -277,6 +270,19 @@ export function AssetsPage() {
           onDelete={(force) => bulk.mutate({ action: 'delete', ids: dialog.ids, force }, {
             onSuccess: (r) => { setDialog(null); setSelected(new Set()); toast.show(d('bulkDone', { done: r.done, failed: r.failed.length }), r.failed.length > 0); },
             onError: (e) => toast.show(e.message, true),
+          })} />
+      )}
+      {dialog?.kind === 'tags' && (
+        <BulkTagsDialog n={dialog.ids.length} busy={bulk.isPending} onClose={() => setDialog(null)}
+          onApply={(tags) => bulk.mutate({ action: 'tag', ids: dialog.ids, tagIds: tags.map((t) => t.id) }, {
+            onSuccess: (r) => { setDialog(null); toast.show(d('bulkDone', { done: r.done, failed: r.failed.length }), r.failed.length > 0); },
+            onError: (e) => toast.show(e.message, true),
+          })} />
+      )}
+      {dialog?.kind === 'metadata' && (
+        <BulkMetaDialog ids={dialog.ids} busy={bulk.isPending} error={bulk.error} onClose={() => { bulk.reset(); setDialog(null); }}
+          onApply={(metadata) => bulk.mutate({ action: 'metadata', ids: dialog.ids, metadata }, {
+            onSuccess: (r) => { setDialog(null); toast.show(d('bulkDone', { done: r.done, failed: r.failed.length }), r.failed.length > 0); },
           })} />
       )}
       {toast.node}
@@ -403,6 +409,73 @@ function DeleteAssetsDialog({ n, busy, onClose, onDelete }: { n: number; busy: b
         <div className="dialog-actions">
           <button type="button" className="btn" onClick={onClose}>{d('common.cancel')}</button>
           <button type="button" className="btn btn-danger" disabled={busy} onClick={() => onDelete(force)}>{d('delete')}</button>
+        </div>
+      </Shell>
+    </Dialog.Root>
+  );
+}
+
+function BulkTagsDialog({ n, busy, onClose, onApply }: { n: number; busy: boolean; onClose: () => void; onApply: (tags: Tag[]) => void }) {
+  const d = useDamText();
+  const [tags, setTags] = useState<Tag[]>([]);
+  return (
+    <Dialog.Root open onOpenChange={(o) => !o && onClose()}>
+      <Shell title={d('tagsTitle', { n })}>
+        <div className="stack">
+          <TagEditor label={d('detail.tags')} value={tags} onChange={setTags} />
+          <div className="dialog-actions">
+            <button type="button" className="btn" onClick={onClose}>{d('common.cancel')}</button>
+            <button type="button" className="btn btn-primary" disabled={!tags.length || busy} onClick={() => onApply(tags)}>{d('apply')}</button>
+          </div>
+        </div>
+      </Shell>
+    </Dialog.Root>
+  );
+}
+
+/** The fields come from the first selected asset: the predefined ones are the same for all. */
+function BulkMetaDialog({ ids, busy, error, onClose, onApply }: { ids: number[]; busy: boolean; error: Error | null; onClose: () => void; onApply: (m: MetadataInput) => void }) {
+  const d = useDamText();
+  const first = useAssetDetail(ids[0]);
+  const [lang, setLang] = useState('');
+  const [values, setValues] = useState<Record<string, MetaValue>>({});
+  const fields = (first.data?.metadata ?? []).filter((f) => f.editable);
+  const known: Record<string, string> = { title: d('detail.meta.title'), alt: d('detail.meta.alt'), copyright: d('detail.meta.copyright') };
+  const filled = Object.entries(values).filter(([, v]) => v !== '' && v !== null && v !== false);
+  const errors = error instanceof ApiError ? (error.body as { errors?: Record<string, string> } | undefined)?.errors : undefined;
+  const submit = () => {
+    const out: MetadataInput = {};
+    filled.forEach(([name, v]) => {
+      const f = fields.find((x) => x.name === name);
+      out[name] = { [f?.localized ? lang : '']: v };
+    });
+    onApply(out);
+  };
+  return (
+    <Dialog.Root open onOpenChange={(o) => !o && onClose()}>
+      <Shell title={d('metaTitle', { n: ids.length })}>
+        <div className="stack">
+        <p className="muted small">{d('metaBody')}</p>
+        <label className="field">
+          <span>{d('metaLanguage')}</span>
+          <select className="input" value={lang} onChange={(e) => setLang(e.target.value)}>
+            <option value="">{d('allLanguages')}</option>
+            {(bootstrap.locales ?? []).map((l) => <option key={l} value={l}>{l.toUpperCase()}</option>)}
+          </select>
+        </label>
+        {first.isLoading && <p className="state">{d('common.loading')}</p>}
+        {fields.map((f) => (
+          <div key={f.name} className={`field${f.type === 'checkbox' ? ' field-check' : ''}`}>
+            <label htmlFor={`dam-bulk-${f.name}`}>{metaLabel(f.name, known)}{!f.localized && <> <span className="tag tag-xs">{d('allLanguages')}</span></>}</label>
+            <MetaInput id={`dam-bulk-${f.name}`} field={f} value={values[f.name]} onChange={(v) => setValues((x) => ({ ...x, [f.name]: v }))} />
+            {errors?.[`metadata.${f.name}`] && <span className="form-error">{errors[`metadata.${f.name}`]}</span>}
+          </div>
+        ))}
+        {error && !errors && <p className="form-error" role="alert">{error.message}</p>}
+        <div className="dialog-actions">
+          <button type="button" className="btn" onClick={onClose}>{d('common.cancel')}</button>
+          <button type="button" className="btn btn-primary" disabled={!filled.length || busy} onClick={submit}>{d('apply')}</button>
+        </div>
         </div>
       </Shell>
     </Dialog.Root>
