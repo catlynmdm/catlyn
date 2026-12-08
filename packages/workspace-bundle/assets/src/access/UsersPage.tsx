@@ -5,7 +5,7 @@ import { useI18n } from '../i18n';
 import { ErrorState } from '../components/States';
 import { useAccessMeta, useSaveUser, useUsers, type UserFilters } from './api';
 import { useAccessText } from './text';
-import { Avatar, Glyph, Switch, useToast } from './ui';
+import { Avatar, Glyph, Switch, avatarUrl, useToast } from './ui';
 import { UserDialog } from './UserDialog';
 import { ResetPasswordDialog } from './ResetPasswordDialog';
 import type { UserSummary } from './types';
@@ -52,13 +52,19 @@ export function UsersPage() {
         <div className="toolbar acc-toolbar">
           <div className="searchbox">
             <span className="searchbox-icon"><Icon name="search" size={16} /></span>
-            <input type="search" placeholder={a('users.search')} aria-label={a('users.search')}
+            <input className="input" type="search" placeholder={a('users.search')} aria-label={a('users.search')}
               value={filters.q ?? ''} onChange={(e) => setFilters({ ...filters, q: e.target.value })} />
           </div>
           <select className="input acc-select" aria-label={a('users.anyRole')} value={filters.role ?? ''}
             onChange={(e) => setFilters({ ...filters, role: e.target.value ? Number(e.target.value) : undefined })}>
             <option value="">{a('users.anyRole')}</option>
             {meta.data?.roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+          </select>
+          <select className="input acc-select" aria-label={a('users.kind')} value={filters.kind ?? 'all'}
+            onChange={(e) => setFilters({ ...filters, kind: e.target.value as 'all' | 'admin' | 'user' })}>
+            <option value="all">{a('users.kind.all')}</option>
+            <option value="admin">{a('users.kind.admin')}</option>
+            <option value="user">{a('users.kind.user')}</option>
           </select>
           <div className="segmented" role="group" aria-label={a('users.col.status')}>
             {(['all', 'active', 'inactive'] as const).map((s) => (
@@ -94,7 +100,7 @@ export function UsersPage() {
                     <tr key={u.id} className={u.active ? undefined : 'is-inactive'}>
                       <td>
                         <button type="button" className="acc-person" onClick={() => setEditing(u.id)}>
-                          <Avatar name={display} muted={!u.active} />
+                          <Avatar name={display} muted={!u.active} src={u.avatar ? avatarUrl(u.id) : null} />
                           <span>
                             <span className="acc-person-name">
                               {display}

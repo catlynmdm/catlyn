@@ -61,7 +61,7 @@ export function DefinitionListPage({ kind }: { kind: DefKind }) {
         <div className="toolbar">
           <div className="searchbox">
             <span className="searchbox-icon"><Icon name="search" size={16} /></span>
-            <input type="search" placeholder={c('defs.search')} aria-label={c('defs.search')} value={q} onChange={(e) => setQ(e.target.value)} />
+            <input className="input" type="search" placeholder={c('defs.search')} aria-label={c('defs.search')} value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
         </div>
         {list.isError ? <ErrorState message={list.error.message} onRetry={() => list.refetch()} /> : (

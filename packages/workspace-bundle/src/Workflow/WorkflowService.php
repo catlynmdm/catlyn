@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Vezo\CatlynWorkspaceBundle\Workflow;
 
 use Catlyn\Model\DataObject\Concrete;
+use Catlyn\Model\User;
 use Catlyn\Workflow\EventSubscriber\NotesSubscriber;
 use Catlyn\Workflow\Manager;
 use Catlyn\Workflow\Transition;
+use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\ParameterType;
 use Symfony\Component\Workflow\WorkflowInterface;
 
 /**
@@ -16,7 +20,7 @@ use Symfony\Component\Workflow\WorkflowInterface;
  */
 class WorkflowService
 {
-    public function __construct(private Manager $manager)
+    public function __construct(private Manager $manager, private Connection $db)
     {
     }
 
@@ -62,10 +66,45 @@ class WorkflowService
                 'label' => $config->getLabel() ?: $workflow->getName(),
                 'places' => $places,
                 'transitions' => $transitions,
+                'note' => $this->lastNote($object, $workflow),
             ];
         }
 
         return $out;
+    }
+
+    /** The latest comment left on one of the workflow's transitions, e.g. the reviewer's note. */
+    private function lastNote(Concrete $object, WorkflowInterface $workflow): ?array
+    {
+        $types = $titles = [];
+        foreach ($workflow->getDefinition()->getTransitions() as $transition) {
+            if ($transition instanceof Transition) {
+                $types[] = $transition->getNotesType();
+                $titles[] = $transition->getNotesTitle();
+            }
+        }
+        if (!$types || !$object->getId()) {
+            return null;
+        }
+        $rows = $this->db->fetchAllAssociative(
+            "SELECT title, description, `user`, `date` FROM notes WHERE cid = ? AND ctype = 'object' AND description <> '' AND type IN (?) ORDER BY `date` DESC, id DESC LIMIT 10",
+            [$object->getId(), array_values(array_unique($types))],
+            [ParameterType::INTEGER, ArrayParameterType::STRING]
+        );
+        foreach ($rows as $row) {
+            if (in_array($row['title'], $titles, true)) {
+                $user = $row['user'] ? User::getById((int) $row['user']) : null;
+
+                return [
+                    'text' => (string) $row['description'],
+                    'title' => (string) $row['title'],
+                    'user' => $user ? (trim($user->getFirstname() . ' ' . $user->getLastname()) ?: $user->getName()) : null,
+                    'date' => (int) $row['date'],
+                ];
+            }
+        }
+
+        return null;
     }
 
     /**

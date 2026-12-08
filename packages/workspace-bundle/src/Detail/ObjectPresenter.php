@@ -8,6 +8,7 @@ use Catlyn\Model\DataObject;
 use Catlyn\Model\DataObject\ClassDefinition;
 use Catlyn\Model\DataObject\Concrete;
 use Catlyn\Model\User;
+use Catlyn\Model\Version;
 use Catlyn\Tool;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Vezo\CatlynWorkspaceBundle\Config\ClassConfigProvider;
@@ -92,7 +93,9 @@ class ObjectPresenter
             }
         }
 
-        $owner = $object->getUserModification() ? User::getById($object->getUserModification()) : null;
+        $name = static fn (?User $u) => $u ? (trim($u->getFirstname() . ' ' . $u->getLastname()) ?: $u->getName()) : null;
+        $modifier = $object->getUserModification() ? User::getById($object->getUserModification()) : null;
+        $owner = $object->getUserOwner() ? User::getById($object->getUserOwner()) : null;
         $payload = [
             'object' => [
                 'id' => $object->getId(),
@@ -103,7 +106,9 @@ class ObjectPresenter
                 'published' => $object->getPublished(),
                 'creationDate' => $object->getCreationDate(),
                 'modificationDate' => $object->getModificationDate(),
-                'modifiedBy' => $owner ? (trim($owner->getFirstname() . ' ' . $owner->getLastname()) ?: $owner->getName()) : null,
+                'modifiedBy' => $name($modifier),
+                'publishedDate' => $this->publishedDate($object),
+                'owner' => $name($owner),
                 'versionCount' => $object->getVersionCount(),
                 'classId' => $ctx->class->getId(),
                 'className' => $ctx->class->getName(),
@@ -233,5 +238,29 @@ class ObjectPresenter
         }
 
         return $definition;
+    }
+
+    /**
+     * When the object went live: the oldest save in the newest run of published
+     * versions. Only the last few versions are read; older runs count from there.
+     */
+    private function publishedDate(Concrete $object): ?int
+    {
+        if (!$object->getId() || !$object->getPublished()) {
+            return null;
+        }
+        $listing = new Version\Listing();
+        $listing->setCondition('cid = ? AND ctype = ? AND autoSave = 0', [$object->getId(), 'object']);
+        $listing->setOrderKey('id')->setOrder('DESC')->setLimit(10);
+        $date = null;
+        foreach ($listing->load() as $version) {
+            $data = $version->loadData(false);
+            if (!$data instanceof Concrete || !$data->getPublished()) {
+                break;
+            }
+            $date = $version->getDate();
+        }
+
+        return $date ?? $object->getModificationDate();
     }
 }

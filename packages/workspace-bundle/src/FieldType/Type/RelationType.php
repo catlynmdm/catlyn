@@ -90,10 +90,14 @@ class RelationType extends AbstractFieldType
                 default => null,
             };
 
-            return $ref + [
+            return $ref + array_filter([
                 'label' => $data['label'] ?? $data['filename'] ?? ('#' . $ref['id']),
                 'path' => $data['path'] ?? null,
-            ];
+                // objects: enough to link to them and show their state
+                'className' => $data['className'] ?? null,
+                'identifier' => $data['identifier'] ?? null,
+                'published' => $ref['type'] === 'object' && $data ? $data['published'] : null,
+            ], static fn ($v) => $v !== null) + ['path' => null];
         }, (array) $value);
     }
 

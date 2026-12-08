@@ -1,8 +1,12 @@
 import * as Tooltip from '@radix-ui/react-tooltip';
 import type { DetailField } from '../api/types';
 import { useI18n } from '../i18n';
+import { Icon } from '../layout/icons';
 import type { MessageKey } from '../i18n/messages';
 import { getFieldTypeUi, isEmpty, resolveFieldUi } from '../fields/registry';
+
+/** Types that bring their own cards; their label goes on top instead of beside them. */
+const STACKED = ['objectbricks', 'fieldcollections', 'classificationstore', 'block'];
 
 export function fieldIsEmpty(field: DetailField, value: unknown): boolean {
   const ui = getFieldTypeUi(field.type);
@@ -22,13 +26,14 @@ interface Props {
   error?: string;
   className: string;
   locale: string;
-  /** Not used any more; kept so existing callers still type-check. */
-  objectId?: number | null;
+  objectId: number | null;
+  /** Without the label, e.g. inside a tab that already names the field. */
+  bare?: boolean;
   onChange: (value: unknown) => void;
 }
 
 /** One attribute: label with badges, then either the read-only view or the editor. */
-export function FieldRow({ field, value, editing, dirty, error, className, locale, onChange }: Props) {
+export function FieldRow({ field, value, editing, dirty, error, className, locale, bare, onChange }: Props) {
   const i18n = useI18n();
   const { t } = i18n;
   const ui = getFieldTypeUi(field.type);
@@ -49,8 +54,8 @@ export function FieldRow({ field, value, editing, dirty, error, className, local
   }
 
   return (
-    <div className={`field-row${fieldIsWide(field) ? ' is-wide' : ''}${error ? ' has-error' : ''}${dirty ? ' is-dirty' : ''}`} data-field={field.name}>
-      <div className="field-label">
+    <div className={`field-row${fieldIsWide(field) ? ' is-wide' : ''}${bare ? ' is-bare' : ''}${error ? ' has-error' : ''}${dirty ? ' is-dirty' : ''}${STACKED.includes(field.type) ? ' is-stacked' : ''}`} data-field={field.name}>
+      <div className={bare ? 'sr-only' : 'field-label'}>
         <label htmlFor={canEdit ? id : undefined}>{field.title}</label>
         {field.mandatory && <span className="badge badge-req" title={t('detail.required')}>{t('detail.req')}</span>}
         {field.localized && <span className="badge badge-locale">{locale.toUpperCase()}</span>}
@@ -58,7 +63,7 @@ export function FieldRow({ field, value, editing, dirty, error, className, local
           <Tooltip.Root>
             <Tooltip.Trigger asChild>
               <span className="lock" aria-label={lockReason} tabIndex={0}>
-                🔒
+                <Icon name="lock" size={12} />
               </span>
             </Tooltip.Trigger>
             <Tooltip.Portal>
@@ -68,7 +73,11 @@ export function FieldRow({ field, value, editing, dirty, error, className, local
             </Tooltip.Portal>
           </Tooltip.Root>
         )}
-        {field.tooltip && <span className="field-hint muted" title={field.tooltip}>ⓘ</span>}
+        {field.tooltip && (
+          <span className="field-hint muted" title={field.tooltip}>
+            <Icon name="info" size={13} />
+          </span>
+        )}
       </div>
       <div className="field-value">{body}</div>
       {error && (

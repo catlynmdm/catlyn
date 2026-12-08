@@ -40,12 +40,16 @@ export interface UserSummary {
   roles: number[];
   lastLogin: string | null;
   twoFactor: boolean;
+  /** a picture was uploaded; fetch it from /access/users/{id}/avatar */
+  avatar?: boolean;
 }
 
 export interface UserDetail extends UserSummary {
   firstname: string;
   lastname: string;
   language: string;
+  /** data languages the user works in; empty means all */
+  contentLanguages: string[];
   twoFactorRequired: boolean;
   state: AccessState;
 }
@@ -107,6 +111,7 @@ export type UserInput = Partial<AccessState> & {
   lastname?: string;
   email?: string;
   language?: string;
+  contentLanguages?: string[];
   admin?: boolean;
   active?: boolean;
   twoFactorRequired?: boolean;

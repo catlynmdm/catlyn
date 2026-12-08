@@ -7,6 +7,7 @@ namespace Vezo\CatlynWorkspaceBundle\Tests\Integration;
 use Vezo\CatlynWorkspaceBundle\Config\ClassConfigProvider;
 use Vezo\CatlynWorkspaceBundle\Query\ListingRequest;
 use Vezo\CatlynWorkspaceBundle\Query\ProductSearchInterface;
+use Vezo\CatlynWorkspaceBundle\Query\SystemFields;
 use Vezo\CatlynWorkspaceBundle\Schema\SchemaProvider;
 
 /**
@@ -128,6 +129,56 @@ final class ListingFilterTest extends IntegrationTestCase
         $this->assertFilter('Product', 'PROD', ['@published' => ['is' => 'no']], 'o.published = 0');
         $this->assertFilter('Product', 'PROD', ['@id' => ['min' => 100, 'max' => 199]], 'o.id BETWEEN 100 AND 199');
         $this->assertFilter('Product', 'PROD', ['@key' => ['value' => 'ct-1000']], "o.`key` LIKE 'CT-1000%'");
+    }
+
+    public function testOwner(): void
+    {
+        $this->db->executeStatement('UPDATE objects SET userOwner = 7 WHERE id % 3 = 0');
+        $this->assertFilter('Product', 'PROD', ['@owner' => ['values' => [7]]], 'o.userOwner = 7');
+    }
+
+    /** The test setup has no Product workflow, so the schema gets one by hand. */
+    public function testWorkflowStatus(): void
+    {
+        $schema = $this->service(SchemaProvider::class)->getByName('Product');
+        $config = $this->service(ClassConfigProvider::class)->get($schema);
+        $schema['systemFields']['@workflow'] = SystemFields::schema()['@workflow'] + ['config' => [
+            'workflow' => 'test_review',
+            'initial' => ['draft'],
+            'options' => [['value' => 'draft', 'label' => 'Draft'], ['value' => 'review', 'label' => 'Review'], ['value' => 'live', 'label' => 'Live']],
+        ]];
+        $this->db->executeStatement("INSERT INTO element_workflow_state (cid, ctype, place, workflow) SELECT id, 'object', IF(id % 2 = 0, 'review', 'live'), 'test_review' FROM object_PROD WHERE id % 5 = 0");
+        // another workflow on the same objects must not leak in
+        $this->db->executeStatement("INSERT INTO element_workflow_state (cid, ctype, place, workflow) SELECT id, 'object', 'review', 'other' FROM object_PROD WHERE id % 3 = 0");
+
+        $search = fn (array $filters, ?array $fields = null) => $this->service(ProductSearchInterface::class)
+            ->search($schema, $config, new ListingRequest(pageSize: 1000, filters: $filters, fields: $fields));
+
+        $all = $this->expected('PROD', '1=1');
+        self::assertSame($this->expected('PROD', 'o.id % 5 = 0 AND o.id % 2 = 0'), $search(['@workflow' => ['values' => ['review']]])['total']);
+        self::assertSame($this->expected('PROD', 'o.id % 5 = 0'), $search(['@workflow' => ['values' => ['review', 'live']]])['total']);
+        // no stored place means the initial one
+        self::assertSame($this->expected('PROD', 'o.id % 5 <> 0'), $search(['@workflow' => ['values' => ['draft']]])['total']);
+        self::assertSame($all, $search([])['total'], 'the join adds no rows');
+
+        $places = [];
+        foreach ($search([], ['@workflow'])['items'] as $item) {
+            $places[$item['id'] % 5 === 0 ? ($item['id'] % 2 === 0 ? 'review' : 'live') : 'none'][] = $item['values']['@workflow'];
+        }
+        self::assertSame(['review'], array_unique($places['review']));
+        self::assertSame(['live'], array_unique($places['live']));
+        self::assertSame([null], array_unique($places['none']));
+    }
+
+    public function testSubLineFieldsAreLoaded(): void
+    {
+        $schema = $this->service(SchemaProvider::class)->getByName('Product');
+        $config = $this->service(ClassConfigProvider::class)->get($schema);
+        $config['grid']['columns'] = [['field' => 'sku', 'sub' => 'ean']];
+        $item = $this->service(ProductSearchInterface::class)
+            ->search($schema, $config, new ListingRequest(pageSize: 1))['items'][0];
+        self::assertArrayHasKey('ean', $item['values']);
+        self::assertSame($this->db->fetchOne('SELECT ean FROM object_PROD WHERE id = ?', [$item['id']]), $item['values']['ean']);
     }
 
     public function testFiltersCombineWithAnd(): void

@@ -17,6 +17,9 @@ final class SystemFields
         '@creationDate' => ['column' => 'creationDate', 'type' => 'system.datetime', 'title' => 'Created', 'widgets' => ['daterange'], 'search' => false],
         '@modificationDate' => ['column' => 'modificationDate', 'type' => 'system.datetime', 'title' => 'Modified', 'widgets' => ['daterange'], 'search' => false],
         '@userModification' => ['column' => 'userModification', 'type' => 'system.user', 'title' => 'Modified by', 'widgets' => ['user'], 'search' => false],
+        '@owner' => ['column' => 'userOwner', 'type' => 'system.user', 'title' => 'Owner', 'widgets' => ['user'], 'search' => false],
+        // place in the class's first workflow, joined as "w"; only in the schema when the class has one
+        '@workflow' => ['column' => 'place', 'alias' => 'w', 'type' => 'system.workflow', 'title' => 'Status', 'widgets' => ['multiselect'], 'search' => false],
         // stored score for the requested channel and locale, joined as "c"
         '@completeness' => ['column' => 'score', 'alias' => 'c', 'type' => 'system.completeness', 'title' => 'Completeness', 'widgets' => ['range'], 'search' => false],
     ];
@@ -36,10 +39,13 @@ final class SystemFields
         return self::FIELDS[$field]['alias'] ?? 'o';
     }
 
-    public static function buildFilter(FilterContext $ctx, string $field, string $widget, array $filter): ?string
+    public static function buildFilter(FilterContext $ctx, string $field, string $widget, array $filter, array $info = []): ?string
     {
         $column = self::column($field);
         $ctx = $ctx->withAlias(self::alias($field));
+        if ($field === '@workflow') {
+            return self::workflowFilter($ctx, $filter, $info['config']['initial'] ?? []);
+        }
 
         return match ($widget) {
             'text' => Filters::text($ctx, $column, $filter),
@@ -49,6 +55,22 @@ final class SystemFields
             'user' => Filters::in($ctx, $column, $filter, true),
             default => null,
         };
+    }
+
+    /** Workflows keep several places comma separated; no row yet means the initial place. */
+    private static function workflowFilter(FilterContext $ctx, array $filter, array $initial): ?string
+    {
+        $values = array_values(array_filter(array_map('strval', (array) ($filter['values'] ?? [])), static fn ($v) => $v !== ''));
+        if (!$values) {
+            return null;
+        }
+        $col = $ctx->column('place');
+        $parts = array_map(static fn ($v) => "FIND_IN_SET({$ctx->param($v)}, $col) > 0", $values);
+        if (array_intersect($values, $initial)) {
+            $parts[] = "$col IS NULL";
+        }
+
+        return '(' . implode(' OR ', $parts) . ')';
     }
 
     /** Schema entries in the same shape as class fields. */

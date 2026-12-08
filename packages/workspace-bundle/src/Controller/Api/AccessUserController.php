@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Vezo\CatlynWorkspaceBundle\Controller\Api;
 
 use Catlyn\Model\User;
+use Catlyn\Tool;
 use Catlyn\Tool\Authentication;
+use Catlyn\Tool\Storage;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Vezo\CatlynWorkspaceBundle\Access\AccessState;
@@ -22,6 +25,8 @@ use Vezo\CatlynWorkspaceBundle\Security\ResetMailer;
 class AccessUserController extends AbstractAccessController
 {
     private const PROFILE = ['firstname', 'lastname', 'email', 'language'];
+    private const AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
+    private const AVATAR_MAX = 2 * 1024 * 1024;
 
     public function __construct(
         private PasswordPolicy $policy,
@@ -37,6 +42,7 @@ class AccessUserController extends AbstractAccessController
         $q = mb_strtolower(trim((string) $request->query->get('q', '')));
         $role = $request->query->getInt('role');
         $status = (string) $request->query->get('status', 'all');
+        $kind = (string) $request->query->get('kind', 'all');
 
         $list = new User\Listing();
         $list->setCondition('`type` = ? AND id > 0', ['user']);
@@ -46,6 +52,9 @@ class AccessUserController extends AbstractAccessController
         $users = [];
         foreach ($list->load() as $user) {
             if ($status === 'active' && !$user->isActive() || $status === 'inactive' && $user->isActive()) {
+                continue;
+            }
+            if ($kind === 'admin' && !$user->isAdmin() || $kind === 'user' && $user->isAdmin()) {
                 continue;
             }
             if ($role && !in_array($role, array_map('intval', $user->getRoles()), true)) {
@@ -177,6 +186,59 @@ class AccessUserController extends AbstractAccessController
         return $this->ok(['user' => $this->detail($user)]);
     }
 
+    #[Route('/access/users/{id}/avatar', name: 'catlyn_workspace_api_access_user_avatar', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function avatar(int $id, Request $request): Response
+    {
+        $actor = $this->account($request);
+        if ($actor->getId() !== $id) {
+            $this->rules->requireManager($actor);
+        }
+        $user = User::getById($id);
+        if (!$user instanceof User || !$this->hasAvatar($user)) {
+            throw new NotFoundHttpException('No picture.');
+        }
+        $stream = $user->getImage(96, 96);
+
+        return new StreamedResponse(static function () use ($stream) {
+            fpassthru($stream);
+            fclose($stream);
+        }, 200, ['Content-Type' => 'image/png', 'Cache-Control' => 'private, max-age=86400']);
+    }
+
+    #[Route('/access/users/{id}/avatar', name: 'catlyn_workspace_api_access_user_avatar_upload', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function uploadAvatar(int $id, Request $request): JsonResponse
+    {
+        $actor = $this->manager($request);
+        $user = $this->target($id, $actor);
+        $file = $request->files->get('file');
+        if (!$file || !$file->isValid()) {
+            return $this->invalid(new ValidationFailed(['avatar' => 'Choose a picture to upload.']));
+        }
+        if (!in_array($file->getMimeType(), self::AVATAR_TYPES, true)) {
+            return $this->invalid(new ValidationFailed(['avatar' => 'Use a PNG, JPEG, GIF or WebP picture.']));
+        }
+        if ($file->getSize() > self::AVATAR_MAX) {
+            return $this->invalid(new ValidationFailed(['avatar' => 'The picture is larger than 2 MB.']));
+        }
+        $user->setImage($file->getPathname());
+        $this->audit->record($actor, 'avatar', $user, ['avatar' => [null, 'uploaded']]);
+
+        return $this->ok(['user' => $this->detail($user)]);
+    }
+
+    #[Route('/access/users/{id}/avatar', name: 'catlyn_workspace_api_access_user_avatar_delete', requirements: ['id' => '\d+'], methods: ['DELETE'])]
+    public function deleteAvatar(int $id, Request $request): JsonResponse
+    {
+        $actor = $this->manager($request);
+        $user = $this->target($id, $actor);
+        if ($this->hasAvatar($user)) {
+            $user->setImage(null);
+            $this->audit->record($actor, 'avatar', $user, ['avatar' => ['uploaded', null]]);
+        }
+
+        return $this->ok(['user' => $this->detail($user)]);
+    }
+
     #[Route('/access/users/{id}/effective', name: 'catlyn_workspace_api_access_user_effective', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function effective(int $id, Request $request): JsonResponse
     {
@@ -197,6 +259,14 @@ class AccessUserController extends AbstractAccessController
         }
         if (($email = $user->getEmail()) && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $errors['email'] = 'This is not a valid email address.';
+        }
+        if (array_key_exists('contentLanguages', $data)) {
+            $languages = array_values(array_unique(array_map('strval', (array) $data['contentLanguages'])));
+            if ($unknown = array_diff($languages, Tool::getValidLanguages())) {
+                $errors['contentLanguages'] = 'Unknown language: ' . implode(', ', $unknown);
+            } else {
+                $user->setContentLanguages($languages);
+            }
         }
         if (array_key_exists('admin', $data)) {
             $user->setAdmin((bool) $data['admin']);
@@ -247,8 +317,14 @@ class AccessUserController extends AbstractAccessController
             'lastname' => $user->getLastname(),
             'email' => $user->getEmail(),
             'language' => $user->getLanguage(),
+            'contentLanguages' => $user->getContentLanguages(),
             'twoFactorRequired' => (bool) $user->getTwoFactorAuthentication('required'),
         ];
+    }
+
+    private function hasAvatar(User $user): bool
+    {
+        return Storage::get('admin')->fileExists(sprintf('/user-image/user-%d.png', $user->getId()));
     }
 
     private function target(int $id, User $actor): User
@@ -275,6 +351,7 @@ class AccessUserController extends AbstractAccessController
             'active' => $user->isActive(),
             'roles' => array_map('intval', $user->getRoles()),
             'lastLogin' => $last ? date(DATE_ATOM, $last) : null,
+            'avatar' => $this->hasAvatar($user),
             'twoFactor' => (bool) ($user->getTwoFactorAuthentication('enabled') || $user->getTwoFactorAuthentication('secret')),
         ];
     }
@@ -285,6 +362,7 @@ class AccessUserController extends AbstractAccessController
             'firstname' => (string) $user->getFirstname(),
             'lastname' => (string) $user->getLastname(),
             'language' => $user->getLanguage(),
+            'contentLanguages' => $user->getContentLanguages(),
             'twoFactorRequired' => (bool) $user->getTwoFactorAuthentication('required'),
             'state' => AccessState::read($user),
         ];

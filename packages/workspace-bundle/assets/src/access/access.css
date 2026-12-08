@@ -481,3 +481,40 @@
     padding-right: 0;
   }
 }
+
+/* picture and last sign-in at the top of the profile tab */
+.acc-avatar-edit {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+img.acc-avatar {
+  object-fit: cover;
+  background: var(--surface-2);
+}
+.acc-avatar-edit .row {
+  display: flex;
+  gap: 8px;
+}
+.acc-last-login {
+  margin-left: auto;
+}
+.acc-langs {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.acc-langs legend {
+  margin-bottom: 4px;
+  padding: 0;
+}
+.acc-langs .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.acc-langs small {
+  white-space: normal;
+}

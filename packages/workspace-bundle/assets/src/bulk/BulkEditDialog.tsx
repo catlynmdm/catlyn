@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import type { ClassSchema, FieldSchema } from '../api/types';
 import { bootstrap } from '../bootstrap';
@@ -24,14 +24,22 @@ interface Props {
   error?: string | null;
   onSubmit: (changes: BulkChange[], note: string) => void;
   onClose: () => void;
+  /** Changes the dialog opens with, e.g. "add" on a relation. */
+  initial?: BulkChange[];
 }
 
 /** Pick fields and what to do with them; values use the same editors as the detail page. */
-export function BulkEditDialog({ open, schema, count, locale, busy, error, onSubmit, onClose }: Props) {
+export function BulkEditDialog({ open, schema, count, locale, busy, error, onSubmit, onClose, initial }: Props) {
   const i18n = useI18n();
   const { t } = i18n;
   const [changes, setChanges] = useState<BulkChange[]>([]);
   const [note, setNote] = useState('');
+  useEffect(() => {
+    if (open) {
+      setChanges(initial ?? []);
+      setNote('');
+    }
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fields = useMemo(
     () =>

@@ -1,0 +1,52 @@
+---
+title: Filters and search
+sidebar_position: 3
+---
+
+import Shot from '@site/src/components/Shot';
+
+# Filters and search
+
+## The filter row
+
+Each list has a row of filters above the grid. Simple ones are edited right in the row: type in a text box, enter a minimum and maximum, or pick a value. Others, such as categories or several choices at once, open a small panel. Pick what you need and click **Apply**.
+
+<Shot src="filters" alt="The Category filter open on the Product list, showing a category tree with checkboxes" />
+
+The list updates as you go, and the count under the title shows how many objects match.
+
+- **More filters** adds filters that aren't in the row by default.
+- **Clear filters** removes every filter and the search text.
+
+Which filters show, their order and which ones sit under *More filters* is set per class in [class settings](./class-settings.mdx).
+
+### Filter types
+
+| Field type | Filter |
+| --- | --- |
+| Text | Contains, is exactly, starts with, is empty, is not empty |
+| Numbers, quantities | Range: minimum and maximum |
+| Single and multiple choice | One or more of the options |
+| Yes/no | Yes, no, or not set |
+| Dates | Today, last 7 or 30 days, this month, this year, in the past, in the future, or a custom range |
+| Relations | Pick objects, for example categories from their tree |
+| Users | Owner or last editor |
+| Any field | Has a value / is empty |
+
+Fields inside bricks, field collections and classification stores can be filtered too. Their labels name the group, for example *Battery › Capacity*.
+
+System filters cover the workflow status, published state, owner, completeness and modification date.
+
+## The search box
+
+**Search** in the filter row matches the class's search fields, for example SKU, EAN and name. Numbers also match the object ID. Each word you type has to match one of the fields.
+
+## Quick search (Ctrl+K)
+
+Press <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> on a Mac), or click **Search everything** in the top bar, to search across every class at once, plus assets by file name and documents by name and title.
+
+<Shot src="quick-search" alt="Quick search for “arcwave” showing products and devices" />
+
+Results are grouped by class. Use the arrow keys and <kbd>Enter</kbd>, or click. **All N results in _Class_** opens that class's list with the search applied. Assets and documents open in the classic admin.
+
+You only see what you are allowed to see. An administrator can leave a class out of quick search in its [settings](./class-settings.mdx#quick-search).

@@ -7,7 +7,7 @@ slug: /bundles
 
 # All Bundles
 
-Bundles add features on top of the [Catlyn platform](/docs/platform). The ones below are developed in the Catlyn repository and released with it.
+Bundles add features on top of the Catlyn core. The ones below are developed in the Catlyn repository and released with it.
 
 ## Administration
 
@@ -24,4 +24,4 @@ Bundles add features on top of the [Catlyn platform](/docs/platform). The ones b
 
 ## Core bundles
 
-The core ships more bundles inside `catlyn/catlyn`: application logger, custom reports, generic execution engine, glossary, SEO, simple backend search, static routes, TinyMCE, UUID, word export and XLIFF translation. They are described in the [Platform](/docs/platform) docs.
+The core ships more bundles inside `catlyn/catlyn`: application logger, custom reports, generic execution engine, glossary, SEO, simple backend search, static routes, TinyMCE, UUID, word export and XLIFF translation. Enable them in `config/bundles.php` and install them with `bin/console catlyn:bundle:install <BundleName>`.

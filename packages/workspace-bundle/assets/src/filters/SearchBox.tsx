@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n';
+import { Icon } from '../layout/icons';
 
 /** Debounced search input bound to the "q" URL value. */
-export function SearchBox({ value, onChange, placeholder }: { value: string; onChange: (q: string) => void; placeholder: string }) {
+export function SearchBox({ value, onChange, placeholder, id }: { value: string; onChange: (q: string) => void; placeholder: string; id?: string }) {
   const { t } = useI18n();
   const [text, setText] = useState(value);
   const timer = useRef<number | undefined>(undefined);
@@ -16,12 +17,12 @@ export function SearchBox({ value, onChange, placeholder }: { value: string; onC
 
   return (
     <div className="searchbox">
-      <span className="searchbox-icon" aria-hidden>
-        ⌕
-      </span>
+      <Icon name="search" size={14} className="searchbox-icon" aria-hidden />
       <input
+        id={id}
+        className="input"
         type="search"
-        aria-label={t('search.label')}
+        aria-label={id ? undefined : t('search.label')}
         placeholder={placeholder}
         value={text}
         onChange={(e) => {
