@@ -65,16 +65,8 @@ class DefaultConfigFactory
             ],
             'filters' => $this->filters($schema, $columns, array_filter([$identifier, $title])),
             'search' => ['fields' => array_values(array_filter([$identifier, $title, '@key']))],
-            'detail' => ['header' => ['badges' => [], 'meta' => $this->headerMeta($fields, $used)], 'sections' => []],
+            'detail' => ['header' => ['badges' => [], 'meta' => []], 'sections' => []],
         ];
-    }
-
-    /** Under the title: the first category-like relation, so the header shows where the object sits. */
-    private function headerMeta(array $fields, array $used): array
-    {
-        $relation = $this->first($fields, static fn ($f) => in_array($f['type'], ['manyToOneRelation', 'manyToManyObjectRelation'], true));
-
-        return $relation && !in_array($relation, $used, true) ? [$relation] : [];
     }
 
     /** Text filters for the identifier and title, then facets for the shown columns; the rest goes under "More". */

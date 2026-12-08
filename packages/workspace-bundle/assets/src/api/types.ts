@@ -232,6 +232,8 @@ export interface DetailPayload {
     creationDate: number | null;
     modificationDate: number | null;
     modifiedBy: string | null;
+    /** when the live data was last published, from the newest public version */
+    publishedDate?: number | null;
     owner?: string | null;
     versionCount: number;
     classId: string;

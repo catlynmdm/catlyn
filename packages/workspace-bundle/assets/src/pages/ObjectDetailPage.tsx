@@ -8,7 +8,7 @@ import { ApiError } from '../api/client';
 import { bootstrap } from '../bootstrap';
 import { useI18n } from '../i18n';
 import { useChannelParam, useDataLocale } from '../useDataLocale';
-import { CompletenessRing } from '../components/CompletenessRing';
+import { Flag } from '../components/Flag';
 import { WorkflowMenu } from '../detail/WorkflowMenu';
 import { CompletenessCard } from '../detail/CompletenessCard';
 import { HistoryCard } from '../detail/HistoryCard';
@@ -18,7 +18,6 @@ import { FieldRow, fieldIsEmpty } from '../detail/FieldRow';
 import { detailExtensions } from '../detail/extensions';
 import { sanitizeHtml } from '../fields/sanitize';
 import { resolveFieldUi } from '../fields/registry';
-import { StatusBadge } from '../fields/types';
 import { Icon } from '../layout/icons';
 import { SectionHead } from '../detail/SectionHead';
 
@@ -227,11 +226,13 @@ function DetailView({ mode, className, payload, sectionConfig, headerConfig, cla
   const headerExt = detailExtensions('header', className);
   const panelExt = detailExtensions('panel', className);
   const thumb = payload.header.thumbnail?.thumbnail;
-  const modified = obj.modificationDate ? i18n.relative(new Date(obj.modificationDate * 1000).toISOString()) : null;
+  const at = (ts?: number | null) => (ts ? new Date(ts * 1000) : null);
+  const changed = at(obj.modificationDate);
+  const created = at(obj.creationDate);
+  const published = at(obj.publishedDate);
   const title = mode === 'create' ? t('detail.newTitle', { cls: classTitle }) : payload.header.title || obj.key;
   const canPublish = mode === 'view' && !!obj.id && (obj.published ? payload.permissions.unpublish : payload.permissions.publish);
   const publish = canPublish ? (published: boolean) => void submit({}, { published }) : undefined;
-  const classicUrl = obj.id && bootstrap.adminUrl ? `${bootstrap.adminUrl}/login/deeplink?object_${obj.id}_object` : null;
   const shownFields = (names: string[] = []) => names.filter((n) => payload.fields[n]?.access.view && !fieldIsEmpty(payload.fields[n], payload.values[n]));
   const badges = shownFields(headerConfig?.badges);
   const meta = shownFields(headerConfig?.meta);
@@ -240,49 +241,41 @@ function DetailView({ mode, className, payload, sectionConfig, headerConfig, cla
     <div className={`page detail-page${stale ? ' is-stale' : ''}`}>
       <div className="detail-top">
         <header className="detail-header">
-          <button type="button" className="icon-btn detail-back" onClick={() => leave(mode === 'edit' ? viewUrl(obj.id) : listUrl)} aria-label={t('detail.back')}>
-            <Icon name="arrowLeft" size={18} />
-          </button>
-          {thumb ? <img className="detail-thumb" src={thumb} alt="" /> : <span className="detail-thumb detail-thumb-empty" aria-hidden />}
-          <div className="detail-title">
-            <h1 title={title}>{title}</h1>
-            <div className="detail-badges">
-              {workflows.flatMap((w) => w.places.filter((p) => p.active).map((p) => <StatusBadge key={`${w.name}-${p.place}`} label={p.label} color={p.color} />))}
-              {mode !== 'create' && <span className={`pill ${obj.published ? 'pill-on' : 'pill-off'}`}>{obj.published ? t('value.published') : t('value.draft')}</span>}
-              {badges.map((n) => (
-                <span key={n} className="detail-badge" title={payload.fields[n].title}>
-                  <MetaValue field={payload.fields[n]} value={payload.values[n]} />
-                </span>
-              ))}
-              {dirty && <span className="pill pill-warn">{t('detail.unsaved')}</span>}
-            </div>
-            <div className="detail-meta">
-              {payload.header.identifier && <span className="mono">{payload.header.identifier}</span>}
-              {meta.map((n) => (
-                <span key={n} className="detail-meta-item" title={payload.fields[n].title}>
-                  {payload.fields[n].type === 'input' ? <span className="muted">{payload.fields[n].title} </span> : null}
-                  <MetaValue field={payload.fields[n]} value={payload.values[n]} />
-                </span>
-              ))}
-            </div>
-            {modified && (
-              <div className="detail-changed muted small">
-                {t('detail.changed', { when: modified })}
-                {obj.modifiedBy ? ` · ${obj.modifiedBy}` : ''}
-              </div>
-            )}
-          </div>
-          {showCompleteness && (
-            <button type="button" className="detail-score" onClick={() => scrollTo('_completeness')} title={t('completeness.title')}>
-              <CompletenessRing score={currentScore?.score} size={46} label={t('completeness.title')} />
-              <span className="detail-score-text">
-                <strong>{t('completeness.complete')}</strong>
-                <span className="muted small">
-                  {locale.toUpperCase()} · {channelName}
-                </span>
-              </span>
+          <div className="detail-hero">
+            <button type="button" className="icon-btn detail-back" onClick={() => leave(mode === 'edit' ? viewUrl(obj.id) : listUrl)} aria-label={t('detail.back')}>
+              <Icon name="arrowLeft" size={18} />
             </button>
-          )}
+            {thumb ? <img className="detail-thumb" src={thumb} alt="" /> : <span className="detail-thumb detail-thumb-empty" aria-hidden />}
+            <div className="detail-title">
+              <div className="detail-eyebrow">
+                <span>{classTitle}</span>
+                {mode !== 'create' && obj.path && (
+                  <span className="detail-path" title={obj.fullPath ?? undefined}>
+                    {obj.path.replace(/\/$/, '') || '/'}
+                  </span>
+                )}
+              </div>
+              <h1 title={title}>{title}</h1>
+              <div className="detail-badges">
+                {mode !== 'create' && (
+                  <span className={`status-pill ${obj.published ? 'is-on' : 'is-off'}`}>
+                    <span className="status-dot" aria-hidden />
+                    {obj.published ? t('value.published') : t('detail.unpublished')}
+                  </span>
+                )}
+                {payload.header.identifier && (
+                  <span className="detail-chip mono" title={t('detail.identifier')}>
+                    {payload.header.identifier}
+                  </span>
+                )}
+                {badges.map((n) => (
+                  <span key={n} className="detail-chip" title={payload.fields[n].title}>
+                    <MetaValue field={payload.fields[n]} value={payload.values[n]} />
+                  </span>
+                ))}
+                {dirty && <span className="pill pill-warn">{t('detail.unsaved')}</span>}
+              </div>
+            </div>
           <div className="detail-actions">
             {headerExt.map(([name, e]) => (
               <e.component key={name} payload={payload} refresh={refresh} />
@@ -303,7 +296,7 @@ function DetailView({ mode, className, payload, sectionConfig, headerConfig, cla
                 </button>
               </>
             )}
-            {mode === 'view' && (payload.layouts.length > 1 || classicUrl || publish) && (
+            {mode === 'view' && (payload.layouts.length > 1 || publish) && (
               <Dropdown.Root>
                 <Dropdown.Trigger className="btn btn-icon" aria-label={t('detail.more')}>
                   <Icon name="more" size={18} />
@@ -331,18 +324,63 @@ function DetailView({ mode, className, payload, sectionConfig, headerConfig, cla
                         <Icon name={obj.published ? 'unpublish' : 'publish'} size={15} /> {obj.published ? t('detail.unpublish') : t('detail.publish')}
                       </Dropdown.Item>
                     )}
-                    {classicUrl && (
-                      <Dropdown.Item asChild className="menu-item">
-                        <a href={classicUrl} target="_blank" rel="noreferrer">
-                          <Icon name="external" size={15} /> {t('list.openClassic')}
-                        </a>
-                      </Dropdown.Item>
-                    )}
                   </Dropdown.Content>
                 </Dropdown.Portal>
               </Dropdown.Root>
             )}
           </div>
+          </div>
+          {mode !== 'create' && obj.id && (
+            <dl className="detail-facts">
+              <Fact label={t('detail.pimId')}>
+                <span className="mono">{obj.id}</span>
+                <CopyButton text={String(obj.id)} label={t('detail.copyId')} />
+              </Fact>
+              <Fact label={t('detail.publishedAt')}>
+                {published ? (
+                  <time dateTime={published.toISOString()}>{i18n.date(published.toISOString(), true)}</time>
+                ) : (
+                  <span className="muted">{obj.published ? '—' : t('detail.notPublished')}</span>
+                )}
+              </Fact>
+              <Fact label={t('detail.updatedAt')}>
+                {changed ? (
+                  <time dateTime={changed.toISOString()} title={i18n.date(changed.toISOString(), true)}>
+                    {i18n.relative(changed.toISOString())}
+                    {obj.modifiedBy && <span className="muted"> · {obj.modifiedBy}</span>}
+                  </time>
+                ) : (
+                  '—'
+                )}
+              </Fact>
+              {created && (
+                <Fact label={t('detail.createdAt')}>
+                  <time dateTime={created.toISOString()} title={i18n.date(created.toISOString(), true)}>
+                    {i18n.date(created.toISOString())}
+                  </time>
+                </Fact>
+              )}
+              {obj.owner && <Fact label={t('history.owner')}>{obj.owner}</Fact>}
+              {meta.map((n) => (
+                <Fact key={n} label={payload.fields[n].title}>
+                  <MetaValue field={payload.fields[n]} value={payload.values[n]} />
+                </Fact>
+              ))}
+              {showCompleteness && (
+                <Fact label={t('completeness.title')}>
+                  <button type="button" className="detail-check" onClick={() => scrollTo('_completeness')} title={`${locale.toUpperCase()} · ${channelName}`}>
+                    <span className={`check-mark${currentScore?.score === 100 ? ' is-done' : ''}`} aria-hidden>
+                      <Icon name="check" size={11} />
+                    </span>
+                    <strong>{currentScore ? `${currentScore.score}%` : '—'}</strong>
+                    <span className="check-bar" aria-hidden>
+                      <span style={{ width: `${currentScore?.score ?? 0}%` }} />
+                    </span>
+                  </button>
+                </Fact>
+              )}
+            </dl>
+          )}
         </header>
 
         <div className="detail-toolbar">
@@ -360,6 +398,7 @@ function DetailView({ mode, className, payload, sectionConfig, headerConfig, cla
                   title={dirty ? t('detail.saveFirst') : undefined}
                   onClick={() => setLocale(l)}
                 >
+                  <Flag locale={l} />
                   {l.toUpperCase()}
                 </button>
               ))}
@@ -428,8 +467,8 @@ function DetailView({ mode, className, payload, sectionConfig, headerConfig, cla
           icon={(s) => sectionIcon(s, payload)}
           editing={editing}
           extra={[
-            ...(showCompleteness ? [{ id: '_completeness', title: t('completeness.title'), icon: 'gauge', badge: currentScore ? `${currentScore.score}%` : undefined }] : []),
-            ...(showHistory ? [{ id: '_history', title: t(workflows.length ? 'history.title' : 'history.titleNoWorkflow'), icon: 'workflow' }] : []),
+            ...(showCompleteness ? [{ id: '_completeness', title: t('completeness.title'), icon: '/bundles/catlynadmin/img/flat-color-icons/approval.svg', badge: currentScore ? `${currentScore.score}%` : undefined }] : []),
+            ...(showHistory ? [{ id: '_history', title: t(workflows.length ? 'history.title' : 'history.titleNoWorkflow'), icon: '/bundles/catlynadmin/img/flat-color-icons/clock.svg' }] : []),
           ]}
         />
         <div className="detail-sections">
@@ -532,6 +571,35 @@ function DetailView({ mode, className, payload, sectionConfig, headerConfig, cla
 }
 
 /** A header badge or meta item: relations by their labels, everything else through the cell renderer. */
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="fact">
+      <dt>{label}</dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
+
+function CopyButton({ text, label }: { text: string; label: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      className="fact-copy"
+      aria-label={label}
+      title={label}
+      onClick={() =>
+        void navigator.clipboard?.writeText(text).then(() => {
+          setDone(true);
+          setTimeout(() => setDone(false), 1500);
+        })
+      }
+    >
+      <Icon name={done ? 'check' : 'copy'} size={13} />
+    </button>
+  );
+}
+
 function MetaValue({ field, value }: { field: DetailField; value: unknown }) {
   const i18n = useI18n();
   if (Array.isArray(value) && value.every((v) => v && typeof v === 'object' && 'label' in v)) {
