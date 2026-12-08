@@ -1,0 +1,27 @@
+---
+title: Dashboard
+sidebar_position: 6
+---
+
+import Shot from '@site/src/components/Shot';
+
+# Dashboard
+
+The dashboard is the workspace's start page. Each user arranges their own; changes are saved straight away.
+
+<Shot src="dashboard" alt="The dashboard" />
+
+## Widgets
+
+| Widget | Shows |
+| --- | --- |
+| **Totals** | Objects, published objects, categories and active users, with the number new in the date range |
+| **New objects per day** | A stacked chart, or a table, of new objects split by top-level category |
+| **Data quality** | Average completeness, objects below a threshold, objects without an image and objects awaiting review |
+| **Workflow status** | How many objects are in each workflow place |
+| **Created by source** | Where new objects came from: the workspace, the classic admin, the API, or imports and scripts |
+| **Recent changes** | The latest created and updated objects |
+
+**Add widget** adds one. Each widget has a class, a date range (today, the last 7, 30 or 90 days, all time, or a custom range) and a width of one, two or three columns. The gear icon opens a widget's settings; the **⋯** menu moves or removes it. **Reset to default** brings back the default layout.
+
+The default layout for new users is set in the [configuration](../configuration.md). Developers can add their own widgets; see [Extending the workspace](../extending.md#dashboard-widgets).

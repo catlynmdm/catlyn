@@ -1,0 +1,82 @@
+---
+title: Extending the workspace
+---
+
+# Extending the workspace
+
+The workspace is built to be extended from your own bundles or project code, without forking it. Most extensions have a PHP half, which is a Symfony service picked up automatically, and a frontend half, which is an ES module listed under `frontend_extensions`.
+
+```yaml
+catlyn_workspace:
+    frontend_extensions: ['/workspace/my-extension.js']
+```
+
+Frontend modules use the workspace's own React and helpers from `window.CatlynWorkspace`, so don't bundle your own copy of React.
+
+The [Product Workspace bundle reference](/docs/bundles/workspace/) has complete, working examples for each extension point below.
+
+## Field types
+
+A field type maps one or more data types to the workspace.
+
+- **PHP:** extend `AbstractFieldType`. Describe the field, read and write values, and say which query columns, filters and capabilities it has. Use `$this->read()` and `$this->write()`, so the type also works inside bricks, collections, blocks and classification stores.
+- **Frontend:** `registerFieldType(name, { cell, view, editor })`. Registering an existing name merges over it, so you can replace only the grid cell of a built-in type.
+
+To replace a built-in type completely, register yours for the same name with a negative service priority.
+
+## Filter widgets
+
+The built-in widgets are `text`, `range`, `select`, `multiselect`, `boolean`, `daterange`, `relation`, `presence` and `user`.
+
+- **PHP:** return the widget name from your field type's `getFilterWidgets()` and build its SQL in `buildFilter()`. Use `FilterContext` for columns and parameters, so nothing is inlined.
+- **Frontend:** `registerFilterWidget(name, { Editor, Summary, Inline? })`. With `Inline`, the widget is edited right in the filter row; without it, the row shows a button that opens the `Editor`.
+
+Container types, such as your own kind of brick, can expose their inner fields to filters by implementing `NestedFilterInterface`.
+
+## Dashboard widgets
+
+- **PHP:** implement `WidgetInterface`, or extend `AbstractWidget`, which gives you a query over the widget's class and its date range.
+- **Frontend:** `registerDashboardWidget(name, { component, title })`. The widget then shows up in *Add widget*. The options from `describe()` become settings fields.
+
+## Sidebar entries
+
+Implement `MenuProviderInterface` and yield `MenuItem`s. Each item has an id, a section, a label, a path or URL, an icon, an optional permission and an optional count. Items the user lacks the permission for are left out.
+
+```php
+final class ShopifyMenu implements MenuProviderInterface
+{
+    public function items(User $user): iterable
+    {
+        yield new MenuItem('shopify', 'integrations', 'Shopify',
+            path: '/integrations/shopify', icon: '/bundles/shopify/icon.svg', permission: 'shopify_sync');
+    }
+}
+```
+
+The sections are `overview`, `products`, `integrations`, `administration` and `configuration`. A new section id adds a section after these.
+
+## More extension points
+
+| Extension point | How |
+| --- | --- |
+| Detail page panels and header buttons | `registerDetailExtension(name, { slot, component, classes? })` in the frontend; add data on the PHP side by listening to `DetailPayloadEvent` |
+| Grid renderers | `registerRenderer(name, ui)` adds a display option for columns |
+| Background jobs | Implement `JobTypeInterface`, or extend `AbstractObjectJob`, for new bulk actions with progress and cancel |
+| Search backend | Replace `ProductSearchInterface` to read lists from a search index instead of the database |
+
+## Tests
+
+The workspace bundle has three test suites:
+
+```bash
+# PHP, from the project root; the integration suite needs a database with the demo data
+vendor/bin/phpunit -c vendor/catlyn/workspace-bundle/phpunit.xml.dist --testsuite unit
+CATLYN_TEST_DB_DSN='mysql://user:pass@host:3306/catlyn' \
+  vendor/bin/phpunit -c vendor/catlyn/workspace-bundle/phpunit.xml.dist --testsuite integration
+
+# frontend, in packages/workspace-bundle/assets
+npm test          # Vitest
+npm run e2e       # Playwright against a running install, including axe accessibility checks
+```
+
+Never point the integration suite at production. It rolls back each test, but it still writes to the database.

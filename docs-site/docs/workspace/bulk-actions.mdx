@@ -1,0 +1,38 @@
+---
+title: Bulk actions
+sidebar_position: 4
+---
+
+import Shot from '@site/src/components/Shot';
+
+# Bulk actions
+
+Tick the rows you want to change. A blue bar appears above the grid with what you can do with them. The checkbox in the header selects the whole page, and **Select all N matching** extends the selection to every object that matches the filters, across all pages.
+
+<Shot src="bulk-selection" alt="Three products selected, with the bulk action bar above the grid" />
+
+| Action | What it does |
+| --- | --- |
+| **Edit fields…** | Change one or more fields on every selected object |
+| **Add to _relation_** | Add objects to a relation, for example more categories, without touching the existing ones |
+| **Publish / Unpublish** | Change the published state |
+| **Workflow** | Apply one of the class's workflow transitions |
+| **Export** | Export just the selected objects to CSV or Excel |
+
+## Editing fields in bulk
+
+<Shot src="bulk-edit" alt="The bulk edit dialog setting Brand and Price for three products" />
+
+Add each field you want to change and choose what to do with it:
+
+- **Set to**: replace the value;
+- **Add** and **Remove**: for lists such as relations and multiple choice, add or remove entries and keep the others;
+- **Clear**: empty the field.
+
+Localized fields ask for the language. A **note** is saved with the new versions, so the history shows why the change was made.
+
+## Jobs
+
+Bulk actions run in the background, so you can keep working. **Jobs** in the top bar shows each job's progress and lets you cancel one that is running. Objects that couldn't be changed, because you lack the rights or a value failed validation, are listed under **Show problems**. The others are changed anyway.
+
+Bulk actions need the *bulk edit* permission; exports need the *export* permission. See [Users and permissions](../administration/users-and-permissions.md).
