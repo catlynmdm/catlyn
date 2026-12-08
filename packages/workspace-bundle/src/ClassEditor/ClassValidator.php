@@ -229,6 +229,10 @@ final class ClassValidator
                 $values[$value] = true;
             }
         }
+        if (($node['optionsProviderType'] ?? null) === 'select_options'
+            && (($node['optionsProviderClass'] ?? null) !== SelectOptionSets::PROVIDER || SelectOptionSets::byEnumName((string) ($node['optionsProviderData'] ?? '')) === null)) {
+            $errors[$path . '.optionsProviderData'] = 'Choose select options.';
+        }
         if (($node['regex'] ?? '') !== '' && @preg_match('/' . str_replace('/', '\/', (string) $node['regex']) . '/', '') === false) {
             $errors[$path . '.regex'] = 'This is not a valid regular expression.';
         }
@@ -262,7 +266,7 @@ final class ClassValidator
                 $errors[$path . '.optionsProviderClass'] = 'Enter a class or @service that provides options.';
             }
         }
-        if ($source === 'select_options' && !DataObject\SelectOptions\Config::getById((string) ($node['optionsProviderData'] ?? ''))) {
+        if ($source === 'select_options' && !SelectOptionSets::byEnumName((string) ($node['optionsProviderData'] ?? ''))) {
             $errors[$path . '.optionsProviderData'] = 'Choose an option set.';
         }
         if (is_array($node['validUnits'] ?? null)) {

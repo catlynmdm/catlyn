@@ -172,7 +172,8 @@ export function ObjectListPage() {
   const searchField = schema && config && (
     <div className="ffield ffield-search">
       <label className="ffield-label" htmlFor="list-search">
-        {t('search.label')}
+        {/* a short list names its fields, as in "SKU / EAN" */}
+        {searchTitles.length > 0 && searchTitles.length <= 2 ? searchTitles.join(' / ') : t('search.label')}
       </label>
       <div className="ffield-control">
         <SearchBox

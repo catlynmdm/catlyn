@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Glyph } from '../access/ui';
 import { useEditorTypes, type Choice } from './api';
 import { IconPicker } from './IconPicker';
+import { useSelectOptionSets } from './selectOptions';
 import { useClassText, type ClassKey } from './text';
 import type { EditNode, TypeInfo } from './types';
 
@@ -143,34 +144,37 @@ export function NodeSettings({ node, type, classes, errors, path, disabled, onCh
 
 const toNumber = (value: string) => (value.trim() === '' ? null : Number.isNaN(Number(value)) ? value : Number(value));
 
-type Source = 'configure' | 'select_options' | 'class';
+type Source = 'fixed' | 'select' | 'class';
 
 function OptionsEditor({ node, disabled, errors, path, onChange }: { node: EditNode; disabled: boolean; errors: Record<string, string>; path: string; onChange: Props['onChange'] }) {
   const { c } = useClassText();
-  const sets = useEditorTypes().data?.choices?.selectOptions ?? [];
   const options = Array.isArray(node.options) ? (node.options as { key: string; value: string }[]) : [];
   const set = (next: { key: string; value: string }[]) => onChange({ options: next });
   const provider = typeof node.optionsProviderClass === 'string' ? node.optionsProviderClass : '';
   const data = typeof node.optionsProviderData === 'string' ? node.optionsProviderData : '';
-  const source: Source = node.optionsProviderType === 'select_options' ? 'select_options' : node.optionsProviderType === 'class' || (!node.optionsProviderType && provider) ? 'class' : 'configure';
-  const choose = (next: Source) => onChange({
-    optionsProviderType: next,
-    optionsProviderClass: next === 'class' ? provider || null : null,
-    optionsProviderData: next === source ? data || null : null,
-  });
-  const err = (k: string) => errors[`${path}.${k}`];
+  const [source, setSource] = useState<Source>(node.optionsProviderType === 'select_options' ? 'select' : provider ? 'class' : 'fixed');
+  const sets = useSelectOptionSets(source === 'select');
+  const choose = (next: Source) => {
+    setSource(next);
+    if (next !== source) onChange({ optionsProviderType: null, optionsProviderClass: null, optionsProviderData: null });
+  };
+  const pickSet = (enumName: string) =>
+    onChange(enumName
+      ? { optionsProviderType: 'select_options', optionsProviderClass: sets.data?.provider ?? null, optionsProviderData: enumName }
+      : { optionsProviderType: null, optionsProviderClass: null, optionsProviderData: null });
+  const setError = errors[`${path}.optionsProviderData`];
   return (
     <fieldset className="ce-group">
       <legend>{c('settings.options')}</legend>
-      <div className="ce-segment" role="radiogroup" aria-label={c('settings.optionsSource')}>
-        {(['configure', 'select_options', 'class'] as const).map((k) => (
-          <label key={k} className="check check-inline">
-            <input type="radio" name={`src-${node._id}`} checked={source === k} disabled={disabled} onChange={() => choose(k)} />
-            {c(`settings.source.${k}`)}
-          </label>
-        ))}
-      </div>
-      {source === 'configure' && (
+      <label className="field">
+        <span>{c('settings.optionsSource')}</span>
+        <select className="input" value={source} disabled={disabled} onChange={(e) => choose(e.target.value as Source)}>
+          <option value="fixed">{c('settings.source.fixed')}</option>
+          <option value="select">{c('settings.source.select')}</option>
+          <option value="class">{c('settings.source.class')}</option>
+        </select>
+      </label>
+      {source === 'fixed' && (
         <>
           <table className="ce-options">
             <thead>
@@ -197,32 +201,24 @@ function OptionsEditor({ node, disabled, errors, path, onChange }: { node: EditN
           </button>
         </>
       )}
-      {source === 'select_options' && (
+      {source === 'select' && (
         <label className="field">
-          <span>{c('settings.optionSet')}</span>
-          <select className="input" value={data} disabled={disabled} aria-invalid={!!err('optionsProviderData')} onChange={(e) => onChange({ optionsProviderData: e.target.value || null })}>
-            <option value="">{c('settings.choose')}</option>
-            {data && !sets.some((x) => x.id === data) && <option value={data}>{data}</option>}
-            {sets.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+          <span>{c('settings.source.select')}</span>
+          <select className="input mono" value={data} disabled={disabled || !sets.data} aria-invalid={!!setError} onChange={(e) => pickSet(e.target.value)}>
+            <option value="">{c('settings.chooseSet')}</option>
+            {data && !sets.data?.selectOptions.some((x) => x.enumName === data) && <option value={data}>{data}</option>}
+            {(sets.data?.selectOptions ?? []).map((x) => <option key={x.id} value={x.enumName}>{x.id}{x.group ? ` · ${x.group}` : ''}</option>)}
           </select>
-          {sets.length === 0 && <small className="muted">{c('settings.noOptionSets')}</small>}
-          {err('optionsProviderData') && <span className="form-error">{err('optionsProviderData')}</span>}
+          {setError && <span className="form-error">{setError}</span>}
         </label>
       )}
       {source === 'class' && (
-        <div className="ce-grid2">
-          <label className="field">
-            <span>{c('settings.optionsProvider')}</span>
-            <input className="input mono" value={provider} disabled={disabled} placeholder="App\\OptionsProvider\\… / @service" aria-invalid={!!err('optionsProviderClass')}
-              onChange={(e) => onChange({ optionsProviderClass: e.target.value || null })} />
-            <small className="muted">{c('settings.optionsProviderHint')}</small>
-            {err('optionsProviderClass') && <span className="form-error">{err('optionsProviderClass')}</span>}
-          </label>
-          <label className="field">
-            <span>{c('settings.optionsProviderData')}</span>
-            <input className="input mono" value={data} disabled={disabled} onChange={(e) => onChange({ optionsProviderData: e.target.value || null })} />
-          </label>
-        </div>
+        <label className="field">
+          <span>{c('settings.optionsProvider')}</span>
+          <input className="input mono" value={provider} disabled={disabled} placeholder="App\\OptionsProvider\\…"
+            onChange={(e) => onChange({ optionsProviderClass: e.target.value || null, optionsProviderType: e.target.value ? 'class' : null })} />
+          <small className="muted">{c('settings.optionsProviderHint')}</small>
+        </label>
       )}
     </fieldset>
   );

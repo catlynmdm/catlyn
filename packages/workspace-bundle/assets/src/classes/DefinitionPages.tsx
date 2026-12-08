@@ -23,6 +23,7 @@ const SECTIONS: [string, ClassKey, string][] = [
   ['/class-editor/fieldcollections', 'defs.fieldcollections', 'fieldcollections'],
   ['/class-editor/objectbricks', 'defs.objectbricks', 'objectbricks'],
   ['/class-editor/stores', 'defs.stores', 'classificationstore'],
+  ['/class-editor/selectoptions', 'defs.selectoptions', 'selectoptions'],
 ];
 
 /** Whether the signed-in user may open a section of the class editor, by its permission. */

@@ -636,6 +636,39 @@
   }
 }
 
+/* select options: the option table beside its settings */
+.so-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  gap: 20px;
+  align-items: start;
+}
+.so-options,
+.so-side {
+  padding: 16px 20px;
+}
+.so-table {
+  width: 100%;
+  margin-bottom: 10px;
+}
+.so-table td {
+  vertical-align: top;
+}
+.so-table .input {
+  width: 100%;
+}
+.so-row-actions {
+  white-space: nowrap;
+}
+.so-side .tag {
+  margin: 0 4px 4px 0;
+}
+@media (max-width: 900px) {
+  .so-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* deleted classes */
 .ce-deleted {
   margin-top: 16px;

@@ -18,6 +18,7 @@ class ClassEditorMenuProvider implements MenuProviderInterface
         'fieldcollections' => '/class-editor/fieldcollections',
         'objectbricks' => '/class-editor/objectbricks',
         'classificationstore' => '/class-editor/stores',
+        'selectoptions' => '/class-editor/selectoptions',
     ];
 
     public function items(User $user): iterable

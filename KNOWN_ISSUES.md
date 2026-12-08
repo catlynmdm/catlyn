@@ -47,9 +47,3 @@ A workflow transition configured without an `options` key stops the container fr
 - a NULL `parentId` insert in three tests
 
 **Why open:** turning strict mode on changes behaviour: values that are silently truncated or converted today would become errors. It needs those fixes first, then a release note, so it is not part of the DBAL upgrade.
-
-## Workspace browser tests fail now and then in a full run
-
-In a full Playwright run of the workspace bundle, one or two tests sometimes fail with an element that never appears. The failing test differs from run to run: the class menu, class creation, or the custom layout list right after a layout was created. Each of them passes when run alone, also when repeated.
-
-**Why open:** the cause is not found yet. Suspects are reads that race a write through the API, and the test server's cache shared between runs. It needs a trace of a failing run before it can be fixed.

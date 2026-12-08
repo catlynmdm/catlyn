@@ -72,7 +72,12 @@ function RangeInline({ value, onChange, id, label }: FilterInlineProps) {
   const max = useDebounced(value?.max === undefined ? '' : String(value.max), (v) => commit('max', v), 600);
   return (
     <span className="frange">
-      {([['min', min], ['max', max]] as const).map(([key, s]) => (
+      {([['min', min], ['max', max]] as const).map(([key, s]) => [
+        key === 'max' && (
+          <span key="sep" className="frange-sep" aria-hidden>
+            –
+          </span>
+        ),
         <input
           key={key}
           id={key === 'min' ? id : undefined}
@@ -85,8 +90,8 @@ function RangeInline({ value, onChange, id, label }: FilterInlineProps) {
           onChange={(e) => s.change(e.target.value)}
           onBlur={() => s.flush(s.text)}
           onKeyDown={(e) => e.key === 'Enter' && s.flush(s.text)}
-        />
-      ))}
+        />,
+      ])}
     </span>
   );
 }

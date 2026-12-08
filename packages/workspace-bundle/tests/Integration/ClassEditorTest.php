@@ -36,6 +36,8 @@ final class ClassEditorTest extends IntegrationTestCase
                 $this->db->executeStatement('DELETE FROM catlyn_workspace_class_backup WHERE class_id = ?', [$class->getId()]);
                 $class->delete();
             }
+            // a class deleted through the API leaves its backups behind, which the next class with its id would see
+            $this->db->executeStatement('DELETE FROM catlyn_workspace_class_backup WHERE class_name = ?', [$name]);
         }
         foreach ($this->users as $user) {
             $user->delete();

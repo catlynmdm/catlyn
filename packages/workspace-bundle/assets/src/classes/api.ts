@@ -152,12 +152,27 @@ export function useCustomLayout(classId: string, layout: string | null) {
   });
 }
 
-/** Detail pages offer the layouts in their switcher, so they reload too. */
+/** The list with `saved` added or replaced, or with `removed` taken out. */
+export function patchLayouts(list: CustomLayoutSummary[] | undefined, saved?: CustomLayoutDoc, removed?: string): CustomLayoutSummary[] | undefined {
+  if (!list) return list;
+  if (removed) return list.filter((l) => l.id !== removed);
+  if (!saved) return list;
+  const { layoutDefinitions: _, ...summary } = saved;
+  const rest = list.map((l) => (summary.default && l.default ? { ...l, default: false } : l));
+  return rest.some((l) => l.id === summary.id) ? rest.map((l) => (l.id === summary.id ? summary : l)) : [...rest, summary];
+}
+
+/**
+ * Detail pages offer the layouts in their switcher, so they reload too. The list is
+ * patched from the response instead of refetched at once: a server that keeps layouts
+ * in config files can answer a read straight after the write from the old config.
+ */
 function useLayoutChanged(classId: string) {
   const client = useQueryClient();
-  return (saved?: CustomLayoutDoc) => {
+  return (saved?: CustomLayoutDoc, removed?: string) => {
     if (saved) client.setQueryData(['class-editor', 'layout', classId, saved.id], saved);
-    client.invalidateQueries({ queryKey: ['class-editor', 'layouts', classId] });
+    client.setQueryData<CustomLayoutSummary[]>(['class-editor', 'layouts', classId], (list) => patchLayouts(list, saved, removed));
+    client.invalidateQueries({ queryKey: ['class-editor', 'layouts', classId], refetchType: 'none' });
     client.invalidateQueries({ queryKey: ['object'] });
     client.invalidateQueries({ queryKey: ['object-new'] });
   };
@@ -185,6 +200,6 @@ export function useDeleteLayout(classId: string) {
   const changed = useLayoutChanged(classId);
   return useMutation({
     mutationFn: (id: string) => api<{ deleted: boolean }>(layoutsUrl(classId, id), { method: 'DELETE', body: json({}) }),
-    onSuccess: () => changed(),
+    onSuccess: (_, id) => changed(undefined, id),
   });
 }
