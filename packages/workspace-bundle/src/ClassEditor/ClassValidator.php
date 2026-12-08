@@ -148,6 +148,10 @@ final class ClassValidator
                 $values[$value] = true;
             }
         }
+        if (($node['optionsProviderType'] ?? null) === 'select_options'
+            && (($node['optionsProviderClass'] ?? null) !== SelectOptionSets::PROVIDER || SelectOptionSets::byEnumName((string) ($node['optionsProviderData'] ?? '')) === null)) {
+            $errors[$path . '.optionsProviderData'] = 'Choose select options.';
+        }
         if (($node['regex'] ?? '') !== '' && @preg_match('/' . str_replace('/', '\/', (string) $node['regex']) . '/', '') === false) {
             $errors[$path . '.regex'] = 'This is not a valid regular expression.';
         }

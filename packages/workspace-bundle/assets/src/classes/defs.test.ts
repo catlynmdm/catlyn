@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fieldNames, removedFields } from './defs';
+import { moveOption } from './selectOptions';
 import type { DefNode } from './types';
 
 const f = (name: string, fieldtype = 'input', children?: DefNode[]): DefNode => ({ datatype: 'data', fieldtype, name, ...(children ? { children } : {}) });
@@ -15,5 +16,14 @@ describe('definition fields', () => {
     const saved = panel([f('a'), f('b'), f('c')]);
     expect(removedFields(saved, panel([f('a'), f('c'), f('d')]))).toEqual(['b']);
     expect(removedFields(saved, saved)).toEqual([]);
+  });
+});
+
+describe('moveOption', () => {
+  it('swaps with the neighbour and stops at the ends', () => {
+    expect(moveOption(['a', 'b', 'c'], 1, -1)).toEqual(['b', 'a', 'c']);
+    expect(moveOption(['a', 'b', 'c'], 1, 1)).toEqual(['a', 'c', 'b']);
+    expect(moveOption(['a', 'b'], 0, -1)).toEqual(['a', 'b']);
+    expect(moveOption(['a', 'b'], 1, 1)).toEqual(['a', 'b']);
   });
 });

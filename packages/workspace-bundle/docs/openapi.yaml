@@ -1700,6 +1700,94 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /class-editor/selectoptions:
+    get:
+      tags: [Class editor]
+      summary: >-
+        Select options with their enum name, option count and the fields that use them, plus the options provider
+        class a select field names to use a set. Needs `selectoptions`, `classes`, `fieldcollections`, `objectbricks`
+        or `classificationstore`, so every definition editor can offer the sets
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  provider: { type: string }
+                  selectOptions:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        group: { type: string }
+                        enumName: { type: string }
+                        options: { type: integer }
+                        writable: { type: boolean }
+                        usage:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              kind: { type: string, enum: [class, fieldcollection, objectbrick, classificationstore] }
+                              class: { type: string }
+                              field: { type: string }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Class editor]
+      summary: Create empty select options; the ID becomes the PHP enum name
+      parameters: [{ $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [id], properties: { id: { type: string }, group: { type: string } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /class-editor/selectoptions/{id}:
+    get:
+      tags: [Class editor]
+      summary: One set of select options with its usage. Needs `selectoptions`
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Class editor]
+      summary: Save the options in order, with group, traits and interfaces
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                group: { type: string }
+                useTraits: { type: string }
+                implementsInterfaces: { type: string }
+                options: { type: array, items: { type: object, properties: { value: { type: string }, label: { type: string }, name: { type: string } } } }
+      responses:
+        '200': { description: Saved, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+    delete:
+      tags: [Class editor]
+      summary: Delete select options no class field uses any more
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }, { $ref: '#/components/parameters/csrf' }]
+      responses:
+        '200': { description: Deleted }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
   /class-editor/classes/{id}/backups:
     get:
       tags: [Class editor]

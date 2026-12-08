@@ -27,6 +27,7 @@ export function DefinitionNav() {
     ['/class-editor/fieldcollections', 'defs.fieldcollections', 'fieldcollections'],
     ['/class-editor/objectbricks', 'defs.objectbricks', 'objectbricks'],
     ['/class-editor/stores', 'defs.stores', 'classificationstore'],
+    ['/class-editor/selectoptions', 'defs.selectoptions', 'selectoptions'],
   ];
   return (
     <nav className="ce-defnav" aria-label={c('defs.nav')}>
