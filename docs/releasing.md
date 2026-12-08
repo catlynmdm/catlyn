@@ -18,14 +18,14 @@ Development happens in this monorepo. The [Split packages](../.github/workflows/
 3. Run the workflow once (Actions → Split packages → Run workflow), so that the split repositories have content.
 4. On [packagist.org](https://packagist.org), submit each split repository. Submit the libraries and bundles first, then the skeleton and the demo.
 5. Turn on automatic updates. Install the Packagist GitHub app, or add the Packagist webhook to each split repository.
-6. On [Docker Hub](https://hub.docker.com), create the `catlyn` organization and an access token with read and write rights. Save them as the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` secrets of this repository, then run the [Docker image](../.github/workflows/docker.yaml) workflow once (Actions → Docker image → Run workflow).
+6. On [Docker Hub](https://hub.docker.com), create an access token with read and write rights for the `catlynmdm` account. Save the account name and the token as the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` secrets of this repository, then run the [Docker image](../.github/workflows/docker.yaml) workflow once (Actions → Docker image → Run workflow).
 
 ## What users get
 
-Like Pimcore, a project needs only Docker. The [Docker image](../.github/workflows/docker.yaml) workflow publishes the PHP runtime as `catlyn/php:8.4` and `catlyn/php:8.5` (with `-supervisord` variants, and a `-vX.Y.Z` tag per release). The skeleton's `docker-compose.yaml` pulls these instead of building them.
+Like Pimcore, a project needs only Docker. The [Docker image](../.github/workflows/docker.yaml) workflow publishes the PHP runtime as `catlynmdm/php:8.4` and `catlynmdm/php:8.5` (with `-supervisord` variants, and a `-vX.Y.Z` tag per release). The skeleton's `docker-compose.yaml` pulls these instead of building them.
 
 ```bash
-docker run -u "$(id -u):$(id -g)" --rm -v "$PWD":/var/www/html catlyn/php:8.5 \
+docker run -u "$(id -u):$(id -g)" --rm -v "$PWD":/var/www/html catlynmdm/php:8.5 \
     composer create-project catlyn/skeleton my-project   # or catlyn/demo
 cd my-project
 docker compose up -d

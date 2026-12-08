@@ -10,7 +10,7 @@
 #
 # Like Pimcore's skeleton it stays lean: the workspace UI (catlyn/workspace-bundle) is a separate
 # package that a project adds with composer require, and docker compose pulls the published
-# catlyn/php image instead of building it.
+# catlynmdm/php image instead of building it.
 set -euo pipefail
 
 out=${1:?usage: build-skeleton.sh <output-dir> [tag]}
@@ -79,7 +79,7 @@ An empty [Catlyn](https://github.com/catlynmdm/catlyn) application to start a pr
 You need Docker, nothing else.
 
 ```bash
-docker run -u "$(id -u):$(id -g)" --rm -v "$PWD":/var/www/html catlyn/php:8.5 \
+docker run -u "$(id -u):$(id -g)" --rm -v "$PWD":/var/www/html catlynmdm/php:8.5 \
     composer create-project catlyn/skeleton my-project
 cd my-project
 docker compose up -d
