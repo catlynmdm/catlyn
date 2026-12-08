@@ -259,4 +259,71 @@ final class AccessTest extends IntegrationTestCase
         $password = $this->json()['password'];
         self::assertTrue(\Catlyn\Tool\Authentication::verifyPassword($this->fresh((int) $target->getId()), $password));
     }
+
+    public function testUsersCanBeFilteredByAdminFlag(): void
+    {
+        $admin = $this->user([], true);
+        $plain = $this->user([]);
+        $this->login($this->manager());
+
+        self::assertSame(200, $this->call('GET', '/access/users?kind=admin'));
+        $ids = array_column($this->json()['users'], 'id');
+        self::assertContains($admin->getId(), $ids);
+        self::assertNotContains($plain->getId(), $ids);
+
+        self::assertSame(200, $this->call('GET', '/access/users?kind=user'));
+        $ids = array_column($this->json()['users'], 'id');
+        self::assertContains($plain->getId(), $ids);
+        self::assertNotContains($admin->getId(), $ids);
+    }
+
+    public function testContentLanguagesAreSavedAndChecked(): void
+    {
+        $target = $this->user([]);
+        $csrf = $this->login($this->manager());
+        $language = \Catlyn\Tool::getValidLanguages()[0];
+
+        self::assertSame(200, $this->call('PUT', '/access/users/' . $target->getId(), ['contentLanguages' => [$language]], $csrf));
+        self::assertSame([$language], $this->fresh((int) $target->getId())->getContentLanguages());
+
+        self::assertSame(422, $this->call('PUT', '/access/users/' . $target->getId(), ['contentLanguages' => ['xx_nope']], $csrf));
+        self::assertArrayHasKey('contentLanguages', $this->json()['errors']);
+    }
+
+    public function testPictureUploadServeAndRemove(): void
+    {
+        $target = $this->user([]);
+        $csrf = $this->login($this->manager());
+        $png = tempnam(sys_get_temp_dir(), 'avatar') . '.png';
+        $image = imagecreatetruecolor(4, 4);
+        imagepng($image, $png);
+
+        $file = new \Symfony\Component\HttpFoundation\File\UploadedFile($png, 'me.png', 'image/png', null, true);
+        $this->client->request('POST', $this->url('/api/v1/access/users/' . $target->getId() . '/avatar'), [], ['file' => $file], ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_CATLYN_CSRF_TOKEN' => $csrf]);
+        self::assertSame(200, $this->client->getResponse()->getStatusCode(), $this->body());
+        self::assertTrue($this->json()['user']['avatar']);
+
+        $this->client->request('GET', $this->url('/api/v1/access/users/' . $target->getId() . '/avatar'));
+        self::assertSame(200, $this->client->getResponse()->getStatusCode());
+        self::assertSame('image/png', $this->client->getResponse()->headers->get('Content-Type'));
+
+        $text = tempnam(sys_get_temp_dir(), 'avatar');
+        file_put_contents($text, 'not a picture');
+        $file = new \Symfony\Component\HttpFoundation\File\UploadedFile($text, 'me.txt', 'text/plain', null, true);
+        $this->client->request('POST', $this->url('/api/v1/access/users/' . $target->getId() . '/avatar'), [], ['file' => $file], ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_CATLYN_CSRF_TOKEN' => $csrf]);
+        self::assertSame(422, $this->client->getResponse()->getStatusCode());
+
+        self::assertSame(200, $this->call('DELETE', '/access/users/' . $target->getId() . '/avatar', null, $csrf));
+        self::assertFalse($this->json()['user']['avatar']);
+        $this->call('GET', '/access/users/' . $target->getId() . '/avatar');
+        self::assertSame(404, $this->client->getResponse()->getStatusCode());
+    }
+
+    public function testOthersCannotSeeAPicture(): void
+    {
+        $target = $this->user([]);
+        $this->login($this->user([Permissions::ACCESS]));
+        $this->call('GET', '/access/users/' . $target->getId() . '/avatar');
+        self::assertSame(403, $this->client->getResponse()->getStatusCode());
+    }
 }

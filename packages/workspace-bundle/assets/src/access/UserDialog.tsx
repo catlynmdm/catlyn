@@ -2,11 +2,11 @@ import { useEffect, useState, type FormEvent } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { bootstrap } from '../bootstrap';
 import { Icon } from '../layout/icons';
-import { useAudit, useDeleteUser, useEffective, useResetTwoFactor, useSaveUser, useUser } from './api';
+import { useAudit, useDeleteUser, useEffective, useResetTwoFactor, useSaveUser, useUser, useUserAvatar } from './api';
 import { AllowedEditor, AuditList, EffectiveView, PermissionList, WorkspacesEditor } from './editors';
 import { emptyState } from './matrix';
 import { useAccessText } from './text';
-import { Confirm, Tabs, fieldErrors } from './ui';
+import { Avatar, Confirm, Tabs, avatarUrl, fieldErrors } from './ui';
 import type { AccessMeta, AccessState, UserDetail, UserInput } from './types';
 
 type Tab = 'profile' | 'roles' | 'permissions' | 'workspaces' | 'allowed' | 'effective' | 'history';
@@ -17,6 +17,7 @@ interface Draft {
   lastname: string;
   email: string;
   language: string;
+  contentLanguages: string[];
   password: string;
   admin: boolean;
   active: boolean;
@@ -27,12 +28,13 @@ interface Draft {
 }
 
 const blank = (): Draft => ({
-  username: '', firstname: '', lastname: '', email: '', language: 'en', password: '',
+  username: '', firstname: '', lastname: '', email: '', language: 'en', contentLanguages: [], password: '',
   admin: false, active: true, twoFactorRequired: false, invite: true, roles: [], state: emptyState(),
 });
 
 const fromUser = (u: UserDetail): Draft => ({
   username: u.username, firstname: u.firstname, lastname: u.lastname, email: u.email, language: u.language,
+  contentLanguages: u.contentLanguages ?? [],
   password: '', admin: u.admin, active: u.active, twoFactorRequired: u.twoFactorRequired, invite: false,
   roles: u.roles, state: u.state,
 });
@@ -51,6 +53,8 @@ export function UserDialog({ id, meta, onClose, onSaved, onCreated }: {
   const save = useSaveUser();
   const remove = useDeleteUser();
   const reset2fa = useResetTwoFactor();
+  const avatar = useUserAvatar();
+  const [avatarStamp, setAvatarStamp] = useState(0);
   const [tab, setTab] = useState<Tab>('profile');
   const [draft, setDraft] = useState<Draft>(blank);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -74,6 +78,7 @@ export function UserDialog({ id, meta, onClose, onSaved, onCreated }: {
       lastname: draft.lastname,
       email: draft.email,
       language: draft.language,
+      contentLanguages: draft.contentLanguages,
       active: draft.active,
       twoFactorRequired: draft.twoFactorRequired,
       roles: draft.roles,
@@ -124,6 +129,35 @@ export function UserDialog({ id, meta, onClose, onSaved, onCreated }: {
                   {draft.admin && ['permissions', 'workspaces', 'allowed'].includes(tab) && <p className="notice">{a('user.adminHasAll')}</p>}
                   {tab === 'profile' && (
                     <div className="stack">
+                      {user.data && (
+                        <div className="acc-avatar-edit">
+                          <Avatar name={name} size={56} src={user.data.avatar ? avatarUrl(user.data.id, avatarStamp) : null} />
+                          <div className="stack-sm">
+                            <div className="row">
+                              <label className="btn btn-sm">
+                                <Icon name="upload" size={14} /> {a('user.avatarUpload')}
+                                <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" className="sr-only"
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    e.target.value = '';
+                                    if (file) avatar.mutate({ id: user.data!.id, file }, { onSuccess: () => setAvatarStamp(Date.now()) });
+                                  }} />
+                              </label>
+                              {user.data.avatar && (
+                                <button type="button" className="btn btn-sm" disabled={avatar.isPending}
+                                  onClick={() => avatar.mutate({ id: user.data!.id, file: null }, { onSuccess: () => setAvatarStamp(Date.now()) })}>
+                                  {a('user.avatarRemove')}
+                                </button>
+                              )}
+                            </div>
+                            <small className="muted">{a('user.avatarHint')}</small>
+                            {avatar.isError && <span className="form-error" role="alert">{fieldErrors(avatar.error).avatar ?? avatar.error.message}</span>}
+                          </div>
+                          {user.data.lastLogin && (
+                            <span className="muted small acc-last-login">{a('user.lastLogin', { when: new Date(user.data.lastLogin).toLocaleString() })}</span>
+                          )}
+                        </div>
+                      )}
                       <div className="form-grid">
                         <label className="field">
                           <span>{a('user.username')}</span>
@@ -151,6 +185,20 @@ export function UserDialog({ id, meta, onClose, onSaved, onCreated }: {
                             {meta.uiLanguages.map((l) => <option key={l} value={l}>{l.toUpperCase()}</option>)}
                           </select>
                         </label>
+                        <fieldset className="field acc-langs">
+                          <legend>{a('user.contentLanguages')}</legend>
+                          <div className="row">
+                            {bootstrap.locales.map((l) => (
+                              <label key={l} className="check">
+                                <input type="checkbox" checked={draft.contentLanguages.includes(l)}
+                                  onChange={(e) => set({ contentLanguages: e.target.checked ? [...draft.contentLanguages, l] : draft.contentLanguages.filter((x) => x !== l) })} />
+                                {l.toUpperCase()}
+                              </label>
+                            ))}
+                          </div>
+                          <small className="muted">{a('user.contentLanguagesHint')}</small>
+                          {errors.contentLanguages && <span className="form-error">{errors.contentLanguages}</span>}
+                        </fieldset>
                         <label className="field">
                           <span>{a('user.password')}</span>
                           <input className="input" type="password" autoComplete="new-password" value={draft.password}

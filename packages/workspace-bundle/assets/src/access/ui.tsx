@@ -1,3 +1,4 @@
+import { bootstrap } from '../bootstrap';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useAccessText } from './text';
@@ -25,8 +26,15 @@ export function initials(name: string): string {
   return ((parts[0]?.[0] ?? '?') + (parts.length > 1 ? parts[parts.length - 1][0] : parts[0]?.[1] ?? '')).toUpperCase();
 }
 
-export function Avatar({ name, muted }: { name: string; muted?: boolean }) {
-  return <span className={`acc-avatar${muted ? ' is-muted' : ''}`} aria-hidden>{initials(name)}</span>;
+export function avatarUrl(id: number, stamp?: string | number): string {
+  return `${bootstrap.apiBase}/access/users/${id}/avatar${stamp ? `?v=${encodeURIComponent(String(stamp))}` : ''}`;
+}
+
+/** The uploaded picture when there is one, the initials otherwise. */
+export function Avatar({ name, muted, src, size }: { name: string; muted?: boolean; src?: string | null; size?: number }) {
+  const style = size ? { width: size, height: size, fontSize: Math.round(size / 2.6) } : undefined;
+  if (src) return <img className={`acc-avatar${muted ? ' is-muted' : ''}`} src={src} alt="" style={style} />;
+  return <span className={`acc-avatar${muted ? ' is-muted' : ''}`} style={style} aria-hidden>{initials(name)}</span>;
 }
 
 /** A checkbox that can also show "some of it": for matrix cells and column toggles. */
