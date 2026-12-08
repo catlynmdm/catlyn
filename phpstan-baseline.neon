@@ -685,6 +685,12 @@ parameters:
 			path: packages/catlyn/bundles/InstallBundle/src/BundleConfig/BundleWriter.php
 
 		-
+			message: '#^Path in include\(\) "/config/bundles\.php" is not a file or it does not exist\.$#'
+			identifier: include.fileNotFound
+			count: 1
+			path: packages/catlyn/bundles/InstallBundle/src/Installer.php
+
+		-
 			message: '#^Instanceof between Doctrine\\DBAL\\Connection and Doctrine\\DBAL\\Connection will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
 			count: 1
