@@ -6,6 +6,7 @@ import { useI18n } from '../i18n';
 import { ErrorState } from '../components/States';
 import { Glyph, fieldErrors } from '../access/ui';
 import { useCreateClass, useEditorClasses } from './api';
+import { DefinitionNav } from './DefinitionPages';
 import { useClassText } from './text';
 import './classes.css';
 
@@ -19,6 +20,7 @@ export function ClassListPage() {
 
   return (
     <div className="page ce-page">
+      <DefinitionNav />
       <div className="page-head">
         <div>
           <h1>{c('list.title')}</h1>

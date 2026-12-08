@@ -38,6 +38,8 @@ tags:
     description: Grouped and list reports over a class, like Pimcore's custom reports without an SQL source. Viewing needs `catlyn_workspace_reports`, editing `catlyn_workspace_manage_reports`.
   - name: Class editor
     description: Create and change class definitions; saves the way the classic admin does. Needs the `classes` permission.
+  - name: Classification stores
+    description: Stores, keys, groups and collections of the classification store. Needs the `classificationstore` permission.
   - name: Asset library
     description: Digital asset management. Needs the `assets` permission; each action also needs the asset workspace right (list, view, create, rename, settings, publish, delete).
 
@@ -1335,6 +1337,297 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /class-editor/{kind}:
+    get:
+      tags: [Class editor]
+      summary: Field collections or object bricks. Needs Catlyn's permission of the same name
+      parameters: [{ name: kind, in: path, required: true, schema: { type: string, enum: [fieldcollections, objectbricks] } }]
+      responses:
+        '200':
+          description: Definitions; for object bricks also the class fields that can hold bricks
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  definitions: { type: array, items: { $ref: '#/components/schemas/DefinitionSummary' } }
+                  targets:
+                    type: array
+                    items: { type: object, properties: { classname: { type: string }, fields: { type: array, items: { type: string } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Class editor]
+      summary: Create an empty field collection or object brick
+      parameters: [{ name: kind, in: path, required: true, schema: { type: string, enum: [fieldcollections, objectbricks] } }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [key], properties: { key: { type: string }, title: { type: string }, group: { type: string } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { type: object, properties: { definition: { $ref: '#/components/schemas/Definition' } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /class-editor/{kind}/{key}:
+    get:
+      tags: [Class editor]
+      summary: One definition with its layout tree and where it is used
+      parameters: [{ name: kind, in: path, required: true, schema: { type: string, enum: [fieldcollections, objectbricks] } }, { name: key, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, properties: { definition: { $ref: '#/components/schemas/Definition' } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Class editor]
+      summary: Save a definition. Removed fields lose their values, so they must be listed in `confirm`
+      parameters: [{ name: kind, in: path, required: true, schema: { type: string, enum: [fieldcollections, objectbricks] } }, { name: key, in: path, required: true, schema: { type: string } }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [document]
+              properties:
+                document: { $ref: '#/components/schemas/DefinitionDocument' }
+                confirm: { type: array, items: { type: string } }
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  removed: { type: array, items: { type: string } }
+                  definition: { $ref: '#/components/schemas/Definition' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+    delete:
+      tags: [Class editor]
+      summary: Delete a definition and its stored values; `confirm` repeats the key
+      parameters: [{ name: kind, in: path, required: true, schema: { type: string, enum: [fieldcollections, objectbricks] } }, { name: key, in: path, required: true, schema: { type: string } }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [confirm], properties: { confirm: { type: string } } }
+      responses:
+        '200': { description: Deleted }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /class-editor/{kind}/{key}/export:
+    get:
+      tags: [Class editor]
+      summary: Download the classic export JSON
+      parameters: [{ name: kind, in: path, required: true, schema: { type: string, enum: [fieldcollections, objectbricks] } }, { name: key, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: The file, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /class-editor/stores:
+    get:
+      tags: [Classification stores]
+      summary: Classification stores with key, group and collection counts. Needs `classificationstore`
+      parameters: []
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Classification stores]
+      summary: Create a store
+      parameters: [{ $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [name], properties: { name: { type: string }, description: { type: string } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /class-editor/stores/{id}:
+    put:
+      tags: [Classification stores]
+      summary: Rename a store or change its description
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer }, description: Store id }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [name], properties: { name: { type: string }, description: { type: string } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /class-editor/stores/{id}/keys:
+    get:
+      tags: [Classification stores]
+      summary: Keys of a store, by name; `disabled=1` includes disabled keys
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer }, description: Store id }, { name: q, in: query, schema: { type: string } }, { name: disabled, in: query, schema: { type: boolean } }, { name: offset, in: query, schema: { type: integer } }, { name: limit, in: query, schema: { type: integer, maximum: 200 } }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Classification stores]
+      summary: Create a key of a type a classification store allows
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer }, description: Store id }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [name], properties: { name: { type: string }, type: { type: string } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /class-editor/stores/{id}/keys/{key}:
+    get:
+      tags: [Classification stores]
+      summary: One key with its field definition and groups
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer }, description: Store id }, { name: key, in: path, required: true, schema: { type: integer } }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Classification stores]
+      summary: Save a key's description, enabled flag and field definition. Keys are disabled, never deleted
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer }, description: Store id }, { name: key, in: path, required: true, schema: { type: integer } }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { description: { type: string }, enabled: { type: boolean }, definition: { type: object, additionalProperties: true } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /class-editor/stores/{id}/groups:
+    get:
+      tags: [Classification stores]
+      summary: Groups of a store with key counts
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer }, description: Store id }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Classification stores]
+      summary: Create a group
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer }, description: Store id }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [name], properties: { name: { type: string }, description: { type: string } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /class-editor/stores/{id}/groups/{group}:
+    get:
+      tags: [Classification stores]
+      summary: One group with its keys in order
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer }, description: Store id }, { name: group, in: path, required: true, schema: { type: integer } }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Classification stores]
+      summary: Save a group; `keys` replaces its keys in this order
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer }, description: Store id }, { name: group, in: path, required: true, schema: { type: integer } }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { name: { type: string }, description: { type: string }, keys: { type: array, items: { type: object, properties: { id: { type: integer }, mandatory: { type: boolean } } } } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+    delete:
+      tags: [Classification stores]
+      summary: Delete a group
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer }, description: Store id }, { name: group, in: path, required: true, schema: { type: integer } }, { $ref: '#/components/parameters/csrf' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /class-editor/stores/{id}/collections:
+    get:
+      tags: [Classification stores]
+      summary: Collections of a store with group counts
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer }, description: Store id }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Classification stores]
+      summary: Create a collection
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer }, description: Store id }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [name], properties: { name: { type: string }, description: { type: string } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /class-editor/stores/{id}/collections/{collection}:
+    get:
+      tags: [Classification stores]
+      summary: One collection with its groups in order
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer }, description: Store id }, { name: collection, in: path, required: true, schema: { type: integer } }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Classification stores]
+      summary: Save a collection; `groups` replaces its groups in this order
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer }, description: Store id }, { name: collection, in: path, required: true, schema: { type: integer } }, { $ref: '#/components/parameters/csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { name: { type: string }, description: { type: string }, groups: { type: array, items: { type: integer } } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+    delete:
+      tags: [Classification stores]
+      summary: Delete a collection
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer }, description: Store id }, { name: collection, in: path, required: true, schema: { type: integer } }, { $ref: '#/components/parameters/csrf' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /class-editor/classes/{id}/backups:
     get:
       tags: [Class editor]
@@ -2027,6 +2320,34 @@ components:
       properties:
         document: { $ref: '#/components/schemas/ClassDocument' }
         writable: { type: boolean, description: false when the definition comes from configuration files }
+    DefinitionSummary:
+      type: object
+      properties:
+        key: { type: string }
+        title: { type: string }
+        group: { type: string }
+        fields: { type: integer }
+        writable: { type: boolean }
+        usage: { type: array, items: { type: object, properties: { class: { type: string }, field: { type: string } } } }
+    DefinitionDocument:
+      type: object
+      properties:
+        key: { type: string }
+        title: { type: string }
+        group: { type: string }
+        parentClass: { type: string }
+        implementsInterfaces: { type: string }
+        layoutDefinitions: { type: object, additionalProperties: true }
+        classDefinitions:
+          description: Object bricks only; class fields of type object bricks that may hold the brick
+          type: array
+          items: { type: object, properties: { classname: { type: string }, fieldname: { type: string } } }
+    Definition:
+      type: object
+      properties:
+        document: { $ref: '#/components/schemas/DefinitionDocument' }
+        writable: { type: boolean }
+        usage: { type: array, items: { type: object, properties: { class: { type: string }, field: { type: string } } } }
     AssetFolder:
       type: object
       properties:

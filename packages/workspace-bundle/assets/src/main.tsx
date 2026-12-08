@@ -16,6 +16,8 @@ import { ClassSettingsPage } from './settings/ClassSettingsPage';
 import { UsersPage } from './access/UsersPage';
 import { RolesPage } from './access/RolesPage';
 import { ClassListPage } from './classes/ClassListPage';
+import { DefinitionEditorPage, DefinitionListPage } from './classes/DefinitionPages';
+import { StoresPage } from './classes/StoresPage';
 import { AssetsPage } from './dam/AssetsPage';
 import { ClassEditorPage } from './classes/ClassEditorPage';
 import { ReportsPage } from './reports/ReportsPage';
@@ -61,6 +63,11 @@ if (!isSignedIn()) {
               <Route path="users" element={<UsersPage />} />
               <Route path="roles" element={<RolesPage />} />
               <Route path="class-editor" element={<ClassListPage />} />
+              <Route path="class-editor/fieldcollections" element={<DefinitionListPage kind="fieldcollections" />} />
+              <Route path="class-editor/fieldcollections/:key" element={<DefinitionEditorPage kind="fieldcollections" />} />
+              <Route path="class-editor/objectbricks" element={<DefinitionListPage kind="objectbricks" />} />
+              <Route path="class-editor/objectbricks/:key" element={<DefinitionEditorPage kind="objectbricks" />} />
+              <Route path="class-editor/stores" element={<StoresPage />} />
               <Route path="class-editor/:id" element={<ClassEditorPage />} />
               <Route path="reports" element={<ReportsPage />} />
               <Route path="reports/:id" element={<ReportsPage />} />

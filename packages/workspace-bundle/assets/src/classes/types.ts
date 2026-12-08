@@ -32,6 +32,8 @@ export interface TypeInfo {
   type: string;
   group: string;
   container: boolean;
+  /** Where the type may be placed: object, objectbrick, fieldcollection, classificationstore. */
+  allowIn: string[];
   defaults: Record<string, unknown>;
   /** Same icon as in the classic class editor. */
   icon?: string | null;
