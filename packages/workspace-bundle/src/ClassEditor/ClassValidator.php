@@ -51,7 +51,7 @@ final class ClassValidator
         if (!preg_match(self::CLASS_ID, $id)) {
             return ['id' => 'Use 1 to 20 letters, digits or underscores.'];
         }
-        if (ClassDefinition::getById($id)) {
+        if (ClassDefinition::getById($id, true)) {
             return ['id' => 'A class with this ID exists.'];
         }
 

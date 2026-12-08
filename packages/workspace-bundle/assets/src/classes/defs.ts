@@ -65,7 +65,7 @@ export const defExportUrl = (apiBase: string, kind: DefKind, key: string) => `${
 export function useCreateDefinition(kind: DefKind) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (input: { key: string; title: string; group: string }) =>
+    mutationFn: (input: { key: string; title: string; group: string; document?: unknown }) =>
       api<{ definition: DefLoaded }>(base(kind), { method: 'POST', body: JSON.stringify(input) }).then((r) => r.definition),
     onSuccess: () => client.invalidateQueries({ queryKey: ['class-editor', kind] }),
   });

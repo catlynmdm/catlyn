@@ -270,6 +270,51 @@ final class ClassEditorTest extends IntegrationTestCase
         $this->db->executeStatement('DELETE FROM catlyn_workspace_class_backup WHERE class_id = ?', [$doc['id']]);
     }
 
+    public function testANewClassCanBeBuiltFromAnExportFile(): void
+    {
+        $csrf = $this->login();
+        $device = ClassDefinition::getByName('Device');
+        $this->call('GET', "/class-editor/classes/{$device->getId()}/export");
+        $file = json_decode($this->body(), true);
+
+        $name = 'WsImport' . bin2hex(random_bytes(3));
+        $this->classes[] = $name;
+        self::assertSame(201, $this->call('POST', '/class-editor/classes', ['name' => $name, 'title' => '', 'document' => $file], $csrf), $this->body());
+        $doc = $this->json()['class']['document'];
+        self::assertSame($device->getTitle(), $doc['title'], 'the title comes from the file');
+        $imported = ClassDefinition::getByName($name);
+        self::assertSame(array_keys($device->getFieldDefinitions()), array_keys($imported->getFieldDefinitions()));
+        self::assertContains('code', $this->columns($imported->getId()));
+
+        // a broken file leaves no class behind
+        $bad = 'WsBad' . bin2hex(random_bytes(3));
+        $this->classes[] = $bad;
+        $file['layoutDefinitions']['children'][] = self::field('class');
+        self::assertSame(422, $this->call('POST', '/class-editor/classes', ['name' => $bad, 'document' => $file], $csrf));
+        self::assertNull(ClassDefinition::getByName($bad));
+    }
+
+    public function testADeletedClassCanBeRestoredFromItsBackup(): void
+    {
+        $csrf = $this->login();
+        $doc = $this->create($csrf);
+        self::assertSame(200, $this->call('PUT', "/class-editor/classes/{$doc['id']}", ['document' => self::withFields($doc, [self::field('sku')])], $csrf));
+        self::assertSame(200, $this->call('DELETE', "/class-editor/classes/{$doc['id']}", ['confirm' => $doc['name']], $csrf));
+
+        self::assertSame(200, $this->call('GET', '/class-editor/deleted'));
+        $row = array_column($this->json()['classes'], null, 'name')[$doc['name']] ?? null;
+        self::assertNotNull($row, 'the deleted class is listed');
+
+        self::assertSame(201, $this->call('POST', "/class-editor/deleted/{$row['id']}/restore", [], $csrf), $this->body());
+        $class = ClassDefinition::getByName($doc['name']);
+        self::assertSame($doc['id'], (string) $class->getId(), 'the old id was free');
+        self::assertNotNull($class->getFieldDefinition('sku'));
+
+        self::assertSame(200, $this->call('GET', '/class-editor/deleted'));
+        self::assertNotContains($doc['name'], array_column($this->json()['classes'], 'name'), 'a restored class is no longer listed');
+        self::assertSame(404, $this->call('POST', "/class-editor/deleted/{$row['id']}/restore", [], $csrf));
+    }
+
     /** A class with sku and name in a panel, saved; returns its document. */
     private function classWithFields(string $csrf): array
     {
