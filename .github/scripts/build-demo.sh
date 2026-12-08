@@ -33,6 +33,7 @@ mv "$tmp/composer.json" "$out/composer.json"
 git -C "$root" show HEAD:config/bundles.php > "$out/config/bundles.php"
 
 # catlyn-install loads the demo store when it is done
+[ -n "$(tail -c1 "$out/config/installer.yaml")" ] && echo >> "$out/config/installer.yaml"
 printf '    App\\EventSubscriber\\DemoDataSubscriber: ~\n' >> "$out/config/installer.yaml"
 
 cat > "$out/README.md" <<'EOF'
