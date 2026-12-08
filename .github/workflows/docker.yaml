@@ -1,12 +1,12 @@
 # Publishes the PHP runtime image to Docker Hub, as Pimcore publishes pimcore/pimcore, so that
 # projects made from catlyn/skeleton or catlyn/demo pull it instead of building it.
 #
-#   catlyn/php:8.5               PHP-FPM, the latest build of the main branch
-#   catlyn/php:8.5-supervisord   the same with supervisord, for the queue consumers
-#   catlyn/php:8.5-v1.0.0        the same, frozen at a release tag (also -supervisord)
+#   catlynmdm/php:8.5               PHP-FPM, the latest build of the main branch
+#   catlynmdm/php:8.5-supervisord   the same with supervisord, for the queue consumers
+#   catlynmdm/php:8.5-v1.0.0        the same, frozen at a release tag (also -supervisord)
 #
 # Needs the secrets DOCKERHUB_USERNAME and DOCKERHUB_TOKEN (an access token with
-# read and write rights on the catlyn organization).
+# read and write rights on the catlynmdm account).
 name: Docker image
 
 on:
@@ -45,9 +45,9 @@ jobs:
               run: |
                   suffix=""
                   [ "${{ matrix.target }}" = supervisord ] && suffix="-supervisord"
-                  tags="catlyn/php:${{ matrix.php }}${suffix}"
+                  tags="catlynmdm/php:${{ matrix.php }}${suffix}"
                   if [ "${{ github.ref_type }}" = tag ]; then
-                      tags="$tags,catlyn/php:${{ matrix.php }}-${{ github.ref_name }}${suffix}"
+                      tags="$tags,catlynmdm/php:${{ matrix.php }}-${{ github.ref_name }}${suffix}"
                   fi
                   echo "tags=$tags" >> "$GITHUB_OUTPUT"
 

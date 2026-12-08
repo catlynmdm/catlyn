@@ -48,7 +48,7 @@ A [Catlyn](https://github.com/catlynmdm/catlyn) application with a demo computer
 13 categories, 44 variants and real product photos.
 
 ```bash
-docker run -u "$(id -u):$(id -g)" --rm -v "$PWD":/var/www/html catlyn/php:8.5 \
+docker run -u "$(id -u):$(id -g)" --rm -v "$PWD":/var/www/html catlynmdm/php:8.5 \
     composer create-project catlyn/demo my-project
 cd my-project
 docker compose up -d
