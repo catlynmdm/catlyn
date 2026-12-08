@@ -91,6 +91,21 @@ function Thumbnail({ value, i18n }: CellProps) {
 
 registerFieldType('image', { align: 'center', cell: Thumbnail });
 
+/** A gallery in the grid: its first image and how many more there are. */
+registerFieldType('imageGallery', {
+  align: 'center',
+  cell: ({ value, i18n, field }: CellProps) => {
+    const items = Array.isArray(value) ? (value as AssetRef[]) : [];
+    if (!items.length) return <span className="thumb thumb-empty" aria-label={i18n.t('value.empty')} />;
+    return (
+      <span className="thumb-stack" title={items.map((a) => a.filename).join(', ')}>
+        <Thumbnail value={items[0]} i18n={i18n} field={field} />
+        {items.length > 1 && <span className="thumb-more">+{items.length - 1}</span>}
+      </span>
+    );
+  },
+});
+
 registerFieldType('system.published', {
   cell: ({ value, i18n }) => (
     <span className={`status ${value ? 'status-on' : 'status-off'}`}>

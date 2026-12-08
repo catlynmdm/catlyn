@@ -128,6 +128,7 @@ test('a custom layout hides a field and makes another read-only on the detail pa
   // the detail page opens in the default layout: one field gone, the other not editable
   await page.goto(`${base}/classes/Device`);
   await page.getByRole('grid').getByRole('row').nth(1).getByRole('link').first().click();
+  // the layout choice sits in the header's More menu
   await page.getByRole('button', { name: 'More actions' }).click();
   await expect(page.getByRole('menuitemradio', { name: 'E2E short' })).toHaveAttribute('aria-checked', 'true');
   await page.keyboard.press('Escape');

@@ -37,9 +37,17 @@ class RelationType extends AbstractFieldType
 
     public function describe(Data $definition): array
     {
+        $objectsOnly = !in_array($definition->getFieldtype(), [...self::MIXED_LISTS, 'manyToOneRelation'], true);
+
         return [
             'multiple' => $definition->getFieldtype() !== 'manyToOneRelation',
-            'objectsOnly' => !in_array($definition->getFieldtype(), [...self::MIXED_LISTS, 'manyToOneRelation'], true),
+            'objectsOnly' => $objectsOnly,
+            'objects' => $objectsOnly || (method_exists($definition, 'getObjectsAllowed') && $definition->getObjectsAllowed()),
+            // assets can be picked from the asset library
+            'assets' => $assets = !$objectsOnly && method_exists($definition, 'getAssetsAllowed') && $definition->getAssetsAllowed(),
+            'assetTypes' => $assets && method_exists($definition, 'getAssetTypes')
+                ? array_values(array_filter(array_map(static fn ($t) => is_array($t) ? ($t['assetTypes'] ?? null) : $t, $definition->getAssetTypes() ?? [])))
+                : [],
         ];
     }
 
