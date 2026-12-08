@@ -478,4 +478,42 @@ final class ClassEditorTest extends IntegrationTestCase
         self::assertSame(['name', 'sku'], array_keys($this->json()['errors']));
         self::assertSame(201, $this->call('POST', "/classes/{$doc['name']}/objects", ['parentId' => 1, 'key' => 'lay-2', 'layout' => '0', 'values' => ['name' => 'x', 'sku' => 'y']], $csrf), $this->body());
     }
+
+    public function testAWorkspaceLayoutBindsTheSaveForUsersLimitedToIt(): void
+    {
+        $csrf = $this->login(['classes'], true);
+        $doc = $this->classWithFields($csrf);
+        $base = "/class-editor/classes/{$doc['id']}/layouts";
+        $this->call('POST', $base, ['name' => 'Short'], $csrf);
+        $tree = $this->json()['layout']['layoutDefinitions'];
+        $tree['children'][0]['children'] = [['noteditable' => true] + $tree['children'][0]['children'][0]];
+        self::assertSame(200, $this->call('PUT', "$base/short", ['layoutDefinitions' => $tree], $csrf), $this->body());
+        self::assertSame(201, $this->call('POST', "/classes/{$doc['name']}/objects", ['parentId' => 1, 'key' => 'ws-lay-' . bin2hex(random_bytes(3)), 'values' => ['name' => 'a', 'sku' => 'b']], $csrf), $this->body());
+        $id = $this->json()['id'] ?? $this->json()['object']['id'];
+
+        // an editor whose workspace allows only the short layout
+        $user = User::create(['parentId' => 0, 'name' => 'ws-layout-' . bin2hex(random_bytes(4)), 'password' => null, 'active' => true, 'admin' => false]);
+        $user->setPermissions([Permissions::ACCESS, 'objects']);
+        $ws = new User\Workspace\DataObject();
+        $ws->setValues(['cpath' => '/', 'cid' => 1, 'list' => true, 'view' => true, 'save' => true, 'publish' => true, 'layouts' => $doc['id'] . '_short']);
+        $user->setWorkspacesObject([$ws]);
+        $user->save();
+        $this->users[] = $user;
+        $this->client->loginUser(new SecurityUser($user), 'catlyn_workspace');
+        $this->client->request('GET', $this->url('/'));
+        preg_match('/"csrfToken":"([^"]+)"/', (string) $this->client->getResponse()->getContent(), $m);
+        $csrf = $m[1] ?? '';
+
+        self::assertSame(200, $this->call('GET', "/objects/$id"), $this->body());
+        self::assertSame('short', $this->json()['layoutId']);
+        self::assertSame(['sku'], array_keys($this->json()['fields']));
+
+        foreach ([null, '0', '-1'] as $asked) {
+            $body = ['values' => ['name' => 'changed', 'sku' => 'changed']] + ($asked === null ? [] : ['layout' => $asked]);
+            self::assertSame(422, $this->call('PUT', "/objects/$id", $body, $csrf), (string) $asked);
+            self::assertSame(['name', 'sku'], array_keys($this->json()['errors']));
+        }
+        $object = \Catlyn\Model\DataObject\Concrete::getById($id, ['force' => true]);
+        self::assertSame(['a', 'b'], [$object->get('name'), $object->get('sku')]);
+    }
 }
