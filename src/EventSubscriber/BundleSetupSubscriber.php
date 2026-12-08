@@ -21,6 +21,7 @@ use Catlyn\Bundle\InstallBundle\Event\BundleSetupEvent;
 use Catlyn\Bundle\InstallBundle\Event\InstallEvents;
 use Catlyn\Bundle\QuillBundle\CatlynQuillBundle;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Vezo\CatlynWorkspaceBundle\CatlynWorkspaceBundle;
 
 class BundleSetupSubscriber implements EventSubscriberInterface
 {
@@ -49,6 +50,10 @@ class BundleSetupSubscriber implements EventSubscriberInterface
                 CatlynQuillBundle::class,
                 true
             );
+        }
+        // the workspace UI is a separate package: installed with the project when composer brought it in
+        if (class_exists(CatlynWorkspaceBundle::class)) {
+            $event->addRequiredBundle('CatlynWorkspaceBundle', CatlynWorkspaceBundle::class);
         }
     }
 }
