@@ -19,8 +19,6 @@
  * -- icon [select]
  * -- localizedfields [localizedfields]
  * --- headline [input]
- * - gallery [imageGallery]
- * - downloads [manyToManyRelation]
  */
 
 return \Catlyn\Model\DataObject\ClassDefinition::__set_state(array(
@@ -30,7 +28,7 @@ return \Catlyn\Model\DataObject\ClassDefinition::__set_state(array(
    'title' => 'Device',
    'description' => '',
    'creationDate' => NULL,
-   'modificationDate' => 1796703888,
+   'modificationDate' => 1796578297,
    'userOwner' => NULL,
    'userModification' => NULL,
    'parentClass' => '',
@@ -641,74 +639,6 @@ return \Catlyn\Model\DataObject\ClassDefinition::__set_state(array(
                 array (
                 ),
                  'fieldDefinitionsCache' => NULL,
-              )),
-              1 => 
-              \Catlyn\Model\DataObject\ClassDefinition\Data\ImageGallery::__set_state(array(
-                 'name' => 'gallery',
-                 'title' => 'Gallery',
-                 'tooltip' => NULL,
-                 'mandatory' => false,
-                 'noteditable' => false,
-                 'index' => false,
-                 'locked' => false,
-                 'style' => NULL,
-                 'permissions' => NULL,
-                 'fieldtype' => '',
-                 'relationType' => false,
-                 'invisible' => false,
-                 'visibleGridView' => true,
-                 'visibleSearch' => true,
-                 'blockedVarsForExport' => 
-                array (
-                ),
-                 'ratioX' => NULL,
-                 'ratioY' => NULL,
-                 'height' => NULL,
-                 'width' => NULL,
-              )),
-              2 => 
-              \Catlyn\Model\DataObject\ClassDefinition\Data\ManyToManyRelation::__set_state(array(
-                 'name' => 'downloads',
-                 'title' => 'Downloads',
-                 'tooltip' => NULL,
-                 'mandatory' => false,
-                 'noteditable' => false,
-                 'index' => false,
-                 'locked' => false,
-                 'style' => NULL,
-                 'permissions' => NULL,
-                 'fieldtype' => '',
-                 'relationType' => true,
-                 'invisible' => false,
-                 'visibleGridView' => true,
-                 'visibleSearch' => true,
-                 'blockedVarsForExport' => 
-                array (
-                ),
-                 'classes' => 
-                array (
-                ),
-                 'displayMode' => NULL,
-                 'pathFormatterClass' => NULL,
-                 'maxItems' => NULL,
-                 'assetInlineDownloadAllowed' => false,
-                 'allowToClearRelation' => true,
-                 'objectsAllowed' => false,
-                 'assetsAllowed' => true,
-                 'assetTypes' => 
-                array (
-                  0 => 
-                  array (
-                    'assetTypes' => 'document',
-                  ),
-                ),
-                 'documentsAllowed' => false,
-                 'documentTypes' => 
-                array (
-                ),
-                 'enableTextSelection' => false,
-                 'width' => NULL,
-                 'height' => NULL,
               )),
             ),
              'locked' => false,
