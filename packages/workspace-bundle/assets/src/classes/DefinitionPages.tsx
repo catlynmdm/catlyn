@@ -7,7 +7,7 @@ import { ErrorState } from '../components/States';
 import { Icon } from '../layout/icons';
 import { useI18n } from '../i18n';
 import { Glyph, fieldErrors, useToast } from '../access/ui';
-import { useEditorTypes } from './api';
+import { readExportFile, useEditorTypes } from './api';
 import {
   CONTEXT, defExportUrl, removedFields, useCreateDefinition, useDefinition, useDefinitions, useDeleteDefinition, useSaveDefinition,
   type BrickTarget, type DefDocument, type DefKind,
@@ -18,17 +18,25 @@ import { countFields, toDefTree, toEditTree } from './tree';
 import type { EditNode } from './types';
 import './classes.css';
 
+const SECTIONS: [string, ClassKey, string][] = [
+  ['/class-editor', 'defs.classes', 'classes'],
+  ['/class-editor/fieldcollections', 'defs.fieldcollections', 'fieldcollections'],
+  ['/class-editor/objectbricks', 'defs.objectbricks', 'objectbricks'],
+  ['/class-editor/stores', 'defs.stores', 'classificationstore'],
+  ['/class-editor/selectoptions', 'defs.selectoptions', 'selectoptions'],
+];
+
+/** Whether the signed-in user may open a section of the class editor, by its permission. */
+export const mayEdit = (permission: string) => bootstrap.user.admin || !!bootstrap.user.permissions[permission];
+
+/** The first section the user may open, for someone without the classes permission. */
+export const firstSection = () => SECTIONS.find(([, , p]) => mayEdit(p))?.[0] ?? null;
+
 /** Classes, field collections and object bricks, each with its own list. */
 export function DefinitionNav() {
   const { c } = useClassText();
   const can = bootstrap.user.admin ? null : bootstrap.user.permissions;
-  const items: [string, ClassKey, string][] = [
-    ['/class-editor', 'defs.classes', 'classes'],
-    ['/class-editor/fieldcollections', 'defs.fieldcollections', 'fieldcollections'],
-    ['/class-editor/objectbricks', 'defs.objectbricks', 'objectbricks'],
-    ['/class-editor/stores', 'defs.stores', 'classificationstore'],
-    ['/class-editor/selectoptions', 'defs.selectoptions', 'selectoptions'],
-  ];
+  const items = SECTIONS;
   return (
     <nav className="ce-defnav" aria-label={c('defs.nav')}>
       {items.filter(([, , p]) => !can || can[p]).map(([to, label]) => (
@@ -108,10 +116,21 @@ function CreateDialog({ kind, onClose }: { kind: DefKind; onClose: () => void })
   const [key, setKey] = useState('');
   const [title, setTitle] = useState('');
   const [group, setGroup] = useState('');
+  const [file, setFile] = useState<Record<string, unknown> | null>(null);
+  const [fileError, setFileError] = useState(false);
   const errors = fieldErrors(create.error);
+  const pickFile = async (f: File | undefined) => {
+    setFileError(false);
+    setFile(null);
+    if (!f) return;
+    const read = await readExportFile(f);
+    if (!read) return setFileError(true);
+    setFile(read.document);
+    if (!key && read.name) setKey(read.name);
+  };
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    create.mutate({ key: key.trim(), title: title.trim(), group: group.trim() }, {
+    create.mutate({ key: key.trim(), title: title.trim(), group: group.trim(), ...(file ? { document: file } : {}) }, {
       onSuccess: (r) => navigate(`/class-editor/${kind}/${encodeURIComponent(r.document.key)}`),
     });
   };
@@ -136,10 +155,15 @@ function CreateDialog({ kind, onClose }: { kind: DefKind; onClose: () => void })
               <span>{c('list.col.group')}</span>
               <input className="input" value={group} onChange={(e) => setGroup(e.target.value)} />
             </label>
+            <label className="field">
+              <span>{c('create.file')}</span>
+              <input className="input" type="file" accept="application/json,.json" onChange={(e) => void pickFile(e.target.files?.[0])} aria-invalid={fileError} />
+              {fileError && <span className="form-error">{c('editor.importFailed')}</span>}
+            </label>
             {create.isError && !errors.key && <div className="form-error" role="alert">{create.error.message}</div>}
             <div className="dialog-actions">
               <button type="button" className="btn" onClick={onClose}>{c('common.cancel')}</button>
-              <button type="submit" className="btn btn-primary" disabled={create.isPending}>{c('defs.createAction')}</button>
+              <button type="submit" className="btn btn-primary" disabled={create.isPending || fileError}>{c('defs.createAction')}</button>
             </div>
           </form>
         </Dialog.Content>
@@ -357,7 +381,8 @@ function AllowedIn({ value, targets, errors, disabled, onChange }: {
   );
 }
 
-function DeleteDialog({ name, busy, error, onClose, onConfirm }: { name: string; busy: boolean; error?: string; onClose: () => void; onConfirm: (typed: string) => void }) {
+/** Deleting that loses data: the name is typed to confirm. */
+export function DeleteDialog({ name, busy, error, body, confirmLabel, onClose, onConfirm }: { name: string; busy: boolean; error?: string; body?: string; confirmLabel?: string; onClose: () => void; onConfirm: (typed: string) => void }) {
   const { c } = useClassText();
   const [typed, setTyped] = useState('');
   return (
@@ -366,9 +391,9 @@ function DeleteDialog({ name, busy, error, onClose, onConfirm }: { name: string;
         <Dialog.Overlay className="overlay" />
         <Dialog.Content className="dialog dialog-sm" aria-describedby={undefined}>
           <Dialog.Title className="dialog-title">{c('defs.delete', { name })}</Dialog.Title>
-          <p>{c('defs.deleteBody', { name })}</p>
+          <p>{body ?? c('defs.deleteBody', { name })}</p>
           <label className="field">
-            <span>{c('defs.deleteConfirm')}</span>
+            <span>{confirmLabel ?? c('defs.deleteConfirm')}</span>
             <input className="input mono" autoFocus value={typed} onChange={(e) => setTyped(e.target.value)} />
           </label>
           {error && <p className="form-error" role="alert">{error}</p>}

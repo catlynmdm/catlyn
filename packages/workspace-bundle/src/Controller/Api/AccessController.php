@@ -40,8 +40,21 @@ class AccessController extends AbstractAccessController
         foreach ((new ClassDefinition\Listing())->load() as $class) {
             $classes[] = ['id' => (string) $class->getId(), 'name' => $class->getName(), 'title' => $class->getTitle() ?: $class->getName()];
         }
-        foreach ((new ClassDefinition\CustomLayout\Listing())->load() as $layout) {
-            $layouts[] = ['id' => $layout->getClassId() . '_' . $layout->getId(), 'classId' => (string) $layout->getClassId(), 'name' => $layout->getName()];
+        // as in the classic admin: brick layouts are chosen with their class layout, and a
+        // class with custom layouts also offers its main layout (id 0)
+        $custom = array_filter((new ClassDefinition\CustomLayout\Listing())->load(), static fn ($l) => !str_contains((string) $l->getId(), '.brick.'));
+        usort($custom, static fn ($a, $b) => strcmp((string) $a->getName(), (string) $b->getName()));
+        $byClass = [];
+        foreach ($custom as $layout) {
+            $byClass[(string) $layout->getClassId()][] = $layout;
+        }
+        foreach ($classes as $class) {
+            foreach ($byClass[$class['id']] ?? [] as $i => $layout) {
+                if ($i === 0) {
+                    $layouts[] = ['id' => $class['id'] . '_0', 'classId' => $class['id'], 'name' => 'Main layout', 'main' => true];
+                }
+                $layouts[] = ['id' => $class['id'] . '_' . $layout->getId(), 'classId' => $class['id'], 'name' => (string) $layout->getName(), 'main' => false];
+            }
         }
 
         return $this->ok([

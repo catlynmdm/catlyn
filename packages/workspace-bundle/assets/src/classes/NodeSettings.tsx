@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Glyph } from '../access/ui';
+import { useEditorTypes, type Choice } from './api';
 import { IconPicker } from './IconPicker';
 import { useSelectOptionSets } from './selectOptions';
 import { useClassText, type ClassKey } from './text';
@@ -8,10 +9,11 @@ import type { EditNode, TypeInfo } from './types';
 /** Keys the editor handles itself or that Catlyn sets. */
 const HIDDEN = new Set(['datatype', 'fieldtype', 'children', 'childs', 'relationType', 'blockedVarsForExport', '_id', '_origin', 'phpdocType']);
 const FLAGS = ['mandatory', 'noteditable', 'invisible', 'visibleGridView', 'visibleSearch', 'index', 'unique'];
-const NUMBERS = ['width', 'height', 'columnLength', 'minValue', 'maxValue', 'decimalPrecision', 'decimalSize', 'maxItems'];
-const TEXTS = ['title', 'tooltip', 'defaultValue', 'regex'];
+const NUMBERS = ['width', 'height', 'labelWidth', 'columnLength', 'minValue', 'maxValue', 'decimalPrecision', 'decimalSize', 'maxItems'];
+const TEXTS = ['title', 'tooltip', 'defaultValue', 'regex', 'style'];
 const RELATION = ['classes', 'objectsAllowed', 'assetsAllowed', 'documentsAllowed', 'assetTypes', 'documentTypes'];
 const OPTIONS = ['options', 'optionsProviderClass', 'optionsProviderType', 'optionsProviderData'];
+const PICKED = ['validUnits', 'defaultUnit', 'allowedTypes', 'allowedClassId'];
 
 interface Props {
   node: EditNode;
@@ -27,14 +29,16 @@ interface Props {
   fixedName?: boolean;
 }
 
-const OVERRIDES = new Set(['title', 'tooltip', 'noteditable', 'invisible', 'width', 'height']);
+const OVERRIDES = new Set(['title', 'tooltip', 'noteditable', 'invisible', 'width', 'height', 'labelWidth', 'labelAlign', 'style']);
+/** How a field looks: a custom layout may set these even where the class leaves them out. */
+const LOOKS = new Set(['labelWidth', 'labelAlign', 'style']);
 
 export function NodeSettings({ node, type, classes, errors, path, disabled, onChange, overridesOnly, fixedName }: Props) {
   const { c, typeName, setting } = useClassText();
-  const has = (key: string) => (!overridesOnly || OVERRIDES.has(key)) && (key in node || (type ? key in type.defaults : false));
+  const has = (key: string) => (!overridesOnly || OVERRIDES.has(key)) && ((overridesOnly && LOOKS.has(key)) || key in node || (type ? key in type.defaults : false));
   const err = (key: string) => errors[`${path}.${key}`];
   const isData = node.datatype === 'data';
-  const handled = new Set([...HIDDEN, 'name', ...FLAGS, ...NUMBERS, ...TEXTS, ...RELATION, ...OPTIONS, 'html', 'icon']);
+  const handled = new Set([...HIDDEN, 'name', ...FLAGS, ...NUMBERS, ...TEXTS, 'labelAlign', ...RELATION, ...OPTIONS, ...(overridesOnly ? [] : PICKED), 'html', 'icon']);
   const rest = overridesOnly ? [] : Object.keys({ ...(type?.defaults ?? {}), ...node }).filter((k) => !handled.has(k) && !k.startsWith('_')).sort();
   const id = (key: string) => `ns-${node._id}-${key}`;
 
@@ -63,6 +67,17 @@ export function NodeSettings({ node, type, classes, errors, path, disabled, onCh
           {err(key) && <span className="form-error">{err(key)}</span>}
         </label>
       ))}
+
+      {has('labelAlign') && (
+        <label className="field" htmlFor={id('labelAlign')}>
+          <span>{setting('labelAlign')}</span>
+          <select id={id('labelAlign')} className="input" value={node.labelAlign == null ? '' : String(node.labelAlign)} disabled={disabled} onChange={(e) => onChange({ labelAlign: e.target.value || null })}>
+            <option value="">{c('settings.labelAlignDefault')}</option>
+            <option value="left">{c('settings.labelAlignLeft')}</option>
+            <option value="top">{c('settings.labelAlignTop')}</option>
+          </select>
+        </label>
+      )}
 
       {!isData && has('icon') && (
         <div className="field">
@@ -109,6 +124,7 @@ export function NodeSettings({ node, type, classes, errors, path, disabled, onCh
       )}
 
       {has('options') && <OptionsEditor node={node} disabled={disabled} errors={errors} path={path} onChange={onChange} />}
+      {!overridesOnly && PICKED.some(has) && <PickedSettings node={node} has={has} classes={classes} disabled={disabled} onChange={onChange} errors={errors} path={path} />}
       {RELATION.some(has) && <RelationEditor node={node} has={has} classes={classes} disabled={disabled} onChange={onChange} />}
 
       {rest.length > 0 && (
@@ -204,6 +220,61 @@ function OptionsEditor({ node, disabled, errors, path, onChange }: { node: EditN
           <small className="muted">{c('settings.optionsProviderHint')}</small>
         </label>
       )}
+    </fieldset>
+  );
+}
+
+/** Settings whose values name other things: units, collections, bricks, a class. */
+function PickedSettings({ node, has, classes, disabled, onChange, errors, path }: { node: EditNode; has: (k: string) => boolean; classes: { id: string; name: string }[]; disabled: boolean; onChange: Props['onChange']; errors: Record<string, string>; path: string }) {
+  const { c } = useClassText();
+  const choices = useEditorTypes().data?.choices;
+  const list = (k: string) => (Array.isArray(node[k]) ? (node[k] as unknown[]).map(String) : []);
+  const chips = (k: string, all: Choice[], label: ClassKey, empty: ClassKey) => {
+    const on = list(k);
+    return (
+      <div className="ce-relgroup">
+        <span className="small">{c(label)}{on.length === 0 && <span className="muted"> · {c(empty)}</span>}</span>
+        <div className="ce-chips">
+          {all.length === 0 && <span className="muted small">{c('settings.noneDefined')}</span>}
+          {all.map((x) => (
+            <label key={x.id} className="check check-inline">
+              <input type="checkbox" checked={on.includes(x.id)} disabled={disabled}
+                onChange={(e) => onChange({ [k]: e.target.checked ? [...on, x.id] : on.filter((v) => v !== x.id) })} />
+              {x.label}
+            </label>
+          ))}
+        </div>
+      </div>
+    );
+  };
+  const units = choices?.units ?? [];
+  const valid = list('validUnits');
+  const defaults = valid.length ? units.filter((u) => valid.includes(u.id)) : units;
+  const types = node.fieldtype === 'objectbricks' ? choices?.objectbricks ?? [] : choices?.fieldcollections ?? [];
+  return (
+    <fieldset className="ce-group">
+      <legend>{c('settings.picked')}</legend>
+      {has('validUnits') && chips('validUnits', units, 'settings.validUnits', 'settings.anyUnit')}
+      {has('defaultUnit') && (
+        <label className="field">
+          <span>{c('settings.defaultUnit')}</span>
+          <select className="input" value={node.defaultUnit == null ? '' : String(node.defaultUnit)} disabled={disabled} onChange={(e) => onChange({ defaultUnit: e.target.value || null })}>
+            <option value="">{c('settings.noUnit')}</option>
+            {defaults.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}
+          </select>
+        </label>
+      )}
+      {has('allowedTypes') && chips('allowedTypes', types, node.fieldtype === 'objectbricks' ? 'settings.allowedBricks' : 'settings.allowedCollections', 'settings.anyType')}
+      {has('allowedClassId') && (
+        <label className="field">
+          <span>{c('settings.allowedClassId')}</span>
+          <select className="input" value={node.allowedClassId == null ? '' : String(node.allowedClassId)} disabled={disabled} onChange={(e) => onChange({ allowedClassId: e.target.value || null })}>
+            <option value="">{c('settings.choose')}</option>
+            {classes.map((x) => <option key={x.id} value={x.name}>{x.name}</option>)}
+          </select>
+        </label>
+      )}
+      {PICKED.map((k) => errors[`${path}.${k}`] && <p key={k} className="form-error">{errors[`${path}.${k}`]}</p>)}
     </fieldset>
   );
 }

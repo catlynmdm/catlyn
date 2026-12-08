@@ -41,6 +41,26 @@ final class ClassEditor
     }
 
     /**
+     * A new class built from a document: an imported file (the classic export format)
+     * or the backup of a deleted class. Nothing is left behind when the document is invalid.
+     */
+    public function createFrom(string $id, string $name, User $user, array $doc): ClassDefinition
+    {
+        unset($doc['modificationDate'], $doc['id']);
+        $doc['name'] = $name;
+        $class = $this->create($id, $name, (string) ($doc['title'] ?? ''), $user);
+        try {
+            $this->plan($class, $doc);
+            $this->apply($class, $this->normalize($class, $doc), $user);
+        } catch (\Throwable $e) {
+            $class->delete();
+            throw $e;
+        }
+
+        return ClassDefinition::getById($id, true) ?? $class;
+    }
+
+    /**
      * Validates and compares a document with the saved class.
      *
      * @param array<string, string> $renames new field name => old name

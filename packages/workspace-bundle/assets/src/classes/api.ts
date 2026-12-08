@@ -10,10 +10,18 @@ export interface EditorClass {
   writable: boolean;
 }
 
+export interface Choice { id: string; label: string }
+export interface EditorTypes {
+  types: TypeInfo[];
+  classes: { id: string; name: string }[];
+  encryption?: boolean;
+  choices?: { units: Choice[]; fieldcollections: Choice[]; objectbricks: Choice[]; selectOptions: Choice[] };
+}
+
 export function useEditorTypes() {
   return useQuery({
     queryKey: ['class-editor', 'types'],
-    queryFn: () => api<{ types: TypeInfo[]; classes: { id: string; name: string }[] }>('/class-editor/types'),
+    queryFn: () => api<EditorTypes>('/class-editor/types'),
     staleTime: 300_000,
   });
 }
@@ -53,10 +61,49 @@ export const exportUrl = (apiBase: string, id: string) => `${apiBase}/class-edit
 export function useCreateClass() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (input: { name: string; title: string; id?: string }) =>
+    mutationFn: (input: { name: string; title: string; id?: string; document?: unknown }) =>
       api<{ class: EditorClass }>('/class-editor/classes', { method: 'POST', body: json(input) }).then((r) => r.class),
     onSuccess: () => client.invalidateQueries({ queryKey: ['class-editor'] }),
   });
+}
+
+export interface DeletedClass {
+  id: number;
+  classId: string;
+  name: string;
+  date: string;
+  user: string | null;
+}
+
+export function useDeletedClasses() {
+  return useQuery({
+    queryKey: ['class-editor', 'deleted'],
+    queryFn: () => api<{ classes: DeletedClass[] }>('/class-editor/deleted').then((r) => r.classes),
+  });
+}
+
+export function useRestoreDeleted() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ backup, name }: { backup: number; name?: string }) =>
+      api<{ class: EditorClass }>(`/class-editor/deleted/${backup}/restore`, { method: 'POST', body: json(name ? { name } : {}) }).then((r) => r.class),
+    onSuccess: () => {
+      client.invalidateQueries({ queryKey: ['class-editor'] });
+      client.invalidateQueries({ queryKey: ['menu'] });
+    },
+  });
+}
+
+/** Reads a classic export file; null when it is not one. The name comes from class_<Name>_export.json. */
+export async function readExportFile(file: File): Promise<{ document: Record<string, unknown>; name: string } | null> {
+  try {
+    const data = JSON.parse(await file.text()) as Record<string, unknown>;
+    if (!data || typeof data !== 'object' || !data.layoutDefinitions) return null;
+    const m = /^(?:class|fieldcollection|objectbrick)_(.+?)_export\.json$/i.exec(file.name);
+    return { document: data, name: m?.[1] ?? '' };
+  } catch {
+    return null;
+  }
 }
 
 export function useSaveClass(id: string) {

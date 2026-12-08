@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Vezo\CatlynWorkspaceBundle\Tests\Integration;
 
+use Catlyn\Model\DataObject\ClassDefinition;
 use Catlyn\Model\DataObject\Classificationstore\KeyConfig;
+use Catlyn\Model\DataObject\Classificationstore\StoreConfig;
 use Catlyn\Model\User;
 use Catlyn\Security\User\User as SecurityUser;
 use Vezo\CatlynWorkspaceBundle\Security\Permissions;
@@ -86,6 +88,63 @@ final class ClassificationStoreTest extends IntegrationTestCase
         self::assertSame(0, $this->json()['total']);
         $this->call('GET', "/class-editor/stores/$store/keys", query: ['disabled' => 1, 'q' => 'WEI']);
         self::assertSame(['weight'], array_column($this->json()['keys'], 'name'));
+    }
+
+    public function testDeletingAKeyRemovesItsValuesOnceConfirmed(): void
+    {
+        $csrf = $this->login();
+        $store = $this->store($csrf);
+        $this->call('POST', "/class-editor/stores/$store/keys", ['name' => 'colour', 'type' => 'input'], $csrf);
+        $key = $this->json()['key']['id'];
+        $this->call('POST', "/class-editor/stores/$store/groups", ['name' => 'Look'], $csrf);
+        $group = $this->json()['group']['id'];
+        $this->call('PUT', "/class-editor/stores/$store/groups/$group", ['name' => 'Look', 'keys' => [['id' => $key]]], $csrf);
+
+        $table = $this->db->fetchOne("SHOW TABLES LIKE 'object\\_classificationstore\\_data\\_%'");
+        if ($table) {
+            // a stored value without an object behind it; the test transaction rolls it back
+            $this->db->executeStatement('SET FOREIGN_KEY_CHECKS = 0');
+            $this->db->insert($table, ['id' => 999999, 'groupId' => $group, 'keyId' => $key, 'value' => 'red', 'fieldname' => 'x', 'language' => 'default']);
+            $this->db->executeStatement('SET FOREIGN_KEY_CHECKS = 1');
+        }
+        $this->call('GET', "/class-editor/stores/$store/keys/$key");
+        self::assertSame($table ? 1 : 0, $this->json()['key']['values']);
+
+        self::assertSame(422, $this->call('DELETE', "/class-editor/stores/$store/keys/$key", ['confirm' => 'nope'], $csrf));
+        self::assertArrayHasKey('confirm', $this->json()['errors']);
+        self::assertSame(200, $this->call('DELETE', "/class-editor/stores/$store/keys/$key", ['confirm' => 'colour'], $csrf), $this->body());
+        self::assertSame($table ? 1 : 0, $this->json()['values']);
+        self::assertNull(KeyConfig::getById($key, true));
+        $this->call('GET', "/class-editor/stores/$store/groups/$group");
+        self::assertSame([], $this->json()['group']['keys']);
+    }
+
+    public function testAStoreIsDeletedWithItsContentsUnlessAFieldUsesIt(): void
+    {
+        $csrf = $this->login();
+        $store = $this->store($csrf);
+        $name = StoreConfig::getById($store)->getName();
+        $this->call('POST', "/class-editor/stores/$store/keys", ['name' => 'depth', 'type' => 'numeric'], $csrf);
+        $this->call('POST', "/class-editor/stores/$store/groups", ['name' => 'Size'], $csrf);
+        $this->call('POST', "/class-editor/stores/$store/collections", ['name' => 'All'], $csrf);
+
+        self::assertSame(422, $this->call('DELETE', "/class-editor/stores/$store", ['confirm' => 'nope'], $csrf));
+        self::assertSame(200, $this->call('DELETE', "/class-editor/stores/$store", ['confirm' => $name], $csrf), $this->body());
+        self::assertNull(StoreConfig::getById($store));
+        self::assertSame(0, (int) $this->db->fetchOne('SELECT COUNT(*) FROM classificationstore_keys WHERE storeId = ?', [$store]));
+        self::assertSame(0, (int) $this->db->fetchOne('SELECT COUNT(*) FROM classificationstore_collections WHERE storeId = ?', [$store]));
+
+        // a store a class field holds stays
+        foreach ((new ClassDefinition\Listing())->load() as $class) {
+            foreach ($class->getFieldDefinitions() as $field) {
+                if ($field instanceof ClassDefinition\Data\Classificationstore && ($used = StoreConfig::getById($field->getStoreId()))) {
+                    self::assertSame(422, $this->call('DELETE', "/class-editor/stores/{$used->getId()}", ['confirm' => $used->getName()], $csrf));
+                    self::assertStringContainsString($class->getName() . '.' . $field->getName(), $this->json()['errors']['_']);
+
+                    return;
+                }
+            }
+        }
     }
 
     public function testGroupsHoldKeysInOrderAndCollectionsHoldGroups(): void

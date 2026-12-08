@@ -114,6 +114,23 @@ final class DefinitionEditorTest extends IntegrationTestCase
         self::assertSame(403, $this->call('GET', '/class-editor/objectbricks'));
     }
 
+    public function testTheMenuLeadsToTheFirstPartTheUserMayEdit(): void
+    {
+        $this->login(['objectbricks']);
+        $this->call('GET', '/menu');
+        $menu = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('"/class-editor/objectbricks"', $menu);
+        self::assertStringNotContainsString('"/class-editor"', $menu);
+
+        $this->login(['classes', 'objectbricks']);
+        $this->call('GET', '/menu');
+        self::assertStringContainsString('"/class-editor"', (string) $this->client->getResponse()->getContent());
+
+        $this->login([]);
+        $this->call('GET', '/menu');
+        self::assertStringNotContainsString('/class-editor', (string) $this->client->getResponse()->getContent());
+    }
+
     public function testFieldCollectionsAreCreatedEditedAndDeleted(): void
     {
         $csrf = $this->login();
@@ -144,6 +161,28 @@ final class DefinitionEditorTest extends IntegrationTestCase
         self::assertSame(422, $this->call('DELETE', "/class-editor/fieldcollections/$key", ['confirm' => 'nope'], $csrf));
         self::assertSame(200, $this->call('DELETE', "/class-editor/fieldcollections/$key", ['confirm' => $key], $csrf));
         self::assertNull(Fieldcollection\Definition::getByKey($key));
+    }
+
+    public function testAFieldCollectionCanBeBuiltFromAnExportFile(): void
+    {
+        $csrf = $this->login();
+        $doc = self::withFields($this->create('fieldcollections', $csrf), [self::field('label')]);
+        self::assertSame(200, $this->call('PUT', "/class-editor/fieldcollections/{$doc['key']}", ['document' => $doc], $csrf));
+        $this->call('GET', "/class-editor/fieldcollections/{$doc['key']}/export");
+        $file = json_decode($this->body(), true);
+
+        $key = 'WsCopy' . bin2hex(random_bytes(3));
+        $this->definitions[] = ['fieldcollections', $key];
+        self::assertSame(201, $this->call('POST', '/class-editor/fieldcollections', ['key' => $key, 'document' => $file], $csrf), $this->body());
+        self::assertSame(['label'], array_keys(Fieldcollection\Definition::getByKey($key)->getFieldDefinitions()));
+        self::assertSame('Tests', $this->json()['definition']['document']['group']);
+
+        $bad = 'WsBadColl' . bin2hex(random_bytes(3));
+        $this->definitions[] = ['fieldcollections', $bad];
+        $file['layoutDefinitions']['children'][0]['children'][] = self::field('localizedfields', 'localizedfields');
+        $file['layoutDefinitions']['children'][0]['children'][] = self::field('1bad');
+        self::assertSame(422, $this->call('POST', '/class-editor/fieldcollections', ['key' => $bad, 'document' => $file], $csrf));
+        self::assertNull(Fieldcollection\Definition::getByKey($bad));
     }
 
     public function testTypesAreLimitedAsInTheClassicEditor(): void

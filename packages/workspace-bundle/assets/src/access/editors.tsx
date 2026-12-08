@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 import { Icon } from '../layout/icons';
 import { useI18n } from '../i18n';
@@ -142,7 +142,7 @@ function PathPicker({ type, taken, onPick }: { type: ElementType; taken: string[
 
 function ListPicker({ label, options, value, empty, onChange, disabled }: {
   label: string;
-  options: { id: string; label: string; locale?: string }[];
+  options: { id: string; label: string; locale?: string; group?: string; chip?: string }[];
   value: string[];
   empty: string;
   disabled?: boolean;
@@ -152,19 +152,22 @@ function ListPicker({ label, options, value, empty, onChange, disabled }: {
     <Popover.Root>
       <Popover.Trigger asChild>
         <button type="button" className="btn btn-sm acc-listpick" disabled={disabled} aria-label={label}>
-          {value.length ? value.map((v) => options.find((o) => o.id === v)?.label ?? v).join(', ') : empty}
+          {value.length ? value.map((v) => { const o = options.find((x) => x.id === v); return o?.chip ?? o?.label ?? v; }).join(', ') : empty}
         </button>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content className="popover" align="start" sideOffset={4}>
           <div className="popover-title">{label}</div>
           <div className="checklist-items">
-            {options.map((o) => (
-              <label key={o.id} className="check">
+            {options.map((o, i) => (
+              <Fragment key={o.id}>
+              {o.group && o.group !== options[i - 1]?.group && <div className="checklist-group">{o.group}</div>}
+              <label className="check">
                 <input type="checkbox" checked={value.includes(o.id)}
                   onChange={(e) => onChange(e.target.checked ? [...value, o.id] : value.filter((v) => v !== o.id))} />
                 {o.locale ? <LocaleLabel locale={o.locale} /> : o.label}
               </label>
+              </Fragment>
             ))}
           </div>
         </Popover.Content>
@@ -185,7 +188,11 @@ export function WorkspacesEditor({ state, meta, disabled, errors, onChange }: {
   const rows = state.workspaces[type];
   const flags = FLAGS[type];
   const languages = meta.languages.map((l) => ({ id: l, label: l.toUpperCase(), locale: l }));
-  const layouts = meta.layouts.map((l) => ({ id: l.id, label: `${meta.classes.find((c) => c.id === l.classId)?.title ?? l.classId}: ${l.name}` }));
+  const layouts = meta.layouts.map((l) => {
+    const cls = meta.classes.find((c) => c.id === l.classId)?.title ?? l.classId;
+    const name = l.main ? a('ws.mainLayout') : l.name;
+    return { id: l.id, group: cls, label: name, chip: `${cls}: ${name}` };
+  });
 
   const setRows = (next: WorkspaceRow[]) => onChange({ ...state, workspaces: { ...state.workspaces, [type]: next } });
   const update = (i: number, patch: Partial<WorkspaceRow>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));

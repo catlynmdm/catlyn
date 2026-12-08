@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Vezo\CatlynWorkspaceBundle\ClassEditor;
 
 use Catlyn\Helper\ReservedWordsHelper;
-use Catlyn\Model\DataObject\ClassDefinition;
 use Catlyn\Loader\ImplementationLoader\LoaderInterface;
+use Catlyn\Model\DataObject;
+use Catlyn\Model\DataObject\ClassDefinition;
 use Catlyn\Model\DataObject\ClassDefinition\Data;
+use Doctrine\DBAL\Connection;
+use Psr\Container\ContainerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
@@ -25,7 +28,25 @@ final class ClassValidator
     public function __construct(
         private TypeCatalogue $types,
         #[Autowire(service: 'catlyn.implementation_loader.object.data')] private LoaderInterface $dataTypes,
+        private Connection $db,
+        #[Autowire(service: 'service_container')] private ContainerInterface $container,
     ) {
+    }
+
+    private ?bool $encryption = null;
+
+    /** Whether the database can encrypt tables: MariaDB with a key management plugin loaded. */
+    public function encryptionAvailable(): bool
+    {
+        if ($this->encryption === null) {
+            try {
+                $this->encryption = (bool) $this->db->fetchOne("SELECT COUNT(*) FROM information_schema.PLUGINS WHERE PLUGIN_TYPE = 'ENCRYPTION' AND PLUGIN_STATUS = 'ACTIVE'");
+            } catch (\Throwable) {
+                $this->encryption = false;
+            }
+        }
+
+        return $this->encryption;
     }
 
     /** @return array<string, string> */
@@ -51,7 +72,7 @@ final class ClassValidator
         if (!preg_match(self::CLASS_ID, $id)) {
             return ['id' => 'Use 1 to 20 letters, digits or underscores.'];
         }
-        if (ClassDefinition::getById($id)) {
+        if (ClassDefinition::getById($id, true)) {
             return ['id' => 'A class with this ID exists.'];
         }
 
@@ -61,13 +82,72 @@ final class ClassValidator
     /** @return array<string, string> */
     public function document(array $doc, ?string $ownId): array
     {
-        $errors = $this->className((string) ($doc['name'] ?? ''), $ownId);
+        $errors = $this->className((string) ($doc['name'] ?? ''), $ownId) + $this->code($doc);
+        if (!empty($doc['encryption']) && !$this->encryptionAvailable()) {
+            $current = $ownId !== null ? ClassDefinition::getById($ownId) : null;
+            if (!$current?->getEncryption()) {
+                $errors['encryption'] = 'The database has no encryption key set up.';
+            }
+        }
         $layout = $doc['layoutDefinitions'] ?? null;
         if (!is_array($layout)) {
             return $errors + ['layout' => 'The layout is missing.'];
         }
 
         return $errors + $this->layout($layout, 'object');
+    }
+
+    /**
+     * The PHP names a class may point at must exist, or the generated class files break.
+     *
+     * @return array<string, string>
+     */
+    public function code(array $doc): array
+    {
+        $errors = [];
+        $names = static fn (string $key): array => array_values(array_filter(array_map(static fn ($n) => ltrim(trim($n), '\\'), explode(',', (string) ($doc[$key] ?? ''))), static fn (string $n) => $n !== ''));
+        $one = function (string $key, string $base, string $what) use ($names, &$errors): void {
+            $list = $names($key);
+            if (count($list) > 1) {
+                $errors[$key] = 'Enter one class name.';
+            } elseif ($list && !(class_exists($list[0]) && is_a($list[0], $base, true))) {
+                $errors[$key] = sprintf('"%s" is not a class that extends %s.', $list[0], $what);
+            }
+        };
+        $one('parentClass', DataObject\Concrete::class, 'the data object class');
+        $one('listingParentClass', DataObject\Listing\Concrete::class, 'the object listing');
+        foreach ($names('implementsInterfaces') as $name) {
+            if (!interface_exists($name)) {
+                $errors['implementsInterfaces'] = sprintf('There is no interface "%s".', $name);
+            }
+        }
+        foreach (['useTraits', 'listingUseTraits'] as $key) {
+            foreach ($names($key) as $name) {
+                if (!trait_exists($name)) {
+                    $errors[$key] = sprintf('There is no trait "%s".', $name);
+                }
+            }
+        }
+        foreach (['linkGeneratorReference' => ClassDefinition\LinkGeneratorInterface::class, 'previewGeneratorReference' => ClassDefinition\PreviewGeneratorInterface::class] as $key => $interface) {
+            $ref = trim((string) ($doc[$key] ?? ''));
+            if ($ref !== '' && !$this->generator($ref, $interface)) {
+                $errors[$key] = sprintf('Enter a class or @service that implements %s.', substr(strrchr($interface, '\\') ?: $interface, 1));
+            }
+        }
+
+        return $errors;
+    }
+
+    private function generator(string $ref, string $interface): bool
+    {
+        if (!str_starts_with($ref, '@')) {
+            return class_exists($ref) && is_a($ref, $interface, true);
+        }
+        try {
+            return $this->container->has(substr($ref, 1)) && $this->container->get(substr($ref, 1)) instanceof $interface;
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     /**
@@ -138,6 +218,7 @@ final class ClassValidator
     private function typeRules(array $node, string $path): array
     {
         $errors = [];
+        $errors += $this->references($node, $path);
         if (is_array($node['options'] ?? null) && empty($node['optionsProviderClass'])) {
             $values = [];
             foreach ($node['options'] as $i => $option) {
@@ -163,6 +244,52 @@ final class ClassValidator
         }
         if (is_numeric($node['minValue'] ?? null) && is_numeric($node['maxValue'] ?? null) && $node['minValue'] > $node['maxValue']) {
             $errors[$path . '.maxValue'] = 'The maximum is below the minimum.';
+        }
+
+        return $errors;
+    }
+
+    /**
+     * Settings that name other things must name ones that exist.
+     *
+     * @return array<string, string>
+     */
+    private function references(array $node, string $path): array
+    {
+        $errors = [];
+        $source = $node['optionsProviderType'] ?? null;
+        $provider = trim((string) ($node['optionsProviderClass'] ?? ''));
+        if (($source === 'class' || ($source === null && $provider !== '')) && array_key_exists('optionsProviderClass', $node)) {
+            $ok = $provider !== '' && ($this->generator($provider, ClassDefinition\DynamicOptionsProvider\SelectOptionsProviderInterface::class)
+                || $this->generator($provider, ClassDefinition\DynamicOptionsProvider\MultiSelectOptionsProviderInterface::class));
+            if (!$ok) {
+                $errors[$path . '.optionsProviderClass'] = 'Enter a class or @service that provides options.';
+            }
+        }
+        if ($source === 'select_options' && !SelectOptionSets::byEnumName((string) ($node['optionsProviderData'] ?? ''))) {
+            $errors[$path . '.optionsProviderData'] = 'Choose an option set.';
+        }
+        if (is_array($node['validUnits'] ?? null)) {
+            foreach ($node['validUnits'] as $id) {
+                if (!DataObject\QuantityValue\Unit::getById((string) $id)) {
+                    $errors[$path . '.validUnits'] = sprintf('There is no unit "%s".', $id);
+                }
+            }
+        }
+        $unit = (string) ($node['defaultUnit'] ?? '');
+        if ($unit !== '' && (!DataObject\QuantityValue\Unit::getById($unit) || (!empty($node['validUnits']) && !in_array($unit, array_map('strval', $node['validUnits']), true)))) {
+            $errors[$path . '.defaultUnit'] = 'Choose one of the allowed units.';
+        }
+        if (in_array($node['fieldtype'] ?? '', ['fieldcollections', 'objectbricks'], true) && is_array($node['allowedTypes'] ?? null)) {
+            foreach ($node['allowedTypes'] as $key) {
+                $found = $node['fieldtype'] === 'objectbricks' ? DataObject\Objectbrick\Definition::getByKey((string) $key) : DataObject\Fieldcollection\Definition::getByKey((string) $key);
+                if (!$found) {
+                    $errors[$path . '.allowedTypes'] = sprintf('There is no definition "%s".', $key);
+                }
+            }
+        }
+        if ((string) ($node['allowedClassId'] ?? '') !== '' && !ClassDefinition::getByName((string) $node['allowedClassId'])) {
+            $errors[$path . '.allowedClassId'] = sprintf('There is no class "%s".', $node['allowedClassId']);
         }
 
         return $errors;

@@ -270,6 +270,102 @@ final class ClassEditorTest extends IntegrationTestCase
         $this->db->executeStatement('DELETE FROM catlyn_workspace_class_backup WHERE class_id = ?', [$doc['id']]);
     }
 
+    public function testANewClassCanBeBuiltFromAnExportFile(): void
+    {
+        $csrf = $this->login();
+        $device = ClassDefinition::getByName('Device');
+        $this->call('GET', "/class-editor/classes/{$device->getId()}/export");
+        $file = json_decode($this->body(), true);
+
+        $name = 'WsImport' . bin2hex(random_bytes(3));
+        $this->classes[] = $name;
+        self::assertSame(201, $this->call('POST', '/class-editor/classes', ['name' => $name, 'title' => '', 'document' => $file], $csrf), $this->body());
+        $doc = $this->json()['class']['document'];
+        self::assertSame($device->getTitle(), $doc['title'], 'the title comes from the file');
+        $imported = ClassDefinition::getByName($name);
+        self::assertSame(array_keys($device->getFieldDefinitions()), array_keys($imported->getFieldDefinitions()));
+        self::assertContains('code', $this->columns($imported->getId()));
+
+        // a broken file leaves no class behind
+        $bad = 'WsBad' . bin2hex(random_bytes(3));
+        $this->classes[] = $bad;
+        $file['layoutDefinitions']['children'][] = self::field('class');
+        self::assertSame(422, $this->call('POST', '/class-editor/classes', ['name' => $bad, 'document' => $file], $csrf));
+        self::assertNull(ClassDefinition::getByName($bad));
+    }
+
+    public function testADeletedClassCanBeRestoredFromItsBackup(): void
+    {
+        $csrf = $this->login();
+        $doc = $this->create($csrf);
+        self::assertSame(200, $this->call('PUT', "/class-editor/classes/{$doc['id']}", ['document' => self::withFields($doc, [self::field('sku')])], $csrf));
+        self::assertSame(200, $this->call('DELETE', "/class-editor/classes/{$doc['id']}", ['confirm' => $doc['name']], $csrf));
+
+        self::assertSame(200, $this->call('GET', '/class-editor/deleted'));
+        $row = array_column($this->json()['classes'], null, 'name')[$doc['name']] ?? null;
+        self::assertNotNull($row, 'the deleted class is listed');
+
+        self::assertSame(201, $this->call('POST', "/class-editor/deleted/{$row['id']}/restore", [], $csrf), $this->body());
+        $class = ClassDefinition::getByName($doc['name']);
+        self::assertSame($doc['id'], (string) $class->getId(), 'the old id was free');
+        self::assertNotNull($class->getFieldDefinition('sku'));
+
+        self::assertSame(200, $this->call('GET', '/class-editor/deleted'));
+        self::assertNotContains($doc['name'], array_column($this->json()['classes'], 'name'), 'a restored class is no longer listed');
+        self::assertSame(404, $this->call('POST', "/class-editor/deleted/{$row['id']}/restore", [], $csrf));
+    }
+
+    public function testCodeSettingsMustNameExistingPhp(): void
+    {
+        $csrf = $this->login();
+        $doc = $this->create($csrf);
+        $bad = [
+            'parentClass' => 'App\\Nope',
+            'listingParentClass' => 'DateTime',
+            'implementsInterfaces' => 'JsonSerializable, App\\NoInterface',
+            'useTraits' => 'App\\NoTrait',
+            'listingUseTraits' => 'DateTime',
+            'linkGeneratorReference' => '@no.such.service',
+            'previewGeneratorReference' => 'DateTime',
+        ];
+        self::assertSame(422, $this->call('PUT', "/class-editor/classes/{$doc['id']}", ['document' => $bad + $doc], $csrf));
+        self::assertEqualsCanonicalizing(array_keys($bad), array_keys($this->json()['errors']));
+        self::assertStringContainsString('App\\NoInterface', $this->json()['errors']['implementsInterfaces']);
+
+        $good = ['parentClass' => '\\' . \Catlyn\Model\DataObject\Concrete::class, 'listingParentClass' => \Catlyn\Model\DataObject\Listing\Concrete::class];
+        self::assertSame(200, $this->call('PUT', "/class-editor/classes/{$doc['id']}", ['document' => $good + $doc], $csrf), $this->body());
+
+        $this->call('GET', '/class-editor/types');
+        if (!$this->json()['encryption']) {
+            $this->call('GET', "/class-editor/classes/{$doc['id']}");
+            $doc = $this->json()['class']['document'];
+            self::assertSame(422, $this->call('PUT', "/class-editor/classes/{$doc['id']}", ['document' => ['encryption' => true] + $doc], $csrf));
+            self::assertArrayHasKey('encryption', $this->json()['errors']);
+        }
+    }
+
+    public function testSettingsThatNameOtherThingsMustNameOnesThatExist(): void
+    {
+        $csrf = $this->login();
+        $doc = $this->create($csrf);
+        $fields = [
+            self::field('color', 'select') + ['optionsProviderType' => 'select_options', 'optionsProviderData' => 'NoSuchSet'],
+            self::field('size', 'select') + ['optionsProviderType' => 'class', 'optionsProviderClass' => 'DateTime'],
+            self::field('weight', 'quantityValue') + ['validUnits' => ['no-unit'], 'defaultUnit' => 'no-unit'],
+            self::field('extras', 'fieldcollections') + ['allowedTypes' => ['NoSuchCollection']],
+            self::field('links', 'advancedManyToManyObjectRelation') + ['allowedClassId' => 'NoSuchClass'],
+        ];
+        self::assertSame(422, $this->call('PUT', "/class-editor/classes/{$doc['id']}", ['document' => self::withFields($doc, $fields)], $csrf));
+        $errors = array_map(static fn (string $k) => preg_replace('/^layout\.0\.\d+\./', '', $k), array_keys($this->json()['errors']));
+        self::assertEqualsCanonicalizing(['optionsProviderData', 'optionsProviderClass', 'validUnits', 'defaultUnit', 'allowedTypes', 'allowedClassId'], $errors);
+
+        $fields = [
+            self::field('size', 'select') + ['optionsProviderType' => 'class', 'optionsProviderClass' => \Catlyn\Model\DataObject\ClassDefinition\DynamicOptionsProvider\CountryOptionsProvider::class],
+            self::field('links', 'advancedManyToManyObjectRelation') + ['allowedClassId' => $doc['name']],
+        ];
+        self::assertSame(200, $this->call('PUT', "/class-editor/classes/{$doc['id']}", ['document' => self::withFields($doc, $fields)], $csrf), $this->body());
+    }
+
     /** A class with sku and name in a panel, saved; returns its document. */
     private function classWithFields(string $csrf): array
     {
@@ -324,6 +420,26 @@ final class ClassEditorTest extends IntegrationTestCase
         self::assertSame([], $this->json()['layouts']);
     }
 
+    public function testWorkspacesOfferTheLayoutsOfEachClassButNotBrickLayouts(): void
+    {
+        $csrf = $this->login(['classes', 'users']);
+        $doc = $this->classWithFields($csrf);
+        $this->call('POST', "/class-editor/classes/{$doc['id']}/layouts", ['name' => 'Short'], $csrf);
+        $short = (string) $this->json()['layout']['id'];
+        $brick = ClassDefinition\CustomLayout::create(['name' => 'Brick part', 'classId' => $doc['id'], 'layoutDefinitions' => ClassDefinition\CustomLayout::getById($short)->getLayoutDefinitions()]);
+        $brick->setId($short . '.brick.Specs');
+        $brick->save();
+
+        try {
+            self::assertSame(200, $this->call('GET', '/access/meta'), $this->body());
+            $ours = array_values(array_filter($this->json()['layouts'], static fn (array $l) => $l['classId'] === $doc['id']));
+            self::assertSame([$doc['id'] . '_0', $doc['id'] . '_' . $short], array_column($ours, 'id'));
+            self::assertTrue($ours[0]['main']);
+        } finally {
+            $brick->delete();
+        }
+    }
+
     public function testOnlyOneLayoutOfAClassIsTheDefault(): void
     {
         $csrf = $this->login();
@@ -361,5 +477,43 @@ final class ClassEditorTest extends IntegrationTestCase
         self::assertSame(422, $this->call('POST', "/classes/{$doc['name']}/objects", ['parentId' => 1, 'key' => 'lay-1', 'values' => ['name' => 'x', 'sku' => 'y']], $csrf));
         self::assertSame(['name', 'sku'], array_keys($this->json()['errors']));
         self::assertSame(201, $this->call('POST', "/classes/{$doc['name']}/objects", ['parentId' => 1, 'key' => 'lay-2', 'layout' => '0', 'values' => ['name' => 'x', 'sku' => 'y']], $csrf), $this->body());
+    }
+
+    public function testAWorkspaceLayoutBindsTheSaveForUsersLimitedToIt(): void
+    {
+        $csrf = $this->login(['classes'], true);
+        $doc = $this->classWithFields($csrf);
+        $base = "/class-editor/classes/{$doc['id']}/layouts";
+        $this->call('POST', $base, ['name' => 'Short'], $csrf);
+        $tree = $this->json()['layout']['layoutDefinitions'];
+        $tree['children'][0]['children'] = [['noteditable' => true] + $tree['children'][0]['children'][0]];
+        self::assertSame(200, $this->call('PUT', "$base/short", ['layoutDefinitions' => $tree], $csrf), $this->body());
+        self::assertSame(201, $this->call('POST', "/classes/{$doc['name']}/objects", ['parentId' => 1, 'key' => 'ws-lay-' . bin2hex(random_bytes(3)), 'values' => ['name' => 'a', 'sku' => 'b']], $csrf), $this->body());
+        $id = $this->json()['id'] ?? $this->json()['object']['id'];
+
+        // an editor whose workspace allows only the short layout
+        $user = User::create(['parentId' => 0, 'name' => 'ws-layout-' . bin2hex(random_bytes(4)), 'password' => null, 'active' => true, 'admin' => false]);
+        $user->setPermissions([Permissions::ACCESS, 'objects']);
+        $ws = new User\Workspace\DataObject();
+        $ws->setValues(['cpath' => '/', 'cid' => 1, 'list' => true, 'view' => true, 'save' => true, 'publish' => true, 'layouts' => $doc['id'] . '_short']);
+        $user->setWorkspacesObject([$ws]);
+        $user->save();
+        $this->users[] = $user;
+        $this->client->loginUser(new SecurityUser($user), 'catlyn_workspace');
+        $this->client->request('GET', $this->url('/'));
+        preg_match('/"csrfToken":"([^"]+)"/', (string) $this->client->getResponse()->getContent(), $m);
+        $csrf = $m[1] ?? '';
+
+        self::assertSame(200, $this->call('GET', "/objects/$id"), $this->body());
+        self::assertSame('short', $this->json()['layoutId']);
+        self::assertSame(['sku'], array_keys($this->json()['fields']));
+
+        foreach ([null, '0', '-1'] as $asked) {
+            $body = ['values' => ['name' => 'changed', 'sku' => 'changed']] + ($asked === null ? [] : ['layout' => $asked]);
+            self::assertSame(422, $this->call('PUT', "/objects/$id", $body, $csrf), (string) $asked);
+            self::assertSame(['name', 'sku'], array_keys($this->json()['errors']));
+        }
+        $object = \Catlyn\Model\DataObject\Concrete::getById($id, ['force' => true]);
+        self::assertSame(['a', 'b'], [$object->get('name'), $object->get('sku')]);
     }
 }
