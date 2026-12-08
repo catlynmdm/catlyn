@@ -104,13 +104,6 @@ export function ObjectListPage() {
               <Dropdown.Item className="menu-item" asChild>
                 <Link to={rowHrefRef.current(item)}>{t('list.open')}</Link>
               </Dropdown.Item>
-              {bootstrap.adminUrl && (
-                <Dropdown.Item className="menu-item" asChild>
-                  <a href={`${bootstrap.adminUrl}/login/deeplink?object_${item.id}_object`} target="_blank" rel="noreferrer">
-                    {t('list.openClassic')} <Icon name="external" size={14} />
-                  </a>
-                </Dropdown.Item>
-              )}
             </Dropdown.Content>
           </Dropdown.Portal>
         </Dropdown.Root>

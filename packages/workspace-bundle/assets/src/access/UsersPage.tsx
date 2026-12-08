@@ -52,7 +52,7 @@ export function UsersPage() {
         <div className="toolbar acc-toolbar">
           <div className="searchbox">
             <span className="searchbox-icon"><Icon name="search" size={16} /></span>
-            <input type="search" placeholder={a('users.search')} aria-label={a('users.search')}
+            <input className="input" type="search" placeholder={a('users.search')} aria-label={a('users.search')}
               value={filters.q ?? ''} onChange={(e) => setFilters({ ...filters, q: e.target.value })} />
           </div>
           <select className="input acc-select" aria-label={a('users.anyRole')} value={filters.role ?? ''}

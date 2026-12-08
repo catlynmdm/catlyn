@@ -1,6 +1,5 @@
 {
   "name": "catlyn/workspace-bundle",
-  "version": "1.0.0",
   "description": "Modern, configurable product workspace for Catlyn",
   "type": "catlyn-bundle",
   "license": "GPL-3.0-or-later",

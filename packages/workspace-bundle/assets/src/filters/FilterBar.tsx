@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import type { ClassSchema, FieldSchema, FilterConfig, FilterState, FilterValue } from '../api/types';
@@ -122,17 +122,36 @@ function FilterField({
   const id = useId();
   const widget = getFilterWidget(filter.widget)!;
   const [draft, setDraft] = useState<FilterValue>(value ?? {});
+  const timer = useRef<number | undefined>(undefined);
   useEffect(() => {
     if (open) setDraft(value ?? {});
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const active = isActive(value);
   const label = filter.label || fieldLabel(field);
   const Inline = widget.Inline && (widget.inlineFits?.(value) ?? true) ? widget.Inline : null;
+  // filters apply as soon as they change; typing waits for a short pause
+  const commit = (v: FilterValue) => {
+    window.clearTimeout(timer.current);
+    timer.current = undefined;
+    const next = isActive(v) ? v : undefined;
+    if (JSON.stringify(next ?? null) !== JSON.stringify(isActive(value) ? value : null)) onChange(next);
+  };
+  const change = (v: FilterValue) => {
+    setDraft(v);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => commit(v), 350);
+  };
   const apply = (v?: FilterValue) => {
     const next = v ?? draft;
-    onChange(isActive(next) ? next : undefined);
+    setDraft(next);
+    commit(next);
     onOpenChange(false);
+  };
+  const openChange = (o: boolean) => {
+    if (!o && timer.current !== undefined) commit(draft);
+    onOpenChange(o);
   };
 
   return (
@@ -140,7 +159,7 @@ function FilterField({
       <label className="ffield-label" htmlFor={id}>
         {label}
       </label>
-      <Popover.Root open={open} onOpenChange={onOpenChange}>
+      <Popover.Root open={open} onOpenChange={openChange}>
         <Popover.Anchor asChild>
           <div className="ffield-control">
             {Inline ? (
@@ -172,13 +191,13 @@ function FilterField({
         <Popover.Portal>
           <Popover.Content className="popover" align="start" sideOffset={6} collisionPadding={12}>
             <div className="popover-title">{label}</div>
-            <widget.Editor field={field} filter={filter} value={draft} onChange={setDraft} onApply={apply} ctx={ctx} />
+            <widget.Editor field={field} filter={filter} value={draft} onChange={change} onApply={apply} ctx={ctx} />
             <div className="popover-actions">
-              <button type="button" className="btn btn-sm" onClick={() => apply({})}>
+              <button type="button" className="btn-link" disabled={!isActive(draft)} onClick={() => change({})}>
                 {t('filter.reset')}
               </button>
-              <button type="button" className="btn btn-primary btn-sm" onClick={() => apply()}>
-                {t('filter.apply')}
+              <button type="button" className="btn btn-sm" onClick={() => apply()}>
+                {t('filter.done')}
               </button>
             </div>
           </Popover.Content>

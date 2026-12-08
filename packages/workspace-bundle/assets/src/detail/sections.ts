@@ -3,7 +3,7 @@ import type { DetailSectionConfig, LayoutNode } from '../api/types';
 export type SectionItem =
   | { kind: 'field'; name: string }
   | { kind: 'text'; html: string }
-  | { kind: 'block'; title: string | null; items: SectionItem[] };
+  | { kind: 'block'; title: string | null; icon?: string | null; items: SectionItem[] };
 
 export interface Section {
   id: string;
@@ -27,7 +27,7 @@ function toItems(nodes: LayoutNode[]): SectionItem[] {
     else if (n.children?.length) {
       // tabs nested inside a section read better as stacked blocks
       if (n.kind === 'tabpanel' || (!n.title && n.kind !== 'fieldset')) out.push(...toItems(n.children));
-      else out.push({ kind: 'block', title: n.title ?? null, items: toItems(n.children) });
+      else out.push({ kind: 'block', title: n.title ?? null, icon: n.icon ?? null, items: toItems(n.children) });
     }
   });
   return out;

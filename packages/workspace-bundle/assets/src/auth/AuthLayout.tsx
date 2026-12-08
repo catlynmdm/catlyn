@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
+import { LocaleSelect } from '../components/Flag';
 import { useI18n } from '../i18n';
 import logoDark from '../design/logo-dark.svg';
 import logoLight from '../design/logo-light.svg';
 import background from '../design/login-background.jpg';
 
 const LANGUAGES = ['en', 'de'];
+const NAMES = { en: 'English', de: 'Deutsch' };
 
 /** Brand panel on the left, the form card on the right; the panel drops away on small screens. */
 export function AuthLayout({
@@ -37,13 +39,7 @@ export function AuthLayout({
         <div className="auth-card">
           <div className="auth-card-head">
             <img className="auth-logo" src={logoLight} alt="Catlyn" />
-            <div className="seg" role="group" aria-label={t('auth.language')}>
-              {LANGUAGES.map((l) => (
-                <button key={l} type="button" aria-pressed={language === l} onClick={() => onLanguage(l)}>
-                  {l.toUpperCase()}
-                </button>
-              ))}
-            </div>
+            <LocaleSelect label={t('auth.language')} value={language} onChange={onLanguage} locales={LANGUAGES} names={NAMES} small />
           </div>
           {children}
         </div>

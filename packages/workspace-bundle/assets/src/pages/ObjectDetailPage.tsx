@@ -15,10 +15,10 @@ import { HistoryCard } from '../detail/HistoryCard';
 import { ErrorState } from '../components/States';
 import { buildSections, type Section, type SectionItem } from '../detail/sections';
 import { FieldRow, fieldIsEmpty } from '../detail/FieldRow';
+import { Icon } from '../layout/icons';
 import { detailExtensions } from '../detail/extensions';
 import { sanitizeHtml } from '../fields/sanitize';
 import { resolveFieldUi } from '../fields/registry';
-import { Icon } from '../layout/icons';
 import { SectionHead } from '../detail/SectionHead';
 
 export type DetailMode = 'view' | 'edit' | 'create';
@@ -685,13 +685,18 @@ function Items({ items, columns, render }: { items: SectionItem[]; columns: 1 | 
       const inner = <Items items={item.items} columns={columns} render={render} />;
       rows.push(
         <div key={`b${i}`} className="layout-block is-wide">
-          {item.title && <h3>{item.title}</h3>}
+          {item.title && <h3><LayoutIcon src={item.icon} />{item.title}</h3>}
           {inner}
         </div>,
       );
     }
   });
   return <div className={`field-grid cols-${columns}`}>{rows}</div>;
+}
+
+/** The icon a panel or tab has in the class layout, if any. */
+function LayoutIcon({ src }: { src?: string | null }) {
+  return src ? <img className="layout-icon" src={src} alt="" width={16} height={16} /> : null;
 }
 
 interface ExtraNav {

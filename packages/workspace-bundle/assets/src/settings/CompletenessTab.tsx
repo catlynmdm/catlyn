@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useCompletenessRules, useSaveCompletenessRules } from '../api/hooks';
 import type { ClassSchema, CompletenessRule } from '../api/types';
 import { useI18n } from '../i18n';
+import { LocaleSelect } from '../components/Flag';
 
 const ALL = '*';
 
@@ -74,15 +75,12 @@ export function CompletenessTab({ schema }: { schema: ClassSchema }) {
         </label>
         <label className="inline">
           <span className="muted small">{t('detail.language')}</span>
-          <select className="input" value={locale} onChange={(e) => setLocale(e.target.value)}>
-            <option value={ALL}>{t('completeness.allLocales')}</option>
-            {(channelInfo?.activeLocales ?? []).map((l) => (
-              <option key={l} value={l}>
-                {l.toUpperCase()}
-                {rules.some((r) => r.channel === channel && r.locale === l) ? ' •' : ''}
-              </option>
-            ))}
-          </select>
+          <LocaleSelect label={t('detail.language')} value={locale} onChange={setLocale}
+            options={[{ value: ALL, label: t('completeness.allLocales') }, ...(channelInfo?.activeLocales ?? []).map((l) => ({
+              value: l,
+              locale: l,
+              label: l.toUpperCase() + (rules.some((r) => r.channel === channel && r.locale === l) ? ' •' : ''),
+            }))]} />
         </label>
         {inherited && <span className="muted small">{t('completeness.inherited')}</span>}
         {current && locale !== ALL && (

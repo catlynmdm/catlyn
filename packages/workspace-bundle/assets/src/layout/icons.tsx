@@ -53,6 +53,7 @@ const paths: Record<string, string> = {
   alert: 'M12 3l10 18H2zM12 10v4M12 17h.01',
   check: 'M5 12.5l4.5 4.5L19 7.5',
   shield: 'M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z',
+  report: 'M4 4h16v16H4zM8 16v-3M12 16V8M16 16v-6',
 };
 
 

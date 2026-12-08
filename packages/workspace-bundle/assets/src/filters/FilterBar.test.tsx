@@ -83,7 +83,7 @@ describe('FilterBar', () => {
 
     await user.click(screen.getByRole('button', { name: 'Brand' }));
     await user.click(await screen.findByRole('checkbox', { name: 'Vexor' }));
-    await user.click(screen.getByRole('button', { name: 'Apply' }));
+    await user.click(screen.getByRole('button', { name: 'Done' }));
     expect(onChange).toHaveBeenCalledWith('brand', { values: ['v'] });
 
     rerender(<FilterBar schema={schema} filters={[{ field: 'brand', widget: 'multiselect' }]} value={{ brand: { values: ['v'] } }} onChange={onChange} onClear={onClear} ctx={ctx} />);
@@ -93,4 +93,5 @@ describe('FilterBar', () => {
     await user.click(screen.getByRole('button', { name: /Clear filters/ }));
     expect(onClear).toHaveBeenCalled();
   });
+
 });

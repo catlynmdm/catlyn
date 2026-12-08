@@ -3,6 +3,7 @@ import { useI18n } from '../i18n';
 import { Icon } from '../layout/icons';
 import { scoreTone } from '../components/CompletenessRing';
 import { SectionHead } from './SectionHead';
+import { LocaleLabel } from '../components/Flag';
 
 interface Props {
   data: ObjectCompleteness;
@@ -31,7 +32,7 @@ export function CompletenessCard({ data, payload, channel, locale, onPick, onJum
                 <th scope="col">{t('app.channel')}</th>
                 {locales.map((l) => (
                   <th key={l} scope="col">
-                    {l.toUpperCase()}
+                    <LocaleLabel locale={l} />
                   </th>
                 ))}
               </tr>

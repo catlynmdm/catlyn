@@ -10,6 +10,7 @@ import { JobsMenu } from '../jobs/JobsMenu';
 import { Icon } from './icons';
 import { useLabel } from './Sidebar';
 import { PasswordDialog, ProfileDialog } from './AccountDialogs';
+import { Flag, LocaleSelect } from '../components/Flag';
 
 const UI_LANGUAGES = ['en', 'de'];
 
@@ -94,37 +95,10 @@ export function TopBar({ suffix, onMenu, mobile }: { suffix: string; onMenu: () 
             </select>
           </label>
         )}
-        <label className="locale">
+        <div className="locale">
           <span>{t('app.dataLocale')}</span>
-          <select aria-label={t('app.dataLocale')} value={locale} onChange={(e) => setLocale(e.target.value)}>
-            {bootstrap.locales.map((l) => (
-              <option key={l} value={l}>
-                {l.toUpperCase()}
-              </option>
-            ))}
-          </select>
-        </label>
-        <Dropdown.Root>
-          <Dropdown.Trigger className="icon-btn icon-btn-text">
-            <Icon name="language" size={16} />
-            <span className="sr-only">{t('top.uiLanguage')}: </span>
-            {user.language.slice(0, 2).toUpperCase()}
-          </Dropdown.Trigger>
-          <Dropdown.Portal>
-            <Dropdown.Content className="menu" align="end" sideOffset={6}>
-              <Dropdown.Label className="menu-label">{t('top.uiLanguage')}</Dropdown.Label>
-              {UI_LANGUAGES.map((l) => (
-                <Dropdown.Item
-                  key={l}
-                  className={`menu-item${user.language === l ? ' is-current' : ''}`}
-                  onSelect={() => chooseLanguage(l)}
-                >
-                  {l === 'de' ? 'Deutsch' : 'English'}
-                </Dropdown.Item>
-              ))}
-            </Dropdown.Content>
-          </Dropdown.Portal>
-        </Dropdown.Root>
+          <LocaleSelect label={t('app.dataLocale')} value={locale} onChange={setLocale} />
+        </div>
         <Popover.Root>
           <Popover.Trigger className="icon-btn" aria-label={t('top.notifications')}>
             <Icon name="bell" />
@@ -163,12 +137,18 @@ export function TopBar({ suffix, onMenu, mobile }: { suffix: string; onMenu: () 
                 <Icon name="key" size={16} />
                 {t('user.password')}
               </Dropdown.Item>
-              {bootstrap.adminUrl && (
-                <Dropdown.Item className="menu-item menu-icon-item" onSelect={() => window.open(bootstrap.adminUrl!, '_blank', 'noopener')}>
-                  <Icon name="external" size={16} />
-                  {t('app.openClassic')}
+              <Dropdown.Separator className="menu-sep" />
+              <Dropdown.Label className="menu-label">{t('top.uiLanguage')}</Dropdown.Label>
+              {UI_LANGUAGES.map((l) => (
+                <Dropdown.Item
+                  key={l}
+                  className={`menu-item menu-icon-item${user.language === l ? ' is-current' : ''}`}
+                  onSelect={() => chooseLanguage(l)}
+                >
+                  <Flag locale={l} />
+                  {l === 'de' ? 'Deutsch' : 'English'}
                 </Dropdown.Item>
-              )}
+              ))}
               <Dropdown.Separator className="menu-sep" />
               <Dropdown.Item
                 className="menu-item menu-icon-item"

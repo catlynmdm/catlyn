@@ -27,9 +27,11 @@ test('login page passes the accessibility checks and switches language', async (
   await page.goto(`${base}/login`);
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).exclude('.sf-toolbar').exclude('[id^=sfMiniToolbar]').analyze();
   expect(result.violations.map((v) => v.id)).toEqual([]);
-  await page.getByRole('button', { name: 'DE', exact: true }).click();
+  await page.getByRole('button', { name: /^Language: EN/ }).click();
+  await page.getByRole('menuitemradio', { name: /Deutsch/ }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Anmelden');
-  await page.getByRole('button', { name: 'EN', exact: true }).click();
+  await page.getByRole('button', { name: /^Sprache: DE/ }).click();
+  await page.getByRole('menuitemradio', { name: /English/ }).click();
 });
 
 test('sidebar collapses with [ and keeps the choice after a reload', async ({ page }) => {

@@ -39,11 +39,6 @@ export function Sidebar({ collapsed, mobile, open, suffix, onToggle, onNavigate 
       <>
         <span className="nav-icon">
           <MenuIcon icon={item.icon} />
-          {collapsed && item.count !== undefined && item.count > 0 && (
-            <span className="nav-badge" aria-hidden>
-              {number(item.count, { notation: 'compact' })}
-            </span>
-          )}
         </span>
         <span className="nav-label">{text}</span>
         {!collapsed && item.count !== undefined && <span className="nav-count">{number(item.count)}</span>}

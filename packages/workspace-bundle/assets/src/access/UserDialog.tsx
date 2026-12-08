@@ -8,6 +8,7 @@ import { emptyState } from './matrix';
 import { useAccessText } from './text';
 import { Avatar, Confirm, Tabs, avatarUrl, fieldErrors } from './ui';
 import type { AccessMeta, AccessState, UserDetail, UserInput } from './types';
+import { LocaleSelect } from '../components/Flag';
 
 type Tab = 'profile' | 'roles' | 'permissions' | 'workspaces' | 'allowed' | 'effective' | 'history';
 
@@ -181,9 +182,8 @@ export function UserDialog({ id, meta, onClose, onSaved, onCreated }: {
                         </label>
                         <label className="field">
                           <span>{a('user.language')}</span>
-                          <select className="input" value={draft.language} onChange={(e) => set({ language: e.target.value })}>
-                            {meta.uiLanguages.map((l) => <option key={l} value={l}>{l.toUpperCase()}</option>)}
-                          </select>
+                          <LocaleSelect label={a('user.language')} value={draft.language} locales={meta.uiLanguages}
+                            names={{ en: 'English', de: 'Deutsch' }} onChange={(l) => set({ language: l })} />
                         </label>
                         <fieldset className="field acc-langs">
                           <legend>{a('user.contentLanguages')}</legend>
