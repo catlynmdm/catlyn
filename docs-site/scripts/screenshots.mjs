@@ -30,6 +30,9 @@ const desktop = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, 
 // the Symfony debug toolbar of a dev install stays out of the pictures
 async function open(options) {
   const context = await browser.newContext(options);
+  // TIMEOUT_MS: raise it for a remote install on a slow connection
+  context.setDefaultTimeout(Number(process.env.TIMEOUT_MS || 30000));
+  context.setDefaultNavigationTimeout(Number(process.env.TIMEOUT_MS || 30000));
   await context.addInitScript(() => {
     document.addEventListener('DOMContentLoaded', () => {
       const style = document.createElement('style');
@@ -53,7 +56,7 @@ async function signIn(page) {
   await page.goto(`${base}/login`);
   await page.getByLabel('Username').fill(user);
   await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await page.waitForURL((u) => !u.pathname.endsWith('/login'));
 }
 
@@ -118,13 +121,50 @@ await page.locator('#section-_history').evaluate((el) => el.scrollIntoView());
 await settle(page, 800);
 await save(page, 'product-workflow');
 
-await page.goto(`${base}/classes/Device`);
-await settle(page);
-await save(page, 'device-list');
+// the Device list only exists with catlyn:workspace:demo:devices
+if (await page.locator('a[href$="/classes/Device"]').count()) {
+  await page.goto(`${base}/classes/Device`);
+  await settle(page);
+  await save(page, 'device-list');
+}
 
 await page.goto(`${base}/settings/classes/Product`);
 await settle(page);
 await save(page, 'class-settings');
+
+// assets, reports, data model, access and settings
+await page.goto(`${base}/assets`);
+await settle(page);
+await save(page, 'assets');
+
+await page.goto(`${base}/reports`);
+await settle(page);
+await page.locator('.rep-list a, .rep-item, [role=listitem] a').first().click().catch(() => {});
+await settle(page, 1200);
+await save(page, 'reports');
+
+await page.goto(`${base}/class-editor`);
+await settle(page);
+await save(page, 'class-list');
+await page.getByRole('link', { name: 'Product', exact: true }).first().click();
+await settle(page);
+await save(page, 'class-editor');
+
+await page.goto(`${base}/users`);
+await settle(page);
+await save(page, 'users');
+
+await page.goto(`${base}/roles`);
+await settle(page);
+await save(page, 'roles');
+
+await page.goto(`${base}/settings?tab=appearance`);
+await settle(page);
+await save(page, 'settings-appearance');
+
+await page.goto(`${base}/account`);
+await settle(page);
+await save(page, 'account');
 
 // collapsed sidebar, then back so the next run starts the same way
 await page.goto(`${base}/classes/Product`);

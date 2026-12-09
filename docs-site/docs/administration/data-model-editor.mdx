@@ -1,0 +1,29 @@
+---
+title: Data model editor
+---
+
+import Shot from '@site/src/components/Shot';
+
+# Data model editor
+
+**Classes** in the sidebar opens the data model: classes, field collections, object bricks, classification stores and select options. It needs the *Configure classes* permission. The same definitions can still be edited in the admin UI; both write the same files.
+
+<Shot src="class-list" alt="The list of classes with their field and object counts" />
+
+## Editing a class
+
+Open a class to edit it.
+
+<Shot src="class-editor" alt="The Product class in the editor: field types on the left, the layout tree in the middle, settings on the right" />
+
+| Tab | What it holds |
+| --- | --- |
+| **Layout** | The layout tree. Drag a field type or a layout element from the left onto the tree, or select a container and click a type to add it there. Select an item to change its settings on the right. |
+| **General settings** | Name, title, icon, inheritance, variants and other class options |
+| **Preview** | The edit form as editors will see it |
+| **Custom layouts** | Alternative layouts for roles that should see fewer fields |
+| **Backups** | Earlier versions of the class, saved automatically, to compare or restore |
+
+**Review & save** first shows what changes: fields added, removed or renamed, and any data that would be lost. Nothing is written until you confirm, and the current version is kept as a backup. **Export JSON** and **Import JSON** move a class definition between installs.
+
+See [The data model](../data-model.md) for what classes, field collections and object bricks are.

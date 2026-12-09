@@ -17,7 +17,7 @@ The workspace has its own sign-in page at `{base}/login`, for example `/app/logi
 
 ## Two-step verification
 
-If two-factor authentication is turned on for your user in the admin UI, the workspace asks for the 6-digit code from your authenticator app after your password. It uses the same secret as the admin UI.
+If two-step verification is turned on for your user, the workspace asks for the 6-digit code from your authenticator app after your password. Turn it on under **Account** (below) or in the admin UI; both use the same secret.
 
 ## Forgot your password?
 
@@ -29,6 +29,16 @@ For security, the page answers the same way whether or not the user exists.
 
 After five wrong passwords for the same user from the same address, signing in is blocked for 15 minutes.
 
-If the page says your account has **no access to the workspace**, an administrator needs to give you the *Product Workspace* permission. See [Users and permissions](../administration/users-and-permissions.md).
+If the page says your account has **no access to the workspace**, an administrator needs to give you the *Product Workspace* permission. See [Users and permissions](../administration/users-and-permissions.mdx).
 
 Single sign-on bundles can add their own buttons to this page.
+
+## Demo installs
+
+On a public demo, the sign-in page can show a demo account. **Sign in as demo user** fills in the form and signs in with one click. Set `catlyn_workspace.demo_login` only on demo installs; see [Configuration](../configuration.md).
+
+## Your account
+
+**Account** in the user menu at the top right opens your own settings: name, email and interface language, your password, two-step verification and which page opens after you sign in.
+
+<Shot src="account" alt="The Account page with profile, password, two-step verification and preferences" />

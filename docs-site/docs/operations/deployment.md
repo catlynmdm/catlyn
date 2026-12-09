@@ -14,7 +14,7 @@ sidebar_position: 1
 - **Workers:** keep the Messenger workers running (below).
 - **Cron:** run `bin/console catlyn:maintenance` every five minutes.
 - **Mail:** set the main domain under *Settings → System settings*, so password reset links point to the right host.
-- **Access:** give *Classic admin (/admin)* only to the people who need it. See [Users and permissions](../administration/users-and-permissions.md).
+- **Access:** give *Classic admin (/admin)* only to the people who need it. See [Users and permissions](../administration/users-and-permissions.mdx).
 
 :::warning
 Read the [Security](/security) page before you expose an instance. Known advisories are still open.

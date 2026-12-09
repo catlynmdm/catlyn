@@ -2,9 +2,17 @@
 title: Users and permissions
 ---
 
+import Shot from '@site/src/components/Shot';
+
 # Users and permissions
 
-Users and roles are managed in the admin UI under *Settings → Users / Roles*. A user gets the rights of their roles plus their own. Users marked as **admin** may do everything.
+Users and roles are managed in the workspace under **Users** and **Roles & permissions** in the sidebar (they need the *User management* permission), or in the admin UI under *Settings → Users / Roles*. Both edit the same users and roles. A user gets the rights of their roles plus their own. Users marked as **admin** may do everything.
+
+<Shot src="users" alt="The list of users with their roles, status and two-step verification" />
+
+**Roles & permissions** shows each role as a matrix: modules down, actions (view, create, edit, delete, publish, export, manage) across. The other tabs limit a role to folders (*Workspaces*), classes and languages, and **Change log** records every change to a role.
+
+<Shot src="roles" alt="A role's permission matrix" />
 
 ## Workspace permissions
 
