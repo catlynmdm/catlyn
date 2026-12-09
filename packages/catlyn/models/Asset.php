@@ -1283,6 +1283,44 @@ class Asset extends Element\AbstractElement
         return self::getLocalFileFromStream($this->getStream());
     }
 
+    /**
+     * Puts cached assets into the runtime cache in one round trip, so getById() on them
+     * does not ask the cache one by one. Assets not in the cache are left to getById().
+     *
+     * @param int[] $ids
+     */
+    public static function warmRuntimeCache(array $ids): void
+    {
+        Service::warmRuntimeCache(['asset' => $ids]);
+    }
+
+    /**
+     * Loads the lazily read custom settings of many assets in one query, for listings.
+     *
+     * @param Asset[] $assets
+     */
+    public static function preloadCustomSettings(array $assets): void
+    {
+        $pending = [];
+        foreach ($assets as $asset) {
+            if ($asset->customSettingsNeedRefresh) {
+                $pending[(int) $asset->getId()] = $asset;
+            }
+        }
+        if (!$pending) {
+            return;
+        }
+        $rows = Catlyn\Db::get()->fetchAllKeyValue(
+            'SELECT id, customSettings FROM assets WHERE id IN (?)',
+            [array_keys($pending)],
+            [\Doctrine\DBAL\ArrayParameterType::INTEGER]
+        );
+        foreach ($pending as $id => $asset) {
+            $asset->setCustomSettings($rows[$id] ?? null);
+            $asset->customSettingsNeedRefresh = false;
+        }
+    }
+
     private function refreshCustomSettings(): void
     {
         if ($this->customSettingsNeedRefresh === true) {
