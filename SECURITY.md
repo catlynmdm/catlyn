@@ -2,7 +2,17 @@
 
 ## Supported Versions
 
-Security fixes are provided for the 1.x branch.
+| Version | Status | Bug fixes until | Security fixes until (end of life) |
+| --- | --- | --- | --- |
+| 1.x | Current | 31 December 2030 | 31 December 2030 |
+
+- Fixes are released as patch versions of the latest 1.x release. Stay on the latest 1.x
+  release to receive them.
+- After the end-of-life date a version gets no more fixes, including security fixes. Plan the
+  upgrade to the next major version before then.
+- Free community support happens in the
+  [issue tracker](https://github.com/catlynmdm/catlyn/issues). Commercial support with response
+  times is available from [Vezo Labs](https://catlyn.io/#contact).
 
 ## Reporting a Vulnerability
 

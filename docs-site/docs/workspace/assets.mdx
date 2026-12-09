@@ -1,0 +1,33 @@
+---
+title: Assets
+sidebar_position: 6.5
+---
+
+import Shot from '@site/src/components/Shot';
+
+# Assets
+
+**Assets** in the sidebar opens the media library: every image, video, PDF and other file, in folders. It needs the *Assets* permission; folder rights from your roles decide which folders you see.
+
+<Shot src="assets" alt="The asset library with the folder tree, the search toolbar, the drop zone and file cards" />
+
+## Folders
+
+The folder panel on the left shows the folder tree. **All assets** shows every file you may see. The **+** button creates a folder in the open one, and a folder's **⋯** menu renames, moves or deletes it.
+
+## Finding files
+
+- **Search** matches file names.
+- **Any type** narrows the list to images, videos, documents or other files.
+- The sort menu orders by name or date.
+- The two buttons on the right switch between the card grid and a list.
+
+Each card shows a preview, the file name, its type and size, and an icon for where the file is stored: local disk, Amazon S3 or Azure Blob Storage (see [Asset storage](../operations/asset-storage.md)). Click a card to open its details.
+
+## Uploading
+
+Drop files on the dashed area, or click it, or use **Upload** at the top. Files go into the open folder, or into the upload folder from the [settings](../administration/settings.mdx) when **All assets** is open. Large files are uploaded in the background; the **Jobs** menu shows their progress.
+
+## Downloading many files
+
+Tick the files you need and choose **Download ZIP**. The ZIP is packed in the background, up to 5,000 files at a time; the **Jobs** menu offers it when it is ready.

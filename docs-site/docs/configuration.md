@@ -50,6 +50,16 @@ catlyn_workspace:
         assets: true                          # search asset file names
         documents: true                       # search document names and page titles
         per_group: 5                          # results per class or kind
+    theme:                                    # colours and logos; admins can change them under Settings → Appearance
+        action: '#1d4ed8'                     # buttons, links, open menu item; needs 4.5:1 on white
+        accent: '#00d4ff'                     # highlights such as the active-item stripe
+        logo: null                            # URL; null uses the built-in logo
+        logo_inverse: null                    # logo on the dark sign-in panel
+        logo_mark: null                       # square mark for the collapsed sidebar
+        favicon: null
+    demo_login:                               # public demo installs only
+        username: demo
+        password: demo
     sso_buttons:                              # extra buttons on the sign-in page
         - { label: 'Sign in with Microsoft', url: '/sso/entra/start', icon: '/bundles/mysso/entra.svg' }
     dashboard:                                # default for users who haven't arranged their own
@@ -63,6 +73,8 @@ catlyn_workspace:
 | `jobs_transport` | Bulk edits and exports are sent to this Messenger transport. Make sure a worker consumes it. `null` runs them during the request, which is fine for small installs. |
 | `session_timeout` | Applies to the workspace only. "Remember me" sessions last two weeks. |
 | `reset_token_ttl` | Reset mails need the main domain set in the admin UI under *Settings → System settings*. The link is built from it, never from the request. |
+| `theme` | The defaults. A change under *Settings → Appearance* is stored over them, and *Use default* goes back. Logos are URLs, for example files in your `public/` folder. |
+| `demo_login` | Shows the account on the sign-in page with a one-click sign-in button. Use it only on public demo installs, never on a real one. |
 | `sso_buttons` | Only adds buttons. The SSO flow itself comes from another bundle. |
 
 ## Per-class settings

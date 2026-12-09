@@ -1,0 +1,27 @@
+---
+title: Settings and appearance
+---
+
+import Shot from '@site/src/components/Shot';
+
+# Settings and appearance
+
+**Settings** in the sidebar holds the class settings for the workspace and, with the *Manage settings* permission, the runtime settings. Runtime settings start with the values from `config/packages/catlyn_workspace.yaml` (see [Configuration](../configuration.md)); a change made here is stored in the database and wins over the file. Every changed setting shows its default and a link to go back to it.
+
+| Tab | Settings |
+| --- | --- |
+| **Classes** | Grid columns, groups and filters per class; see [Class settings](../workspace/class-settings.mdx) |
+| **General** | The title in the header and browser tab, and the default page size |
+| **Appearance** | Colours and logos |
+| **Sign-in & security** | Idle time before signing in again, how long a password reset link works, and the password rules |
+| **Assets** | The default upload folder and the largest upload |
+| **Search** | What the Ctrl + K search covers |
+| **Import & export** | Moving the workspace configuration between installs |
+
+## Appearance
+
+The workspace follows two colours: the **action colour** for buttons, links and the open menu item, and the **accent colour** for thin highlights. The preview shows them before you save. If white text on the action colour would be hard to read (a contrast below 4.5:1), the page warns you.
+
+<Shot src="settings-appearance" alt="The Appearance tab with the colour pickers, a preview and the logo fields" />
+
+The logo, the logo on the dark sign-in panel, the square mark for the collapsed sidebar and the favicon can each point to a `/path` on your site or an `https://` URL. Leave a field empty for the built-in one. The defaults for all of these come from `catlyn_workspace.theme` in the configuration, so a project can ship its own branding.

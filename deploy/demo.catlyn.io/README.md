@@ -14,7 +14,8 @@ state every day at 07:00 IST.
 | Snapshot | `/opt/catlyn-demo/snapshot` (database dump and `var/`, `public/var`), made by `snapshot.sh` |
 
 Visitors sign in at <https://demo.catlyn.io/app> as `demouser` / `enterpriseadmin` (product
-manager's role, not an admin), which the login page shows through
+manager's role, not an admin). The login page shows them with a one-click
+*Sign in as demo user* button, through
 `app/config/packages/demo_login.yaml`. The team users from the demo README (password
 `Catlyn-Demo-2026!`) work too. The admin UI's `admin` user has the password in the secrets file:
 `ssh vezo-vps 'grep ADMIN /opt/catlyn-demo-env/.env'`.

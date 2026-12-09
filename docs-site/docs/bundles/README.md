@@ -7,21 +7,42 @@ slug: /bundles
 
 # All Bundles
 
-Bundles add features on top of the Catlyn core. The ones below are developed in the Catlyn repository and released with it.
+Bundles add features on top of the Catlyn core. The free bundles are open source under GPLv3. Connectors to commercial systems are paid bundles from Vezo Labs.
 
-## Administration
+## Free and paid bundles
+
+| Bundle | Licence | Status | How to get it |
+| --- | --- | --- | --- |
+| Catlyn core, [Admin UI](./admin-ui/README.md), [Product Workspace](./workspace/README.md), [Quill Editor](./quill/README.md) | Free, GPLv3 | Available | Composer, see below |
+| Cloud asset storage (Amazon S3, Azure Blob Storage) | Free, GPLv3 | Available | Configuration, see [Asset storage](../operations/asset-storage.md) |
+| SSO login (Microsoft Entra ID, Okta, Google) | Free, GPLv3 | Available | [Contact us](https://catlyn.io/#contact) |
+| Data quality (completeness per product, channel and language) | Free, GPLv3 | Available | Part of the [Product Workspace](./workspace/README.md) |
+| Shopify connector | Paid | Available on request | [Contact us](https://catlyn.io/#contact) |
+| Magento / Adobe Commerce connector | Paid | Available on request | [Contact us](https://catlyn.io/#contact) |
+| WordPress / WooCommerce connector | Paid | Available on request | [Contact us](https://catlyn.io/#contact) |
+| SAP connector (S/4HANA, ECC) | Paid | Available on request | [Contact us](https://catlyn.io/#contact) |
+| Oracle connector (E-Business Suite, ERP Cloud) | Paid | Available on request | [Contact us](https://catlyn.io/#contact) |
+| Odoo and other connectors | Paid | Available on request | [Contact us](https://catlyn.io/#contact) |
+
+Paid bundles include installation for your data model and updates for as long as the Catlyn version they run on is supported. See [Security and support](../support.md) for the version lifecycle.
+
+## Open-source bundles in this repository
+
+The bundles below are developed in the Catlyn repository and released with it.
+
+### Administration
 
 | Bundle | Package | What it does |
 | --- | --- | --- |
 | [Admin UI](./admin-ui/README.md) | `catlyn/admin-ui-classic-bundle` | The administration interface: class editor, data editing, assets, documents, users and settings. |
 | [Product Workspace](./workspace/README.md) | `catlyn/workspace-bundle` | A configurable workspace for product managers, content editors and reviewers: grid, filters, views, bulk edit, exports, completeness and a dashboard. |
 
-## Content
+### Content
 
 | Bundle | Package | What it does |
 | --- | --- | --- |
 | [Quill Editor](./quill/README.md) | `catlyn/quill-bundle` | The Quill WYSIWYG editor for documents and objects. |
 
-## Core bundles
+### Core bundles
 
 The core ships more bundles inside `catlyn/catlyn`: application logger, custom reports, generic execution engine, glossary, SEO, simple backend search, static routes, TinyMCE, UUID, word export and XLIFF translation. Enable them in `config/bundles.php` and install them with `bin/console catlyn:bundle:install <BundleName>`.

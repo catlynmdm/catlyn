@@ -52,7 +52,6 @@ The following code add a second toolbar.
     }}
 </section>
 ```
-![Wysiwyg with extended toolbar - editmode](./doc/img/editables_wysiwyg_toolbar_editmode.png)
 
 ### Custom configuration for TinyMCE
 
