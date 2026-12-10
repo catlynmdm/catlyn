@@ -38,7 +38,7 @@ Packagist lists these as affecting 11.5.14.1, because their version ranges are w
 | PKSA-jxkv-3v6v-4yn3 | CVE-2024-29197 | 11.1.6.1 and 11.2.2 ([3ae43fb](https://github.com/pimcore/pimcore/commit/3ae43fb1065f9eb62ad2f542b883858d36d57e53)) | `CoreBundle/src/EventListener/Frontend/ElementListener.php` denies unpublished documents without a user |
 | PKSA-nx96-fm8s-mdqg | CVE-2026-23495 | admin-ui-classic-bundle 1.7.16 ([9809594](https://github.com/pimcore/admin-ui-classic-bundle/commit/98095949fbeaf11cdf4cadb2989d7454e1b88909)) | `admin-ui-classic-bundle/src/Controller/Admin/SettingsController.php`: `checkPermission('predefined_properties')` runs before the listing |
 
-**Why open:** the fixes were not released as open source for the 11.x line. They will be fixed in a separate security track, before the LTS promise is published (see [docs/upgrade-plan.md](docs/upgrade-plan.md), section 3).
+**Why open:** the fixes were not released as open source for the 11.x line. They will be fixed in a separate security track and released as 1.x patch releases. Catlyn 1.x is a long-term support line until 31 December 2030 (see [SECURITY.md](SECURITY.md)).
 
 ## Workflow transitions without `options` break the container build
 
