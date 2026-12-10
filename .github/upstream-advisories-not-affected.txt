@@ -1,0 +1,7 @@
+# Advisories whose version range matches our base, but whose fix is already in our code.
+# Each was checked by hand against the upstream fix commit; the reason is in KNOWN_ISSUES.md.
+PKSA-88th-p7sv-k9g4  # pimcore/pimcore CVE-2026-23494 Static Routes listing authorization; fixed in 11.5.14 (pimcore#18893)
+PKSA-9ss4-dj21-s7vh  # pimcore/pimcore CVE-2026-23493 env and cookie data in http_error_log; fixed in 11.5.14 (002ec7d)
+PKSA-hpvp-zv9c-rrr4  # pimcore/pimcore CVE-2026-23492 blind SQL injection in admin search find API; fixed in 11.5.14 (25ad867)
+PKSA-jxkv-3v6v-4yn3  # pimcore/pimcore CVE-2024-29197 unpublished document preview; fixed in 11.1.6.1 / 11.2.2 (3ae43fb)
+PKSA-nx96-fm8s-mdqg  # pimcore/admin-ui-classic-bundle CVE-2026-23495 Predefined Properties listing authorization; fixed in 1.7.16 (9809594)

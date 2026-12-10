@@ -177,7 +177,7 @@ The affected areas are:
 - Twig sandbox policy bypass
 - Unsafe `unserialize()` calls
 - WebDAV asset move authorization
-- Environment and cookie data in the HTTP error log
+- Server-side request forgery when an email with external stylesheets is sent, for example from the test-send dialog
 - DataObject class-definition field names (remote code execution)
 - Class definition UID handling in blocks (SQL injection)
 - Hotspot image data (unsafe `unserialize()`)
