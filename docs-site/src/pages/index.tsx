@@ -169,7 +169,7 @@ export default function Home(): ReactNode {
               <p className={styles.sectionLead}>All you need is Docker. The last command loads 1,000 demo products to try things on.</p>
               <ol className={styles.steps}>
                 <li>
-                  <Link to="/docs/getting-started/install-docker">Install with Docker</Link>
+                  <Link to="/docs/getting-started/install-docker">Install in 5 minutes</Link>
                 </li>
                 <li>
                   <Link to="/docs/getting-started/first-steps">Take the first steps</Link>

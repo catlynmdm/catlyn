@@ -1,0 +1,105 @@
+---
+title: Security and support
+sidebar_label: Security and support
+description: Catlyn 1.x is supported until 31 December 2030. What is supported, the versions Catlyn runs on, where to get help and how to report a vulnerability.
+---
+
+import Check from '@site/src/components/Check';
+import Icon from '@site/src/components/Icon';
+import Cards, {Card} from '@site/src/components/Cards';
+
+# Security and support
+
+<div className="cat-hero">
+  <Icon name="quality" size={56} />
+  <div>
+    <div className="cat-hero__big">Catlyn 1.x is supported until 31 December 2030</div>
+    <p>Bug fixes and security fixes for every released package, as patch releases of the latest 1.x version.</p>
+  </div>
+</div>
+
+<Cards>
+  <Card icon="checklist" title="Supported" badge="Until 2030">Bug fixes and security fixes until <b>31 December 2030</b>, the end of life of 1.x.</Card>
+  <Card icon="history" title="Patch releases">Fixes go into the latest 1.x release. Stay on it: older releases aren't patched separately. See <a href="/releases/">Releases</a>.</Card>
+  <Card icon="lock" title="Security first">Report vulnerabilities privately. We reply within 72 hours and keep you informed until the fix is out.</Card>
+</Cards>
+
+## Version lifecycle
+
+| Version | Status | Bug fixes until | Security fixes until (end of life) |
+| --- | --- | --- | --- |
+| **1.x** | <Check /> Current | 31 December 2030 | 31 December 2030 |
+
+**End of life** means no more fixes of any kind, including security fixes. Plan the move to the next major version before that date; [Upgrading](operations/upgrading.md) explains how.
+
+## Released and supported
+
+Every package below is released, open source under GPLv3, free, and supported until 31 December 2030.
+
+| | Package | What it is | Supported |
+| --- | --- | --- | --- |
+| <Icon name="product" /> | `catlyn/catlyn` | Core: data objects, assets, documents, versions, workflows and the APIs | <Check /> |
+| <Icon name="chart" /> | `catlyn/workspace-bundle` | Product workspace: lists, detail pages, data quality, dashboard, class editor | <Check /> |
+| <Icon name="settings" /> | `catlyn/admin-ui-classic-bundle` | Admin UI | <Check /> |
+| <Icon name="rich-text" /> | `catlyn/quill-bundle` | Quill rich-text editor | <Check /> |
+| <Icon name="brick" /> | Built-in bundles | Application logger, custom reports, glossary, SEO, simple backend search, static routes, TinyMCE, UUID, Word export, XLIFF, generic execution engine | <Check /> |
+| <Icon name="folder" /> | `catlyn/skeleton` | Empty project to start from | <Check /> |
+| <Icon name="store" /> | `catlyn/demo` | Project with the demo computer store | <Check /> |
+| <Icon name="device" /> | `catlynmdm/php` | Docker images for PHP 8.4 and 8.5 | <Check /> |
+
+Included free, no extra bundle to buy:
+
+<ul className="cat-ticks">
+  <li><Check /> <b>Cloud storage:</b> keep assets on Amazon S3 or Azure Blob Storage. See <a href="/docs/operations/asset-storage/">Asset storage</a>.</li>
+  <li><Check /> <b>Single sign-on:</b> sign-in buttons for Microsoft Entra ID, Okta, Google and other providers.</li>
+  <li><Check /> <b>Data quality:</b> completeness per product, channel and language, with dashboard widgets.</li>
+</ul>
+
+## Versions Catlyn runs on
+
+Every change is tested against these versions in CI.
+
+| | Software | Supported versions |
+| --- | --- | --- |
+| <Icon name="formula" /> | PHP | <Check /> 8.5 (recommended) · <Check /> 8.4 · 8.6 tested, not supported yet |
+| <Icon name="brick" /> | Symfony | <Check /> 7.4 (long-term support) |
+| <Icon name="table" /> | MariaDB | <Check /> 12.3 · <Check /> 11.8 · <Check /> 11.4 |
+| <Icon name="table" /> | MySQL | <Check /> 9.7 · <Check /> 8.4 |
+| <Icon name="specs" /> | Redis | <Check /> current stable |
+| <Icon name="shipping" /> | RabbitMQ | <Check /> current stable (or the database as queue) |
+| <Icon name="frame" /> | Web server | <Check /> nginx · <Check /> Apache |
+| <Icon name="display" /> | Browsers | <Check /> Chrome · <Check /> Edge · <Check /> Firefox · <Check /> Safari, current versions; phones and tablets too |
+| <Icon name="device" /> | Docker | <Check /> Docker Desktop or Docker Engine with Compose |
+
+Details, PHP extensions and optional tools: [Requirements](getting-started/requirements.md).
+
+## Getting help
+
+<Cards>
+  <Card icon="catalogue" title="Documentation" badge="Free" to="/docs/">Install, use, configure and extend Catlyn.</Card>
+  <Card icon="note" title="Issue tracker" badge="Free" to="https://github.com/catlynmdm/catlyn/issues">Bugs and ideas, answered by the community and the maintainers.</Card>
+  <Card icon="store" title="Live demo" badge="Free" to="https://demo.catlyn.io/app">Try the workspace with sample data, one click to sign in.</Card>
+</Cards>
+
+Need guaranteed response times? **Vezo Labs** offers paid support plans (response times, security patches applied for you, a named engineer) and services (migration from Pimcore or another PIM, connectors, custom bundles, training). [Contact us](https://catlyn.io/#contact).
+
+## Paid connectors
+
+Catlyn and everything a PIM needs are free. Connectors to commercial systems are paid bundles from Vezo Labs, available on request. See [All bundles](bundles/README.md#free-and-paid-bundles).
+
+<Cards>
+  <Card icon="cart" title="Shopify" badge="On request" badgeTone="blue" />
+  <Card icon="store" title="Magento / Adobe Commerce" badge="On request" badgeTone="blue" />
+  <Card icon="document" title="WordPress / WooCommerce" badge="On request" badgeTone="blue" />
+  <Card icon="supplier" title="SAP (S/4HANA, ECC)" badge="On request" badgeTone="blue" />
+  <Card icon="warehouse" title="Oracle (EBS, ERP Cloud)" badge="On request" badgeTone="blue" />
+  <Card icon="relations" title="Odoo and others" badge="On request" badgeTone="blue" />
+</Cards>
+
+## Reporting a vulnerability
+
+<ul className="cat-ticks">
+  <li><Check /> Report privately through a <a href="https://github.com/catlynmdm/catlyn/security/advisories/new">GitHub private vulnerability report</a>. Never in a public issue.</li>
+  <li><Check /> We acknowledge reports within 72 hours and keep you informed until a fix is released.</li>
+  <li><Check /> The full policy and the open advisories are on the <a href="/security/">Security</a> page. Read it before you put an instance on the internet.</li>
+</ul>

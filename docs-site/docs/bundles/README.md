@@ -24,7 +24,7 @@ Bundles add features on top of the Catlyn core. The free bundles are open source
 | Oracle connector (E-Business Suite, ERP Cloud) | Paid | Available on request | [Contact us](https://catlyn.io/#contact) |
 | Odoo and other connectors | Paid | Available on request | [Contact us](https://catlyn.io/#contact) |
 
-Paid bundles include installation for your data model and updates for as long as the Catlyn version they run on is supported. See [Security and support](../support.md) for the version lifecycle.
+Paid bundles include installation for your data model and updates for as long as the Catlyn version they run on is supported. See [Security and support](../support.mdx) for the version lifecycle.
 
 ## Open-source bundles in this repository
 

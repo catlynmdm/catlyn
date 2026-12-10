@@ -8,10 +8,10 @@ const sidebars: SidebarsConfig = {
       label: 'Getting started',
       collapsed: false,
       items: [
-        'getting-started/requirements',
         'getting-started/install-docker',
-        'getting-started/install-server',
         'getting-started/first-steps',
+        'getting-started/requirements',
+        'getting-started/install-server',
       ],
     },
     {
@@ -34,7 +34,8 @@ const sidebars: SidebarsConfig = {
     {
       type: 'category',
       label: 'Administration',
-      items: ['administration/users-and-permissions', 'administration/data-model-editor', 'administration/settings', 'configuration'],
+      items: ['administration/users-and-permissions', 'administration/data-model-editor', 'administration/settings',
+        'administration/icons', 'configuration'],
     },
     {
       type: 'category',

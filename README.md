@@ -7,7 +7,7 @@
 
 [![Software License](https://img.shields.io/badge/license-GPLv3-brightgreen.svg?style=flat)](LICENSE.md)
 [![PHP](https://img.shields.io/badge/PHP-8.4%20|%208.5-777BB4.svg?style=flat&logo=php&logoColor=white)](https://www.php.net/)
-[![Symfony](https://img.shields.io/badge/Symfony-6.4-000000.svg?style=flat&logo=symfony)](https://symfony.com/)
+[![Symfony](https://img.shields.io/badge/Symfony-7.4-000000.svg?style=flat&logo=symfony)](https://symfony.com/)
 
 ***
 
@@ -59,20 +59,22 @@ Requirements: Docker with Docker Compose.
 
 ### Start a new project
 
+Try it with the demo store (99 products, photos, team users, data quality and a review workflow):
+
 ```bash
-COMPOSER_MEMORY_LIMIT=-1 composer create-project --stability=beta catlyn/skeleton my-project
+docker run -u "$(id -u):$(id -g)" --rm -v "$PWD":/var/www/html catlynmdm/php:8.5 \
+    composer create-project --stability=beta catlyn/demo my-project
 cd my-project
-docker compose up -d --build
-docker compose exec php vendor/bin/catlyn-install    # create the database schema and an admin user
+docker compose up -d
+docker compose exec php vendor/bin/catlyn-install    # database schema and your admin user
 ```
 
-`--stability=beta` is needed while Catlyn is in beta.
-
-To try Catlyn with a demo computer store (products, variants, categories and photos), create the project from `catlyn/demo` instead and follow its README.
+Then open <http://localhost/app>. For an empty project, use `catlyn/skeleton` instead of `catlyn/demo`.
+`--stability=beta` is needed while Catlyn is in beta. Step by step: [Install in 5 minutes](https://docs.catlyn.io/docs/getting-started/install-docker/).
 
 ### Work on Catlyn itself
 
-Clone this repository. The packages in `packages/` are installed from the working tree.
+Clone this repository. The packages in `packages/` are installed from the working tree, and the stack runs on port 8090.
 
 ```bash
 docker compose up -d --build                         # build images and start the stack
