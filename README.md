@@ -55,9 +55,16 @@ Licensed under GPLv3 only. Every feature is in the open-source codebase, with no
 
 ## Getting Started
 
-Requirements: Docker with Docker Compose.
+### Try it online
+
+- <https://demo.catlyn.io/app>: the workspace with the demo data, one click to sign in.
+- <https://store.catlyn.io>: a demo shop built with the [Catlyn Ecommerce Bundle](https://github.com/catlynmdm/ecommerce-bundle). Orders are demos.
+
+Both reset every morning. See [Live demos](https://docs.catlyn.io/docs/getting-started/live-demos/).
 
 ### Start a new project
+
+Requirements: Docker with Docker Compose.
 
 Try it with the demo store (99 products, photos, team users, data quality and a review workflow):
 

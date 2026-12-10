@@ -9,6 +9,7 @@ const sidebars: SidebarsConfig = {
       collapsed: false,
       items: [
         'getting-started/install-docker',
+        'getting-started/live-demos',
         'getting-started/first-steps',
         'getting-started/requirements',
         'getting-started/install-server',
