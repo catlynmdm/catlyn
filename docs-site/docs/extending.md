@@ -1,5 +1,6 @@
 ---
 title: Extending the workspace
+description: "Extend the Catlyn workspace from your own bundles: Symfony services for the PHP side and ES modules for custom fields, filters and widgets."
 ---
 
 # Extending the workspace

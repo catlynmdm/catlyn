@@ -1,5 +1,6 @@
 ---
 title: Data model
+description: "How Catlyn stores data: objects, assets and documents in folder trees, classes and their field types, variants, inheritance and versions."
 ---
 
 # Data model

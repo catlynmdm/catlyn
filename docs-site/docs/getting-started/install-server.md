@@ -1,5 +1,6 @@
 ---
 title: Install on a server
+description: "Install Catlyn on your own server without Docker: PHP 8.4 or 8.5, MySQL or MariaDB, Composer, web server setup and the installer."
 sidebar_position: 4
 ---
 

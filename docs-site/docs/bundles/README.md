@@ -1,5 +1,6 @@
 ---
 title: All Bundles
+description: "Bundles that add features to Catlyn: the free GPLv3 bundles in the repository and the paid connector bundles from Vezo Labs."
 sidebar_label: All Bundles
 sidebar_position: 0
 slug: /bundles

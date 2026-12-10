@@ -1,5 +1,6 @@
 ---
 title: Deployment
+description: "Deploy Catlyn to production: web server, workers, cron, caches, environment variables and the steps to run on every deploy."
 sidebar_position: 1
 ---
 

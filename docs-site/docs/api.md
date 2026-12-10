@@ -1,5 +1,6 @@
 ---
 title: API
+description: "The Catlyn workspace JSON API at {base}/api/v1: classes, listings with filters, objects, saved views, jobs and completeness, described in OpenAPI 3.1."
 ---
 
 # API

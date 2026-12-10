@@ -1,5 +1,6 @@
 ---
 title: Asset storage
+description: "Store Catlyn assets, thumbnails and versions on local disk, Amazon S3 or S3-compatible storage, or Azure Blob Storage through Flysystem."
 sidebar_position: 1.5
 ---
 
