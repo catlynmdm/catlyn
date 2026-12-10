@@ -33,6 +33,8 @@ git -C "$root" archive --format=tar HEAD -- "${paths[@]}" | tar -x -C "$out"
 rm -rf "$out/var/classes"
 mkdir -p "$out/var/classes"
 touch "$out/var/classes/.gitkeep"
+# the demo store's workflow is imported from demo/ in the monorepo; the demo build ships it itself
+rm -f "$out/config/packages/dev/product_workflow.yaml"
 
 stability=""
 case "$tag" in
@@ -80,7 +82,7 @@ You need Docker, nothing else.
 
 ```bash
 docker run -u "$(id -u):$(id -g)" --rm -v "$PWD":/var/www/html catlynmdm/php:8.5 \
-    composer create-project catlyn/skeleton my-project
+    composer create-project --stability=beta catlyn/skeleton my-project
 cd my-project
 docker compose up -d
 docker compose exec php vendor/bin/catlyn-install
