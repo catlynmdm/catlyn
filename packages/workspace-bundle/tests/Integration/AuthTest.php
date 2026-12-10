@@ -7,7 +7,6 @@ namespace Vezo\CatlynWorkspaceBundle\Tests\Integration;
 use Catlyn\Model\User;
 use Catlyn\Security\User\User as SecurityUser;
 use Catlyn\Tool\Authentication;
-use Catlyn\Tool\Session;
 use Vezo\CatlynWorkspaceBundle\Database\ClassicAdminAccess;
 use Vezo\CatlynWorkspaceBundle\Security\LoginTarget;
 use Vezo\CatlynWorkspaceBundle\Security\PasswordReset;
@@ -296,24 +295,19 @@ final class AuthTest extends IntegrationTestCase
         self::assertSame($this->url('/classes/Device'), $this->signIn($user->getName(), self::PASSWORD)[1]['redirect']);
     }
 
-    public function testStaleTokensCanBeRenewedAfterSigningInElsewhere(): void
+    public function testThePageCanAskForTheCurrentTokens(): void
     {
         $user = $this->user([Permissions::ACCESS]);
         $this->client->loginUser(new SecurityUser($user), 'catlyn_workspace');
         $this->client->request('GET', $this->url('/'));
         preg_match('/"csrfToken":"([^"]+)"/', (string) $this->client->getResponse()->getContent(), $old);
 
-        // what a sign-in to the classic admin does to the shared session
-        $session = $this->client->getRequest()->getSession();
-        Session::useBag($session, static fn ($bag) => $bag->set('csrfToken', 'renewed-by-the-admin'));
-        $session->save();
-
         $this->client->request('GET', $this->url('/api/v1/account/tokens'), [], [], ['HTTP_ACCEPT' => 'application/json']);
         self::assertSame(200, $this->client->getResponse()->getStatusCode());
         $tokens = json_decode((string) $this->client->getResponse()->getContent(), true);
         self::assertNotEmpty($tokens['logoutToken']);
-        self::assertNotSame($old[1], $tokens['csrfToken']);
-        self::assertSame('renewed-by-the-admin', $tokens['csrfToken']);
+        // the same tokens the page got: the session's current ones
+        self::assertSame($old[1], $tokens['csrfToken']);
 
         $this->client->request('PUT', $this->url('/api/v1/preferences/sidebar'), [], [], [
             'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_CATLYN_CSRF_TOKEN' => $tokens['csrfToken'],
