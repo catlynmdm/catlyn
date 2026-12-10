@@ -1430,6 +1430,30 @@ class Service extends Model\AbstractModel
     /**
      * @internal
      */
+    /**
+     * Puts cached elements into the runtime cache in one round trip, so getById() on them does
+     * not ask the cache one by one. Elements not in the cache are left to getById().
+     *
+     * @param array<string, int[]> $idsByType ids per element type (object, asset, document)
+     */
+    public static function warmRuntimeCache(array $idsByType): void
+    {
+        $keys = [];
+        foreach ($idsByType as $type => $ids) {
+            foreach ($ids as $id) {
+                $key = self::getElementCacheTag((string) $type, (int) $id);
+                if (!\Catlyn\Cache\RuntimeCache::isRegistered($key)) {
+                    $keys[$key] = $key;
+                }
+            }
+        }
+        foreach (\Catlyn\Cache::loadMultiple(array_values($keys)) as $key => $element) {
+            if ($element instanceof ElementInterface) {
+                \Catlyn\Cache\RuntimeCache::set($key, $element);
+            }
+        }
+    }
+
     public static function getElementCacheTag(string $type, int|string|null $id): string
     {
         if (isset($id)) {

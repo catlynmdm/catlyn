@@ -325,6 +325,13 @@ abstract class AbstractRelations extends Data implements
         // sensitive and Types add a slight overhead.
         usort($relations, static fn ($a, $b) => $a['index'] <=> $b['index']);
 
+        // the related elements in one cache round trip rather than one each
+        $idsByType = [];
+        foreach ($relations as $relation) {
+            $idsByType[$relation['type']][] = (int) $relation['dest_id'];
+        }
+        Element\Service::warmRuntimeCache($idsByType);
+
         $data = $this->loadData($relations, $object, $params);
         if ($object instanceof Element\DirtyIndicatorInterface && $data['dirty']) {
             $object->markFieldDirty($this->getName(), true);

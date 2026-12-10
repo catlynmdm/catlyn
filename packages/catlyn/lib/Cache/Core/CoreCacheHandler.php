@@ -259,6 +259,28 @@ class CoreCacheHandler implements LoggerAwareInterface
     }
 
     /**
+     * Loads many keys in one round trip; misses are left out.
+     *
+     * @param string[] $keys
+     *
+     * @return array<string, mixed>
+     */
+    public function loadMultiple(array $keys): array
+    {
+        if (!$this->enabled || !$keys) {
+            return [];
+        }
+        $out = [];
+        foreach ($this->pool->getItems(array_values($keys)) as $key => $item) {
+            if ($item->isHit()) {
+                $out[$key] = $item->get();
+            }
+        }
+
+        return $out;
+    }
+
+    /**
      * Get PSR-6 cache item
      *
      *

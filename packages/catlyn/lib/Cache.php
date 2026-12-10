@@ -72,6 +72,16 @@ class Cache
     }
 
     /**
+     * @param string[] $keys
+     *
+     * @return array<string, mixed> the keys found
+     */
+    public static function loadMultiple(array $keys): array
+    {
+        return static::getHandler()->loadMultiple($keys);
+    }
+
+    /**
      * Save an item to the cache (deferred to shutdown if force is false and forceImmediateWrite is not set)
      *
      *

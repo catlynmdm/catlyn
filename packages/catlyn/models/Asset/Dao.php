@@ -551,6 +551,30 @@ class Dao extends Model\Element\Dao
         return $this->getCachedThumbnail($name, $filename)['modificationDate'] ?? null;
     }
 
+    /**
+     * Fills the thumbnail status cache of many assets in one query, for listings.
+     *
+     * @param int[] $ids
+     */
+    public static function preloadThumbnailCache(array $ids): void
+    {
+        $ids = array_values(array_filter(array_map('intval', $ids), static fn (int $id) => !isset(self::$thumbnailStatusCache[$id])));
+        if (!$ids) {
+            return;
+        }
+        foreach ($ids as $id) {
+            self::$thumbnailStatusCache[$id] = [];
+        }
+        $rows = Catlyn\Db::get()->fetchAllAssociative(
+            'SELECT * FROM assets_image_thumbnail_cache WHERE cid IN (?)',
+            [$ids],
+            [\Doctrine\DBAL\ArrayParameterType::INTEGER]
+        );
+        foreach ($rows as $thumb) {
+            self::$thumbnailStatusCache[(int) $thumb['cid']][$thumb['name'] . $thumb['filename']] = $thumb;
+        }
+    }
+
     public function getCachedThumbnail(string $name, string $filename): ?array
     {
         $assetId = $this->model->getId();
