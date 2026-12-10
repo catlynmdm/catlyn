@@ -44,7 +44,7 @@ mkdir -p /opt/catlyn-demo/app /opt/catlyn-demo-env && chmod 700 /opt/catlyn-demo
 # write /opt/catlyn-demo-env/.env with the four values above (openssl rand -hex 16 each)
 chown 1000:1000 /opt/catlyn-demo/app
 docker run --rm -u 1000:1000 -v /opt/catlyn-demo/app:/w -w /w catlynmdm/php:8.5 \
-    composer create-project catlyn/demo . --stability=beta
+    composer create-project catlyn/demo .
 # copy docker-compose.override.yaml into app/, reset.sh and snapshot.sh into /opt/catlyn-demo/
 cd /opt/catlyn-demo/app && set -a && . /opt/catlyn-demo-env/.env && set +a
 docker compose -p catlyn-demo up -d && sleep 40

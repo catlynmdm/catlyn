@@ -63,14 +63,14 @@ Try it with the demo store (99 products, photos, team users, data quality and a 
 
 ```bash
 docker run -u "$(id -u):$(id -g)" --rm -v "$PWD":/var/www/html catlynmdm/php:8.5 \
-    composer create-project --stability=beta catlyn/demo my-project
+    composer create-project catlyn/demo my-project
 cd my-project
 docker compose up -d
 docker compose exec php vendor/bin/catlyn-install    # database schema and your admin user
 ```
 
 Then open <http://localhost/app>. For an empty project, use `catlyn/skeleton` instead of `catlyn/demo`.
-`--stability=beta` is needed while Catlyn is in beta. Step by step: [Install in 5 minutes](https://docs.catlyn.io/docs/getting-started/install-docker/).
+Step by step: [Install in 5 minutes](https://docs.catlyn.io/docs/getting-started/install-docker/).
 
 ### Work on Catlyn itself
 
