@@ -18,7 +18,7 @@ Bundles add features on top of the Catlyn core. The free bundles are open source
 | Cloud asset storage (Amazon S3, Azure Blob Storage) | Free, GPLv3 | Available | Configuration, see [Asset storage](../operations/asset-storage.md) |
 | SSO login (Microsoft Entra ID, Okta, Google) | Free, GPLv3 | Available | [Contact us](https://catlyn.io/#contact) |
 | Data quality (completeness per product, channel and language) | Free, GPLv3 | Available | Part of the [Product Workspace](./workspace/README.md) |
-| [Ecommerce Bundle](./ecommerce/README.md) (index, filters, cart, checkout, orders) | Free, GPLv3 | Beta | Composer from GitHub, see its page |
+| [Ecommerce Bundle](./ecommerce/README.md) (index, filters, cart, checkout, orders) | Free, GPLv3 | Available | Composer from GitHub, see its page |
 | Shopify connector | Paid | Available on request | [Contact us](https://catlyn.io/#contact) |
 | Magento / Adobe Commerce connector | Paid | Available on request | [Contact us](https://catlyn.io/#contact) |
 | WordPress / WooCommerce connector | Paid | Available on request | [Contact us](https://catlyn.io/#contact) |
@@ -49,7 +49,7 @@ The bundles below are developed in the Catlyn repository and released with it, e
 
 | Bundle | Package | What it does |
 | --- | --- | --- |
-| [Ecommerce Bundle](./ecommerce/README.md) | `catlyn/ecommerce-bundle` | Product index and filters, carts, prices, pricing rules, vouchers, checkout, payment and orders. In its own repository, in beta. See it in the [demo store](https://store.catlyn.io/). |
+| [Ecommerce Bundle](./ecommerce/README.md) | `catlyn/ecommerce-bundle` | Product index and filters, carts, prices, pricing rules, vouchers, checkout, payment and orders. In its own repository. See it in the [demo store](https://store.catlyn.io/). |
 
 ### Core bundles
 

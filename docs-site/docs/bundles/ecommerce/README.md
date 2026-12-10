@@ -17,12 +17,11 @@ See it running in the [demo store](https://store.catlyn.io/), described on [Live
 
 | | |
 | --- | --- |
-| Version | `1.0.0-beta.1`, a pre-release |
+| Version | `1.0.0` LTS |
 | Requires | Catlyn 1.0, PHP 8.4 or 8.5, Symfony 7.4, Doctrine DBAL 4 |
 | Licence | Free, GPLv3 |
+| Support | Bug and security fixes until 31 December 2030, like Catlyn 1.x |
 | Packagist | Not yet. Install it from GitHub as shown below. |
-
-It is not covered by the 1.x support dates on [Security and support](../../support.mdx) until it has a stable release.
 
 ## Install
 
@@ -37,7 +36,7 @@ Until the bundle is on Packagist, add its GitHub repository to your project's `c
 Then require and install it:
 
 ```bash
-composer require catlyn/ecommerce-bundle:^1.0@beta
+composer require catlyn/ecommerce-bundle:^1.0
 bin/console catlyn:bundle:install CatlynEcommerceBundle
 ```
 
