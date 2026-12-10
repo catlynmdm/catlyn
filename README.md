@@ -1,78 +1,172 @@
-<picture>
-  <source srcset="./branding/dist/catlyn-logo-tagline-dark-bg.svg" media="(prefers-color-scheme: dark)" />
-  <img src="./branding/dist/catlyn-logo-tagline-light-bg.svg" alt="Catlyn" width="50%" />
-</picture>
+<p align="center">
+  <picture>
+    <source srcset="./branding/dist/catlyn-logo-tagline-dark-bg.svg" media="(prefers-color-scheme: dark)" />
+    <img src="./branding/dist/catlyn-logo-tagline-light-bg.svg" alt="Catlyn" width="420" />
+  </picture>
+</p>
 
-**Open Source Product Information & Master Data Management Platform**
+<h3 align="center">Open-source PIM, MDM, DAM and CMS, built on Symfony</h3>
 
-[![Software License](https://img.shields.io/badge/license-GPLv3-brightgreen.svg?style=flat)](LICENSE.md)
-[![PHP](https://img.shields.io/badge/PHP-8.4%20|%208.5-777BB4.svg?style=flat&logo=php&logoColor=white)](https://www.php.net/)
-[![Symfony](https://img.shields.io/badge/Symfony-7.4-000000.svg?style=flat&logo=symfony)](https://symfony.com/)
+<p align="center">
+  <a href="https://github.com/catlynmdm/catlyn/releases/latest"><img src="https://img.shields.io/github/v/release/catlynmdm/catlyn?label=release&color=2ea44f" alt="Latest release" /></a>
+  <img src="https://img.shields.io/badge/LTS-until%2031%20Dec%202030-2ea44f" alt="LTS until 31 December 2030" />
+  <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-GPLv3-2ea44f" alt="GPLv3" /></a>
+  <img src="https://img.shields.io/badge/PHP-8.5%20%7C%208.4-777BB4?logo=php&logoColor=white" alt="PHP 8.5 and 8.4" />
+  <img src="https://img.shields.io/badge/Symfony-7.4%20LTS-000000?logo=symfony" alt="Symfony 7.4 LTS" />
+  <img src="https://img.shields.io/badge/MySQL-9.7%20%7C%208.4-4479A1?logo=mysql&logoColor=white" alt="MySQL 9.7 and 8.4" />
+  <img src="https://img.shields.io/badge/MariaDB-12.3%20%7C%2011.8%20%7C%2011.4-003545?logo=mariadb&logoColor=white" alt="MariaDB 12.3, 11.8 and 11.4" />
+  <img src="https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white" alt="Docker" />
+</p>
 
-***
+<p align="center">
+  <a href="https://demo.catlyn.io/app"><b>Live demo</b></a> ·
+  <a href="https://store.catlyn.io"><b>Demo store</b></a> ·
+  <a href="https://docs.catlyn.io"><b>Documentation</b></a> ·
+  <a href="https://catlyn.io"><b>Website</b></a> ·
+  <a href="mailto:hello@catlyn.io"><b>hello@catlyn.io</b></a>
+</p>
 
-<h3>One Platform. Every Product. PIM · MDM · DAM · Headless CMS</h3>
+<p align="center">
+  <a href="https://demo.catlyn.io/app"><img src="docs-site/static/img/screenshots/product-list.webp" alt="The Catlyn workspace: product list with filters, column groups and completeness scores" width="900" /></a>
+</p>
 
-API-first, built on Symfony. 100% open source, with no commercial license tier.
+Catlyn keeps product data, master data, digital assets and web content in one system. You model your data once, as classes with fields, and get the storage, the editing forms, the product lists, filters and detail pages from that model. Everything is open source under GPLv3: there is no enterprise edition and no licence tier.
+
+## Why Catlyn
+
+| | | |
+| --- | --- | --- |
+| ✅ | **Long-term support** | Catlyn 1.x gets bug fixes and security fixes until **31 December 2030** |
+| ✅ | **Latest PHP** | PHP 8.5 (recommended) and 8.4 |
+| ✅ | **Symfony 7.4 LTS** | with Doctrine DBAL 4 and utf8mb4 everywhere |
+| ✅ | **Current databases** | MySQL 9.7 and 8.4 LTS, MariaDB 12.3, 11.8 and 11.4 LTS |
+| ✅ | **Ready-made Docker images** | `catlynmdm/php:8.5` and `catlynmdm/php:8.4` on Docker Hub |
+| ✅ | **Free and open source** | GPLv3, every feature open source, no licence audits |
+| ✅ | **Cloud asset storage** | Amazon S3, S3-compatible storage and Azure Blob Storage |
+| ✅ | **Data quality built in** | completeness per product, channel and language, with a dashboard |
+| ✅ | **E-commerce** | cart, checkout, payment and orders with the [Ecommerce Bundle](https://github.com/catlynmdm/ecommerce-bundle) |
+
+## What's in it
 
 <table>
   <tr>
-    <td valign="top" width="33%">
-      <h4>Core Framework</h4>
-      <p>Data objects, assets, documents, the installer and the Symfony bundles that power the platform.</p>
-      <a href="packages/catlyn">packages/catlyn →</a>
+    <td width="50%" valign="top">
+      <img src="docs-site/static/img/icons/product.svg" width="22" alt="" /> <b>PIM</b><br />
+      Products, variants, categories and any other data class. Lists with filters and saved views, bulk edit, CSV and Excel export, completeness per channel and language, review workflows.
     </td>
-    <td valign="top" width="33%">
-      <h4>Admin UI</h4>
-      <p>The administration interface: class editor, data editing, assets, documents, users and settings.</p>
-      <a href="packages/admin-ui-classic-bundle">packages/admin-ui-classic-bundle →</a>
+    <td width="50%" valign="top">
+      <img src="docs-site/static/img/icons/relations.svg" width="22" alt="" /> <b>MDM</b><br />
+      Suppliers, customers, locations or any master data, modelled in the class editor with field collections, object bricks, classification store and localized fields.
     </td>
-    <td valign="top" width="33%">
-      <h4>Product Workspace</h4>
-      <p>A modern, configurable workspace for product managers, content editors and reviewers.</p>
-      <a href="packages/workspace-bundle">packages/workspace-bundle →</a>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs-site/static/img/icons/image.svg" width="22" alt="" /> <b>DAM</b><br />
+      Images, videos and documents with metadata, thumbnails and versions, on local disk or in the cloud.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs-site/static/img/icons/document.svg" width="22" alt="" /> <b>CMS</b><br />
+      Pages, snippets and emails with editables and areabricks, edited in the admin's document editor.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs-site/static/img/icons/cart.svg" width="22" alt="" /> <b>E-commerce</b><br />
+      Product index and filters, cart, pricing rules, vouchers, checkout, payment and orders with the <a href="https://github.com/catlynmdm/ecommerce-bundle">Ecommerce Bundle</a>.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs-site/static/img/icons/settings.svg" width="22" alt="" /> <b>APIs and extensions</b><br />
+      A REST API described in OpenAPI 3.1, and Symfony bundles to extend every part of the platform.
     </td>
   </tr>
 </table>
 
----
+## Screenshots
 
-## Core Features and Highlights
+<table>
+  <tr>
+    <td width="50%"><img src="docs-site/static/img/screenshots/product-detail.webp" alt="Product detail page with completeness per channel" /><br /><sub><b>Product detail</b>: every field of a product, with what is still missing per channel</sub></td>
+    <td width="50%"><img src="docs-site/static/img/screenshots/dashboard.webp" alt="Dashboard with data quality widgets" /><br /><sub><b>Dashboard</b>: data quality and recent changes at a glance</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs-site/static/img/screenshots/assets.webp" alt="Asset library" /><br /><sub><b>DAM</b>: the asset library with folders, previews and metadata</sub></td>
+    <td width="50%"><img src="docs-site/static/img/screenshots/class-editor.webp" alt="Visual class editor" /><br /><sub><b>Class editor</b>: model your data without writing code</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src=".github/readme/store-home.webp" alt="The demo store home page" /><br /><sub><b>Demo store</b>: a shop on Catlyn and the Ecommerce Bundle, at <a href="https://store.catlyn.io">store.catlyn.io</a></sub></td>
+    <td width="50%"><img src=".github/readme/store-product.webp" alt="A product page in the demo store" /><br /><sub><b>Product page</b>: prices, variants and stock come straight from the PIM</sub></td>
+  </tr>
+</table>
 
-### Model your data and your editing UI together
-Define structured data (products, suppliers, categories, any master data) in a graphical class editor, and the editing interface comes with it. No separate admin to build.
+## Try it online
 
-### PIM, MDM, DAM and CMS in one codebase
-Product data, digital assets and web content live in the same system. Fewer integrations, fewer imports and exports, no synchronization jobs between tools.
+| Demo | What you see | Sign in |
+| --- | --- | --- |
+| [demo.catlyn.io/app](https://demo.catlyn.io/app) | The product workspace with a demo computer store: 143 products, variants, photos, completeness rules and a review workflow | One click: **Sign in as demo user** |
+| [store.catlyn.io](https://store.catlyn.io) | A shop built on Catlyn and the Ecommerce Bundle. Test payments only: Stripe test card `4242 4242 4242 4242` | Its PIM at [store.catlyn.io/app](https://store.catlyn.io/app) with `demo` / `demo` |
 
-### Built on Symfony, open for extension
-Extend Catlyn with Symfony bundles and components. APIs let you feed any frontend, channel or marketplace.
+Both demos go back to their demo data every day at 07:00 IST. Change whatever you like.
 
-### Truly open source
-Licensed under GPLv3 only. Every feature is in the open-source codebase, with no enterprise edition and no license audits.
+## Install
 
----
+All you need is [Docker](https://www.docker.com/products/docker-desktop/) with Docker Compose. PHP, the database and everything else run in containers.
 
-## Getting Started
-
-Requirements: Docker with Docker Compose.
-
-### Start a new project
-
-Try it with the demo store (99 products, photos, team users, data quality and a review workflow):
+**1. Create a project**, with the demo data:
 
 ```bash
 docker run -u "$(id -u):$(id -g)" --rm -v "$PWD":/var/www/html catlynmdm/php:8.5 \
     composer create-project catlyn/demo my-project
-cd my-project
-docker compose up -d
-docker compose exec php vendor/bin/catlyn-install    # database schema and your admin user
 ```
 
-Then open <http://localhost/app>. For an empty project, use `catlyn/skeleton` instead of `catlyn/demo`.
-Step by step: [Install in 5 minutes](https://docs.catlyn.io/docs/getting-started/install-docker/).
+For an empty project without demo data, use `catlyn/skeleton` instead of `catlyn/demo`.
 
-### Work on Catlyn itself
+**2. Start it:**
+
+```bash
+cd my-project
+docker compose up -d
+```
+
+**3. Install Catlyn.** The installer creates the database and asks for your admin user:
+
+```bash
+docker compose exec php vendor/bin/catlyn-install
+```
+
+**4. Open it:**
+
+| URL | What it is |
+| --- | --- |
+| <http://localhost/app> | The workspace, for product teams |
+| <http://localhost/admin> | The admin UI |
+
+Port 80 already taken? Start with `CATLYN_HTTP_PORT=8080 docker compose up -d` and open `http://localhost:8080/app`.
+
+The full guide, including installing on a server without Docker, is at [docs.catlyn.io](https://docs.catlyn.io/docs/getting-started/install-docker/).
+
+## Moving from Pimcore?
+
+Catlyn is a fork of Pimcore 11.5 Community Edition, so your classes, data objects, assets and documents keep their structure. We help teams move from Pimcore 10 and 11, or from another PIM, to Catlyn: planning, data migration, custom bundles and connectors, and a support plan afterwards.
+
+**Write to us at [hello@catlyn.io](mailto:hello@catlyn.io)** or use the [contact form](https://catlyn.io/#contact). Tell us your Pimcore version and roughly how many classes and objects you have.
+
+Catlyn is maintained by [Vezo Labs](https://vezolabs.com/), which also offers paid support plans, connectors (Shopify, Magento, SAP, Oracle, Odoo and others) and training.
+
+## Packages
+
+| Package | What it is |
+| --- | --- |
+| [`catlyn/catlyn`](packages/catlyn) | Core framework: data objects, assets, documents, versions, workflows and the APIs |
+| [`catlyn/admin-ui-classic-bundle`](packages/admin-ui-classic-bundle) | The admin UI: class editor, data editing, assets, documents, users and settings |
+| [`catlyn/workspace-bundle`](packages/workspace-bundle) | The product workspace: lists, detail pages, bulk edit, data quality and a dashboard |
+| [`catlyn/quill-bundle`](packages/quill-bundle) | Quill rich-text editor |
+| [`catlyn/ecommerce-bundle`](https://github.com/catlynmdm/ecommerce-bundle) | E-commerce: index and filters, cart, checkout, payment and orders |
+| `catlyn/skeleton` | Empty project to start from |
+| `catlyn/demo` | Project with the demo computer store |
+
+Every package is supported until 31 December 2030. See [Security and support](https://docs.catlyn.io/docs/support/).
+
+## Work on Catlyn itself
 
 Clone this repository. The packages in `packages/` are installed from the working tree, and the stack runs on port 8090.
 
@@ -82,7 +176,7 @@ docker compose exec php composer install             # install PHP dependencies
 docker compose exec php vendor/bin/catlyn-install    # create the database schema and an admin user
 ```
 
-Then open the admin UI at <http://localhost:8090/admin> and the frontend at <http://localhost:8090>.
+Then open the workspace at <http://localhost:8090/app> and the admin UI at <http://localhost:8090/admin>.
 
 On Linux, run the containers as your own user so that files created in the project stay owned by you:
 
@@ -110,7 +204,8 @@ docker compose logs -f php supervisord
 
 </details>
 
-### Running tests
+<details>
+<summary>Running tests</summary>
 
 Tests use [Codeception](https://codeception.com/) and run in the Docker `test` profile, against their own database:
 
@@ -123,87 +218,51 @@ docker compose --profile test run --rm -e CATLYN_PROJECT_ROOT=/var/www/html test
 docker compose --profile test run --rm test-php vendor/bin/codecept run
 ```
 
-### Repository layout
+</details>
+
+<details>
+<summary>Repository layout</summary>
 
 | Path | What it is |
 | --- | --- |
 | `packages/catlyn` | Core framework: `catlyn/catlyn`, `Catlyn\` namespace |
 | `packages/admin-ui-classic-bundle` | Admin UI (ExtJS): `catlyn/admin-ui-classic-bundle` |
 | `packages/quill-bundle` | Quill WYSIWYG editor: `catlyn/quill-bundle` |
-| `packages/workspace-bundle` | Product workspace |
+| `packages/workspace-bundle` | Product workspace: `catlyn/workspace-bundle` |
 | `demo/` | Demo computer store, published as `catlyn/demo` |
 | `src/`, `config/`, `templates/` | Application code (your project) |
 | `.docker/` | Docker images and runtime config |
 | `branding/` | Logos, colours and typeface |
+| `docs-site/` | The documentation site, [docs.catlyn.io](https://docs.catlyn.io) |
 
 Composer loads the packages from `packages/*` as path repositories and symlinks them into `vendor/`. Edits under `packages/` take effect immediately, with no `composer update` needed.
 
----
+</details>
+
+## Contributing
+
+- **Bugs and ideas:** open an [issue](https://github.com/catlynmdm/catlyn/issues). For a bug, add the steps to reproduce it.
+- **Pull requests** are welcome. Small, focused changes with a test are the easiest to review.
+- **Translations** are YAML files in `packages/*/translations/` and `packages/catlyn/bundles/*Bundle/translations/`. The English source is `admin.en.yaml`; to add a language, copy it to `admin.<locale>.yaml` and translate the values.
+- **Security vulnerabilities:** never in a public issue. See the [security policy](SECURITY.md).
+
+## Security status
+
+Catlyn starts from the last public release of the 11.5 upstream line. Security advisories published against that line afterwards were fixed upstream without an open-source release, so this codebase is still affected by **15 of them**. They are listed with CVE numbers in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) and are being fixed in 1.x patch releases. Until then, keep the admin behind trusted access only and don't open an instance to untrusted users.
 
 ## Resources
 
 | | |
 | --- | --- |
-| [Issue Tracker](https://github.com/catlynmdm/catlyn/issues) | Report bugs or request features |
-| [Security Policy](SECURITY.md) | Report a vulnerability privately |
-| [Brand Kit](branding/README.md) | Logos, colours and typeface |
+| [Documentation](https://docs.catlyn.io) | Install, use, configure and extend Catlyn |
+| [Releases](https://github.com/catlynmdm/catlyn/releases) | Release notes for every version |
+| [Issue tracker](https://github.com/catlynmdm/catlyn/issues) | Bugs and feature requests |
+| [Security policy](SECURITY.md) | Supported versions and how to report a vulnerability |
+| [Brand kit](branding/README.md) | Logos, colours and typeface |
 | [Notice](NOTICE.md) | Upstream origin and list of modifications |
 
-## Contributing
-
-**Bug fixes:** open a pull request with a step-by-step description of how to reproduce the problem.  
-**Security vulnerabilities:** never open a public issue; see the [security policy](SECURITY.md).
-
-### Translations
-Translation files are YAML files in `packages/*/translations/` and `packages/catlyn/bundles/*Bundle/translations/`.
-
-- The English source file is `admin.en.yaml`
-- Each language has its own file, e.g. `admin.de.yaml`, `admin.fr.yaml`
-- To improve a translation, edit the file and open a pull request
-- To add a language, copy `admin.en.yaml` to `admin.<locale>.yaml`, translate the values, and open a pull request
-
----
-
-## Security Status
-
-Catlyn starts from the last public release of the 11.5 upstream line. Several security advisories were published against that line afterwards, and their fixes were not released as open source, so **this codebase is still affected by them**. Fixing them in Catlyn is tracked work. Until then, do not expose an instance to the internet or to untrusted users.
-
-The affected areas are:
-
-- Custom Reports (SQL injection, share bypass). The bundle is not installed by default.
-- Word Export (authorization bypass). The bundle is not installed by default.
-- DataObject class definitions and composite indices (SQL injection)
-- Dependency DAO filter (SQL injection)
-- Twig sandbox policy bypass
-- Unsafe `unserialize()` calls
-- WebDAV asset move authorization
-- Server-side request forgery when an email with external stylesheets is sent, for example from the test-send dialog
-- DataObject class-definition field names (remote code execution)
-- Class definition UID handling in blocks (SQL injection)
-- Hotspot image data (unsafe `unserialize()`)
-- Translation grid date filter in the admin UI (SQL injection)
-
-The full list, with CVE numbers, is in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
-
-***
-
-## Upstream Origin & Version Transparency
-This project is a fork of the [Pimcore® Community Edition](https://github.com/pimcore/pimcore) v11.5.14.1, together with `pimcore/admin-ui-classic-bundle` 1.7.16, `pimcore/quill-bundle` 1.0.3 and `pimcore/skeleton` 2024.4.2. The original work is © Pimcore GmbH and licensed under GPLv3. See [NOTICE.md](NOTICE.md) for the full list of modifications.
-
 ## License
-Licensed under the GNU General Public License v3.0 (GPLv3). For details, see [LICENSE.md](LICENSE.md).
 
-## Copyright
-© Pimcore GmbH  
-© 2026 Catlyn Contributors (GPLv3)
+Catlyn is a fork of the Pimcore Community Edition 11.5.14.1, together with `pimcore/admin-ui-classic-bundle` 1.7.16, `pimcore/quill-bundle` 1.0.3 and `pimcore/skeleton` 2024.4.2. It is licensed under the GNU General Public License v3.0. Copyright and trademark notices are in [LICENSE.md](LICENSE.md); [NOTICE.md](NOTICE.md) lists the modifications.
 
-## Trademarks
-Pimcore® is a trademark of Pimcore GmbH.  
-Any use of the Pimcore® name in this repository is purely descriptive, to identify the original upstream project.
-
-***
-
-## About
-Catlyn is an independent project maintained by its contributors. It is not affiliated with Pimcore GmbH.
-
-For questions, suggestions or contributions, open an issue at <https://github.com/catlynmdm/catlyn/issues>.
+© 2026 Catlyn Contributors

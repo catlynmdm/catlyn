@@ -2494,7 +2494,6 @@ catlyn.helpers.showAbout = function () {
 
 
     html += '<br><br>&copy; ' + new Date().getFullYear() + ' Catlyn Contributors';
-    html += '<br><span style="font-size: 11px; color: #888;">Includes open-source software &copy; Pimcore GmbH (<a href="https://pimcore.com/" target="_blank" rel="noopener">pimcore.com</a>)</span>';
     html += '<br><br><a href="https://github.com/catlynmdm/catlyn/blob/main/LICENSE.md" target="_blank" rel="noopener">License (GPLv3)</a> | ';
     html += '<a href="https://github.com/catlynmdm/catlyn" target="_blank" rel="noopener">Website</a> | ';
     html += '<a href="https://github.com/catlynmdm/catlyn/issues" target="_blank" rel="noopener">Support</a>';

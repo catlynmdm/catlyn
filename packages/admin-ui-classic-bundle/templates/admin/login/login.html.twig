@@ -15,8 +15,11 @@
         </div>
         {% endif %}
 
-        <input type="text" name="username" autocomplete="username" placeholder="{{ 'username'|trans([], 'admin') }}" required autofocus>
-        <input type="password" name="password" autocomplete="current-password" placeholder="{{ 'password'|trans([], 'admin') }}" required>
+        {% if demoLogin is defined and demoLogin %}
+        <div class="text demo-login">Demo: user <b>{{ demoLogin.username }}</b>, password <b>{{ demoLogin.password }}</b></div>
+        {% endif %}
+        <input type="text" name="username" autocomplete="username" placeholder="{{ 'username'|trans([], 'admin') }}" value="{{ demoLogin.username|default('') }}" required autofocus>
+        <input type="password" name="password" autocomplete="current-password" placeholder="{{ 'password'|trans([], 'admin') }}" value="{{ demoLogin.password|default('') }}" required>
         <input type="hidden" name="csrfToken" id="csrfToken" value="{{ catlyn_csrf.getCsrfToken(app.request.session) }}">
 
         <button type="submit">{{ 'login'|trans([], 'admin') }}</button>

@@ -1,0 +1,53 @@
+---
+title: Live demos
+sidebar_label: Live demos
+description: "Try Catlyn without installing it: the product workspace with sample data at demo.catlyn.io and a demo shop built with the Ecommerce Bundle at store.catlyn.io."
+---
+
+import Cards, {Card} from '@site/src/components/Cards';
+
+# Live demos
+
+Two public demos run the released packages. Both go back to their demo data every day at 07:00 IST (01:30 UTC), so change whatever you like.
+
+<Cards>
+  <Card icon="product" title="Product workspace" badge="Free" to="https://demo.catlyn.io/app">demo.catlyn.io: the PIM with the demo computer store, one click to sign in.</Card>
+  <Card icon="cart" title="Demo store" badge="Free" to="https://store.catlyn.io/">store.catlyn.io: a shop built on Catlyn and the Ecommerce Bundle.</Card>
+</Cards>
+
+## Product workspace: demo.catlyn.io
+
+[demo.catlyn.io/app](https://demo.catlyn.io/app) runs the `catlyn/demo` project, the same one you get with `composer create-project catlyn/demo`: products with variants, categories, photos, completeness rules and a review workflow.
+
+The sign-in page has a **Sign in as demo user** button. The demo user has a product manager's role, not an admin's. The team users from [First steps](./first-steps.mdx) work too, with the password `Catlyn-Demo-2026!`, if you want to see what a translator or the pricing team sees.
+
+Good things to try there:
+
+- Filter the product list, save a view and export it.
+- Open a product and see which fields are missing for each channel and language.
+- Edit a few products at once with a bulk action.
+- Send a product through the review workflow.
+
+[First steps](./first-steps.mdx) is a guided ten-minute tour.
+
+## Demo store: store.catlyn.io
+
+[store.catlyn.io](https://store.catlyn.io/) is a small shop: 3 categories and 30 products with 81 colour and size variants, prices, stock, a tax class, shipping and a free-shipping pricing rule. The product data, prices and stock live in Catlyn. The product index and filters, cart, checkout and orders come from the [Ecommerce Bundle](../bundles/ecommerce/README.md); the storefront templates are the store's own.
+
+Orders are demos: no money moves and nothing is shipped. Checkout offers two test payments:
+
+- **Card via Stripe**, in Stripe's test mode. Pay with card `4242 4242 4242 4242`, any future expiry date and any CVC.
+- **Instant test payment**, with no card at all.
+
+Use any name and address.
+
+### Behind the shop
+
+Sign in to the store's own PIM at [store.catlyn.io/app](https://store.catlyn.io/app) with `demo` / `demo` (also shown on its sign-in page). There you see the shop's products, an **Orders** list with customer, email, total and state, and the CMS page [/gift-guide](https://store.catlyn.io/gift-guide), edited in the admin's document editor. The same account opens the admin UI at `/admin`.
+
+The store is a separate Catlyn installation with its own catalogue, not the data from demo.catlyn.io. Its storefront theme is licensed and the store's code is not public; the Ecommerce Bundle it runs on is.
+
+## Run the demos yourself
+
+- The workspace demo: [Install in 5 minutes](./install-docker.mdx) with the demo data.
+- A shop of your own: start from an installed project and add the [Ecommerce Bundle](../bundles/ecommerce/README.md).

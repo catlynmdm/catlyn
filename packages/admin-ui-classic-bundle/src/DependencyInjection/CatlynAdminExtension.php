@@ -64,6 +64,9 @@ final class CatlynAdminExtension extends Extension implements PrependExtensionIn
         $container->setParameter('catlyn_admin.custom_admin_path_identifier', $config['custom_admin_path_identifier']);
         $container->setParameter('catlyn_admin.custom_admin_route_name', $config['custom_admin_route_name']);
         $container->setParameter('catlyn_admin.user', $config['user']);
+        $container->setParameter('catlyn_admin.demo_login', !empty($config['demo_login']['username'])
+            ? ['username' => (string) $config['demo_login']['username'], 'password' => (string) $config['demo_login']['password']]
+            : null);
 
         $container->setParameter('catlyn_admin.config', $config);
         $container->setParameter('catlyn_admin.translations.path', $config['translations']['path']);

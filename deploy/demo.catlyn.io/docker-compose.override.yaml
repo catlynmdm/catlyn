@@ -29,6 +29,9 @@ services:
             traefik.http.routers.catlyn-demo.tls: "true"
             traefik.http.routers.catlyn-demo.tls.certresolver: letsencrypt
             traefik.http.routers.catlyn-demo.service: catlyn-demo
+            # gzip/brotli: the workspace script is about 1 MB raw
+            traefik.http.routers.catlyn-demo.middlewares: catlyn-demo-compress
+            traefik.http.middlewares.catlyn-demo-compress.compress: "true"
             traefik.http.services.catlyn-demo.loadbalancer.server.port: "80"
             # the bare domain opens the workspace
             traefik.http.routers.catlyn-demo-root.rule: Host(`demo.catlyn.io`) && Path(`/`)

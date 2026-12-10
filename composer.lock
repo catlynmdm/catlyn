@@ -188,10 +188,6 @@
                 {
                     "name": "Catlyn contributors",
                     "homepage": "https://github.com/catlynmdm/catlyn"
-                },
-                {
-                    "name": "Pimcore GmbH (original Pimcore code)",
-                    "homepage": "https://pimcore.com"
                 }
             ],
             "description": "Catlyn classic admin UI bundle (fork of the Pimcore Admin UI Classic Bundle 1.7)",
@@ -419,10 +415,6 @@
                 {
                     "name": "Catlyn contributors",
                     "homepage": "https://github.com/catlynmdm/catlyn"
-                },
-                {
-                    "name": "Pimcore GmbH (original Pimcore code)",
-                    "homepage": "https://pimcore.com"
                 }
             ],
             "description": "Catlyn - open source PIM / MDM framework (fork of Pimcore 11.5)",
@@ -483,10 +475,6 @@
                 {
                     "name": "Catlyn contributors",
                     "homepage": "https://github.com/catlynmdm/catlyn"
-                },
-                {
-                    "name": "Pimcore GmbH (original Pimcore code)",
-                    "homepage": "https://pimcore.com"
                 }
             ],
             "description": "Catlyn Quill WYSIWYG editor bundle (fork of the Pimcore Quill Bundle 1.0)",

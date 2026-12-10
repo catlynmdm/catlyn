@@ -145,6 +145,7 @@ class LoginController extends AdminAbstractController implements KernelControlle
             $params['deeplink'] = true;
         }
 
+        $params['demoLogin'] = $this->getParameter('catlyn_admin.demo_login');
         $params['browserSupported'] = $this->detectBrowser();
         $params['debug'] = \Catlyn::inDebugMode();
 

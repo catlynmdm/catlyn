@@ -61,6 +61,9 @@ catlyn_workspace:
     demo_login:                               # public demo installs only
         username: demo
         password: demo
+    menu_sections:                            # group the sidebar, e.g. by area
+        - { id: pim, label: PIM, items: ['class:Product', 'class:Category'] }
+        - { id: dam, label: DAM, items: [assets] }
     sso_buttons:                              # extra buttons on the sign-in page
         - { label: 'Sign in with Microsoft', url: '/sso/entra/start', icon: '/bundles/mysso/entra.svg' }
     dashboard:                                # default for users who haven't arranged their own
@@ -76,7 +79,19 @@ catlyn_workspace:
 | `reset_token_ttl` | Reset mails need the main domain set in the admin UI under *Settings → System settings*. The link is built from it, never from the request. |
 | `theme` | The defaults. A change under *Settings → Appearance* is stored over them, and *Use default* goes back. Logos are URLs, for example files in your `public/` folder. |
 | `demo_login` | Shows the account on the sign-in page with a one-click sign-in button. Use it only on public demo installs, never on a real one. |
+| `menu_sections` | Sidebar sections shown after *Overview*, in this order. `items` lists menu entries by id: `class:<ClassName>` for a class, `assets`, `reports`, `users`, `settings` and so on. An entry not listed stays in its usual section; a section with no entries the user may open is not shown. Hide a class from the menu in its class settings instead. |
 | `sso_buttons` | Only adds buttons. The SSO flow itself comes from another bundle. |
+
+## Classic admin demo account
+
+On a public demo, the classic admin's sign-in page (`/admin/login`) can fill in a demo account and show it above the form. Put it in `config/packages/catlyn_admin.yaml`, and only on demo installs:
+
+```yaml
+catlyn_admin:
+    demo_login:
+        username: demo
+        password: demo
+```
 
 ## Per-class settings
 

@@ -65,15 +65,17 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/app -w /app node:26 sh -c 
 
 The version comes from `.nvmrc`. CI builds both bundles again and fails if the result differs from the committed files.
 
-## What our LTS promise can cover
+## LTS and the stack
 
-Our support window is limited by the earliest end date in the stack:
+Catlyn 1.x is supported until 31 December 2030 (see [SECURITY.md](../SECURITY.md)). Some parts of today's stack reach their end earlier:
 
 | Stack | Supported until |
 | --- | --- |
 | PHP 8.5 + Symfony 7.4 + MySQL 9.7 | 2029-11 (Symfony 7.4 security end) |
 | PHP 8.5 + Symfony 7.4 + MariaDB 12.3 | 2029-06 (MariaDB 12.3 end) |
 | PHP 8.4 (minimum) | Security fixes only until 2028-12 |
+
+Before each of these dates, a 1.x release moves to a supported version of that part, for example the next Symfony LTS and a newer MariaDB and PHP. Those moves are announced in the release notes with any steps projects need.
 
 ## Sources
 
