@@ -34,7 +34,16 @@ Good things to try there:
 
 [store.catlyn.io](https://store.catlyn.io/) is a small shop: 3 categories and 30 products with 81 colour and size variants, prices, stock, a tax class, shipping and a free-shipping pricing rule. The product data, prices and stock live in Catlyn. The product index and filters, cart, checkout and orders come from the [Ecommerce Bundle](../bundles/ecommerce/README.md); the storefront templates are the store's own.
 
-Orders are demos. Payment goes through the bundle's test provider, no money moves and nothing is shipped. Use any name and address.
+Orders are demos: no money moves and nothing is shipped. Checkout offers two test payments:
+
+- **Card via Stripe**, in Stripe's test mode. Pay with card `4242 4242 4242 4242`, any future expiry date and any CVC.
+- **Instant test payment**, with no card at all.
+
+Use any name and address.
+
+### Behind the shop
+
+Sign in to the store's own PIM at [store.catlyn.io/app](https://store.catlyn.io/app) with `demo` / `demo` (also shown on its sign-in page). There you see the shop's products, an **Orders** list with customer, email, total and state, and the CMS page [/gift-guide](https://store.catlyn.io/gift-guide), edited in the admin's document editor. The same account opens the admin UI at `/admin`.
 
 The store is a separate Catlyn installation with its own catalogue, not the data from demo.catlyn.io. Its storefront theme is licensed and the store's code is not public; the Ecommerce Bundle it runs on is.
 
