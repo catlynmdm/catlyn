@@ -79,7 +79,7 @@ const config: Config = {
         {
           title: 'Get started',
           items: [
-            {label: 'Install with Docker', to: '/docs/getting-started/install-docker'},
+            {label: 'Install in 5 minutes', to: '/docs/getting-started/install-docker'},
             {label: 'First steps', to: '/docs/getting-started/first-steps'},
             {label: 'Requirements', to: '/docs/getting-started/requirements'},
           ],

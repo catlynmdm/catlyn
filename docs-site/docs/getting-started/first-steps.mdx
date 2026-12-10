@@ -1,48 +1,59 @@
 ---
 title: First steps
-sidebar_position: 4
+sidebar_position: 2
+description: A ten-minute tour of the demo store, from signing in to data quality and the review workflow.
 ---
 
 import Shot from '@site/src/components/Shot';
+import Cards, {Card} from '@site/src/components/Cards';
 
 # First steps
 
-## Load the demo data
+A ten-minute tour of the demo store. It assumes you [installed](./install-docker.mdx) the project **with demo data**, or you use the [live demo](https://demo.catlyn.io/app).
 
-Two demo commands create classes and data to explore:
+## Sign in
 
-```bash
-bin/console catlyn:workspace:demo            # Category and Product classes, 1,000 products
-bin/console catlyn:workspace:demo:devices    # Device class: bricks, field collections, a classification store and a block
-```
+Open [localhost/app](http://localhost/app) and sign in with your admin user. To see Catlyn the way a team member does, sign in as one of the demo users instead. They all have the password `Catlyn-Demo-2026!`:
 
-With Docker, prefix them with `docker compose exec php`.
-
-## Sign in to the workspace
-
-Open the workspace (`/app` in the Docker setup) and sign in with the admin user you created during installation.
+| User | Role | Sees and does |
+| --- | --- | --- |
+| `pm.mueller` | Product manager | Everything about products |
+| `content.schmidt` | Marketing | Texts and images |
+| `pricing.weber` | Pricing | Prices only |
+| `translator.dubois` | Translations | Translates texts |
+| `logistics.fischer` | Logistics | Shipping data |
+| `sales.meier` | Sales | Reads, changes nothing |
 
 <Shot src="login" alt="The workspace sign-in page" />
 
-The sidebar lists every data class with its number of objects. Open **Product**:
+## Take the tour
 
-<Shot src="product-list" alt="The Product list" />
+<Cards>
+  <Card icon="chart" title="1. Dashboard">How many products, what's new, data quality and where products stand in the review.</Card>
+  <Card icon="product" title="2. Product list">Search, filter, sort, and tick rows for bulk edits and exports.</Card>
+  <Card icon="details" title="3. A product">Sections, languages and channels; edit one section or everything at once.</Card>
+  <Card icon="quality" title="4. Data quality">The <b>Complete</b> column and the completeness section show what is missing, per channel and language.</Card>
+  <Card icon="workflow" title="5. Review">Move a product through Draft, In review, Approved and Live from its header.</Card>
+  <Card icon="media" title="6. Assets">Photos and files in folders, with previews and metadata.</Card>
+</Cards>
 
-- Type in **Search**, or set a filter, to narrow the list.
-- Click a column header to sort.
-- Click a product's name, or the pencil at the end of the row, to open it.
-- Tick a few rows to see the bulk actions.
+<Shot src="product-list" alt="The Product list with filters, the Complete column and the Status column" />
 
-Now open **Device**. It is a different class with different fields, and the same screens work for it without any setup:
+Things to try in the list:
 
-<Shot src="device-list" alt="The Device list" />
+- Type in **Search**, or set a filter such as **Status: In review**.
+- Switch the channel at the top from **Web shop** to **Print catalogue**: the scores change, because each channel requires other fields.
+- Switch the data language to **DE**: the demo descriptions are English only, so German scores are lower.
+- Press <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> on a Mac) to search everything at once.
 
-## Try the rest
+## Make it yours
 
-- Press <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> on a Mac) to search every class, asset and document at once. See [Filters and search](../workspace/filters-and-search.mdx).
-- Open **Settings** to change the columns, filters and search fields of a class. See [Class settings](../workspace/class-settings.mdx).
-- Go back to **Dashboard** and add a widget. See [Dashboard](../workspace/dashboard.mdx).
+<Cards>
+  <Card icon="category" title="Model your data" to="/docs/administration/data-model-editor">Add classes and fields in the workspace under <b>Classes</b>. A new class gets its list, filters and detail page right away.</Card>
+  <Card icon="settings" title="Arrange the screens" to="/docs/workspace/class-settings">Columns, filters, search fields and required fields per class.</Card>
+  <Card icon="team" title="Add your team" to="/docs/administration/users-and-permissions">Users, roles, and what each role may see and change.</Card>
+</Cards>
 
-## Create your own class
-
-Classes are built in the admin UI: open `/admin`, go to *Settings → Data Objects → Classes* and add fields. As soon as you save a class, it shows up in the workspace sidebar. [Data model](../data-model.md) explains the building blocks.
+:::tip Empty project?
+Without the demo, `bin/console catlyn:workspace:demo` creates a Category and a Product class with 1,000 products, and `bin/console catlyn:workspace:demo:devices` adds a Device class with bricks, field collections and a classification store. With Docker, start them with `docker compose exec php`.
+:::

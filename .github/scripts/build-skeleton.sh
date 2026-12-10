@@ -73,6 +73,10 @@ awk '
   { skip = 0; print }
 ' "$out/docker-compose.yaml" > "$out/docker-compose.yaml.tmp"
 mv "$out/docker-compose.yaml.tmp" "$out/docker-compose.yaml"
+# a project opens at http://localhost; CATLYN_HTTP_PORT picks another port (the monorepo uses 8090)
+grep -q '"127.0.0.1:8090:80"' "$out/docker-compose.yaml"
+sed -i.bak 's#"127.0.0.1:8090:80"#"127.0.0.1:${CATLYN_HTTP_PORT:-80}:80"#' "$out/docker-compose.yaml"
+rm "$out/docker-compose.yaml.bak"
 
 cat > "$out/README.md" <<'EOF'
 # Catlyn project skeleton
@@ -88,7 +92,9 @@ docker compose up -d
 docker compose exec php vendor/bin/catlyn-install
 ```
 
-Then open the admin UI at <http://localhost:8090/admin>.
+Then open the admin UI at <http://localhost/admin>.
+
+Port 80 already in use? Start with `CATLYN_HTTP_PORT=8080 docker compose up -d` and open <http://localhost:8080> instead.
 
 On Linux, if your user id is not 1000, run `export CATLYN_UID=$(id -u) CATLYN_GID=$(id -g)` before
 `docker compose up`.
@@ -120,7 +126,7 @@ and install it:
 docker compose exec php bin/console catlyn:bundle:install CatlynWorkspaceBundle
 ```
 
-Then open <http://localhost:8090/app>.
+Then open <http://localhost/app>.
 
 This repository is generated from the [catlynmdm/catlyn](https://github.com/catlynmdm/catlyn)
 monorepo. Do not send pull requests here: open them in the monorepo.

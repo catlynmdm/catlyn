@@ -1,0 +1,118 @@
+---
+title: Install
+sidebar_label: Install in 5 minutes
+sidebar_position: 1
+description: Install Catlyn on your computer with Docker in four steps, and open it at http://localhost.
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import Check from '@site/src/components/Check';
+import Cards, {Card} from '@site/src/components/Cards';
+
+# Install Catlyn
+
+Four steps, about five minutes. All you need is **Docker**: PHP, the database and everything else run in containers.
+
+## <span className="cat-step">1</span>Get Docker
+
+Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Mac, Windows) or Docker Engine with the Compose plugin (Linux), and start it.
+
+## <span className="cat-step">2</span>Create your project
+
+<Tabs groupId="project">
+<TabItem value="demo" label="With demo data (recommended)">
+
+A computer store with 99 products, variants, categories, photos, team users, data quality rules and a review workflow:
+
+```bash
+docker run -u "$(id -u):$(id -g)" --rm -v "$PWD":/var/www/html catlynmdm/php:8.5 \
+    composer create-project --stability=beta catlyn/demo my-project
+```
+
+</TabItem>
+<TabItem value="empty" label="Empty project">
+
+No data model and no data, to start your own:
+
+```bash
+docker run -u "$(id -u):$(id -g)" --rm -v "$PWD":/var/www/html catlynmdm/php:8.5 \
+    composer create-project --stability=beta catlyn/skeleton my-project
+```
+
+The empty project comes without the workspace UI. Add it with `composer require catlyn/workspace-bundle`; the project's README shows the two lines of configuration it needs.
+
+</TabItem>
+</Tabs>
+
+## <span className="cat-step">3</span>Start it
+
+```bash
+cd my-project
+docker compose up -d
+docker compose exec php vendor/bin/catlyn-install
+```
+
+The installer asks for a name and password for your admin user.
+
+## <span className="cat-step">4</span>Open it
+
+<Cards>
+  <Card icon="product" title={<a href="http://localhost/app">localhost/app</a>}>The workspace, for product teams</Card>
+  <Card icon="settings" title={<a href="http://localhost/admin">localhost/admin</a>}>The admin UI</Card>
+</Cards>
+
+Sign in with the admin user from step 3. With the demo data, the team users work too: see [First steps](./first-steps.mdx).
+
+<ul className="cat-ticks">
+  <li><Check /> Data stays in Docker volumes when you stop: <code>docker compose stop</code>, then <code>docker compose start</code>.</li>
+  <li><Check /> Port 80 already in use? Run <code>CATLYN_HTTP_PORT=8080 docker compose up -d</code> and open <code>http://localhost:8080</code>.</li>
+  <li><Check /> On Linux, if your user id is not 1000, run <code>export CATLYN_UID=$(id -u) CATLYN_GID=$(id -g)</code> before <code>docker compose up</code>.</li>
+</ul>
+
+Next: [First steps](./first-steps.mdx). For a server without Docker, see [Install on a server](./install-server.md).
+
+## What runs in the containers
+
+| Service | What it runs |
+| --- | --- |
+| `nginx` | Web server on `localhost`, port 80 |
+| `php` | PHP-FPM 8.5. Set `CATLYN_PHP_VERSION=8.4` for PHP 8.4. |
+| `supervisord` | Queue workers and the maintenance job |
+| `db` | MariaDB 12.3 |
+| `redis` | Cache |
+| `rabbitmq` | Message queue |
+
+```bash
+docker compose exec php bin/console              # every console command
+docker compose logs -f php supervisord           # follow the logs
+```
+
+<details>
+<summary>Working on Catlyn itself (contributors)</summary>
+
+Clone the monorepo instead. Its stack is the same, on port **8090**, and installs the packages from the working tree:
+
+```bash
+git clone https://github.com/catlynmdm/catlyn.git && cd catlyn
+docker compose up -d --build
+docker compose exec php composer install
+docker compose exec php vendor/bin/catlyn-install
+docker compose exec php bin/console catlyn:bundle:install CatlynWorkspaceBundle
+```
+
+Then open [localhost:8090/app](http://localhost:8090/app).
+
+**MySQL instead of MariaDB:** `docker compose -f docker-compose.yaml -f docker-compose.mysql.yaml up -d` switches to MySQL 9.7, with its own volume.
+
+**Tests:** the `test` profile runs the suites against a separate database:
+
+```bash
+docker compose --profile test run --rm -e CATLYN_PROJECT_ROOT=/var/www/html test-php \
+    vendor/bin/codecept run -c packages/catlyn          # core suites
+docker compose --profile test run --rm test-php vendor/bin/codecept run   # application tests
+```
+
+The workspace has its own PHPUnit, Vitest and Playwright suites; see [Extending the workspace](../extending.md#tests).
+
+</details>

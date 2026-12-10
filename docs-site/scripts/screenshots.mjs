@@ -1,5 +1,5 @@
-// Captures the workspace screenshots used on the site, from a running install with the demo data
-// (bin/console catlyn:workspace:demo and catlyn:workspace:demo:devices).
+// Captures the workspace screenshots used on the site, from a running install of the demo store
+// (composer create-project catlyn/demo), for example https://demo.catlyn.io/app.
 //
 //   WORKSPACE_URL=http://127.0.0.1:8090/app node scripts/screenshots.mjs
 //
@@ -120,13 +120,6 @@ await save(page, 'product-detail');
 await page.locator('#section-_history').evaluate((el) => el.scrollIntoView());
 await settle(page, 800);
 await save(page, 'product-workflow');
-
-// the Device list only exists with catlyn:workspace:demo:devices
-if (await page.locator('a[href$="/classes/Device"]').count()) {
-  await page.goto(`${base}/classes/Device`);
-  await settle(page);
-  await save(page, 'device-list');
-}
 
 await page.goto(`${base}/settings/classes/Product`);
 await settle(page);

@@ -5,6 +5,7 @@ sidebar_label: Introduction
 ---
 
 import Shot from '@site/src/components/Shot';
+import Cards, {Card} from '@site/src/components/Cards';
 
 # Catlyn documentation
 
@@ -24,10 +25,14 @@ You model your data once, as classes with fields. Catlyn creates the storage, th
 
 ## Where to start
 
-- **Trying it out?** [Install with Docker](./getting-started/install-docker.md), then follow [First steps](./getting-started/first-steps.mdx) to load the demo data.
-- **Working with product data every day?** Read the [workspace guide](./workspace/overview.mdx).
-- **Running Catlyn for a team?** See [Users and permissions](./administration/users-and-permissions.mdx), [Configuration](./configuration.md) and [Deployment](./operations/deployment.md).
-- **Building on it?** See [Extending the workspace](./extending.md) and the [API](./api.md).
+<Cards>
+  <Card icon="product" title="Install in 5 minutes" to="/docs/getting-started/install-docker">Docker, four steps, and Catlyn opens at localhost/app.</Card>
+  <Card icon="checklist" title="First steps" to="/docs/getting-started/first-steps">A ten-minute tour of the demo store.</Card>
+  <Card icon="details" title="Workspace guide" to="/docs/workspace/overview">For people who work with product data every day.</Card>
+  <Card icon="team" title="Run it for a team" to="/docs/administration/users-and-permissions">Users, roles, configuration and deployment.</Card>
+  <Card icon="formula" title="Build on it" to="/docs/extending">Extend the workspace and use the API.</Card>
+  <Card icon="quality" title="Security and support" to="/docs/support">Supported until 31 December 2030.</Card>
+</Cards>
 
 :::warning Security status
 Catlyn starts from a codebase that has known, unfixed security advisories. Until they are fixed, don't expose an instance to the internet or to untrusted users. The list is on the [Security](/security) page.

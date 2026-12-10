@@ -1,6 +1,6 @@
 ---
 title: Install on a server
-sidebar_position: 3
+sidebar_position: 4
 ---
 
 # Install on a server

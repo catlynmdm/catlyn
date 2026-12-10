@@ -1,0 +1,37 @@
+---
+title: Icons
+description: Catlyn's own icon set for classes, sections, field types and layout, and how to switch a project from the classic admin icons.
+---
+
+import IconSet from '@site/src/components/IconSet';
+
+# Icons
+
+Catlyn has its own icon set, drawn for Catlyn: one line style on a tinted tile, with the colour saying what kind of thing it is (blue for products and text, teal for categories and dates, rose for media, and so on). The workspace uses it for classes, sections, field types and layout parts, and so does the class editor's icon picker.
+
+## Use an icon
+
+In the workspace, open **Classes**, then a class. Choose the icon under **General**, or for a panel or tab in the layout, with **Choose icon**. You can also type the path of any image, for example your own file in `public/`.
+
+In code and class definitions, an icon is a path:
+
+```text
+/bundles/catlynworkspace/icons/<name>.svg
+```
+
+## Coming from Pimcore
+
+Class definitions from Pimcore, or made in the classic admin, point to the classic admin's icons. One command switches them to the closest Catlyn icon, in classes, field collections and object bricks:
+
+```bash
+bin/console catlyn:workspace:icons --dry-run   # list what would change
+bin/console catlyn:workspace:icons
+```
+
+Icons that are already Catlyn's, and your project's own image files, stay as they are.
+
+## The set
+
+<IconSet />
+
+To add an icon, draw its glyph on the 24-unit grid in `packages/workspace-bundle/assets/scripts/icons.mjs` and run `node scripts/icons.mjs`; it writes the SVG files for the bundle and for this page.

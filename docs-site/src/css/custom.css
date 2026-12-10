@@ -277,3 +277,142 @@ kbd {
 .header-github-link:hover::before {
   background-color: var(--ifm-color-primary);
 }
+
+/* Catlyn icons, ticks and cards */
+.cat-icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex: none;
+  max-width: none;
+}
+td > .cat-icon:only-child {
+  display: block;
+}
+.cat-check {
+  display: inline-block;
+  vertical-align: -4px;
+  flex: none;
+}
+.cat-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0 2rem;
+}
+.cat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 14px;
+  background: var(--ifm-background-surface-color);
+  color: inherit;
+}
+.cat-card--link:hover {
+  border-color: var(--ifm-color-primary);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+  text-decoration: none;
+  color: inherit;
+}
+.cat-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cat-card__badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.cat-card__badge--blue {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+.cat-card__title {
+  margin: 0.2rem 0 0;
+  font-size: 1.05rem;
+}
+.cat-card__text {
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.92rem;
+}
+.cat-card__text p:last-child {
+  margin-bottom: 0;
+}
+.cat-hero {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.4rem 1.6rem;
+  margin: 1rem 0 2rem;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #eff6ff, #ecfeff);
+  border: 1px solid #bfdbfe;
+}
+[data-theme='dark'] .cat-hero {
+  background: linear-gradient(120deg, #0b1f45, #08303a);
+  border-color: #1e3a8a;
+}
+.cat-hero__big {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.cat-hero p {
+  margin: 0.25rem 0 0;
+}
+.cat-ticks {
+  list-style: none;
+  padding-left: 0;
+}
+.cat-ticks li {
+  position: relative;
+  padding-left: 1.9rem;
+  margin-bottom: 0.45rem;
+}
+.cat-ticks li > .cat-check:first-child {
+  position: absolute;
+  left: 0;
+  top: 0.15rem;
+}
+.cat-iconset {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.cat-iconset figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.75rem 0.25rem;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 12px;
+}
+.cat-iconset figcaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.78rem;
+  color: var(--ifm-color-emphasis-700);
+}
+.cat-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  margin-right: 0.55rem;
+  border-radius: 999px;
+  background: var(--ifm-color-primary);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 800;
+  vertical-align: 2px;
+}

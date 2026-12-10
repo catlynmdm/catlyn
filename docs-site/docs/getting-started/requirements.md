@@ -1,11 +1,11 @@
 ---
 title: Requirements
-sidebar_position: 1
+sidebar_position: 3
 ---
 
 # Requirements
 
-With the [Docker setup](./install-docker.md) you only need Docker. Everything below is in the images already.
+With the [Docker setup](./install-docker.mdx) you only need Docker. Everything below is in the images already.
 
 ## Server
 
