@@ -15,18 +15,11 @@ This package is part of [Catlyn](https://github.com/catlynmdm/catlyn) and is dev
 
 ***
 
-## Disclaimer
-
-> Catlyn is an independent fork based on the Pimcore® Community Edition (GPLv3).  
-> It is not affiliated with, endorsed by, or sponsored by Pimcore GmbH.  
-> Original credits: [Pimcore GmbH](https://pimcore.com)
-
 ## Upstream Origin
-This package is a fork of `pimcore/pimcore 11.5.14.1`, © Pimcore GmbH, licensed under GPLv3. See [NOTICE.md](https://github.com/catlynmdm/catlyn/blob/main/NOTICE.md) for the list of modifications.
+This package is a fork of `pimcore/pimcore 11.5.14.1`, licensed under GPLv3. See [NOTICE.md](https://github.com/catlynmdm/catlyn/blob/main/NOTICE.md) for the list of modifications.
 
 ## License
 Licensed under the GNU General Public License v3.0 (GPLv3). See [LICENSE.md](LICENSE.md).
 
 ## Copyright
-© Pimcore GmbH  
-© 2026 Catlyn Contributors (GPLv3)
+© 2026 Catlyn Contributors (GPLv3). Notices for the original work: [LICENSE.md](LICENSE.md).
