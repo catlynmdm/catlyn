@@ -4,7 +4,7 @@
 
 | Version | Status | Bug fixes until | Security fixes until (end of life) |
 | --- | --- | --- | --- |
-| 1.x | Current | 31 December 2030 | 31 December 2030 |
+| 1.x (LTS) | Current | 31 December 2030 | 31 December 2030 |
 
 - Fixes are released as patch versions of the latest 1.x release. Stay on the latest 1.x
   release to receive them.

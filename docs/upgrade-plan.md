@@ -167,7 +167,7 @@ OpenDXP's migration guide points out that Pimcore hashes passwords with a hardco
 
 1. **PHP minimum:** 8.4. Production target is 8.5. 8.6 runs in CI, allowed to fail.
 2. **LTS promise:** states the end date for each database.
-3. **Upstream security advisories:** fixed in a separate security track, finished before the LTS promise is published.
+3. **Upstream security advisories:** fixed in a separate security track. Changed on 2026-12-10: 1.x is published as LTS until 31 December 2030 without waiting for these fixes; they ship as 1.x patch releases.
 4. **Doctrine:** DBAL 4 with doctrine-bundle 3 and migrations-bundle 4, in Step 4.
 5. **Tests:** stay on Codeception.
 6. **Editors:** keep both Quill and TinyMCE for now.
