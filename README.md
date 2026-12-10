@@ -60,13 +60,13 @@ Requirements: Docker with Docker Compose.
 ### Start a new project
 
 ```bash
-COMPOSER_MEMORY_LIMIT=-1 composer create-project catlyn/skeleton my-project
+COMPOSER_MEMORY_LIMIT=-1 composer create-project --stability=beta catlyn/skeleton my-project
 cd my-project
 docker compose up -d --build
 docker compose exec php vendor/bin/catlyn-install    # create the database schema and an admin user
 ```
 
-While Catlyn is in beta, add `--stability=beta` to the `create-project` command.
+`--stability=beta` is needed while Catlyn is in beta.
 
 To try Catlyn with a demo computer store (products, variants, categories and photos), create the project from `catlyn/demo` instead and follow its README.
 
