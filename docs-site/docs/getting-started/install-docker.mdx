@@ -27,7 +27,7 @@ A computer store with 99 products, variants, categories, photos, team users, dat
 
 ```bash
 docker run -u "$(id -u):$(id -g)" --rm -v "$PWD":/var/www/html catlynmdm/php:8.5 \
-    composer create-project --stability=beta catlyn/demo my-project
+    composer create-project catlyn/demo my-project
 ```
 
 </TabItem>
@@ -37,7 +37,7 @@ No data model and no data, to start your own:
 
 ```bash
 docker run -u "$(id -u):$(id -g)" --rm -v "$PWD":/var/www/html catlynmdm/php:8.5 \
-    composer create-project --stability=beta catlyn/skeleton my-project
+    composer create-project catlyn/skeleton my-project
 ```
 
 The empty project comes without the workspace UI. Add it with `composer require catlyn/workspace-bundle`; the project's README shows the two lines of configuration it needs.

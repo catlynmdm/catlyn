@@ -40,18 +40,18 @@ docker compose exec php vendor/bin/catlyn-install
 Tag the monorepo. The workflow tags every split repository with the same version, and Packagist picks the tags up.
 
 ```bash
-git tag v1.0.0-beta.2
-git push origin v1.0.0-beta.2
+git tag v1.0.1
+git push origin v1.0.1
 ```
 
 - Do not add a `version` field to the packages' `composer.json`: Packagist takes the version from the tag. Inside the monorepo, the version of each package is set in the `path` repository of the root `composer.json`.
-- For a pre-release tag (`-alpha`, `-beta`, `-RC`), the skeleton lowers its `minimum-stability` so that it can install that release. Users still need `--stability=beta` on `create-project` to pick the pre-release skeleton itself.
+- For a pre-release tag (`-alpha`, `-beta`, `-RC`), the skeleton lowers its `minimum-stability` so that it can install that release. Users then need `--stability=beta` (or `alpha`, `RC`) on `create-project` to pick the pre-release skeleton itself. A stable tag needs no flag.
 
 ## Testing the skeleton and the demo before a release
 
 ```bash
-.github/scripts/build-skeleton.sh build/skeleton v1.0.0-beta.2
-.github/scripts/build-demo.sh build/demo v1.0.0-beta.2
+.github/scripts/build-skeleton.sh build/skeleton v1.0.1
+.github/scripts/build-demo.sh build/demo v1.0.1
 ```
 
 These write the projects to `build/` from the committed files (`HEAD`), not the working tree.
