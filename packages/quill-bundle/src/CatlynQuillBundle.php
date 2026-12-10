@@ -4,11 +4,10 @@ declare(strict_types=1);
 /**
  * Catlyn
  *
- * This source file is available under following license:
- * - Pimcore Commercial License (PCL)
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
  *
- *  @copyright  Copyright (c) Pimcore GmbH (http://www.pimcore.org)
- *  @license    http://www.pimcore.org/license     PCL
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
  */
 
 namespace Catlyn\Bundle\QuillBundle;

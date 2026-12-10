@@ -195,22 +195,17 @@ The full list, with CVE numbers, is in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 ***
 
 ## Upstream Origin & Version Transparency
-This project is a fork of the [Pimcore® Community Edition](https://github.com/pimcore/pimcore) v11.5.14.1, together with `pimcore/admin-ui-classic-bundle` 1.7.16, `pimcore/quill-bundle` 1.0.3 and `pimcore/skeleton` 2024.4.2. The original work is © Pimcore GmbH and licensed under GPLv3. See [NOTICE.md](NOTICE.md) for the full list of modifications.
+This project is a fork of the [Pimcore® Community Edition](https://github.com/pimcore/pimcore) v11.5.14.1, together with `pimcore/admin-ui-classic-bundle` 1.7.16, `pimcore/quill-bundle` 1.0.3 and `pimcore/skeleton` 2024.4.2. Copyright and trademark notices are in [LICENSE.md](LICENSE.md); [NOTICE.md](NOTICE.md) lists the modifications.
 
 ## License
 Licensed under the GNU General Public License v3.0 (GPLv3). For details, see [LICENSE.md](LICENSE.md).
 
 ## Copyright
-© Pimcore GmbH  
-© 2026 Catlyn Contributors (GPLv3)
-
-## Trademarks
-Pimcore® is a trademark of Pimcore GmbH.  
-Any use of the Pimcore® name in this repository is purely descriptive, to identify the original upstream project.
+© 2026 Catlyn Contributors (GPLv3). Notices for the original work: [LICENSE.md](LICENSE.md).
 
 ***
 
 ## About
-Catlyn is an independent project maintained by its contributors. It is not affiliated with Pimcore GmbH.
+Catlyn is an independent project maintained by its contributors.
 
 For questions, suggestions or contributions, open an issue at <https://github.com/catlynmdm/catlyn/issues>.
