@@ -15,8 +15,8 @@ state every day at 07:00 IST.
 
 Visitors sign in at <https://demo.catlyn.io/app> as `demouser` / `enterpriseadmin` (product
 manager's role, not an admin). The login page shows them with a one-click
-*Sign in as demo user* button, through
-`app/config/packages/demo_login.yaml`. The team users from the demo README (password
+*Sign in as demo user* button, and the classic admin's sign-in page (`/admin/login`) has the same
+account filled in, both through `app/config/packages/demo_login.yaml`. The team users from the demo README (password
 `Catlyn-Demo-2026!`) work too. The admin UI's `admin` user has the password in the secrets file:
 `ssh vezo-vps 'grep ADMIN /opt/catlyn-demo-env/.env'`.
 
@@ -51,7 +51,7 @@ docker compose -p catlyn-demo up -d && sleep 40
 docker compose -p catlyn-demo exec -T php vendor/bin/catlyn-install --no-interaction
 printf 'APP_ENV=prod\nAPP_DEBUG=0\nAPP_SECRET=%s\nSYMFONY_TRUSTED_PROXIES=private_ranges\n' "$APP_SECRET" > .env.local
 chown 1000:1000 .env.local
-printf 'catlyn_workspace:\n    demo_login: { username: demouser, password: enterpriseadmin }\n' > config/packages/demo_login.yaml
+printf 'catlyn_workspace:\n    demo_login: { username: demouser, password: enterpriseadmin }\ncatlyn_admin:\n    demo_login: { username: demouser, password: enterpriseadmin }\n' > config/packages/demo_login.yaml
 docker compose -p catlyn-demo exec -T php bin/console cache:clear
 # then create the user demouser with the product-manager role (admin UI or a short script)
 /opt/catlyn-demo/snapshot.sh

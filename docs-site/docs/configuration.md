@@ -78,6 +78,17 @@ catlyn_workspace:
 | `demo_login` | Shows the account on the sign-in page with a one-click sign-in button. Use it only on public demo installs, never on a real one. |
 | `sso_buttons` | Only adds buttons. The SSO flow itself comes from another bundle. |
 
+## Classic admin demo account
+
+On a public demo, the classic admin's sign-in page (`/admin/login`) can fill in a demo account and show it above the form. Put it in `config/packages/catlyn_admin.yaml`, and only on demo installs:
+
+```yaml
+catlyn_admin:
+    demo_login:
+        username: demo
+        password: demo
+```
+
 ## Per-class settings
 
 Columns, filters, search fields, detail sections and completeness rules are set in the workspace under **Settings**, not in YAML. See [Class settings](./workspace/class-settings.mdx). They are stored in the database; move them between environments with `catlyn:workspace:config:export` and `catlyn:workspace:config:import`.
