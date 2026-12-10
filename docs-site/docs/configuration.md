@@ -1,5 +1,6 @@
 ---
 title: Configuration
+description: "Configure the Catlyn workspace: base path, firewall, branding, jobs transport, export directory and the other catlyn_workspace options."
 ---
 
 # Configuration

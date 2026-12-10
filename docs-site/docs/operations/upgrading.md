@@ -1,5 +1,6 @@
 ---
 title: Upgrading
+description: "Upgrade Catlyn: moving to 1.0.0 with PHP 8.4/8.5, Symfony 7.4 LTS and DBAL 4, updates within 1.x, and replacing the old workspace bundle."
 sidebar_position: 2
 ---
 

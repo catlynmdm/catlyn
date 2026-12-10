@@ -1,5 +1,6 @@
 ---
 title: Requirements
+description: "Catlyn system requirements: PHP 8.4 or 8.5, Symfony 7.4 LTS, MySQL 8.4 or 9.7 LTS, MariaDB 11.4 to 12.3 LTS, Redis and PHP extensions."
 sidebar_position: 3
 ---
 
