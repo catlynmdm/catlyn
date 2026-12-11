@@ -18,7 +18,7 @@ sidebar_position: 1
 - **Access:** give *Classic admin (/admin)* only to the people who need it. See [Users and permissions](../administration/users-and-permissions.mdx).
 
 :::warning
-Read the [Security](/security) page before you expose an instance. Known advisories are still open.
+Read the [Security](/security) page before you expose an instance, and stay on the latest 1.x release. Since 1.0.3 no known advisory is open.
 :::
 
 ## Workers
