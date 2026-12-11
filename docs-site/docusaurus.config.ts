@@ -34,6 +34,8 @@ const config: Config = {
     {tagName: 'link', attributes: {rel: 'preload', href: '/fonts/Outfit-Variable.ttf', as: 'font', type: 'font/ttf', crossorigin: 'anonymous'}},
   ],
 
+  clientModules: ['./src/clientModules/copyInlineCode.ts'],
+
   presets: [
     [
       'classic',
