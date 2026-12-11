@@ -87,6 +87,26 @@ class WorkflowTest extends ModelTestCase
         $this->assertTrue($workflow->getMarking($asset)->has('draft'));
     }
 
+    public function testTransitionWithoutOptions(): void
+    {
+        $asset = TestHelper::createImageAsset();
+        $workflow = $this->workflowFor($asset);
+        $this->manager->ensureInitialPlace(self::WORKFLOW, $asset);
+
+        $this->manager->applyWithAdditionalData($workflow, $asset, 'submit', [], true);
+        $this->manager->applyWithAdditionalData($workflow, $asset, 'approve', [], true);
+        $this->manager->applyWithAdditionalData($workflow, $asset, 'reopen', [], true);
+
+        $this->assertTrue($workflow->getMarking($asset)->has('draft'));
+
+        $transitions = array_filter(
+            $workflow->getDefinition()->getTransitions(),
+            static fn ($transition) => $transition->getName() === 'reopen'
+        );
+        $this->assertCount(1, $transitions);
+        $this->assertSame('reopen', reset($transitions)->getLabel());
+    }
+
     public function testTransitionNotAllowedFromWrongPlace(): void
     {
         $asset = TestHelper::createImageAsset();

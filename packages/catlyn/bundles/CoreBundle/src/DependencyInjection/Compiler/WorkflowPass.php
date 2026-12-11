@@ -61,7 +61,7 @@ final class WorkflowPass implements CompilerPassInterface
                 [
                     $workflowName,
                     [
-                        'label' => $workflowConfig['label'],
+                        'label' => $workflowConfig['label'] ?? $workflowName,
                         'priority' => $workflowConfig['priority'],
                         'type' => $type,
                     ],
@@ -70,6 +70,8 @@ final class WorkflowPass implements CompilerPassInterface
 
             $transitions = [];
             foreach ($workflowConfig['transitions'] as $transitionName => $transitionConfig) {
+                $transitionOptions = $transitionConfig['options'] ?? [];
+
                 if ('workflow' === $type) {
                     $transitions[] = new Definition(
                         Transition::class,
@@ -77,7 +79,7 @@ final class WorkflowPass implements CompilerPassInterface
                             $transitionName,
                             $transitionConfig['from'],
                             $transitionConfig['to'],
-                            $transitionConfig['options'],
+                            $transitionOptions,
                         ]
                     );
                 } elseif ('state_machine' === $type) {
@@ -85,15 +87,15 @@ final class WorkflowPass implements CompilerPassInterface
                         foreach ($transitionConfig['to'] as $to) {
                             $transitions[] = new Definition(
                                 Transition::class,
-                                [$transitionName, $from, $to, $transitionConfig['options']]
+                                [$transitionName, $from, $to, $transitionOptions]
                             );
                         }
                     }
                 }
 
-                if (isset($transitionConfig['options']['notes']['customHtml'])) {
-                    $customHtmlServiceName = $transitionConfig['options']['notes']['customHtml']['service'];
-                    $position = $transitionConfig['options']['notes']['customHtml']['position'];
+                if (isset($transitionOptions['notes']['customHtml'])) {
+                    $customHtmlServiceName = $transitionOptions['notes']['customHtml']['service'];
+                    $position = $transitionOptions['notes']['customHtml']['position'];
                     foreach ($transitions as $transition) {
                         $customHtmlServiceDefinition = new Definition($customHtmlServiceName, [$transitionName, false, $position]);
                         $customHtmlServiceDefinition->setPublic(false);
