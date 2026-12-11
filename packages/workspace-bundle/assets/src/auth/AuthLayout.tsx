@@ -39,7 +39,7 @@ export function AuthLayout({
         <div className="auth-card">
           <div className="auth-card-head">
             <img className="auth-logo" src={bootstrap.theme?.logo ?? logoLight} alt={bootstrap.title} />
-            <LocaleSelect label={t('auth.language')} value={language} onChange={onLanguage} locales={bootstrap.uiLanguages ?? ['en', 'de']} names={NAMES} small />
+            <LocaleSelect label={t('auth.language')} value={language} onChange={onLanguage} locales={bootstrap.uiLanguages} names={NAMES} small />
           </div>
           {children}
         </div>

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Catlyn\Bundle\WorkspaceBundle;
+namespace Vezo\CatlynWorkspaceBundle;
 
 final class UiLanguages
 {

@@ -18,6 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Vezo\CatlynWorkspaceBundle\UiLanguages;
 use Vezo\CatlynWorkspaceBundle\Asset\AssetStorage;
 use Vezo\CatlynWorkspaceBundle\Preference\PreferenceRepository;
 use Vezo\CatlynWorkspaceBundle\Security\LoginAuthenticator;
@@ -130,7 +131,7 @@ class WorkspaceController extends AbstractController
 
     private function guest(Request $request, bool $twoFactor = false): Response
     {
-        $language = $request->getPreferredLanguage(\Catlyn\Bundle\WorkspaceBundle\UiLanguages::SUPPORTED) ?? 'en';
+        $language = $request->getPreferredLanguage(UiLanguages::SUPPORTED) ?? 'en';
 
         return $this->shell($language, [
             'user' => null,
@@ -157,7 +158,7 @@ class WorkspaceController extends AbstractController
                 'basePath' => $this->routePrefix,
                 'apiBase' => $this->routePrefix . '/api/v1',
                 'language' => $language,
-                'uiLanguages' => \Catlyn\Bundle\WorkspaceBundle\UiLanguages::SUPPORTED,
+                'uiLanguages' => UiLanguages::SUPPORTED,
                 'locales' => Tool::getValidLanguages(),
                 'assetStorage' => $this->assetStorage->kind(),
                 'defaultPageSize' => (int) $this->settings->get('default_page_size'),

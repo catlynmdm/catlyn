@@ -153,7 +153,7 @@ export function TopBar({ suffix, onMenu, mobile }: { suffix: string; onMenu: () 
               </Dropdown.Item>
               <Dropdown.Separator className="menu-sep" />
               <Dropdown.Label className="menu-label">{t('top.uiLanguage')}</Dropdown.Label>
-              {(bootstrap.uiLanguages ?? ['en', 'de']).map((l) => (
+              {bootstrap.uiLanguages.map((l) => (
                 <Dropdown.Item
                   key={l}
                   className={`menu-item menu-icon-item${user.language === l ? ' is-current' : ''}`}
