@@ -286,7 +286,7 @@ class LocalizedFieldTest extends ModelTestCase
         $id3 = $three->getId();
 
         $db = Db::get();
-        $query = 'SELECT * FROM object_localized_data_inheritance WHERE ooo_id = ' . $two->getId() . ' GROUP BY ooo_id';
+        $query = 'SELECT * FROM object_localized_data_inheritance WHERE ooo_id = ' . $two->getId() . ' LIMIT 1';
         $result = $db->fetchAllAssociative($query);
         // pick the language
         $this->assertCount(1, $result);

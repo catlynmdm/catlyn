@@ -115,6 +115,33 @@ The full list, including PHP extensions and server tools, is on the [Requirement
 - Custom filter widgets keep working; they show as a button in the new filter row. Give them an `Inline` component to edit right in the row.
 - The detail page has a new header (status badges, configurable `detail.header` badges and meta fields) and its own section icons. The demo Product class gains an *Associations* panel (related products, up-sell, accessories); on an existing demo install run `bin/console catlyn:deployment:classes-rebuild -f`, then `catlyn:workspace:demo --products=0` to link them.
 
+## 1.0.x
+
+### Strict SQL mode
+
+Database connections no longer run `SET sql_mode = ''`. They now use the server's `sql_mode`, which is strict by default on MySQL 8.4/9.7 (including `ONLY_FULL_GROUP_BY`) and MariaDB 11.4/11.8/12.3. Values that MySQL used to truncate or convert silently, such as `''` in an integer column, a `NULL` in a `NOT NULL` column or a too long string, now fail with an error. Queries that select columns which are not in their `GROUP BY` fail on MySQL.
+
+- Run `bin/console doctrine:migrations:migrate`. Migration `Version20261211090000` widens the `ownername` column of the `object_relations_*`, `object_metadata_*` and `object_url_slugs` tables from 70 to 255 characters. Relations of localized fields inside object bricks need more than 70 characters; MySQL used to cut them off.
+- Check custom SQL in your project (listings with `setGroupBy()`, custom reports, raw queries) for `ONLY_FULL_GROUP_BY` and for writes of `''` or `false` into numeric or date columns. Bind booleans as integers.
+- `Catlyn\Db\Helper::upsert()` and `Catlyn\Db\Helper::quote()` now write booleans as `0`/`1`.
+- `Consent::getDataForQueryResource()` now returns `int` instead of `bool`. Classes that extend the `Consent` field definition and override it need the same return type.
+- To keep the old behaviour while you fix your code, set the mode on your own connection, for example in `config/packages/doctrine.yaml`:
+
+  ```yaml
+  doctrine:
+      dbal:
+          connections:
+              default:
+                  options:
+                      !php/const Pdo\Mysql::ATTR_INIT_COMMAND: "SET sql_mode = ''"
+  ```
+
+  This is a stopgap: Catlyn is tested with strict mode only.
+
+### Workflow transitions without `options`
+
+A workflow transition no longer needs an `options` block. Without one, it gets the defaults (`objectLayout: false`, `changePublishedState: no_change`, `unsavedChangesBehaviour: warn`) and the transition name as its label.
+
 ## Known issues
 
-[KNOWN_ISSUES.md](KNOWN_ISSUES.md) lists what is not fixed yet, including the upstream security advisories and the empty `sql_mode` on database connections.
+[KNOWN_ISSUES.md](KNOWN_ISSUES.md) lists what is not fixed yet, including the upstream security advisories.
