@@ -15,3 +15,4 @@ PKSA-vp19-ydt7-tws9  # pimcore/pimcore CVE-2026-5394 Pimcore Platform - SQL Inje
 PKSA-y4yc-6g1b-qfqz  # pimcore/pimcore CVE-2026-45260 Pimcore: Missing Authorization in WebDAV MOVE via unchecked asset move handling
 PKSA-3zv5-qbmw-1nc9  # pimcore/pimcore CVE-2026-134029 Blind SSRF via email test-send CSS <link> fetch (CWE-918)
 PKSA-7vhb-mgbj-cjq3  # pimcore/pimcore CVE-2026-58401 (Incomplete Patch) Unsafe PHP deserialization in lib/Tool/Authentication.php remains unpatched after CVE-2026-45162 fix
+PKSA-wppt-37hm-82b9  # pimcore/pimcore CVE-2026-115898 Unauthenticated RCE via Twig injection in password-reset email
