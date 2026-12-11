@@ -131,7 +131,7 @@ class Definition extends Model\AbstractModel
             throw new Exception(sprintf('Invalid key for field-collection: %s', $this->getKey()));
         }
 
-        if ($this->getParentClass() && !preg_match('/^[a-zA-Z_\x7f-\xff\\\][a-zA-Z0-9_\x7f-\xff\\\]*$/', $this->getParentClass())) {
+        if ($this->getParentClass() && !preg_match('/^[a-zA-Z_\x7f-\xff\\\][a-zA-Z0-9_\x7f-\xff\\\]*\z/', $this->getParentClass())) {
             throw new Exception(sprintf('Invalid parentClass value for class definition: %s',
                 $this->getParentClass()));
         }
@@ -303,7 +303,7 @@ class Definition extends Model\AbstractModel
         if ($key === null || $key === '') {
             return true;
         }
-        if (!preg_match('/^[a-zA-Z]\w*$/', $key)) {
+        if (!preg_match('/^[a-zA-Z]\w*\z/', $key)) {
             return true;
         }
 

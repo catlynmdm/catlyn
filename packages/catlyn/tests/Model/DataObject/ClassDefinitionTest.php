@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace Catlyn\Tests\Model\DataObject;
 
+use Exception;
 use Catlyn\Model\DataObject\ClassDefinition;
 use Catlyn\Tests\Support\Test\ModelTestCase;
 
@@ -167,5 +168,68 @@ public function setLinput(?string $linput): static
 
 ';
         $this->testSetterCode('linput', $expectedSetterCode, true);
+    }
+
+    /**
+     * Class IDs and names end up in table and class names: the whole value must match.
+     */
+    public function testSaveRejectsInvalidIdOrName(): void
+    {
+        $invalidIds = ['abc def', "abc\n", 'abc-def', 'abc`', 'abc.def', '_abc'];
+        foreach ($invalidIds as $id) {
+            $class = new ClassDefinition();
+            $class->setName('SecurityInvalidId');
+            $class->setId($id);
+
+            $this->assertSaveFails($class, 'Invalid ID', var_export($id, true));
+        }
+
+        $invalidNames = ['Valid Name', "Name\n", 'Name-x', '1Name', 'Name`'];
+        foreach ($invalidNames as $name) {
+            $class = new ClassDefinition();
+            $class->setName($name);
+            $class->setId('secinvalid');
+
+            $this->assertSaveFails($class, 'Invalid name', var_export($name, true));
+        }
+
+        $this->assertNull(ClassDefinition::getById('secinvalid'));
+    }
+
+    public function testSaveRejectsInvalidCompositeIndex(): void
+    {
+        $invalidIndices = [
+            ['index_key' => 'my index', 'index_type' => 'query', 'index_columns' => ['slider']],
+            ['index_key' => "idx\n", 'index_type' => 'query', 'index_columns' => ['slider']],
+            ['index_key' => 'idx', 'index_type' => 'query', 'index_columns' => ['slider`']],
+            ['index_key' => 'idx', 'index_type' => 'query', 'index_columns' => ['slider, number']],
+            ['index_key' => 'idx', 'index_type' => 'store', 'index_columns' => ['slider)']],
+            ['index_key' => 'idx', 'index_type' => 'query', 'index_columns' => []],
+        ];
+
+        foreach ($invalidIndices as $index) {
+            $class = ClassDefinition::getByName('unittest');
+            $original = $class->getCompositeIndices();
+            $class->setCompositeIndices([$index]);
+
+            try {
+                $this->assertSaveFails($class, 'composite index', (string) json_encode($index));
+            } finally {
+                $class->setCompositeIndices($original);
+            }
+        }
+    }
+
+    private function assertSaveFails(ClassDefinition $class, string $expectedMessage, string $context): void
+    {
+        try {
+            $class->save(false);
+        } catch (Exception $e) {
+            $this->assertStringContainsStringIgnoringCase($expectedMessage, $e->getMessage(), $context);
+
+            return;
+        }
+
+        $this->fail('Saving should have failed for ' . $context);
     }
 }

@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace Catlyn\Model\DataObject\Traits;
 
 use Doctrine\DBAL\Connection;
+use InvalidArgumentException;
 
 /**
  * @internal
@@ -54,11 +55,14 @@ trait CompositeIndexTrait
         });
 
         $newIndicesMap = [];
+        $newIndicesColumns = [];
         foreach ($newIndicesFilteredByType as $newIndex) {
-            $key = $newIndex['index_key'];
-            $columns = $newIndex['index_columns'];
+            $key = $newIndex['index_key'] ?? null;
+            $columns = $newIndex['index_columns'] ?? null;
+            self::assertValidCompositeIndex($key, $columns);
 
             $newIndicesMap['c_' . $key] = implode(',', $columns);
+            $newIndicesColumns['c_' . $key] = $columns;
         }
 
         $drop = [];
@@ -75,15 +79,56 @@ trait CompositeIndexTrait
             }
         }
 
+        $quotedTable = $this->db->quoteSingleIdentifier($table);
         foreach ($drop as $key) {
-            $this->db->executeQuery('ALTER TABLE `'.$table.'` DROP INDEX `'. $key.'`;');
+            $this->db->executeQuery('ALTER TABLE ' . $quotedTable . ' DROP INDEX ' . $this->db->quoteSingleIdentifier((string) $key));
         }
 
         foreach ($add as $key) {
-            $columnName = $newIndicesMap[$key];
-            $this->db->executeQuery(
-                'ALTER TABLE `'.$table.'` ADD INDEX `' . $key.'` ('.$columnName.');'
+            $quotedColumns = array_map(
+                fn (string $column) => $this->db->quoteSingleIdentifier($column),
+                $newIndicesColumns[$key]
             );
+            $this->db->executeQuery(
+                'ALTER TABLE ' . $quotedTable . ' ADD INDEX ' . $this->db->quoteSingleIdentifier($key) . ' (' . implode(',', $quotedColumns) . ')'
+            );
+        }
+    }
+
+    /**
+     * Index keys and column names end up in DDL statements: they must be plain identifiers.
+     *
+     * @internal
+     *
+     * @throws InvalidArgumentException
+     */
+    public static function assertValidCompositeIndex(mixed $key, mixed $columns): void
+    {
+        self::assertValidCompositeIndexIdentifier($key, 62);
+
+        if (!is_array($columns) || $columns === []) {
+            throw new InvalidArgumentException(sprintf('Composite index "%s" needs at least one column.', $key));
+        }
+
+        foreach ($columns as $column) {
+            self::assertValidCompositeIndexIdentifier($column, 64);
+        }
+    }
+
+    /**
+     * @throws InvalidArgumentException
+     */
+    private static function assertValidCompositeIndexIdentifier(mixed $identifier, int $maxLength): void
+    {
+        if (!is_string($identifier)
+            || strlen($identifier) > $maxLength
+            || !preg_match('/^[a-zA-Z0-9_-]+\z/', $identifier)
+        ) {
+            throw new InvalidArgumentException(sprintf(
+                'Invalid composite index identifier "%s": only letters, digits, underscores and hyphens are allowed (max. %d characters).',
+                is_scalar($identifier) ? (string) $identifier : get_debug_type($identifier),
+                $maxLength
+            ));
         }
     }
 }

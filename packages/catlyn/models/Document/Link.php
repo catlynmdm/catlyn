@@ -293,7 +293,7 @@ class Link extends Model\Document
             }
         } catch (Exception $e) {
             Logger::warn((string) $e);
-            $this->internalType = '';
+            $this->internalType = null;
             $this->internal = null;
             $this->object = null;
         }

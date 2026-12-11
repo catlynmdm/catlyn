@@ -393,7 +393,6 @@ class InheritanceHelper
                                $fields
                         FROM cte x
                         LEFT JOIN $storeTable a ON x.id = a.$idfield
-                        GROUP BY x.id
                         ORDER BY x.path ASC";
             }
             $queryCacheKey = 'tree_'.md5($query);
@@ -411,8 +410,16 @@ class InheritanceHelper
 
                 // group the results together based on the parent id's
                 $parentIdGroups = [];
+                $seenIds = [];
                 $rowCount = count($result);
                 for ($rowIdx = 0; $rowIdx < $rowCount; ++$rowIdx) {
+                    // a store table keyed by more than the id (object bricks) can join several rows per object:
+                    // keep the first one, as the GROUP BY this replaces did (it broke ONLY_FULL_GROUP_BY)
+                    if (isset($seenIds[$result[$rowIdx]['id']])) {
+                        continue;
+                    }
+                    $seenIds[$result[$rowIdx]['id']] = true;
+
                     // assign the reference
                     $rowData = &$result[$rowIdx];
 
@@ -482,7 +489,7 @@ class InheritanceHelper
 
         if (isset($params['language'])) {
             $objectRelationsResult = $this->db->fetchAllAssociative('SELECT src_id as id, fieldname, position, count(*) as COUNT FROM ' . $this->relationtable . ' WHERE ' . $relationCondition . " src_id = ? AND fieldname IN('" . implode("','", array_keys($this->relations)) . "') "
-                . ' GROUP BY position, fieldname'
+                . ' GROUP BY src_id, position, fieldname'
                 . ' HAVING `position` = "' . $params['language'] . '" OR ISNULL(`position`)', [$node['id']]);
             $objectRelationsResult = $this->filterResultByLanguage($objectRelationsResult, $params['language'], 'position');
         } else {
