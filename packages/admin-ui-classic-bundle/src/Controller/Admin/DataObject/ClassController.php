@@ -421,7 +421,7 @@ class ClassController extends AdminAbstractController implements KernelControlle
 
         if ($values['compositeIndices']) {
             foreach ($values['compositeIndices'] as $index => $compositeIndex) {
-                if ($compositeIndex['index_key'] !== ($sanitizedKey = preg_replace('/[^a-za-z0-9_\-+]/', '', $compositeIndex['index_key']))) {
+                if ($compositeIndex['index_key'] !== ($sanitizedKey = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string) $compositeIndex['index_key']))) {
                     $values['compositeIndices'][$index]['index_key'] = $sanitizedKey;
                 }
             }

@@ -347,17 +347,26 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
             $this->setId((string) $maxId);
         }
 
-        if (!preg_match('/[a-zA-Z]\w+/', $this->getName())) {
+        // Name and ID end up in table names, class names and file paths: match the whole
+        // string. `\z` rather than `$`, because `$` also matches before a trailing newline.
+        if (!preg_match('/^[a-zA-Z]\w+\z/', (string) $this->getName())) {
             throw new Exception(sprintf('Invalid name for class definition: %s', $this->getName()));
         }
 
-        if (!preg_match('/[a-zA-Z0-9]([a-zA-Z0-9_]+)?/', $this->getId())) {
+        if (!preg_match('/^[a-zA-Z0-9][a-zA-Z0-9_]*\z/', (string) $this->getId())) {
             throw new Exception(sprintf('Invalid ID `%s` for class definition %s', $this->getId(), $this->getName()));
+        }
+
+        foreach ($this->getCompositeIndices() as $compositeIndex) {
+            DataObject\ClassDefinition\Dao::assertValidCompositeIndex(
+                $compositeIndex['index_key'] ?? null,
+                $compositeIndex['index_columns'] ?? null
+            );
         }
 
         foreach (['parentClass', 'listingParentClass', 'useTraits', 'listingUseTraits'] as $propertyName) {
             $propertyValue = $this->{'get'.ucfirst($propertyName)}();
-            if ($propertyValue && !preg_match('/^[a-zA-Z_\x7f-\xff\\\][a-zA-Z0-9_\x7f-\xff\\\ ,]*$/', $propertyValue)) {
+            if ($propertyValue && !preg_match('/^[a-zA-Z_\x7f-\xff\\\][a-zA-Z0-9_\x7f-\xff\\\ ,]*\z/', $propertyValue)) {
                 throw new Exception(sprintf('Invalid %s value for class definition: %s', $propertyName,
                     $this->getParentClass()));
             }
