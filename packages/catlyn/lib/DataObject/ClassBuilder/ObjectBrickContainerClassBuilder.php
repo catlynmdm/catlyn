@@ -22,6 +22,13 @@ class ObjectBrickContainerClassBuilder implements ObjectBrickContainerClassBuild
 {
     public function buildContainerClass(Definition $definition, ClassDefinition $classDefinition, string $fieldName, array $brickKeys): string
     {
+        // these names are written into the generated code
+        foreach (array_merge([$classDefinition->getName(), $fieldName], $brickKeys) as $identifier) {
+            if (!ClassDefinition\Service::isValidIdentifier((string) $identifier)) {
+                throw new \InvalidArgumentException(sprintf('Invalid name for object-brick container: %s', htmlspecialchars((string) $identifier)));
+            }
+        }
+
         $className = $definition->getContainerClassName($classDefinition->getName(), $fieldName);
         $namespace = $definition->getContainerNamespace($classDefinition->getName(), $fieldName);
 

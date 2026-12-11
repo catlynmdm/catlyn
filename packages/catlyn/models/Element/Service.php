@@ -1247,7 +1247,10 @@ class Service extends Model\AbstractModel
         if ($tmpStore) {
             $data = $tmpStore->getData();
             if ($data) {
-                $element = Serialize::unserialize($data);
+                $element = Serialize::unserializeTrusted($data);
+                if (!$element instanceof Asset && !$element instanceof Document && !$element instanceof AbstractObject) {
+                    return null;
+                }
 
                 $context = [
                     'source' => __METHOD__,

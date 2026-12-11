@@ -28,6 +28,12 @@ class PHPFieldCollectionClassDumper implements PHPFieldCollectionClassDumperInte
 
     public function dumpPHPClass(Definition $definition): void
     {
+        // names of the definition are written into the generated code
+        $definition->validateIdentifiers();
+        if (!\Catlyn\Model\DataObject\ClassDefinition\Service::isValidIdentifier($definition->getKey())) {
+            throw new \Exception(sprintf('Invalid key for definition: %s', htmlspecialchars((string) $definition->getKey())));
+        }
+
         $classFilePath = $definition->getPhpClassFile();
         $phpClass = $this->classBuilder->buildClass($definition);
 

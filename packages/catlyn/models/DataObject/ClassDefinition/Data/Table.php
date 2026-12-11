@@ -219,9 +219,9 @@ class Table extends Data implements ResourcePersistenceAwareInterface, QueryReso
      */
     public function getDataFromResource(mixed $data, ?DataObject\Concrete $object = null, array $params = []): array
     {
-        $unserializedData = Serialize::unserialize((string) $data);
+        $unserializedData = Serialize::unserialize((string) $data, false);
 
-        if ($data === null || empty($unserializedData)) {
+        if ($data === null || empty($unserializedData) || !is_array($unserializedData)) {
             return [];
         }
 
@@ -489,8 +489,8 @@ class Table extends Data implements ResourcePersistenceAwareInterface, QueryReso
         }
 
         $code = '/**' . "\n";
-        $code .= '* Get ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
-        $code .= '* @return ' . $this->getPhpdocReturnType() . "\n";
+        $code .= '* Get ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getName()) . ' - ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getTitle()) . "\n";
+        $code .= '* @return ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getPhpdocReturnType()) . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function get' . ucfirst($key) . '()' . $typeDeclaration . "\n";
         $code .= '{' . "\n";
@@ -536,8 +536,8 @@ class Table extends Data implements ResourcePersistenceAwareInterface, QueryReso
 
         $code = '';
         $code .= '/**' . "\n";
-        $code .= '* Get ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
-        $code .= '* @return ' . $this->getPhpdocReturnType() . "\n";
+        $code .= '* Get ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getName()) . ' - ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getTitle()) . "\n";
+        $code .= '* @return ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getPhpdocReturnType()) . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function get' . ucfirst($key) . '()' . $typeDeclaration . "\n";
         $code .= '{' . "\n";
@@ -580,8 +580,8 @@ class Table extends Data implements ResourcePersistenceAwareInterface, QueryReso
 
         $code = '';
         $code .= '/**' . "\n";
-        $code .= '* Get ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
-        $code .= '* @return ' . $this->getPhpdocReturnType() . "\n";
+        $code .= '* Get ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getName()) . ' - ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getTitle()) . "\n";
+        $code .= '* @return ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getPhpdocReturnType()) . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function get' . ucfirst($key) . '()' . $typeDeclaration . "\n";
         $code .= '{' . "\n";
@@ -616,8 +616,8 @@ class Table extends Data implements ResourcePersistenceAwareInterface, QueryReso
         }
 
         $code = '/**' . "\n";
-        $code .= '* Get ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
-        $code .= '* @return ' . $this->getPhpdocReturnType() . "\n";
+        $code .= '* Get ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getName()) . ' - ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getTitle()) . "\n";
+        $code .= '* @return ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getPhpdocReturnType()) . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function get' . ucfirst($key) . ' (?string $language = null)' . $typeDeclaration . "\n";
         $code .= '{' . "\n";

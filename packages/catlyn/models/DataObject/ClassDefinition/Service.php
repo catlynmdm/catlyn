@@ -25,6 +25,101 @@ use Catlyn\Tool;
 
 class Service
 {
+    /**
+     * Allowed format for names that end up as PHP identifiers in generated classes
+     * (field names, class names, field-collection and object-brick keys) and as database column names.
+     */
+    public const IDENTIFIER_PATTERN = '/^[a-zA-Z_][a-zA-Z0-9_]*$/D';
+
+    /**
+     * Allowed format for a single, optionally fully qualified, class name.
+     */
+    public const CLASS_NAME_PATTERN = '/^\\\\?[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*(\\\\[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*)*$/D';
+
+    /**
+     * @internal
+     */
+    public static function isValidIdentifier(?string $name): bool
+    {
+        return $name !== null && preg_match(self::IDENTIFIER_PATTERN, $name) === 1;
+    }
+
+    /**
+     * @internal
+     */
+    public static function isValidClassName(?string $name): bool
+    {
+        return $name !== null && preg_match(self::CLASS_NAME_PATTERN, $name) === 1;
+    }
+
+    /**
+     * Makes text safe to be placed inside a generated PHP doc comment.
+     *
+     * @internal
+     */
+    public static function escapeDocComment(?string $text): string
+    {
+        $text = (string) $text;
+        // repeat until stable, a single pass could reassemble a comment terminator (e.g. from "**//")
+        do {
+            $previous = $text;
+            $text = str_replace(['/**', '*/', '//'], '', $text);
+        } while ($text !== $previous);
+
+        return $text;
+    }
+
+    /**
+     * Checks every data field of a class, field-collection or object-brick definition, including fields nested in
+     * localized fields, blocks and similar containers, for names that are safe to use in generated PHP code
+     * and in database schema changes.
+     *
+     * @throws Exception
+     *
+     * @internal
+     */
+    public static function validateFieldDefinitionNames(DataObject\ClassDefinition|DataObject\Fieldcollection\Definition $definition): void
+    {
+        foreach ($definition->getFieldDefinitions() as $name => $fieldDefinition) {
+            if (is_string($name) && !self::isValidIdentifier($name)) {
+                throw new Exception(sprintf('Invalid name used for field definition: %s', htmlspecialchars($name)));
+            }
+            self::validateLayoutNames($fieldDefinition);
+        }
+
+        $layout = $definition->getLayoutDefinitions();
+        if ($layout) {
+            self::validateLayoutNames($layout);
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
+    private static function validateLayoutNames(Data|Layout $item, int $depth = 0): void
+    {
+        if ($depth > 100) {
+            throw new Exception('Layout definition is nested too deeply');
+        }
+
+        if ($item instanceof Data && !self::isValidIdentifier($item->getName())) {
+            throw new Exception(sprintf('Invalid name used for field definition: %s', htmlspecialchars((string) $item->getName())));
+        }
+
+        // children of a classification store are not part of the generated code
+        if (method_exists($item, 'getChildren') && !$item instanceof Data\Classificationstore) {
+            foreach ($item->getChildren() ?? [] as $child) {
+                if ($child instanceof Data || $child instanceof Layout) {
+                    self::validateLayoutNames($child, $depth + 1);
+                }
+            }
+        }
+
+        if ($item instanceof Data\EncryptedField && $item->getDelegate() instanceof Data) {
+            self::validateLayoutNames($item->getDelegate(), $depth + 1);
+        }
+    }
+
     private static bool $doRemoveDynamicOptions = false;
 
     /**

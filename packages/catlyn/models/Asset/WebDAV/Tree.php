@@ -56,7 +56,7 @@ class Tree extends DAV\Tree
                 // see: Asset\WebDAV\File::delete() why this is necessary
                 $log = Asset\WebDAV\Service::getDeleteLog();
                 if (!$asset && array_key_exists('/' .$destinationPath, $log)) {
-                    $asset = \Catlyn\Tool\Serialize::unserialize($log['/' .$destinationPath]['data']);
+                    $asset = \Catlyn\Tool\Serialize::unserializeTrusted($log['/' .$destinationPath]['data']);
                     if ($asset) {
                         $sourceAsset = Asset::getByPath('/' . $sourcePath);
                         $asset->setData($sourceAsset->getData());

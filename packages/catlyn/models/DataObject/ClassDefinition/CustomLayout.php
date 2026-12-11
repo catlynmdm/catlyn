@@ -198,7 +198,7 @@ class CustomLayout extends Model\AbstractModel
         $cd = '/**' . "\n";
 
         if ($this->getDescription()) {
-            $description = str_replace(['/**', '*/', '//'], '', $this->getDescription());
+            $description = \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getDescription());
             $description = str_replace("\n", "\n* ", $description);
 
             $cd .= '* '.$description."\n";

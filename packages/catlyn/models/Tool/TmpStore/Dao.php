@@ -17,6 +17,7 @@ namespace Catlyn\Model\Tool\TmpStore;
 use Exception;
 use Catlyn\Db\Helper;
 use Catlyn\Model;
+use Catlyn\Tool\Serialize;
 
 /**
  * @internal
@@ -60,7 +61,7 @@ class Dao extends Model\Dao\AbstractDao
 
         if ($item) {
             if ($item['serialized']) {
-                $item['data'] = unserialize($item['data']);
+                $item['data'] = Serialize::unserializeTrusted($item['data']);
             }
 
             $item['serialized'] = (bool)$item['serialized'];

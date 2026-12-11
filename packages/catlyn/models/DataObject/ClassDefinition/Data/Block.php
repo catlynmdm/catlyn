@@ -172,8 +172,11 @@ class Block extends Data implements CustomResourcePersistingInterface, ResourceP
                 }, $data);
             }
 
-            $unserializedData = Serialize::unserialize($data);
+            $unserializedData = Serialize::unserializeTrusted($data);
             $result = [];
+            if (!is_array($unserializedData)) {
+                $unserializedData = [];
+            }
 
             foreach ($unserializedData as $blockElements) {
                 $items = [];
