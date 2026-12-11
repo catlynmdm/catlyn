@@ -15,8 +15,15 @@ declare(strict_types=1);
 
 namespace Catlyn\Model;
 
+use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use Catlyn\Model\Element\ElementInterface;
 use Catlyn\Model\Element\Service;
+use Catlyn\Tool\Serialize;
+use DateTime;
+use DateTimeImmutable;
+use DateTimeInterface;
+use Throwable;
 
 /**
  * @method \Catlyn\Model\Property\Dao getDao()
@@ -60,6 +67,17 @@ final class Property extends AbstractModel
             if (!empty($data)) {
                 $this->data = true;
             }
+        } elseif ($this->type == 'date') {
+            // never store the submitted string verbatim, it is unserialized when the property is loaded
+            $this->data = null;
+            if ($data instanceof DateTimeInterface) {
+                $this->data = Carbon::instance($data);
+            } elseif ($data !== null && $data !== '' && (is_string($data) || is_int($data))) {
+                $timestamp = is_numeric($data) ? (int) $data : strtotime($data);
+                if ($timestamp !== false) {
+                    $this->data = Carbon::createFromTimestamp($timestamp);
+                }
+            }
         } else {
             // plain text
             $this->data = $data;
@@ -78,7 +96,16 @@ final class Property extends AbstractModel
         // IMPORTANT: if you use this method be sure that the type of the property is already set
         // do not set data for object, asset and document here, this is loaded dynamically when calling $this->getData();
         if ($this->type == 'date') {
-            $this->data = \Catlyn\Tool\Serialize::unserialize($data);
+            $this->data = null;
+            if (is_string($data) && $data !== '') {
+                // only date objects are expected here, and a broken value must not make the element unloadable
+                try {
+                    $date = Serialize::unserialize($data, [Carbon::class, CarbonImmutable::class, DateTime::class, DateTimeImmutable::class]);
+                } catch (Throwable) {
+                    $date = null;
+                }
+                $this->data = $date instanceof DateTimeInterface ? $date : null;
+            }
         } elseif ($this->type == 'bool') {
             $this->data = false;
             if (!empty($data)) {

@@ -159,6 +159,22 @@ A workflow transition no longer needs an `options` block. Without one, it gets t
 - Word and XLIFF export skip elements the user cannot view. XLIFF import needs `save` (and `publish` for published elements) on every imported element.
 - WebDAV refuses requests without a logged-in user. MOVE checks `rename` (same folder), `settings` on the asset and `create` on the target folder (other folder), and `publish`/`delete` when it overwrites. Deleting a folder needs `delete` on everything inside it.
 
+### Stored PHP data and class definitions
+
+- `Catlyn\Tool\Serialize::unserialize()` no longer restores objects unless you pass the classes you expect as second argument (`allowed_classes`). Without it, objects come back as `__PHP_Incomplete_Class`.
+- Element data that legitimately holds objects (versions, recycle bin, editing sessions, `tmp_store`, block and hotspot fields, document editables) is read with `Serialize::unserializeTrusted()`. It restores classes in `Catlyn\Model` and `Catlyn\ValueObject`, their subclasses (model overrides), and the Carbon and PHP date classes. If a custom data type or editable stores objects of other classes, list them, or their namespace with a trailing backslash, under `catlyn.security.trusted_serialized_classes`:
+
+  ```yaml
+  catlyn:
+      security:
+          trusted_serialized_classes:
+              - App\Model\Value\Price
+              - 'App\Model\Value\'
+  ```
+
+- Class definitions, field collections and object bricks are rejected on save and import if a field name is not a plain identifier (`[a-zA-Z_][a-zA-Z0-9_]*`), if the class name or id has extra characters, or if a parent class, interface or trait is not a plain class name. Titles and descriptions can no longer close the comments in generated classes.
+- A `date` property set from the admin is stored as a date, not as the submitted string.
+
 ## Known issues
 
 [KNOWN_ISSUES.md](KNOWN_ISSUES.md) lists what is not fixed yet, including the upstream security advisories.

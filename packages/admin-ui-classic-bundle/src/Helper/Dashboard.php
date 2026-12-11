@@ -60,8 +60,8 @@ final class Dashboard
 
         if (empty($this->dashboards)) {
             if (is_file($this->getConfigFile())) {
-                $dashboards = Serialize::unserialize(file_get_contents($this->getConfigFile()));
-                if (!empty($dashboards)) {
+                $dashboards = Serialize::unserialize(file_get_contents($this->getConfigFile()), false);
+                if (!empty($dashboards) && is_array($dashboards)) {
                     $this->dashboards = $dashboards;
                 }
             }

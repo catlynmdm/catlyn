@@ -28,6 +28,7 @@ use Catlyn\Security\User\UserProvider;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 class Authentication
 {
@@ -78,7 +79,10 @@ class Authentication
         });
 
         try {
-            $token = unserialize($serializedToken);
+            // only restore security tokens, users and Catlyn models, never arbitrary classes from the session payload
+            $token = unserialize($serializedToken, [
+                'allowed_classes' => Serialize::getTrustedClassesIn($serializedToken, [TokenInterface::class, UserInterface::class]),
+            ]);
         } catch (ErrorException $e) {
             if (0x37313BC !== $e->getCode()) {
                 throw $e;

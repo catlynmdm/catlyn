@@ -19,6 +19,7 @@ use Catlyn;
 use Catlyn\Loader\ImplementationLoader\Exception\UnsupportedException;
 use Catlyn\Model\Asset;
 use Catlyn\Model\DataObject\AbstractObject;
+use Catlyn\Model\DataObject\ClassDefinition\Service;
 use Catlyn\Model\Document;
 use Catlyn\Model\Document\Page;
 use Catlyn\Model\Document\Snippet;
@@ -76,6 +77,10 @@ trait Relation
             if ($classes = $this->getClasses()) {
                 $classMap = $factory->getClassMap();
                 foreach ($classes as $item) {
+                    // the configured name is written into generated code, skip anything that is not a class name
+                    if (!is_string($item['classes'] ?? null) || !Service::isValidIdentifier($item['classes'])) {
+                        continue;
+                    }
                     /**
                      * Don´t use the factory method getClassNameFor here, because it will actually load the requested class and this could
                      * lead to problems during classes-rebuild command.

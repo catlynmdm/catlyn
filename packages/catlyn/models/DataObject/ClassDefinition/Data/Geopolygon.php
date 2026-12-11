@@ -73,7 +73,9 @@ class Geopolygon extends AbstractGeo implements ResourcePersistenceAwareInterfac
      */
     public function getDataFromResource(mixed $data, ?DataObject\Concrete $object = null, array $params = []): ?array
     {
-        return Serialize::unserialize($data);
+        $points = Serialize::unserialize($data, [DataObject\Data\GeoCoordinates::class]);
+
+        return is_array($points) ? $points : null;
     }
 
     /**

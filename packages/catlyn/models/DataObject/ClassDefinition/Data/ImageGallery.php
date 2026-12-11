@@ -141,7 +141,10 @@ class ImageGallery extends Data implements ResourcePersistenceAwareInterface, Qu
 
         $images = $data[$this->getName() . '__images'];
         $hotspots = $data[$this->getName() . '__hotspots'];
-        $hotspots = Serialize::unserialize($hotspots);
+        $hotspots = Serialize::unserialize($hotspots, false);
+        if (!is_array($hotspots)) {
+            $hotspots = [];
+        }
 
         if (!$images) {
             return $this->createEmptyImageGallery($params);
@@ -154,7 +157,7 @@ class ImageGallery extends Data implements ResourcePersistenceAwareInterface, Qu
         $images = array_map('intval', explode(',', $images));
         for ($i = 1; $i < count($images) - 1; $i++) {
             $imageId = $images[$i];
-            $hotspotData = $hotspots[$i - 1];
+            $hotspotData = $hotspots[$i - 1] ?? null;
 
             $itemData = [
                 $fd->getName() . '__image' => $imageId,

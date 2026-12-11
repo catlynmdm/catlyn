@@ -63,6 +63,8 @@ final class CatlynCoreExtension extends ConfigurableExtension implements Prepend
             $container->setParameter('catlyn.encryption.secret', $config['encryption']['secret']);
         }
 
+        $container->setParameter('catlyn.security.trusted_serialized_classes', $config['security']['trusted_serialized_classes']);
+
         $container->setParameter('catlyn.translations.admin_translation_mapping', $config['translations']['admin_translation_mapping']);
 
         $container->setParameter('catlyn.web_profiler.toolbar.excluded_routes', $config['web_profiler']['toolbar']['excluded_routes']);

@@ -90,7 +90,7 @@ class Tree extends DAV\Tree
                         throw new DAV\Exception\Forbidden('Missing "create" permission on the folder or "delete" permission on the source');
                     }
 
-                    $asset = \Catlyn\Tool\Serialize::unserialize($log['/' .$destinationPath]['data']);
+                    $asset = \Catlyn\Tool\Serialize::unserializeTrusted($log['/' .$destinationPath]['data']);
                     if (!$asset instanceof Asset) {
                         $asset = null;
                     }

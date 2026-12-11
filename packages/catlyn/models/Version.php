@@ -276,7 +276,7 @@ final class Version extends AbstractModel
         }
 
         if ($this->getSerialized()) {
-            $data = Serialize::unserialize($data);
+            $data = Serialize::unserializeTrusted($data);
             //clear runtime cache to avoid dealing with marshalled data
             Catlyn::collectGarbage();
             if ($data instanceof __PHP_Incomplete_Class) {

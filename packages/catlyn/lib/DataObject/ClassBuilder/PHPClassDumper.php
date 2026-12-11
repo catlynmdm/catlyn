@@ -30,6 +30,9 @@ class PHPClassDumper implements PHPClassDumperInterface
 
     public function dumpPHPClasses(ClassDefinition $classDefinition): void
     {
+        // names of the definition are written into the generated code
+        $classDefinition->validateIdentifiers();
+
         $classFilePath = $classDefinition->getPhpClassFile();
         $phpClass = $this->classBuilder->buildClass($classDefinition);
 

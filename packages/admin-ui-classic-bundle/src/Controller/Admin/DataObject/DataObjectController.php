@@ -787,8 +787,8 @@ class DataObjectController extends ElementControllerBase implements KernelContro
             // grid-config
             $configFile = CATLYN_CONFIGURATION_DIRECTORY . '/object/grid/' . $object->getId() . '-user_' . $this->getAdminUser()->getId() . '.psf';
             if (is_file($configFile)) {
-                $gridConfig = Tool\Serialize::unserialize(file_get_contents($configFile));
-                if ($gridConfig) {
+                $gridConfig = Tool\Serialize::unserialize(file_get_contents($configFile), false);
+                if ($gridConfig && is_array($gridConfig)) {
                     $selectedClassId = $gridConfig['classId'];
 
                     foreach ($objectData['classes'] as $class) {

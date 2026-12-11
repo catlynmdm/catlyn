@@ -17,6 +17,7 @@ namespace Catlyn\Model\DataObject\ClassDefinition\CustomLayout;
 use Exception;
 use Catlyn\Config;
 use Catlyn\Model;
+use Catlyn\Tool\Serialize;
 use Symfony\Component\Uid\Uuid as Uid;
 use Symfony\Component\Uid\UuidV4;
 
@@ -65,7 +66,7 @@ class Dao extends Model\Dao\CatlynLocationAwareConfigDao
             }
 
             if ($data && is_string($data['layoutDefinitions'] ?? null)) {
-                $data['layoutDefinitions'] = unserialize($data['layoutDefinitions']);
+                $data['layoutDefinitions'] = Serialize::unserializeTrusted($data['layoutDefinitions']);
             } elseif (is_array($data['layoutDefinitions'] ?? null)) {
                 $data['layoutDefinitions'] = Model\DataObject\ClassDefinition\Service::generateLayoutTreeFromArray($data['layoutDefinitions'], true);
             }

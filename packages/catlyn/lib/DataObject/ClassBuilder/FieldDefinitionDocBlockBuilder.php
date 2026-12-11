@@ -21,7 +21,7 @@ class FieldDefinitionDocBlockBuilder implements FieldDefinitionDocBlockBuilderIn
 {
     public function buildFieldDefinitionDocBlock(ClassDefinition\Data $fieldDefinition, int $level = 1): string
     {
-        $text = str_pad('', $level, '-').' '.$fieldDefinition->getName().' ['.$fieldDefinition->getFieldtype()."]\n";
+        $text = str_pad('', $level, '-').' '.ClassDefinition\Service::escapeDocComment($fieldDefinition->getName()).' ['.ClassDefinition\Service::escapeDocComment($fieldDefinition->getFieldtype())."]\n";
 
         if (method_exists($fieldDefinition, 'getFieldDefinitions')) {
             foreach ($fieldDefinition->getFieldDefinitions() as $subDefinition) {

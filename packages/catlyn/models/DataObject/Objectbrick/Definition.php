@@ -139,6 +139,25 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
     /**
      * @throws Exception
      */
+    /**
+     * @throws Exception
+     *
+     * @internal
+     */
+    public function validateIdentifiers(): void
+    {
+        parent::validateIdentifiers();
+
+        foreach ($this->classDefinitions as $classDefinition) {
+            foreach (['classname', 'fieldname'] as $property) {
+                $value = $classDefinition[$property] ?? null;
+                if (!is_string($value) || !DataObject\ClassDefinition\Service::isValidIdentifier($value)) {
+                    throw new Exception(sprintf('Invalid %s in class definitions of object-brick %s', $property, $this->getKey()));
+                }
+            }
+        }
+    }
+
     public function save(bool $saveDefinitionFile = true): void
     {
         if (!$this->getKey()) {
@@ -149,10 +168,7 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
             throw new Exception(sprintf('Invalid key for object-brick: %s', $this->getKey()));
         }
 
-        if ($this->getParentClass() && !preg_match('/^[a-zA-Z_\x7f-\xff\\\][a-zA-Z0-9_\x7f-\xff\\\]*\z/', $this->getParentClass())) {
-            throw new Exception(sprintf('Invalid parentClass value for class definition: %s',
-                $this->getParentClass()));
-        }
+        $this->validateIdentifiers();
 
         $this->checkTablenames();
         $this->checkContainerRestrictions();

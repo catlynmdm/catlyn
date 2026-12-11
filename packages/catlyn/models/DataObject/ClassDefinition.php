@@ -330,6 +330,8 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
         }
 
         $fieldDefinitions = $this->getFieldDefinitions();
+        // names end up in generated PHP code and in schema changes, see validateIdentifiers()
+        $this->validateIdentifiers();
         foreach ($fieldDefinitions as $fd) {
             if ($fd->isForbiddenName()) {
                 throw new Exception(sprintf('Forbidden name used for field definition: %s', $fd->getName()));
@@ -347,14 +349,12 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
             $this->setId((string) $maxId);
         }
 
-        // Name and ID end up in table names, class names and file paths: match the whole
-        // string. `\z` rather than `$`, because `$` also matches before a trailing newline.
-        if (!preg_match('/^[a-zA-Z]\w+\z/', (string) $this->getName())) {
-            throw new Exception(sprintf('Invalid name for class definition: %s', $this->getName()));
+        if (!preg_match('/^[a-zA-Z]\w+$/D', (string) $this->getName())) {
+            throw new Exception(sprintf('Invalid name for class definition: %s', htmlspecialchars((string) $this->getName())));
         }
 
-        if (!preg_match('/^[a-zA-Z0-9][a-zA-Z0-9_]*\z/', (string) $this->getId())) {
-            throw new Exception(sprintf('Invalid ID `%s` for class definition %s', $this->getId(), $this->getName()));
+        if (!preg_match('/^[a-zA-Z0-9]([a-zA-Z0-9_]+)?$/D', (string) $this->getId())) {
+            throw new Exception(sprintf('Invalid ID `%s` for class definition %s', htmlspecialchars((string) $this->getId()), $this->getName()));
         }
 
         foreach ($this->getCompositeIndices() as $compositeIndex) {
@@ -362,14 +362,6 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
                 $compositeIndex['index_key'] ?? null,
                 $compositeIndex['index_columns'] ?? null
             );
-        }
-
-        foreach (['parentClass', 'listingParentClass', 'useTraits', 'listingUseTraits'] as $propertyName) {
-            $propertyValue = $this->{'get'.ucfirst($propertyName)}();
-            if ($propertyValue && !preg_match('/^[a-zA-Z_\x7f-\xff\\\][a-zA-Z0-9_\x7f-\xff\\\ ,]*\z/', $propertyValue)) {
-                throw new Exception(sprintf('Invalid %s value for class definition: %s', $propertyName,
-                    $this->getParentClass()));
-            }
         }
 
         $isUpdate = $this->exists();
@@ -420,6 +412,46 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
     }
 
     /**
+     * Validates the names and class references of this definition that are written into generated PHP code.
+     *
+     * @throws Exception
+     *
+     * @internal
+     */
+    public function validateIdentifiers(): void
+    {
+        if (!preg_match('/^[a-zA-Z]\w+$/D', (string) $this->getName())) {
+            throw new Exception(sprintf('Invalid name for class definition: %s', htmlspecialchars((string) $this->getName())));
+        }
+
+        $id = (string) $this->getId();
+        if ($id !== '' && !preg_match('/^[a-zA-Z0-9]([a-zA-Z0-9_]+)?$/D', $id)) {
+            throw new Exception(sprintf('Invalid ID `%s` for class definition %s', htmlspecialchars($id), $this->getName()));
+        }
+
+        DataObject\ClassDefinition\Service::validateFieldDefinitionNames($this);
+
+        foreach (['parentClass', 'listingParentClass'] as $propertyName) {
+            $propertyValue = $this->{'get'.ucfirst($propertyName)}();
+            if ($propertyValue && !DataObject\ClassDefinition\Service::isValidClassName($propertyValue)) {
+                throw new Exception(sprintf('Invalid %s value for class definition: %s', $propertyName,
+                    htmlspecialchars($propertyValue)));
+            }
+        }
+
+        foreach (['useTraits', 'listingUseTraits', 'implementsInterfaces'] as $propertyName) {
+            $propertyValue = (string) $this->{'get'.ucfirst($propertyName)}();
+            foreach (explode(',', $propertyValue) as $part) {
+                $part = trim($part);
+                if ($part !== '' && !DataObject\ClassDefinition\Service::isValidClassName($part)) {
+                    throw new Exception(sprintf('Invalid %s value for class definition: %s', $propertyName,
+                        htmlspecialchars($propertyValue)));
+                }
+            }
+        }
+    }
+
+    /**
      * @throws Exception
      *
      * @internal
@@ -466,11 +498,11 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
         $cd .= ' * Variants: '.($this->getAllowVariants() ? 'yes' : 'no')."\n";
 
         if ($title = $this->getTitle()) {
-            $cd .= ' * Title: ' . $title."\n";
+            $cd .= ' * Title: ' . str_replace("\n", ' ', DataObject\ClassDefinition\Service::escapeDocComment($title))."\n";
         }
 
         if ($description = $this->getDescription()) {
-            $description = str_replace(['/**', '*/', '//'], '', $description);
+            $description = DataObject\ClassDefinition\Service::escapeDocComment($description);
             $description = str_replace("\n", "\n * ", $description);
 
             $cd .= ' * '.$description."\n";

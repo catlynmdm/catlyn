@@ -27,6 +27,9 @@ class FieldDefinitionPropertiesBuilder implements FieldDefinitionPropertiesBuild
         $cd .= 'protected $className = "'.$classDefinition->getName().'"'.";\n";
 
         foreach ($classDefinition->getFieldDefinitions() as $key => $def) {
+            if (!ClassDefinition\Service::isValidIdentifier((string) $key)) {
+                throw new \InvalidArgumentException(sprintf('Invalid field name: %s', htmlspecialchars((string) $key)));
+            }
             if (!$def instanceof ClassDefinition\Data\ReverseObjectRelation && !$def instanceof ClassDefinition\Data\CalculatedValue
             ) {
                 $cd .= 'protected $'.$key.";\n";

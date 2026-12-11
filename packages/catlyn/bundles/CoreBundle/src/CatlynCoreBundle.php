@@ -33,6 +33,7 @@ use Catlyn\Bundle\CoreBundle\DependencyInjection\Compiler\ServiceControllersPass
 use Catlyn\Bundle\CoreBundle\DependencyInjection\Compiler\TranslationSanitizerPass;
 use Catlyn\Bundle\CoreBundle\DependencyInjection\Compiler\WorkflowPass;
 use Catlyn\Bundle\CoreBundle\DependencyInjection\CatlynCoreExtension;
+use Catlyn\Tool\Serialize;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
@@ -66,6 +67,13 @@ class CatlynCoreBundle extends Bundle
         $container->addCompilerPass(new TranslationSanitizerPass());
         $container->addCompilerPass(new SerializerPass());
         $container->addCompilerPass(new ImageAdapterAliasPass());
+    }
+
+    public function boot(): void
+    {
+        if ($this->container?->hasParameter('catlyn.security.trusted_serialized_classes')) {
+            Serialize::setAdditionalTrustedClasses($this->container->getParameter('catlyn.security.trusted_serialized_classes'));
+        }
     }
 
     public function getPath(): string

@@ -125,14 +125,19 @@ class Hotspotimage extends Data implements ResourcePersistenceAwareInterface, Qu
         }
         $image = Asset::getById($imageId);
         if ($image) {
-            $metaData = $data[$this->getName() . '__hotspots'];
+            $metaData = $data[$this->getName() . '__hotspots'] ?? null;
+            $metaData = is_string($metaData) ? $metaData : null;
 
             // check if the data is JSON (backward compatibility)
-            $md = json_decode($metaData, true);
+            $md = $metaData !== null ? json_decode($metaData, true) : null;
             if (!$md) {
-                $md = Serialize::unserialize($metaData);
+                // hotspot data may reference elements, so Catlyn model classes have to be restored
+                $md = Serialize::unserializeTrusted($metaData);
             } elseif (is_array($md)) {
                 $md['hotspots'] = $md;
+            }
+            if (!is_array($md)) {
+                $md = [];
             }
 
             $hotspots = empty($md['hotspots']) ? [] : $md['hotspots'];
@@ -145,7 +150,7 @@ class Hotspotimage extends Data implements ResourcePersistenceAwareInterface, Qu
                 }
 
                 foreach ($data as &$element) {
-                    if (array_key_exists('data', $element) && is_array($element['data']) && count($element['data']) > 0) {
+                    if (is_array($element) && array_key_exists('data', $element) && is_array($element['data']) && count($element['data']) > 0) {
                         foreach ($element['data'] as &$metaData) {
                             // this is for backward compatibility (Array vs. MarkerHotspotItem)
                             if (is_array($metaData)) {
@@ -205,7 +210,7 @@ class Hotspotimage extends Data implements ResourcePersistenceAwareInterface, Qu
                 }
 
                 foreach ($data as &$element) {
-                    if (array_key_exists('data', $element) && is_array($element['data']) && count($element['data']) > 0) {
+                    if (is_array($element) && array_key_exists('data', $element) && is_array($element['data']) && count($element['data']) > 0) {
                         foreach ($element['data'] as &$metaData) {
                             if ($metaData['value'] instanceof Element\ElementInterface) {
                                 $metaData['value'] = $metaData['value']->getRealFullPath();
@@ -244,7 +249,7 @@ class Hotspotimage extends Data implements ResourcePersistenceAwareInterface, Qu
             }
 
             foreach ($data as &$element) {
-                if (array_key_exists('data', $element) && is_array($element['data']) && count($element['data']) > 0) {
+                if (is_array($element) && array_key_exists('data', $element) && is_array($element['data']) && count($element['data']) > 0) {
                     foreach ($element['data'] as &$metaData) {
                         $metaData = new Element\Data\MarkerHotspotItem($metaData);
                         if (in_array($metaData['type'], ['object', 'asset', 'document']) && $metaData->getValue()) {
@@ -321,7 +326,7 @@ class Hotspotimage extends Data implements ResourcePersistenceAwareInterface, Qu
                 }
 
                 foreach ($d as $element) {
-                    if (array_key_exists('data', $element) && is_array($element['data']) && count($element['data']) > 0) {
+                    if (is_array($element) && array_key_exists('data', $element) && is_array($element['data']) && count($element['data']) > 0) {
                         foreach ($element['data'] as $metaData) {
                             if ($metaData['value'] instanceof Element\ElementInterface) {
                                 if (!array_key_exists($metaData['value']->getCacheTag(), $tags)) {
@@ -361,7 +366,7 @@ class Hotspotimage extends Data implements ResourcePersistenceAwareInterface, Qu
                 }
 
                 foreach ($data as $element) {
-                    if (array_key_exists('data', $element) && is_array($element['data']) && count($element['data']) > 0) {
+                    if (is_array($element) && array_key_exists('data', $element) && is_array($element['data']) && count($element['data']) > 0) {
                         foreach ($element['data'] as $metaData) {
                             if ($metaData['value'] instanceof Element\ElementInterface) {
                                 $dependencies[$metaData['type'] . '_' . $metaData['value']->getId()] = [
