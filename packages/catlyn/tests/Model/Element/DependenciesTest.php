@@ -164,6 +164,41 @@ class DependenciesTest extends ModelTestCase
     }
 
     /**
+     * The path filter of the dependency grids is a regular expression value, never SQL.
+     */
+    public function testPathFilterValueIsNotInterpretedAsSql(): void
+    {
+        /** @var Unittest $source */
+        $source = TestHelper::createEmptyObject('depfilter-source-');
+        $targets = [
+            TestHelper::createEmptyObject('depfilter-a-'),
+            TestHelper::createEmptyObject('depfilter-b-'),
+        ];
+        $source->setMultihref($targets);
+        $source->save();
+
+        $requires = $source->getDependencies();
+        $requiredBy = $targets[0]->getDependencies();
+
+        // legitimate filters keep working
+        $this->assertCount(2, $requires->getFilterRequiresByPath(0, 10, 'depfilter-'));
+        $filtered = $requires->getFilterRequiresByPath(0, 10, strtolower($targets[0]->getKey()));
+        $this->assertCount(1, $filtered);
+        $this->assertEquals($targets[0]->getId(), $filtered[0]['id']);
+        $this->assertCount(0, $requires->getFilterRequiresByPath(0, 10, 'no-such-path'));
+
+        $filtered = $requiredBy->getFilterRequiredByPath(0, 10, 'depfilter-source-');
+        $this->assertCount(1, $filtered);
+        $this->assertEquals($source->getId(), $filtered[0]['id']);
+
+        // quotes in the value must neither break the query nor widen the result
+        foreach (["' OR '1'='1", "x' OR 1=1 OR 'x", "\\' OR 1=1 #"] as $value) {
+            $this->assertSame([], $requires->getFilterRequiresByPath(0, 10, $value), $value);
+            $this->assertSame([], $requiredBy->getFilterRequiredByPath(0, 10, $value), $value);
+        }
+    }
+
+    /**
      * @param Concrete[] $targets
      */
     private function saveElementDependencies(ElementInterface $source, array $targets): void

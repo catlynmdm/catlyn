@@ -89,17 +89,17 @@ class Dao extends Model\Dao\AbstractDao
             SELECT d.targetid as id, d.targettype as type
             FROM dependencies d
             INNER JOIN objects o ON o.id = d.targetid AND d.targettype= 'object'
-            WHERE d.sourcetype = '" . $sourceType. "' AND d.sourceid = " . $sourceId . " AND LOWER(CONCAT(o.path, o.key)) RLIKE '".$value."'
+            WHERE d.sourcetype = :elementType AND d.sourceid = :elementId AND LOWER(CONCAT(o.path, o.key)) RLIKE :filterValue
             UNION
             SELECT d.targetid as id, d.targettype as type
             FROM dependencies d
             INNER JOIN documents doc ON doc.id = d.targetid AND d.targettype= 'document'
-            WHERE d.sourcetype = '" . $sourceType. "' AND d.sourceid = " . $sourceId . " AND LOWER(CONCAT(doc.path, doc.key)) RLIKE '".$value."'
+            WHERE d.sourcetype = :elementType AND d.sourceid = :elementId AND LOWER(CONCAT(doc.path, doc.key)) RLIKE :filterValue
             UNION
             SELECT d.targetid as id, d.targettype as type
             FROM dependencies d
             INNER JOIN assets a ON a.id = d.targetid AND d.targettype= 'asset'
-            WHERE d.sourcetype = '" . $sourceType. "' AND d.sourceid = " . $sourceId . " AND LOWER(CONCAT(a.path, a.filename)) RLIKE '".$value."'
+            WHERE d.sourcetype = :elementType AND d.sourceid = :elementId AND LOWER(CONCAT(a.path, a.filename)) RLIKE :filterValue
         ) dep
         ORDER BY " . $orderBy . ' ' . $orderDirection;
 
@@ -107,7 +107,11 @@ class Dao extends Model\Dao\AbstractDao
             $query = sprintf($query . ' LIMIT %d,%d', $offset, $limit);
         }
 
-        $requiresByPath = $this->db->fetchAllAssociative($query);
+        $requiresByPath = $this->db->fetchAllAssociative($query, [
+            'elementType' => $sourceType,
+            'elementId' => $sourceId,
+            'filterValue' => (string) $value,
+        ]);
 
         if (count($requiresByPath) > 0) {
             return $requiresByPath;
@@ -147,17 +151,17 @@ class Dao extends Model\Dao\AbstractDao
             SELECT d.sourceid as id, d.sourcetype as type
             FROM dependencies d
             INNER JOIN objects o ON o.id = d.sourceid AND d.targettype= 'object'
-            WHERE d.targettype = '" . $targetType. "' AND d.targetid = " . $targetId . " AND LOWER(CONCAT(o.path, o.key)) RLIKE '".$value."'
+            WHERE d.targettype = :elementType AND d.targetid = :elementId AND LOWER(CONCAT(o.path, o.key)) RLIKE :filterValue
             UNION
             SELECT d.sourceid as id, d.sourcetype as type
             FROM dependencies d
             INNER JOIN documents doc ON doc.id = d.sourceid AND d.targettype= 'document'
-            WHERE d.targettype = '" . $targetType. "' AND d.targetid = " . $targetId . " AND LOWER(CONCAT(doc.path, doc.key)) RLIKE '".$value."'
+            WHERE d.targettype = :elementType AND d.targetid = :elementId AND LOWER(CONCAT(doc.path, doc.key)) RLIKE :filterValue
             UNION
             SELECT d.sourceid as id, d.sourcetype as type
             FROM dependencies d
             INNER JOIN assets a ON a.id = d.sourceid AND d.targettype= 'asset'
-            WHERE d.targettype = '" . $targetType. "' AND d.targetid = " . $targetId . " AND LOWER(CONCAT(a.path, a.filename)) RLIKE '".$value."'
+            WHERE d.targettype = :elementType AND d.targetid = :elementId AND LOWER(CONCAT(a.path, a.filename)) RLIKE :filterValue
         ) dep
         ORDER BY " . $orderBy . ' ' . $orderDirection;
 
@@ -165,7 +169,11 @@ class Dao extends Model\Dao\AbstractDao
             $query = sprintf($query . ' LIMIT %d,%d', $offset, $limit);
         }
 
-        $requiredByPath = $this->db->fetchAllAssociative($query);
+        $requiredByPath = $this->db->fetchAllAssociative($query, [
+            'elementType' => $targetType,
+            'elementId' => $targetId,
+            'filterValue' => (string) $value,
+        ]);
 
         if (count($requiredByPath) > 0) {
             return $requiredByPath;
@@ -337,17 +345,17 @@ class Dao extends Model\Dao\AbstractDao
                 SELECT d.sourceid as id, d.sourcetype as `type`, CONCAT(o.path, o.key) as `path`
                 FROM dependencies d
                 JOIN objects o ON o.id = d.sourceid
-                WHERE d.targettype = '" . $targetType. "' AND d.targetid = " . $targetId . " AND d.sourceType = 'object'
+                WHERE d.targettype = :targetType AND d.targetid = :targetId AND d.sourceType = 'object'
                 UNION
                 SELECT d.sourceid as id, d.sourcetype as `type`, CONCAT(doc.path, doc.key) as `path`
                 FROM dependencies d
                 JOIN documents doc ON doc.id = d.sourceid
-                WHERE d.targettype = '" . $targetType. "' AND d.targetid = " . $targetId . " AND d.sourceType = 'document'
+                WHERE d.targettype = :targetType AND d.targetid = :targetId AND d.sourceType = 'document'
                 UNION
                 SELECT d.sourceid as id, d.sourcetype as `type`, CONCAT(a.path, a.filename) as `path`
                 FROM dependencies d
                 JOIN assets a ON a.id = d.sourceid
-                WHERE d.targettype = '" . $targetType. "' AND d.targetid = " . $targetId . " AND d.sourceType = 'asset'
+                WHERE d.targettype = :targetType AND d.targetid = :targetId AND d.sourceType = 'asset'
             ) dep
             ORDER BY " . $orderBy . ' ' . $orderDirection;
 
@@ -355,7 +363,10 @@ class Dao extends Model\Dao\AbstractDao
             $query .= ' LIMIT ' . $offset . ', ' . $limit;
         }
 
-        return $this->db->fetchAllAssociative($query);
+        return $this->db->fetchAllAssociative($query, [
+            'targetType' => $targetType,
+            'targetId' => (int) $targetId,
+        ]);
     }
 
     /**
