@@ -13,6 +13,7 @@ const sidebars: SidebarsConfig = {
         'getting-started/first-steps',
         'getting-started/requirements',
         'getting-started/install-server',
+        'getting-started/migrate-from-pimcore',
       ],
     },
     {

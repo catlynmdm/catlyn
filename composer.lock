@@ -207,7 +207,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/catlyn",
-                "reference": "9c381afeb75b9d5cbf6fd536b6bbade429cc73a1"
+                "reference": "3abdc2ea637a645ffdd6107ec97d46c1b41c1651"
             },
             "require": {
                 "composer-runtime-api": "^2.0",
@@ -332,6 +332,7 @@
                 "phpstan/phpstan": "^2.1",
                 "phpstan/phpstan-symfony": "^2.0",
                 "phpunit/phpunit": "^13.0",
+                "rector/rector": "^2.0",
                 "symfony/dotenv": "^7.4",
                 "symfony/runtime": "^7.4",
                 "webmozarts/console-parallelization": "^2.1"
@@ -350,7 +351,8 @@
                 "webmozarts/console-parallelization": "Required for parallelization of console commands"
             },
             "bin": [
-                "bin/catlyn-install"
+                "bin/catlyn-install",
+                "bin/catlyn-migrate-project"
             ],
             "type": "library",
             "autoload": {

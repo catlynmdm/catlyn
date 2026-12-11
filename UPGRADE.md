@@ -1,8 +1,6 @@
 # Upgrading Catlyn
 
-This guide takes a project from Catlyn 1.0.0-beta.1 to 1.0.0. Catlyn 1.0.0 moves the platform to PHP 8.5, Symfony 7.4 LTS, Doctrine DBAL 4 and current database versions. Most of the work is on the server and in the database; project code only needs changes where it uses the APIs listed under [Changes for project code](#changes-for-project-code).
-
-Projects still on Pimcore 11 first need the renames listed in [NOTICE.md](NOTICE.md) (`Pimcore\` → `Catlyn\`, package names, configuration keys and so on). This guide does not cover that step.
+This guide takes a project from Catlyn 1.0.0-beta.1 to 1.0.0. Catlyn 1.0.0 moves the platform to PHP 8.5, Symfony 7.4 LTS, Doctrine DBAL 4 and current database versions. Most of the work is on the server and in the database; project code only needs changes where it uses the APIs listed under [Changes for project code](#changes-for-project-code). Projects still on Pimcore 11 follow [Migrate from Pimcore 11](https://docs.catlyn.io/getting-started/migrate-from-pimcore) instead: it converts the code (`vendor/bin/catlyn-migrate-project` and a Rector set), the database (`bin/console catlyn:migrate:from-pimcore`) and the stored versions and recycle bin.
 
 ## Requirements
 

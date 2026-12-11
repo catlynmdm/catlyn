@@ -145,6 +145,7 @@
     "phpstan/phpstan": "^2.1",
     "phpstan/phpstan-symfony": "^2.0",
     "phpunit/phpunit": "^13.0",
+    "rector/rector": "^2.0",
     "symfony/dotenv": "^7.4",
     "symfony/runtime": "^7.4",
     "webmozarts/console-parallelization": "^2.1"
@@ -216,7 +217,8 @@
     ]
   },
   "bin": [
-    "bin/catlyn-install"
+    "bin/catlyn-install",
+    "bin/catlyn-migrate-project"
   ],
   "config": {
     "sort-packages": true,
