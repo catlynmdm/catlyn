@@ -23,14 +23,14 @@ use Catlyn\Event\Model\MailEvent;
 use Catlyn\Helper\Mail as MailHelper;
 use Catlyn\Mail\Mailer;
 use Catlyn\Tool\DomCrawler;
+use Catlyn\Twig\Sandbox\SandboxRenderer;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\Header\Headers;
 use Symfony\Component\Mime\Header\MailboxListHeader;
 use Symfony\Component\Mime\Part\AbstractPart;
-use Twig\Extension\EscaperExtension;
-use Twig\Sandbox\SecurityError;
+use Twig\Error\Error as TwigError;
 
 class Mail extends Email
 {
@@ -595,35 +595,18 @@ class Mail extends Email
 
     private function renderParams(string $string, string $context): string
     {
-        $templatingEngine = Catlyn::getContainer()->get('catlyn.templating.engine.delegating');
-        $defaultStrategy = null;
-        $twig = null;
+        /** @var SandboxRenderer $renderer */
+        $renderer = Catlyn::getContainer()->get(SandboxRenderer::class);
 
         try {
-            $twig = $templatingEngine->getTwigEnvironment(true);
-
-            // If rendering an email subject, disable Twig's auto-escaping temporarily
-            if ($context === 'subject') {
-                $escaper = $twig->getExtension(EscaperExtension::class);
-                $defaultStrategy = $escaper->getDefaultStrategy('__string_template__');
-                $escaper->setDefaultStrategy(false);
-            }
-
-            $template = $twig->createTemplate($string, 'catlyn_email_' . $context);
-
-            return $template->render($this->getParams());
-        } catch (SecurityError $e) {
+            // the subject is plain text, so it is rendered without HTML auto-escaping
+            return $renderer->render($string, $this->getParams(), $context !== 'subject', 'catlyn_email_' . $context);
+        } catch (TwigError $e) {
+            // sandbox violations, and functions or filters that are not allowed (unknown in the sandbox)
             Logger::err((string) $e);
 
             throw new Exception(sprintf('Failed rendering the %s: %s. Please check your twig sandbox security policy or contact the administrator.',
-                $context, substr($e->getMessage(), 0, strpos($e->getMessage(), ' in "__string'))));
-        } finally {
-            // Restore the default escaping strategy (HTML) after rendering the subject
-            if ($twig instanceof \Twig\Environment && $defaultStrategy !== null) {
-                $twig->getExtension(EscaperExtension::class)->setDefaultStrategy($defaultStrategy);
-            }
-
-            $templatingEngine->disableSandboxExtensionFromTwigEnvironment();
+                $context, $e->getRawMessage()), 0, $e);
         }
     }
 

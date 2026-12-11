@@ -78,6 +78,9 @@ final class CatlynCoreExtension extends ConfigurableExtension implements Prepend
         $container->setParameter('catlyn.templating.twig.sandbox_security_policy.tags', $config['templating_engine']['twig']['sandbox_security_policy']['tags']);
         $container->setParameter('catlyn.templating.twig.sandbox_security_policy.filters', $config['templating_engine']['twig']['sandbox_security_policy']['filters']);
         $container->setParameter('catlyn.templating.twig.sandbox_security_policy.functions', $config['templating_engine']['twig']['sandbox_security_policy']['functions']);
+        $container->setParameter('catlyn.templating.twig.sandbox_security_policy.tests', $config['templating_engine']['twig']['sandbox_security_policy']['tests']);
+        $container->setParameter('catlyn.templating.twig.sandbox_security_policy.methods', $config['templating_engine']['twig']['sandbox_security_policy']['methods']);
+        $container->setParameter('catlyn.templating.twig.sandbox_security_policy.properties', $config['templating_engine']['twig']['sandbox_security_policy']['properties']);
 
         // register catlyn config on container
         // TODO is this bad practice?

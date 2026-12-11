@@ -24,6 +24,8 @@ use Catlyn\Bundle\XliffBundle\TranslationItemCollection\TranslationItemCollectio
 use Catlyn\Controller\Traits\JsonHelperTrait;
 use Catlyn\Controller\UserAwareController;
 use Catlyn\Logger;
+use Catlyn\Model\DataObject\Concrete;
+use Catlyn\Model\Document;
 use Catlyn\Model\Element;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -52,8 +54,21 @@ class XliffTranslationController extends UserAwareController
 
         $translationItems = new TranslationItemCollection();
 
+        $user = $this->getCatlynUser();
+
         foreach ($data as $el) {
-            $element = Element\Service::getElementById($el['type'], $el['id']);
+            $element = Element\Service::getElementById((string) ($el['type'] ?? ''), (int) ($el['id'] ?? 0));
+            if (!$element instanceof Element\ElementInterface) {
+                continue;
+            }
+
+            // only export what the user may see; the job list also contains children and relations
+            if (!$element->isAllowed('view', $user)) {
+                Logger::info(sprintf('XLIFF export: skipped %s %d, the user has no view permission', Element\Service::getElementType($element), $element->getId()));
+
+                continue;
+            }
+
             $translationItems->addCatlynElement($element);
         }
 
@@ -134,6 +149,15 @@ class XliffTranslationController extends UserAwareController
         try {
             $attributeSet = $importDataExtractor->extractElement($id, $step);
             if ($attributeSet) {
+                $element = $attributeSet->getTranslationItem()->getElement();
+                if (!$this->isImportAllowed($element)) {
+                    throw $this->createAccessDeniedHttpException(sprintf(
+                        'Missing permission to change %s %d',
+                        Element\Service::getElementType($element),
+                        $element->getId()
+                    ));
+                }
+
                 $importerService->import($attributeSet);
             } else {
                 Logger::warning(sprintf('Could not resolve element %s', $id));
@@ -150,5 +174,21 @@ class XliffTranslationController extends UserAwareController
         return $this->jsonResponse([
             'success' => true,
         ]);
+    }
+
+    /**
+     * Saving a translated element changes it, and changes a published element live.
+     */
+    private function isImportAllowed(Element\ElementInterface $element): bool
+    {
+        $user = $this->getCatlynUser();
+
+        if (!$element->isAllowed('save', $user)) {
+            return false;
+        }
+
+        $published = ($element instanceof Document || $element instanceof Concrete) && $element->isPublished();
+
+        return !$published || $element->isAllowed('publish', $user);
     }
 }

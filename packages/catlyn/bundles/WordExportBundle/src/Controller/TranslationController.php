@@ -25,6 +25,7 @@ use Catlyn\Model\Document\Page;
 use Catlyn\Model\Document\PageSnippet;
 use Catlyn\Model\Document\Service;
 use Catlyn\Model\Element\ElementInterface;
+use Catlyn\Model\User;
 use Catlyn\Tool;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -46,6 +47,11 @@ class TranslationController extends UserAwareController
         $this->checkPermission(self::PERMISSION);
         ini_set('display_errors', 'off');
 
+        $user = $this->getCatlynUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedHttpException();
+        }
+
         $id = $this->sanitzeExportId($request->request->getString('id'));
         $exportFile = $this->getExportFilePath($id, false);
         $data = $this->decodeJson($request->request->getString('data'));
@@ -57,19 +63,28 @@ class TranslationController extends UserAwareController
 
         foreach ($data as $el) {
             try {
-                $element = \Catlyn\Model\Element\Service::getElementById($el['type'], $el['id']);
+                $element = \Catlyn\Model\Element\Service::getElementById((string) ($el['type'] ?? ''), (int) ($el['id'] ?? 0));
                 $output = '';
+
+                if (!$element instanceof ElementInterface) {
+                    continue;
+                }
+
+                // only export what the user may see; the job list also contains children and relations
+                if (!$element->isAllowed('view', $user)) {
+                    Logger::info(sprintf('Word Export: skipped %s %d, the user has no view permission', \Catlyn\Model\Element\Service::getElementType($element), $element->getId()));
+
+                    continue;
+                }
 
                 // check supported types (subtypes)
                 if (!in_array($element->getType(), ['page', 'snippet', 'email', 'object'])) {
                     continue;
                 }
 
-                if ($element instanceof ElementInterface) {
-                    $output .= '<h1 class="element-headline">' . ucfirst(
-                        $element->getType()
-                    ) . ' - ' . $element->getRealFullPath() . ' (ID: ' . $element->getId() . ')</h1>';
-                }
+                $output .= '<h1 class="element-headline">' . ucfirst(
+                    $element->getType()
+                ) . ' - ' . $element->getRealFullPath() . ' (ID: ' . $element->getId() . ')</h1>';
 
                 if ($element instanceof PageSnippet) {
                     if ($element instanceof Page) {

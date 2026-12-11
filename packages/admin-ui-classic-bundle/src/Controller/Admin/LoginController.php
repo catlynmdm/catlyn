@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace Catlyn\Bundle\AdminBundle\Controller\Admin;
 
+use Catlyn\Bundle\AdminBundle\Helper\MailLink;
 use Catlyn\Http\RequestParams;
 use cbschuld\Browser;
 use Endroid\QrCode\Builder\Builder;
@@ -34,7 +35,6 @@ use Catlyn\Http\ResponseHelper;
 use Catlyn\Logger;
 use Catlyn\Model\User;
 use Catlyn\Security\SecurityHelper;
-use Catlyn\SystemSettingsConfig;
 use Catlyn\Tool;
 use Catlyn\Tool\Authentication;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Provider\Google\GoogleAuthenticatorInterface;
@@ -231,18 +231,11 @@ class LoginController extends AdminAbstractController implements KernelControlle
                 $token = Authentication::generateTokenByUser($user);
 
                 try {
-                    $domain = SystemSettingsConfig::get()['general']['domain'];
-                    if (!$domain) {
-                        throw new \Exception('No main domain set in system settings, unable to generate reset password link');
-                    }
-
-                    $context = $router->getContext();
-                    $context->setHost($domain);
-
-                    $loginUrl = $this->generateUrl('catlyn_admin_login_check', [
+                    // the link comes from the configured main domain, never from the request
+                    $loginUrl = MailLink::generate($router, fn () => $this->generateUrl('catlyn_admin_login_check', [
                         'token' => $token,
                         'reset' => 'true',
-                    ], UrlGeneratorInterface::ABSOLUTE_URL);
+                    ], UrlGeneratorInterface::ABSOLUTE_URL));
 
                     $event = new LostPasswordEvent($user, $loginUrl);
                     $this->eventDispatcher->dispatch($event, AdminEvents::LOGIN_LOSTPASSWORD);
@@ -252,7 +245,8 @@ class LoginController extends AdminAbstractController implements KernelControlle
                         $mail = Tool::getMail([$user->getEmail()], 'Catlyn lost password service');
                         $mail->setIgnoreDebugMode(true);
                         $mail->text("Login to catlyn and change your password using the following link. This temporary login link will expire in 24 hours: \r\n\r\n" . $loginUrl);
-                        $mail->send();
+                        // plain text, not a template: nothing in this mail is rendered by Twig
+                        $mail->sendWithoutRendering();
                     }
 
                     // directly return event response

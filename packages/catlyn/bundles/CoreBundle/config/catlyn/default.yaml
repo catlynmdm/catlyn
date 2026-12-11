@@ -344,6 +344,9 @@ catlyn:
                 tags: ['set']
                 filters: ['escape', 'trans', 'default']
                 functions: ['path', 'asset']
+                tests: ['defined', 'empty', 'null', 'none', 'iterable', 'even', 'odd', 'divisible by', 'same as']
+                methods: []
+                properties: []
 
     gotenberg:
         base_url: 'http://gotenberg:3000'

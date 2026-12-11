@@ -17,9 +17,10 @@ namespace Catlyn\Templating;
 
 use Exception;
 use Catlyn\Config;
+use Catlyn\Twig\Sandbox\SandboxRenderer;
+use LogicException;
 use Symfony\Component\HttpFoundation\Response;
 use Twig\Environment;
-use Twig\Extension\SandboxExtension;
 
 /**
  * Renders templates with Twig. Kept under its old name so existing services
@@ -53,22 +54,18 @@ class TwigDefaultDelegatingEngine
         return true;
     }
 
+    /**
+     * @param bool $sandboxed no longer supported: the main environment is never switched into
+     *                        sandbox mode. Render user-written templates with
+     *                        \Catlyn\Twig\Sandbox\SandboxRenderer instead.
+     */
     public function getTwigEnvironment(bool $sandboxed = false): Environment
     {
         if ($sandboxed) {
-            /** @var SandboxExtension $sandboxExtension */
-            $sandboxExtension = $this->twig->getExtension(SandboxExtension::class);
-            $sandboxExtension->enableSandbox();
+            throw new LogicException(sprintf('The main Twig environment cannot be sandboxed, use %s to render user-written templates.', SandboxRenderer::class));
         }
 
         return $this->twig;
-    }
-
-    public function disableSandboxExtensionFromTwigEnvironment(): void
-    {
-        /** @var SandboxExtension $sandboxExtension */
-        $sandboxExtension = $this->twig->getExtension(SandboxExtension::class);
-        $sandboxExtension->disableSandbox();
     }
 
     /**

@@ -91,7 +91,8 @@ class LogMailMaintenanceTask implements TaskInterface
 
                     $rowsProcessed += count($entries);
 
-                    $html = var_export($entries, true);
+                    // log entries hold request data: escape them and never render them as a template
+                    $html = htmlspecialchars(var_export($entries, true), ENT_QUOTES);
                     $html = "<pre>$html</pre>";
                     $mail = new \Catlyn\Mail();
                     $mail->setIgnoreDebugMode(true);
@@ -100,7 +101,7 @@ class LogMailMaintenanceTask implements TaskInterface
                         $mail->addTo(new Address($receiver, $receiver));
                     }
                     $mail->subject('Error Log '.\Catlyn\Tool::getHostUrl());
-                    $mail->send();
+                    $mail->sendWithoutRendering();
                 }
             }
         }

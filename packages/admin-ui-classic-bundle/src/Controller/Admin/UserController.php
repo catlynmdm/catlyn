@@ -19,6 +19,7 @@ use Catlyn\Bundle\AdminBundle\Controller\AdminAbstractController;
 use Catlyn\Bundle\AdminBundle\Helper\User as UserHelper;
 use Catlyn\Bundle\AdminBundle\Perspective\Config;
 use Catlyn\Controller\KernelControllerEventInterface;
+use Catlyn\Bundle\AdminBundle\Helper\MailLink;
 use Catlyn\Http\RequestParams;
 use Catlyn\Logger;
 use Catlyn\Model\Asset;
@@ -1052,24 +1053,20 @@ class UserController extends AdminAbstractController implements KernelController
 
                 $token = Tool\Authentication::generateTokenByUser($user);
 
-                $domain = SystemSettingsConfig::get()['general']['domain'];
-                if (!$domain) {
-                    throw new \Exception('No main domain set in system settings, unable to generate login invitation link');
-                }
+                $domain = (string) SystemSettingsConfig::get()['general']['domain'];
 
-                $context = $router->getContext();
-                $context->setHost($domain);
-
-                $loginUrl = $this->generateCustomUrl([
+                // the link comes from the configured main domain, never from the request
+                $loginUrl = MailLink::generate($router, fn () => $this->generateCustomUrl([
                     'token' => $token,
                     'reset' => true,
-                ]);
+                ]));
 
                 try {
-                    $mail = Tool::getMail([$user->getEmail()], 'Catlyn login invitation for ' . Tool::getHostname());
+                    $mail = Tool::getMail([$user->getEmail()], 'Catlyn login invitation for ' . $domain);
                     $mail->setIgnoreDebugMode(true);
                     $mail->text("Login to catlyn and change your password using the following link. This temporary login link will expire in  24 hours: \r\n\r\n" . $loginUrl);
-                    $mail->send();
+                    // plain text, not a template: nothing in this mail is rendered by Twig
+                    $mail->sendWithoutRendering();
 
                     $success = true;
                     $message = sprintf($translator->trans('invitation_link_sent', [], 'admin_ext'), $user->getEmail());

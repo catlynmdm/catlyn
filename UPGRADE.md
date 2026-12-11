@@ -142,6 +142,23 @@ Database connections no longer run `SET sql_mode = ''`. They now use the server'
 
 A workflow transition no longer needs an `options` block. Without one, it gets the defaults (`objectLayout: false`, `changePublishedState: no_change`, `unsavedChangesBehaviour: warn`) and the transition name as its label.
 
+### Twig in emails and Text layouts
+
+- Email subjects and bodies and the class-definition *Text* layout are now rendered in their own sandboxed Twig environment (`Catlyn\Twig\Sandbox\SandboxRenderer`). The main Twig environment is no longer switched into sandbox mode, and `TwigDefaultDelegatingEngine::getTwigEnvironment(true)` throws.
+- These templates only see their own variables (no `app` and no other globals) and only Twig's core features plus what `catlyn.templating_engine.twig.sandbox_security_policy` allows. `catlyn_*` functions are no longer allowed automatically: list the ones you use under `functions`. Tests (`is defined`, `is empty`, ...) are listed under `tests`.
+- Object methods are denied, except non-static getters (`get*`, `is*`, `has*`) of data objects, field collections, object bricks, localized fields and the `DataObject\Data\*` values, and a few read-only getters of assets and thumbnails (path, file name, size, dimensions, `getThumbnail()`). Allow more with `methods` (and public properties with `properties`), keyed by class name.
+
+### Emails
+
+- Lost-password, invitation and workspace password-reset mails, workflow notification mails sent from a template file, and application-logger mails are sent as they are, without Twig rendering. The links in password mails always use the main domain from the system settings, never the request's host, port or base path.
+- Stylesheet `<link>` tags are only inlined when they point to a `.css` file inside the web root (a relative path, or a URL on the installation's own host). Stylesheets on other hosts are no longer downloaded; the `<link>` stays in the email as it is.
+
+### Permissions
+
+- Custom reports: opening a report, its data, chart, drill-down options and CSV export need the report to be shared with the user (or one of the user's roles), unless the user is an admin or has `reports_config`. A CSV export can only be downloaded by the user who created it.
+- Word and XLIFF export skip elements the user cannot view. XLIFF import needs `save` (and `publish` for published elements) on every imported element.
+- WebDAV refuses requests without a logged-in user. MOVE checks `rename` (same folder), `settings` on the asset and `create` on the target folder (other folder), and `publish`/`delete` when it overwrites. Deleting a folder needs `delete` on everything inside it.
+
 ### Stored PHP data and class definitions
 
 - `Catlyn\Tool\Serialize::unserialize()` no longer restores objects unless you pass the classes you expect as second argument (`allowed_classes`). Without it, objects come back as `__PHP_Incomplete_Class`.
