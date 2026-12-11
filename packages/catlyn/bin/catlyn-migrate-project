@@ -1,0 +1,132 @@
+#!/usr/bin/env php
+<?php
+/**
+ * Catlyn
+ *
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
+ *
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
+ */
+
+// Renames Pimcore names to Catlyn names in the files of a Pimcore 11 project that Rector does not
+// cover: composer.json, .env, Docker files, config/, templates/, translations/, public/, bin/,
+// non-PHP files in src/, and var/classes and var/config.
+//
+// It needs no autoloader and no kernel, so it also runs while the project cannot boot yet.
+
+use Catlyn\Migration\Pimcore\ProjectFileRewriter;
+use Catlyn\Migration\Pimcore\RenameMap;
+
+foreach (['RenameMap', 'TextRewriteResult', 'TextRewriter', 'FileChange', 'ProjectFileRewriter'] as $class) {
+    require_once __DIR__ . '/../lib/Migration/Pimcore/' . $class . '.php';
+}
+
+$options = ['dry-run' => false, 'diff' => false, 'only' => null];
+$root = null;
+foreach (array_slice($argv, 1) as $arg) {
+    if ($arg === '--dry-run' || $arg === '-n') {
+        $options['dry-run'] = true;
+    } elseif ($arg === '--diff') {
+        $options['diff'] = true;
+    } elseif (str_starts_with($arg, '--only=')) {
+        $options['only'] = substr($arg, 7);
+    } elseif ($arg === '--help' || $arg === '-h') {
+        echo <<<'HELP'
+Usage: vendor/bin/catlyn-migrate-project [options] [project-dir]
+
+Renames Pimcore names to Catlyn names in a project's composer.json, .env files, Docker files,
+config/, templates/, translations/, public/, bin/, the non-PHP files in src/ and in
+var/classes and var/config. Run Rector for the PHP code in src/ (see the Catlyn docs).
+
+Options:
+  --dry-run, -n     Show what would change, change nothing
+  --diff            Show the changed lines of each file
+  --only=project    Only project code and configuration
+  --only=var        Only var/classes and var/config
+  -h, --help        This help
+
+HELP;
+        exit(0);
+    } elseif (str_starts_with($arg, '-')) {
+        fwrite(STDERR, "Unknown option $arg (see --help)\n");
+        exit(2);
+    } else {
+        $root = $arg;
+    }
+}
+$root = realpath($root ?? getcwd());
+if ($root === false || !is_dir($root)) {
+    fwrite(STDERR, "Project directory not found\n");
+    exit(2);
+}
+if (!file_exists($root . '/composer.json')) {
+    fwrite(STDERR, "$root has no composer.json: is this the project root?\n");
+    exit(2);
+}
+$scopes = match ($options['only']) {
+    null => [ProjectFileRewriter::SCOPE_PROJECT, ProjectFileRewriter::SCOPE_VAR],
+    'project' => [ProjectFileRewriter::SCOPE_PROJECT],
+    'var' => [ProjectFileRewriter::SCOPE_VAR],
+    default => (static function () use ($options): never {
+        fwrite(STDERR, "--only must be project or var\n");
+        exit(2);
+    })(),
+};
+
+$rewriter = new ProjectFileRewriter(RenameMap::default());
+$changes = $rewriter->plan($root, $scopes);
+
+printf("%s Pimcore => Catlyn in %s\n\n", $options['dry-run'] ? 'Dry run:' : 'Migrating', $root);
+$changed = 0;
+$renamed = 0;
+$replacements = 0;
+$warnings = [];
+$unsupported = [];
+foreach ($changes as $change) {
+    $flags = ($change->oldContent === '' && !file_exists($root . '/' . $change->path) ? 'A' : ($change->contentChanged() ? 'M' : ' ')) . ($change->renamed() ? 'R' : ' ');
+    if (trim($flags) === '') {
+        $flags = '! ';
+    }
+    printf(" %s %s%s%s\n", $flags, $change->path, $change->renamed() ? ' -> ' . $change->newPath : '', $change->replacements > 0 ? sprintf(' (%d)', $change->replacements) : '');
+    if ($options['diff'] && $change->contentChanged()) {
+        echo preg_replace('/^/m', '      ', $change->diff()), "\n";
+    }
+    $changed += $change->contentChanged() ? 1 : 0;
+    $renamed += $change->renamed() ? 1 : 0;
+    $replacements += $change->replacements;
+    foreach ($change->warnings as $warning) {
+        $warnings[$change->path . ': ' . $warning] = true;
+    }
+    foreach ($change->unsupported as $name) {
+        $unsupported[$name][] = $change->path;
+    }
+}
+
+if (!$options['dry-run']) {
+    $rewriter->apply($root, $changes);
+}
+
+printf("\n%s: %d files %s, %d renamed, %d names replaced.\n", $options['dry-run'] ? 'Would change' : 'Changed', $changed, $options['dry-run'] ? 'to change' : 'changed', $renamed, $replacements);
+if ($warnings !== []) {
+    echo "\nCheck these by hand:\n";
+    foreach (array_keys($warnings) as $warning) {
+        echo " - $warning\n";
+    }
+}
+if ($unsupported !== []) {
+    ksort($unsupported);
+    echo "\nLeft unchanged, not part of Catlyn (commercial or third-party Pimcore bundles):\n";
+    foreach ($unsupported as $name => $paths) {
+        printf(" - %s  [%s]\n", $name, implode(', ', array_unique($paths)));
+    }
+}
+if ($options['dry-run']) {
+    echo "\nNothing was written. Run again without --dry-run to apply.\n";
+} else {
+    echo "\nNext: run Rector on src/ (and tests/) with vendor/catlyn/catlyn/rector/pimcore-to-catlyn.php, then composer dump-autoload.\n";
+}
+exit(0);

@@ -281,6 +281,9 @@ jobs:
             - name: Rector (dry run)
               run: vendor/bin/rector process --dry-run --no-progress-bar
 
+            - name: Pimcore migration Rector set
+              run: vendor/bin/phpunit -c packages/catlyn/rector/phpunit.xml.dist
+
             - name: Composer audit
               run: composer audit
 
