@@ -130,7 +130,7 @@ class WorkspaceController extends AbstractController
 
     private function guest(Request $request, bool $twoFactor = false): Response
     {
-        $language = $request->getPreferredLanguage(['en', 'de']) ?? 'en';
+        $language = $request->getPreferredLanguage(\Catlyn\Bundle\WorkspaceBundle\UiLanguages::SUPPORTED) ?? 'en';
 
         return $this->shell($language, [
             'user' => null,
@@ -157,6 +157,7 @@ class WorkspaceController extends AbstractController
                 'basePath' => $this->routePrefix,
                 'apiBase' => $this->routePrefix . '/api/v1',
                 'language' => $language,
+                'uiLanguages' => \Catlyn\Bundle\WorkspaceBundle\UiLanguages::SUPPORTED,
                 'locales' => Tool::getValidLanguages(),
                 'assetStorage' => $this->assetStorage->kind(),
                 'defaultPageSize' => (int) $this->settings->get('default_page_size'),

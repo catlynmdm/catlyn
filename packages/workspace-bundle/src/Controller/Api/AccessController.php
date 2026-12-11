@@ -61,7 +61,7 @@ class AccessController extends AbstractAccessController
             'permissions' => $this->catalogue->all($actor->getLanguage()),
             'roles' => array_map(static fn (User\Role $r) => ['id' => (int) $r->getId(), 'name' => (string) $r->getName()], $roles->getRoles()),
             'languages' => Tool::getValidLanguages(),
-            'uiLanguages' => ['en', 'de'],
+            'uiLanguages' => \Catlyn\Bundle\WorkspaceBundle\UiLanguages::SUPPORTED,
             'classes' => $classes,
             'layouts' => $layouts,
             'docTypes' => array_map(static fn (DocType $t) => ['id' => (string) $t->getId(), 'name' => $t->getName()], (new DocType\Listing())->load()),

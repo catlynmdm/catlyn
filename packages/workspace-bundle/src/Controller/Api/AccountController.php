@@ -44,7 +44,7 @@ class AccountController extends AbstractApiController
             $errors['email'] = 'Enter a valid email address.';
         }
         $language = (string) ($data['language'] ?? $user->getLanguage());
-        if (!in_array($language, ['en', 'de'], true)) {
+        if (!in_array($language, \Catlyn\Bundle\WorkspaceBundle\UiLanguages::SUPPORTED, true)) {
             $errors['language'] = 'Choose English or German.';
         }
         if ($errors) {
