@@ -17,6 +17,7 @@ namespace Catlyn\Tests\Unit\Tool;
 
 use __PHP_Incomplete_Class;
 use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Catlyn\Model\DataObject\Data\GeoCoordinates;
 use Catlyn\Model\Element\Data\MarkerHotspotItem;
 use Catlyn\Tests\Support\Helper\Serialize\ModelSubclassProbe;
@@ -77,6 +78,7 @@ final class SerializeTest extends TestCase
             'item' => new MarkerHotspotItem(['name' => 'n', 'type' => 'textfield', 'value' => 'v']),
             'date' => Carbon::createFromTimestamp(1700000000),
             'override' => new ModelSubclassProbe(),
+            'period' => CarbonPeriod::create('2024-01-01', '2024-01-05'),
         ]);
 
         $result = Serialize::unserializeTrusted($payload);
@@ -86,6 +88,8 @@ final class SerializeTest extends TestCase
         $this->assertInstanceOf(Carbon::class, $result['date']);
         $this->assertSame(1700000000, $result['date']->getTimestamp());
         $this->assertInstanceOf(ModelSubclassProbe::class, $result['override']);
+        $this->assertInstanceOf(CarbonPeriod::class, $result['period']);
+        $this->assertSame('2024-01-05', $result['period']->getEndDate()->format('Y-m-d'));
     }
 
     public function testUnserializeTrustedDoesNotRestoreOtherClasses(): void

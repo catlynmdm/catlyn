@@ -40,6 +40,9 @@ final class Serialize
         \Carbon\CarbonImmutable::class,
         \Carbon\CarbonTimeZone::class,
         \Carbon\CarbonInterval::class,
+        \Carbon\CarbonPeriod::class,
+        \Carbon\CarbonPeriodImmutable::class,
+        \DatePeriod::class,
     ];
 
     /**
