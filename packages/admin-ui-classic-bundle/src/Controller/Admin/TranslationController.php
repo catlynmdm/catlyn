@@ -44,6 +44,20 @@ class TranslationController extends AdminAbstractController
 {
     protected const PLACEHOLDER_NAME = 'placeHolder';
 
+    /**
+     * Columns of the translation tables that the grid may filter on.
+     */
+    private const FILTERABLE_COLUMNS = [
+        'key',
+        'type',
+        'language',
+        'text',
+        'creationDate',
+        'modificationDate',
+        'userOwner',
+        'userModification',
+    ];
+
     #[Route(path: '/import', name: 'catlyn_admin_translation_import', methods: ['POST'])]
     public function importAction(Request $request, LocaleServiceInterface $localeService): JsonResponse
     {
@@ -554,44 +568,52 @@ class TranslationController extends AdminAbstractController
                 $field = null;
                 $value = null;
 
-                $fieldname = $filter[$propertyField];
+                $fieldname = $filter[$propertyField] ?? null;
+                if (!is_string($fieldname)) {
+                    continue;
+                }
                 if (in_array(ltrim($fieldname, '_'), $validLanguages)) {
                     $fieldname = ltrim($fieldname, '_');
                 }
-                $fieldname = str_replace('--', '', $fieldname);
 
-                if (!$languageMode && in_array($fieldname, $validLanguages)
-                    || $languageMode && !in_array($fieldname, $validLanguages)) {
+                // Only columns of the translation table and allowed languages can be filtered.
+                $isLanguageField = in_array($fieldname, $validLanguages, true);
+                if ($languageMode ? !$isLanguageField : ($isLanguageField || !in_array($fieldname, self::FILTERABLE_COLUMNS, true))) {
                     continue;
                 }
 
-                if (!$languageMode) {
-                    $fieldname = $tableName . '.' . $fieldname;
+                $isDateField = in_array($fieldname, ['modificationDate', 'creationDate'], true);
+                if ($languageMode) {
+                    $column = $db->quoteSingleIdentifier($fieldname);
+                } else {
+                    $column = $db->quoteSingleIdentifier($tableName) . '.' . $db->quoteSingleIdentifier($fieldname);
                 }
 
-                if (!empty($filter['value'])) {
-                    if ($filter['type'] == 'string') {
+                if (!empty($filter['value']) && is_scalar($filter['value'])) {
+                    if (($filter['type'] ?? null) == 'string') {
                         $operator = 'LIKE';
-                        $field = $fieldname;
+                        $field = $column;
                         $value = '%' . $filter['value'] . '%';
-                    } elseif ($filter['type'] == 'date' ||
-                        (in_array($fieldname, ['modificationDate', 'creationDate']))) {
-                        if ($filter[$operatorField] == 'lt') {
+                    } elseif (($filter['type'] ?? null) == 'date' || $isDateField) {
+                        $field = $column;
+                        $filterOperator = $filter[$operatorField] ?? null;
+                        if ($filterOperator == 'lt') {
                             $operator = '<';
-                        } elseif ($filter[$operatorField] == 'gt') {
+                        } elseif ($filterOperator == 'gt') {
                             $operator = '>';
-                        } elseif ($filter[$operatorField] == 'eq') {
+                        } elseif ($filterOperator == 'eq') {
                             $operator = '=';
-                            $fieldname = "UNIX_TIMESTAMP(DATE(FROM_UNIXTIME({$fieldname})))";
+                            $field = 'UNIX_TIMESTAMP(DATE(FROM_UNIXTIME(' . $column . ')))';
                         }
-                        $filter['value'] = strtotime($filter['value']);
-                        $field = $fieldname;
-                        $value = $filter['value'];
+                        $value = strtotime((string) $filter['value']);
+                        if ($value === false) {
+                            continue;
+                        }
                     }
                 }
 
                 if ($field && $value) {
-                    $condition = \Catlyn\Db\Helper::quoteIdentifier($db, $field) . ' ' . $operator . ' ' . $db->quote((string) $value);
+                    $condition = $field . ' ' . $operator . ' ' . $db->quote((string) $value);
 
                     if ($languageMode) {
                         $conditions[$fieldname] = $condition;

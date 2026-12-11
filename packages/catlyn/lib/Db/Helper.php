@@ -35,6 +35,9 @@ class Helper
      */
     public static function upsert(Connection $connection, string $table, array $data, array $keys, bool $quoteIdentifiers = true): int|string
     {
+        // PDO binds false as '', which strict sql_mode rejects for integer columns
+        $data = array_map(static fn (mixed $value): mixed => is_bool($value) ? (int) $value : $value, $data);
+
         try {
             $data = $quoteIdentifiers ? self::quoteDataIdentifiers($connection, $data) : $data;
 
@@ -119,6 +122,11 @@ class Helper
 
         if ($type instanceof Type) {
             $value = $type->convertToDatabaseValue($value, $db->getDatabasePlatform());
+        }
+
+        if (is_bool($value)) {
+            // (string) false is '', which strict sql_mode rejects for integer columns
+            $value = (int) $value;
         }
 
         return $db->quote((string) $value);

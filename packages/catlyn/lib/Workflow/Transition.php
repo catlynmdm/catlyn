@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace Catlyn\Workflow;
 
+use Catlyn\Workflow\EventSubscriber\ChangePublishedStateSubscriber;
 use Catlyn\Workflow\Notes\NotesAwareInterface;
 use Catlyn\Workflow\Notes\NotesAwareTrait;
 use Catlyn\Workflow\Notification\NotificationInterface;
@@ -68,11 +69,11 @@ class Transition extends \Symfony\Component\Workflow\Transition implements Notes
      */
     public function getObjectLayout(): bool|int|string
     {
-        return $this->options['objectLayout'] ?: false;
+        return ($this->options['objectLayout'] ?? false) ?: false;
     }
 
     public function getChangePublishedState(): string
     {
-        return (string) $this->options['changePublishedState'];
+        return (string) ($this->options['changePublishedState'] ?? ChangePublishedStateSubscriber::NO_CHANGE);
     }
 }

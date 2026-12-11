@@ -150,8 +150,10 @@ doctrine:
                 charset: UTF8MB4
                 logging: false
                 profiling: false
-                options:
-                  !php/const Pdo\Mysql::ATTR_INIT_COMMAND: "SET sql_mode = '';"
+                # connections use the server's sql_mode (strict by default on MySQL and MariaDB).
+                # A project that still needs the old non-strict behaviour can set it on its own connection:
+                #   options:
+                #       !php/const Pdo\Mysql::ATTR_INIT_COMMAND: "SET sql_mode = ''"
                 default_table_options:
                     charset: UTF8MB4
                     engine: InnoDB

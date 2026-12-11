@@ -357,6 +357,13 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
             throw new Exception(sprintf('Invalid ID `%s` for class definition %s', htmlspecialchars((string) $this->getId()), $this->getName()));
         }
 
+        foreach ($this->getCompositeIndices() as $compositeIndex) {
+            DataObject\ClassDefinition\Dao::assertValidCompositeIndex(
+                $compositeIndex['index_key'] ?? null,
+                $compositeIndex['index_columns'] ?? null
+            );
+        }
+
         $isUpdate = $this->exists();
 
         if (!$isUpdate) {

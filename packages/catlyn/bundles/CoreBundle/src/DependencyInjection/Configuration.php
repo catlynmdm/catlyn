@@ -1599,6 +1599,7 @@ final class Configuration implements ConfigurationInterface
                                                 ->end()
                                             ->end()
                                             ->arrayNode('options')
+                                                ->addDefaultsIfNotSet()
                                                 ->children()
                                                     ->scalarNode('label')->info('Nice name for the Catlyn backend.')->end()
                                                     ->arrayNode('notes')

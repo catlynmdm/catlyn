@@ -102,7 +102,7 @@ class ModelAssetPermissionsTest extends ModelTestCase
         $this->foo = $this->createFolder('foo', $this->permissionbar->getId());
 
         $property = new Property();
-        $property->setType('input');
+        $property->setType('text');
         $property->setName('foobar');
         $property->setData('bars');
         $property->setInherited(false);

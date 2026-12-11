@@ -42,13 +42,14 @@ class Consent extends Data implements ResourcePersistenceAwareInterface, QueryRe
     {
         if ($data instanceof DataObject\Data\Consent) {
             return [
-                $this->getName() . '__consent' => $data->getConsent(),
+                // an int, not a bool: PDO binds false as '', which strict mode rejects for the tinyint column
+                $this->getName() . '__consent' => (int) $data->getConsent(),
                 $this->getName() . '__note' => $data->getNoteId(),
             ];
         }
 
         return [
-            $this->getName() . '__consent' => false,
+            $this->getName() . '__consent' => 0,
             $this->getName() . '__note' => null,
         ];
     }
@@ -80,13 +81,13 @@ class Consent extends Data implements ResourcePersistenceAwareInterface, QueryRe
      *
      * @see QueryResourcePersistenceAwareInterface::getDataForQueryResource
      */
-    public function getDataForQueryResource(mixed $data, ?DataObject\Concrete $object = null, array $params = []): bool
+    public function getDataForQueryResource(mixed $data, ?DataObject\Concrete $object = null, array $params = []): int
     {
         if ($data instanceof DataObject\Data\Consent) {
-            return $data->getConsent();
+            return (int) $data->getConsent();
         }
 
-        return false;
+        return 0;
     }
 
     /**
