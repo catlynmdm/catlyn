@@ -68,6 +68,19 @@ class RenameMapTest extends TestCase
         $this->assertNull($map->renameClass('App\Model\Product'));
     }
 
+    public function testOldAliasClassesGetTheRealClass(): void
+    {
+        $map = RenameMap::default();
+        $this->assertSame('Catlyn\\Bundle\\ApplicationLoggerBundle\\ApplicationLogger', $map->renameClass('Pimcore\\Log\\ApplicationLogger'));
+        $this->assertSame('Catlyn\\Model\\DataObject\\Data\\GeoCoordinates', $map->renameClass('\\Pimcore\\Model\\DataObject\\Data\\Geopoint'));
+        foreach ($map->legacyClasses() as $old => $new) {
+            $this->assertArrayNotHasKey($old, $map->classes(), $old . ' is a real class');
+            $this->assertContains($new, $map->classes(), $new);
+        }
+        $this->assertContains('admin', $map->nameWords());
+        $this->assertNotContains('path', $map->nameWords());
+    }
+
     public function testDerivedNames(): void
     {
         $map = RenameMap::default();

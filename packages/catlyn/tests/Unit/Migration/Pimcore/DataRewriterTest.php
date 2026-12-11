@@ -60,6 +60,22 @@ class DataRewriterTest extends TestCase
         $this->assertSame('BUNDLE_INSTALLED__Catlyn\Bundle\SeoBundle\CatlynSeoBundle', $this->rewriter()->rewrite('BUNDLE_INSTALLED__Pimcore\Bundle\SeoBundle\PimcoreSeoBundle'));
     }
 
+    public function testEditorAttributesOfLinksAndImages(): void
+    {
+        $rewriter = new DataRewriter(RenameMap::default());
+        $html = '<p>See <a href="/a.pdf" pimcore_id="12" pimcore_type="asset">this</a> <img pimcore_disable_thumbnail="true" pimcore_type="asset" pimcore_id="7" src="/b.jpg" /></p>';
+        $this->assertSame(
+            '<p>See <a href="/a.pdf" catlyn_id="12" catlyn_type="asset">this</a> <img catlyn_disable_thumbnail="true" catlyn_type="asset" catlyn_id="7" src="/b.jpg" /></p>',
+            $rewriter->rewrite($html)
+        );
+        // escaped in JSON, as in a block or a classification store value
+        $this->assertSame('{"text":"<a pimcore_local=\\"1\\" catlyn_id=\\"3\\" catlyn_type=\\"document\\">x<\\/a>"}', $rewriter->rewrite('{"text":"<a pimcore_local=\\"1\\" pimcore_id=\\"3\\" pimcore_type=\\"document\\">x<\\/a>"}'));
+        // only inside links and images: a column or a query parameter of that name is the project's
+        $this->assertNull($rewriter->rewrite('pimcore_id=5 and <span pimcore_id="1">x</span>'));
+        // inside a serialized value the length follows
+        $this->assertSame(serialize(['text' => '<a catlyn_id="1" catlyn_type="object">x</a>']), $rewriter->rewrite(serialize(['text' => '<a pimcore_id="1" pimcore_type="object">x</a>'])));
+    }
+
     public function testLeavesOtherValuesAlone(): void
     {
         $rewriter = $this->rewriter();

@@ -502,6 +502,54 @@ $map['unsupported'] = [
     ],
 ];
 
+// Class names of Pimcore 10 that pimcore/compatibility-bridge-v10 kept alive as aliases in Pimcore 11.
+// Catlyn has no such aliases, so code that still uses the old names gets the real ones.
+$map['legacy_classes'] = [];
+foreach ([
+    'Pimcore\Log\ApplicationLogger' => 'Pimcore\Bundle\ApplicationLoggerBundle\ApplicationLogger',
+    'Pimcore\Bundle\AdminBundle\Controller\Admin\ApplicationLoggerDb' => 'Pimcore\Bundle\ApplicationLoggerBundle\Controller\LogController',
+    'Pimcore\Log\FileObject' => 'Pimcore\Bundle\ApplicationLoggerBundle\FileObject',
+    'Pimcore\Log\Handler\ApplicationLoggerDb' => 'Pimcore\Bundle\ApplicationLoggerBundle\Handler\ApplicationLoggerDb',
+    'Pimcore\Maintenance\Tasks\LogArchiveTask' => 'Pimcore\Bundle\ApplicationLoggerBundle\Maintenance\LogArchiveTask',
+    'Pimcore\Maintenance\Tasks\LogMailMaintenanceTask' => 'Pimcore\Bundle\ApplicationLoggerBundle\Maintenance\LogMailMaintenanceTask',
+    'Pimcore\Log\Processor\ApplicationLoggerProcessor' => 'Pimcore\Bundle\ApplicationLoggerBundle\Processor\ApplicationLoggerProcessor',
+    'Pimcore\Model\DataObject\Data\Geopoint' => 'Pimcore\Model\DataObject\Data\GeoCoordinates',
+    'Pimcore\DataObject\GridColumnConfig\ConfigElementInterface' => 'Pimcore\Bundle\AdminBundle\DataObject\GridColumnConfig\ConfigElementInterface',
+    'Pimcore\Perspective\Config' => 'Pimcore\Bundle\AdminBundle\Perspective\Config',
+    'Pimcore\CustomView\Config' => 'Pimcore\Bundle\AdminBundle\CustomView\Config',
+    'Pimcore\Workflow\ActionsButtonService' => 'Pimcore\Bundle\AdminBundle\Service\Workflow\ActionsButtonService',
+] as $old => $current) {
+    if (isset($map['classes'][$current])) {
+        $map['legacy_classes'][$old] = $map['classes'][$current];
+    }
+}
+ksort($map['legacy_classes']);
+
+// The words that follow "pimcore_" in names of Pimcore itself (pimcore_admin, pimcore_icon_x, ...).
+// A project's pimcore_* name with another word (a column "pimcore_path") is its own and stays.
+$map['name_words'] = name_words($root);
+
+function name_words(string $root): array
+{
+    $words = [];
+    foreach (['packages/catlyn', 'packages/admin-ui-classic-bundle', 'packages/quill-bundle'] as $package) {
+        $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator("$root/$package", FilesystemIterator::SKIP_DOTS));
+        foreach ($it as $file) {
+            $path = $file->getPathname();
+            if (!$file->isFile() || preg_match('#/(tests|node_modules|vendor|rector|lib/Migration)/#', $path) || !in_array(strtolower($file->getExtension()), ['php', 'js', 'css', 'scss', 'twig', 'yaml', 'yml', 'xml', 'json'], true)) {
+                continue;
+            }
+            if (preg_match_all('/catlyn_([a-z0-9]+)/', (string) file_get_contents($path), $m)) {
+                $words += array_fill_keys($m[1], true);
+            }
+        }
+    }
+    $words = array_keys($words);
+    sort($words, SORT_STRING);
+
+    return $words;
+}
+
 foreach (['permission_categories', 'config_roots', 'twig_functions', 'twig_filters', 'twig_tests', 'twig_tags', 'twig_namespaces', 'commands', 'routes', 'service_prefixes', 'settings_store_scopes', 'messenger_transports', 'translation_keys', 'asset_paths', 'migration_namespaces', 'namespaces'] as $k) {
     ksort($map[$k]);
 }

@@ -177,6 +177,17 @@ final class DataRewriter
             return $new === null ? $m[0] : str_replace('\\', $separator, $new);
         }, $text);
 
+        // Links and images in WYSIWYG content carry the id and type of their element as attributes.
+        // Catlyn reads catlyn_id and catlyn_type: without this it no longer follows a moved asset or
+        // document, and the content loses its dependencies.
+        if (str_contains($text, 'pimcore_') && str_contains($text, '<')) {
+            $text = (string) preg_replace_callback(
+                '/<(?:a|img)\b[^>]*>/i',
+                static fn (array $m): string => (string) preg_replace('/(?<![\w-])pimcore_(id|type|disable_thumbnail)(\s*=)/', 'catlyn_$1$2', $m[0]),
+                $text
+            );
+        }
+
         return strtr($text, $this->textReplacements);
     }
 

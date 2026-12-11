@@ -51,6 +51,12 @@ class TextRewriterTest extends TestCase
             'config directory' => ['config/pimcore/constants.php', 'config/catlyn/constants.php'],
             'global class' => ['\Pimcore::getKernel()', '\Catlyn::getKernel()'],
             'package' => ['"pimcore/pimcore": "^1.0"', '"catlyn/catlyn": "^1.0"'],
+            'bundle name on its own' => ['templates/bundles/PimcoreAdminBundle/login.html.twig', 'templates/bundles/CatlynAdminBundle/login.html.twig'],
+            'method that had Pimcore in its name' => ['{{ helper.setPimcoreSerializer(x) }}', '{{ helper.setCatlynSerializer(x) }}'],
+            'request attribute' => ["_pimcore_context: admin", "_catlyn_context: admin"],
+            'test parameter' => ["url: '%pimcore_test.db.dsn%'", "url: '%catlyn_test.db.dsn%'"],
+            'javascript call after "user ="' => ["const user = pimcore.globalmanager.get('user');", "const user = catlyn.globalmanager.get('user');"],
+            'old alias class' => ['Pimcore\Log\ApplicationLogger', 'Catlyn\Bundle\ApplicationLoggerBundle\ApplicationLogger'],
         ];
     }
 
@@ -77,6 +83,13 @@ class TextRewriterTest extends TestCase
             'unsupported bundle' => ['Pimcore\Bundle\DataHubBundle\PimcoreDataHubBundle::class'],
             'unsupported config' => ['pimcore_data_hub:'],
             'unsupported package' => ['"pimcore/data-hub": "^1.6"'],
+            'class of the project' => ['id: App\Security\PimcoreAdminBridgeUserProvider'],
+            'class of the project, absolute' => ['\App\EventListener\PimcoreAssetListener::class'],
+            'class of another vendor' => ['Basilicom\PimcoreDataQualityBundle\Foo'],
+            'word inside a name' => ['p.isActiveInPimcore, c.lastUpdatedOnPimcore, PimcoreAssetListener'],
+            'name Pimcore does not have' => ["subscription_name: 'pimcore_local', column: pimcore_path"],
+            'file named by the project' => ['saml/pimcore-dev.xml'],
+            'name that is as often the project\'s' => ['?pimcore_status=done&pimcore_id=5'],
         ];
     }
 
@@ -94,6 +107,35 @@ class TextRewriterTest extends TestCase
         $this->assertContains('pimcore_data_hub', $result->unsupported());
         $this->assertContains('Pimcore\Bundle\DataHubBundle\Foo (Datahub)', $result->unsupported());
         $this->assertCount(1, $result->warnings());
+    }
+
+    public function testCodeStringsOnlyRenameKnownNames(): void
+    {
+        $rewriter = new TextRewriter(RenameMap::default(), true);
+        $names = [
+            // routes, parameters, icon classes and Twig functions of Pimcore
+            'pimcore_admin_login' => 'catlyn_admin_login',
+            'pimcore_admin_bundle.firewall_settings' => 'catlyn_admin_bundle.firewall_settings',
+            'pimcore_icon_object pimcore_nav_icon_tag' => 'catlyn_icon_object catlyn_nav_icon_tag',
+            'pimcore.cache.core.handler' => 'catlyn.cache.core.handler',
+            'PIMCORE_DEV_MODE' => 'CATLYN_DEV_MODE',
+            // columns of the project's own tables and names in other systems
+            'pimcore_id' => 'pimcore_id',
+            'SELECT pimcore_path, pimcore_object_id FROM import WHERE isActiveInPimcore = 1' => 'SELECT pimcore_path, pimcore_object_id FROM import WHERE isActiveInPimcore = 1',
+            'pimcore_local' => 'pimcore_local',
+            "['pimcore_user' => 1, 'pimcore_object' => 2]" => "['pimcore_user' => 1, 'pimcore_object' => 2]",
+        ];
+        foreach ($names as $before => $after) {
+            $this->assertSame($after, $rewriter->rewrite($before)->text(), $before);
+        }
+    }
+
+    public function testNamesLeftUnchangedAreReported(): void
+    {
+        $result = (new TextRewriter(RenameMap::default()))->rewrite("queue: pimcore_local\nroot: pimcore_admin");
+        $this->assertSame("queue: pimcore_local\nroot: catlyn_admin", $result->text());
+        $this->assertCount(1, $result->warnings());
+        $this->assertStringContainsString('"pimcore_local"', $result->warnings()[0]);
     }
 
     public function testRunningTwiceChangesNothing(): void

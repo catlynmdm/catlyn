@@ -39,6 +39,8 @@ class ProjectFileRewriterTest extends TestCase
                     'pimcore/admin-ui-classic-bundle' => '*',
                     'pimcore/data-hub' => '^1.6',
                     'symfony/dotenv' => '^6.2',
+                    'symfony/webpack-encore-bundle' => '^2.2',
+                    'symfony/monolog-bundle' => '^3.8',
                 ],
                 'autoload' => ['psr-4' => ['App\\' => 'src/', 'Pimcore\\Model\\DataObject\\' => 'var/classes/DataObject']],
                 'scripts' => ['post-install-cmd' => ['Pimcore\\Composer::postInstall']],
@@ -58,6 +60,12 @@ class ProjectFileRewriterTest extends TestCase
             'src/Resources/config.yaml' => "services:\n    App\\Foo: { arguments: ['@pimcore.cache.core.handler'] }\n",
             'var/classes/definition_Product.php' => "<?php\nreturn \\Pimcore\\Model\\DataObject\\ClassDefinition::__set_state(['icon' => '/bundles/pimcoreadmin/img/x.svg']);\n",
             'var/config/staticroutes/a.yaml' => "pimcore_static_routes:\n    definitions: {}\n",
+            'config/local/database.yaml' => "doctrine:\n    dbal:\n        connections:\n            default:\n                mapping_types:\n                    enum: string\n                    bit: boolean\n",
+            'config/services.yaml' => "services:\n    App\\EventListener\\PimcoreAssetListener:\n        tags: [{ name: kernel.event_listener, event: pimcore.asset.postAdd }]\n",
+            'src/AppBundle/Resources/config/pimcore/routing.yml' => "app:\n    resource: '@AppBundle/Controller/'\n    type:     annotation\n",
+            'src/AppBundle/Resources/views/bundles/PimcoreAdminBundle/login.html.twig' => "{# login #}\n",
+            'public/saml/pimcore-dev.xml' => "<md/>\n",
+            'public/js/sso.js' => "const user = pimcore.globalmanager.get('user');\n",
             'vendor/pimcore/pimcore/x.yaml' => "pimcore: {}\n",
         ];
         foreach ($files as $path => $content) {
@@ -90,7 +98,7 @@ class ProjectFileRewriterTest extends TestCase
         $rewriter->apply($this->root, $rewriter->plan($this->root));
 
         $composer = json_decode((string) file_get_contents($this->root . '/composer.json'), true);
-        $this->assertSame(['php' => '~8.4.0 || ~8.5.0', 'catlyn/catlyn' => '^1.0', 'catlyn/admin-ui-classic-bundle' => '^1.0', 'pimcore/data-hub' => '^1.6', 'symfony/dotenv' => '^7.4'], $composer['require']);
+        $this->assertSame(['php' => '~8.4.0 || ~8.5.0', 'catlyn/catlyn' => '^1.0', 'catlyn/admin-ui-classic-bundle' => '^1.0', 'pimcore/data-hub' => '^1.6', 'symfony/dotenv' => '^7.4', 'symfony/webpack-encore-bundle' => '^2.2', 'symfony/monolog-bundle' => '^3.8'], $composer['require']);
         $this->assertSame('var/classes/DataObject', $composer['autoload']['psr-4']['Catlyn\\Model\\DataObject\\']);
         $this->assertSame(['Catlyn\\Composer::postInstall'], $composer['scripts']['post-install-cmd']);
         $this->assertSame('8.4.1', $composer['config']['platform']['php']);
@@ -116,6 +124,30 @@ class ProjectFileRewriterTest extends TestCase
         // a second run finds nothing to change
         $again = array_filter($rewriter->plan($this->root), static fn ($c) => $c->contentChanged() || $c->renamed());
         $this->assertSame([], array_values($again));
+    }
+
+    public function testProjectNamesStayAndSymfony7FixesReachOwnBundles(): void
+    {
+        $rewriter = new ProjectFileRewriter(RenameMap::default());
+        $rewriter->apply($this->root, $rewriter->plan($this->root));
+
+        $composer = json_decode((string) file_get_contents($this->root . '/composer.json'), true);
+        // not released with Symfony: there is no ^7.4 of them
+        $this->assertSame('^2.2', $composer['require']['symfony/webpack-encore-bundle']);
+        $this->assertSame('^3.8', $composer['require']['symfony/monolog-bundle']);
+        $this->assertSame('^7.4', $composer['require']['symfony/dotenv']);
+
+        // the project's own class keeps its name, the event is Pimcore's
+        $services = (string) file_get_contents($this->root . '/config/services.yaml');
+        $this->assertStringContainsString('App\\EventListener\\PimcoreAssetListener:', $services);
+        $this->assertStringContainsString('event: catlyn.asset.postAdd', $services);
+
+        $this->assertSame("doctrine:\n    dbal:\n        connections:\n            default:\n                mapping_types:\n                    bit: boolean\n", file_get_contents($this->root . '/config/local/database.yaml'));
+        $this->assertStringContainsString('type:     attribute', (string) file_get_contents($this->root . '/src/AppBundle/Resources/config/catlyn/routing.yml'));
+        $this->assertFileExists($this->root . '/src/AppBundle/Resources/views/bundles/CatlynAdminBundle/login.html.twig');
+        // named by the project: code refers to it with this name, so it stays
+        $this->assertFileExists($this->root . '/public/saml/pimcore-dev.xml');
+        $this->assertSame("const user = catlyn.globalmanager.get('user');\n", file_get_contents($this->root . '/public/js/sso.js'));
     }
 
     public function testOnlyVar(): void
