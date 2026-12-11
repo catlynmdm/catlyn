@@ -43,9 +43,9 @@ class ClassBuilder implements ClassBuilderInterface
 
         if ($description = $classDefinition->getDescription()) {
             $description = str_replace(
-                ['/**', '*/', '//', "\n"],
-                ['', '', '', "\n * "],
-                $description
+                "\n",
+                "\n * ",
+                ClassDefinition\Service::escapeDocComment($description)
             );
 
             $cd .= ' * '.$description."\n";

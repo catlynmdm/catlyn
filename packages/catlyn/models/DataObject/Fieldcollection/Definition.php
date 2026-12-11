@@ -131,10 +131,7 @@ class Definition extends Model\AbstractModel
             throw new Exception(sprintf('Invalid key for field-collection: %s', $this->getKey()));
         }
 
-        if ($this->getParentClass() && !preg_match('/^[a-zA-Z_\x7f-\xff\\\][a-zA-Z0-9_\x7f-\xff\\\]*\z/', $this->getParentClass())) {
-            throw new Exception(sprintf('Invalid parentClass value for class definition: %s',
-                $this->getParentClass()));
-        }
+        $this->validateIdentifiers();
 
         $isUpdate = file_exists($this->getDefinitionFile());
 
@@ -297,13 +294,39 @@ class Definition extends Model\AbstractModel
         return $cd;
     }
 
+    /**
+     * Validates the names and class references of this definition that are written into generated PHP code.
+     *
+     * @throws Exception
+     *
+     * @internal
+     */
+    public function validateIdentifiers(): void
+    {
+        DataObject\ClassDefinition\Service::validateFieldDefinitionNames($this);
+
+        if ($this->getParentClass() && !DataObject\ClassDefinition\Service::isValidClassName($this->getParentClass())) {
+            throw new Exception(sprintf('Invalid parentClass value for definition: %s',
+                htmlspecialchars($this->getParentClass())));
+        }
+
+        $interfaces = (string) $this->getImplementsInterfaces();
+        foreach (explode(',', $interfaces) as $interface) {
+            $interface = trim($interface);
+            if ($interface !== '' && !DataObject\ClassDefinition\Service::isValidClassName($interface)) {
+                throw new Exception(sprintf('Invalid implementsInterfaces value for definition: %s',
+                    htmlspecialchars($interfaces)));
+            }
+        }
+    }
+
     public function isForbiddenName(): bool
     {
         $key = $this->getKey();
         if ($key === null || $key === '') {
             return true;
         }
-        if (!preg_match('/^[a-zA-Z]\w*\z/', $key)) {
+        if (!preg_match('/^[a-zA-Z]\w*$/D', $key)) {
             return true;
         }
 

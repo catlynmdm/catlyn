@@ -1122,8 +1122,8 @@ class Classificationstore extends Data implements CustomResourcePersistingInterf
         }
 
         $code = '/**' . "\n";
-        $code .= '* Get ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
-        $code .= '* @return ' . $this->getPhpdocReturnType() . "\n";
+        $code .= '* Get ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getName()) . ' - ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getTitle()) . "\n";
+        $code .= '* @return ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getPhpdocReturnType()) . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function get' . ucfirst($key) . '()' . $typeDeclaration . "\n";
         $code .= '{' . "\n";

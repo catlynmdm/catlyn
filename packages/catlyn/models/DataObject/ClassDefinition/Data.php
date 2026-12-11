@@ -495,8 +495,8 @@ abstract class Data implements DataObject\ClassDefinition\Data\TypeDeclarationSu
         }
 
         $code = '/**' . "\n";
-        $code .= '* Get ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
-        $code .= '* @return ' . $this->getPhpdocReturnType() . "\n";
+        $code .= '* Get ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getName()) . ' - ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getTitle()) . "\n";
+        $code .= '* @return ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getPhpdocReturnType()) . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function get' . ucfirst($key) . '()' . $typeDeclaration . "\n";
         $code .= '{' . "\n";
@@ -544,8 +544,8 @@ abstract class Data implements DataObject\ClassDefinition\Data\TypeDeclarationSu
         }
 
         $code = '/**' . "\n";
-        $code .= '* Set ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
-        $code .= '* @param ' . $this->getPhpdocInputType() . ' $' . $key . "\n";
+        $code .= '* Set ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getName()) . ' - ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getTitle()) . "\n";
+        $code .= '* @param ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getPhpdocInputType()) . ' $' . $key . "\n";
         $code .= '* @return $this' . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function set' . ucfirst($key) . '(' . $typeDeclaration . '$' . $key . '): static' . "\n";
@@ -623,8 +623,8 @@ abstract class Data implements DataObject\ClassDefinition\Data\TypeDeclarationSu
 
         $code = '';
         $code .= '/**' . "\n";
-        $code .= '* Get ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
-        $code .= '* @return ' . $this->getPhpdocReturnType() . "\n";
+        $code .= '* Get ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getName()) . ' - ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getTitle()) . "\n";
+        $code .= '* @return ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getPhpdocReturnType()) . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function get' . ucfirst($key) . '()' . $typeDeclaration . "\n";
         $code .= '{' . "\n";
@@ -669,8 +669,8 @@ abstract class Data implements DataObject\ClassDefinition\Data\TypeDeclarationSu
         }
 
         $code = '/**' . "\n";
-        $code .= '* Set ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
-        $code .= '* @param ' . $this->getPhpdocInputType() . ' $' . $key . "\n";
+        $code .= '* Set ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getName()) . ' - ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getTitle()) . "\n";
+        $code .= '* @param ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getPhpdocInputType()) . ' $' . $key . "\n";
         $code .= '* @return $this' . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function set' . ucfirst($key) . ' (' . $typeDeclaration . '$' . $key . '): static' . "\n";
@@ -750,8 +750,8 @@ abstract class Data implements DataObject\ClassDefinition\Data\TypeDeclarationSu
         }
 
         $code = '/**' . "\n";
-        $code .= '* Get ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
-        $code .= '* @return ' . $this->getPhpdocReturnType() . "\n";
+        $code .= '* Get ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getName()) . ' - ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getTitle()) . "\n";
+        $code .= '* @return ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getPhpdocReturnType()) . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function get' . ucfirst($key) . '()' . $typeDeclaration . "\n";
         $code .= '{' . "\n";
@@ -789,8 +789,8 @@ abstract class Data implements DataObject\ClassDefinition\Data\TypeDeclarationSu
         }
 
         $code = '/**' . "\n";
-        $code .= '* Set ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
-        $code .= '* @param ' . $this->getPhpdocInputType() . ' $' . $key . "\n";
+        $code .= '* Set ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getName()) . ' - ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getTitle()) . "\n";
+        $code .= '* @param ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getPhpdocInputType()) . ' $' . $key . "\n";
         $code .= '* @return $this' . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function set' . ucfirst($key) . '(' . $typeDeclaration . '$' . $key . '): static' . "\n";
@@ -859,8 +859,8 @@ abstract class Data implements DataObject\ClassDefinition\Data\TypeDeclarationSu
         }
 
         $code = '/**' . "\n";
-        $code .= '* Get ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
-        $code .= '* @return ' . $this->getPhpdocReturnType() . "\n";
+        $code .= '* Get ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getName()) . ' - ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getTitle()) . "\n";
+        $code .= '* @return ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getPhpdocReturnType()) . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function get' . ucfirst($key) . '(?string $language = null)' . $typeDeclaration . "\n";
         $code .= '{' . "\n";
@@ -904,8 +904,8 @@ abstract class Data implements DataObject\ClassDefinition\Data\TypeDeclarationSu
         }
 
         $code = '/**' . "\n";
-        $code .= '* Set ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
-        $code .= '* @param ' . $this->getPhpdocInputType() . ' $' . $key . "\n";
+        $code .= '* Set ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getName()) . ' - ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getTitle()) . "\n";
+        $code .= '* @param ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getPhpdocInputType()) . ' $' . $key . "\n";
         $code .= '* @return $this' . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function set' . ucfirst($key) . ' (' . $typeDeclaration . '$' . $key . ', ?string $language = null): static' . "\n";
@@ -967,7 +967,7 @@ abstract class Data implements DataObject\ClassDefinition\Data\TypeDeclarationSu
         $key = $this->getName();
 
         $code = '/**' . "\n";
-        $code .= '* Filter by ' . str_replace(['/**', '*/', '//'], '', $key) . ' (' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . ")\n";
+        $code .= '* Filter by ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($key) . ' (' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getTitle()) . ")\n";
 
         $dataParamDoc = 'mixed $data';
         $reflectionMethod = new ReflectionMethod($this, 'addListingFilter');

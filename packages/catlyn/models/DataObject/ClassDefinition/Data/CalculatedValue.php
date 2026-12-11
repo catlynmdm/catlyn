@@ -203,8 +203,8 @@ class CalculatedValue extends Data implements QueryResourcePersistenceAwareInter
         $key = $this->getName();
 
         $code = '/**' . "\n";
-        $code .= '* Get ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
-        $code .= '* @return ' . $this->getPhpdocReturnType() . "\n";
+        $code .= '* Get ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getName()) . ' - ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getTitle()) . "\n";
+        $code .= '* @return ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getPhpdocReturnType()) . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function get' . ucfirst($key) . '(): ' . $this->getReturnTypeDeclaration() . "\n";
         $code .= '{' . "\n";
@@ -229,8 +229,8 @@ class CalculatedValue extends Data implements QueryResourcePersistenceAwareInter
     {
         $key = $this->getName();
         $code = '/**' . "\n";
-        $code .= '* Get ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
-        $code .= '* @return ' . $this->getPhpdocReturnType() . "\n";
+        $code .= '* Get ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getName()) . ' - ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getTitle()) . "\n";
+        $code .= '* @return ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getPhpdocReturnType()) . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function get' . ucfirst($key) . '(?string $language = null): ' . $this->getReturnTypeDeclaration() . "\n";
         $code .= '{' . "\n";
@@ -282,8 +282,8 @@ class CalculatedValue extends Data implements QueryResourcePersistenceAwareInter
         $key = $this->getName();
         $code = '';
         $code .= '/**' . "\n";
-        $code .= '* Set ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
-        $code .= '* @return ' . $this->getPhpdocReturnType() . "\n";
+        $code .= '* Set ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getName()) . ' - ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getTitle()) . "\n";
+        $code .= '* @return ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getPhpdocReturnType()) . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function get' . ucfirst($key) . '(?string $language = null): ' . $this->getReturnTypeDeclaration() . "\n";
         $code .= '{' . "\n";
@@ -307,8 +307,8 @@ class CalculatedValue extends Data implements QueryResourcePersistenceAwareInter
 
         $code = '';
         $code .= '/**' . "\n";
-        $code .= '* Get ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
-        $code .= '* @return ' . $this->getPhpdocReturnType() . "\n";
+        $code .= '* Get ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getName()) . ' - ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getTitle()) . "\n";
+        $code .= '* @return ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getPhpdocReturnType()) . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function get' . ucfirst($key) . '(): ' . $this->getReturnTypeDeclaration() . "\n";
         $code .= '{' . "\n";

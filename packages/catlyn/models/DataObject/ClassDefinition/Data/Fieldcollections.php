@@ -498,7 +498,7 @@ class Fieldcollections extends Data implements CustomResourcePersistingInterface
         }
 
         $code = '/**' . "\n";
-        $code .= '* @return ' . $this->getPhpdocReturnType() . "\n";
+        $code .= '* @return ' . \Catlyn\Model\DataObject\ClassDefinition\Service::escapeDocComment($this->getPhpdocReturnType()) . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function get' . ucfirst($key) . '()' . $typeDeclaration . "\n";
         $code .= '{' . "\n";

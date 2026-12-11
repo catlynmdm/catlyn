@@ -1004,7 +1004,7 @@ class Service extends Model\Element\Service
     public static function getSuperLayoutDefinition(Concrete $object): mixed
     {
         $mainLayout = $object->getClass()->getLayoutDefinitions();
-        $superLayout = unserialize(serialize($mainLayout));
+        $superLayout = Tool\Serialize::unserializeTrusted(Tool\Serialize::serialize($mainLayout));
 
         self::createSuperLayout($superLayout);
 

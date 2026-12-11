@@ -1371,7 +1371,7 @@ class Asset extends Element\AbstractElement
                 $this->customSettingsCanBeCached = false;
             }
 
-            $customSettings = Serialize::unserialize($customSettings);
+            $customSettings = Serialize::unserialize($customSettings, [stdClass::class]);
         }
 
         if ($customSettings instanceof stdClass) {
