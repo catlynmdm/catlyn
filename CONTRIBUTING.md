@@ -129,7 +129,7 @@ Don't add new PHPStan errors to the baseline. Fix them, or explain in the pull r
 
 ## Releases
 
-Catlyn 1.x is a long-term support line, with bug and security fixes until 31 December 2030. Every release is stable and tagged on `main` as `vX.Y.Z`, and Packagist picks it up from the split repositories. Patch releases must not break existing projects; behaviour changes need an UPGRADE.md entry. Maintainers handle releases as described in [docs/releasing.md](docs/releasing.md).
+Catlyn 1.x is a long-term support line with bug and security fixes; the dates are on [Security and support](https://docs.catlyn.io/docs/support/). Every release is stable and tagged on `main` as `vX.Y.Z`, and Packagist picks it up from the split repositories. Patch releases must not break existing projects; behaviour changes need an UPGRADE.md entry. Maintainers handle releases as described in [docs/releasing.md](docs/releasing.md).
 
 ## License
 
