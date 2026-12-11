@@ -15,7 +15,7 @@ Move a Pimcore 11.5 project to Catlyn with your data, users and history. This gu
 
 <Facts items={[
   ['From', 'Pimcore 11.5'],
-  ['To', 'Catlyn 1.0.4 or later'],
+  ['To', 'Catlyn 1.0.6 or later'],
   ['Editors offline', 'Steps 3 to 12'],
   ['Way back', 'Full rollback at any step'],
 ]} />
@@ -52,7 +52,7 @@ Check each point before step 1.
 | Requirement | How to check |
 | --- | --- |
 | **Pimcore 11.5** | `docker compose exec php composer show pimcore/pimcore` must show `versions : * v11.5.x`. Update older 11.x versions to 11.5 first. Pimcore 10 databases are refused. |
-| **Catlyn 1.0.4 or later** | The tools ship in `catlyn/catlyn` 1.0.4. See the [releases](https://github.com/catlynmdm/catlyn/releases). |
+| **Catlyn 1.0.6 or later** | The tools ship in `catlyn/catlyn`; this guide uses the second Rector set and the code check that came with 1.0.6. See the [releases](https://github.com/catlynmdm/catlyn/releases). |
 | **PHP and database versions** | PHP 8.4 or 8.5, and MySQL 8.4 / 9.7 or MariaDB 11.4 to 12.3 ([requirements](./requirements.md)). Pimcore's images have PHP 8.3 and MariaDB 10.11, so step 3 changes both. |
 | **No commercial bundles you need** | Look in `config/bundles.php` and `composer.json`. Catlyn does not include the Datahub, Data Importer, Portal Engine, Web2Print, Translations Provider Interface, Customer Data Framework or other bundles outside `pimcore/pimcore`. The tools report their tables, settings, config and classes and leave them alone. They will not work with Catlyn. |
 | **Version storage on the local disk** | Versions and the recycle bin are converted wherever Flysystem stores them. |
@@ -189,7 +189,7 @@ The version starts with `12.3`, and the count is the `Executed` number from step
 docker compose up -d --wait php
 docker compose exec php php -v
 docker compose exec php composer remove --no-update pimcore/pimcore pimcore/platform-version pimcore/admin-ui-classic-bundle pimcore/quill-bundle
-docker compose exec php composer require --no-update catlyn/catlyn:^1.0.4 catlyn/admin-ui-classic-bundle:^1.0 catlyn/quill-bundle:^1.0 symfony/amqp-messenger:^7.4 symfony/dotenv:^7.4 symfony/runtime:^7.4
+docker compose exec php composer require --no-update catlyn/catlyn:^1.0.6 catlyn/admin-ui-classic-bundle:^1.0 catlyn/quill-bundle:^1.0 symfony/amqp-messenger:^7.4 symfony/dotenv:^7.4 symfony/runtime:^7.4
 docker compose exec php composer update --no-scripts -W --no-interaction
 ```
 
