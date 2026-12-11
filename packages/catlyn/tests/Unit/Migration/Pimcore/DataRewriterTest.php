@@ -85,4 +85,14 @@ class DataRewriterTest extends TestCase
         $new = (string) $this->rewriter()->rewriteMessengerBody($body);
         $this->assertSame(['message' => 'Catlyn\Messenger\VersionDeleteMessage', "\0" => 1], unserialize(stripslashes($new)));
     }
+
+    public function testCollectsClassesOfStoredObjects(): void
+    {
+        $rewriter = $this->rewriter();
+        $inner = serialize(['p' => 'x']);
+        $rewriter->collectClasses('a:2:{i:0;O:13:"App\Model\Foo":0:{}i:1;s:' . strlen('O:8:"stdClass":0:{}') . ':"O:8:"stdClass":0:{}";}');
+        $rewriter->collectClasses('O:13:"App\Model\Foo":1:{s:1:"a";' . serialize($inner) . '}');
+        $rewriter->collectClasses('plain text with O:3:"Foo" in it');
+        $this->assertSame(['App\Model\Foo' => 2, 'stdClass' => 1], $rewriter->classes());
+    }
 }

@@ -140,6 +140,7 @@ final class DatabaseMigrator
         $this->dryRun = $dryRun;
 
         $steps = function (): void {
+            $this->zeroDates();
             $this->migrationVersions();
             $this->settingsStore();
             $this->translations();
@@ -160,6 +161,14 @@ final class DatabaseMigrator
         }
 
         return $this->report;
+    }
+
+    /**
+     * @return array<string, int> class => values with objects of it, in the converted rows
+     */
+    public function classes(): array
+    {
+        return $this->data->classes();
     }
 
     public function report(): MigrationReport
@@ -303,6 +312,46 @@ final class DatabaseMigrator
 
             return $this->db->quote($value);
         }, $sql);
+    }
+
+    /**
+     * Pimcore ran with an empty sql_mode, so tables can hold zero dates ('0000-00-00', or a zero
+     * month or day). Catlyn runs with the server's sql_mode: under NO_ZERO_DATE / NO_ZERO_IN_DATE
+     * (MySQL's default) every ALTER TABLE on such a table fails, including Catlyn's migrations.
+     * They become NULL, or the smallest valid value where the column is NOT NULL.
+     */
+    private function zeroDates(): void
+    {
+        $columns = $this->db->fetchAllAssociative(
+            'SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE, IS_NULLABLE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND DATA_TYPE IN (\'date\', \'datetime\', \'timestamp\') ORDER BY TABLE_NAME, ORDINAL_POSITION'
+        );
+        foreach ($columns as $row) {
+            $row = array_change_key_case($row, CASE_LOWER);
+            $table = (string) $row['table_name'];
+            if (($this->tables[$table] ?? null) !== 'BASE TABLE' || isset($this->unsupportedTables[$table])) {
+                continue;
+            }
+            $column = $this->quote((string) $row['column_name']);
+            $where = sprintf(
+                '(LEFT(CAST(%1$s AS CHAR), 10) = \'0000-00-00\' OR SUBSTRING(CAST(%1$s AS CHAR), 5, 3) = \'-00\' OR SUBSTRING(CAST(%1$s AS CHAR), 8, 3) = \'-00\')',
+                $column
+            );
+            $count = (int) $this->db->fetchOne(sprintf('SELECT COUNT(*) FROM %s WHERE %s', $this->quote($table), $where));
+            if ($count === 0) {
+                continue;
+            }
+            $value = $row['is_nullable'] === 'YES' ? null : match (strtolower((string) $row['data_type'])) {
+                'date' => '1000-01-01',
+                'timestamp' => '1970-01-02 00:00:00',
+                default => '1000-01-01 00:00:00',
+            };
+            $this->execute(
+                'zero dates',
+                sprintf('UPDATE %s SET %s = %s WHERE %s', $this->quote($table), $column, $value === null ? 'NULL' : '?', $where),
+                $value === null ? [] : [$value],
+                $count
+            );
+        }
     }
 
     private function migrationVersions(): void
@@ -504,6 +553,9 @@ final class DatabaseMigrator
                         continue;
                     }
                     $new = $this->data->rewrite((string) $value);
+                    if (DataRewriter::looksSerialized((string) $value)) {
+                        $this->data->collectClasses($new ?? (string) $value);
+                    }
                     if ($new !== null) {
                         $set[] = $this->quote((string) $column) . ' = ?';
                         $values[] = $new;

@@ -52,10 +52,10 @@ final class StorageRewriter
             }
             $scanned++;
             $content = $storage->read($item->path());
-            if (!DataRewriter::mentionsPimcore($content)) {
-                continue;
+            $new = DataRewriter::mentionsPimcore($content) && DataRewriter::looksSerialized($content) ? $this->data->rewrite($content) : null;
+            if (DataRewriter::looksSerialized($content)) {
+                $this->data->collectClasses($new ?? $content);
             }
-            $new = DataRewriter::looksSerialized($content) ? $this->data->rewrite($content) : null;
             if ($new === null) {
                 continue;
             }
@@ -69,5 +69,13 @@ final class StorageRewriter
         }
 
         return ['scanned' => $scanned, 'changed' => $changed, 'unparsable' => $this->data->unparsableCount() - $unparsableBefore];
+    }
+
+    /**
+     * @return array<string, int> class => files with objects of it, over all storages rewritten so far
+     */
+    public function classes(): array
+    {
+        return $this->data->classes();
     }
 }

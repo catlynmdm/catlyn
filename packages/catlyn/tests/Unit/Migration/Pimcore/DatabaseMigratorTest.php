@@ -81,9 +81,16 @@ class DatabaseMigratorTest extends TestCase
             'CREATE TABLE versionsData (id BIGINT PRIMARY KEY, metaData LONGBLOB, binaryData LONGBLOB)',
             'CREATE TABLE plugin_datahub_workspaces_object (cid INT, configuration VARCHAR(50), data TEXT, PRIMARY KEY (cid, configuration))',
             'CREATE TABLE __pimcore_req_check (id INT PRIMARY KEY)',
+            'CREATE TABLE application_logs (id BIGINT PRIMARY KEY, timestamp DATETIME NOT NULL, message TEXT)',
         ] as $sql) {
             $this->db->executeStatement($sql);
         }
+        // Pimcore ran with an empty sql_mode: zero dates got in
+        $this->db->executeStatement('SET SESSION sql_mode = \'\'');
+        $this->db->executeStatement('INSERT INTO application_logs VALUES (1, \'0000-00-00 00:00:00\', \'Saved Pimcore\\\\Model\\\\Asset\'), (2, \'2026-01-02 03:04:05\', \'ok\')');
+        $this->db->insert('migration_versions', ['version' => 'App\Migrations\Version20200101000000', 'executed_at' => '0000-00-00 00:00:00']);
+        // Catlyn runs with the server's sql_mode: test with MySQL's strict default
+        $this->db->executeStatement('SET SESSION sql_mode = \'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION\'');
         $this->db->executeStatement('INSERT INTO objects VALUES (1, NULL), (3, \'Product\')');
         $this->db->executeStatement('INSERT INTO users VALUES (2, \'admin\', \'$2y$10$x\')');
         $this->db->insert('migration_versions', ['version' => 'Pimcore\Bundle\CoreBundle\Migrations\Version20251217000100']);
@@ -151,6 +158,7 @@ class DatabaseMigratorTest extends TestCase
         $this->assertSame([], $report->errors());
 
         $this->assertSame([
+            'App\Migrations\Version20200101000000',
             'App\Migrations\Version20240101000000',
             'Catlyn\Bundle\CoreBundle\Migrations\Version20221222134837',
             'Catlyn\Bundle\CoreBundle\Migrations\Version20251217000100',
@@ -179,6 +187,14 @@ class DatabaseMigratorTest extends TestCase
         $this->assertStringContainsString('Catlyn\Model\DataObject\Data\Link', (string) $this->db->fetchOne('SELECT data FROM tmp_store'));
         $this->assertStringStartsWith('O:33:"Catlyn', (string) $this->db->fetchOne('SELECT metaData FROM versionsData'));
         $this->assertSame("\x89PNG Pimcore\\Model\\Asset", $this->db->fetchOne('SELECT binaryData FROM versionsData'));
+
+        // zero dates: NULL where allowed, else the smallest valid value; ALTER TABLE works again
+        $this->assertNull($this->db->fetchOne('SELECT executed_at FROM migration_versions WHERE version = ?', ['App\Migrations\Version20200101000000']));
+        $this->assertSame(['1000-01-01 00:00:00', '2026-01-02 03:04:05'], $this->db->fetchFirstColumn('SELECT timestamp FROM application_logs ORDER BY id'));
+        $this->assertSame('Saved Catlyn\Model\Asset', $this->db->fetchOne('SELECT message FROM application_logs WHERE id = 1'));
+        $this->db->executeStatement('ALTER TABLE application_logs MODIFY message MEDIUMTEXT');
+        $this->db->executeStatement('ALTER TABLE migration_versions MODIFY execution_time BIGINT NULL');
+        $this->assertSame(['Catlyn\Model\DataObject\Data\Link'], array_keys($migrator->classes()));
 
         $this->assertSame(0, (int) $this->db->fetchOne('SELECT COUNT(*) FROM cache_items'));
         $this->assertSame(0, (int) $this->db->fetchOne('SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = \'__pimcore_req_check\''));

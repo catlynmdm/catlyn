@@ -22,6 +22,7 @@ use Catlyn\Migration\Pimcore\DatabaseMigrator;
 use Catlyn\Migration\Pimcore\ProjectFileRewriter;
 use Catlyn\Migration\Pimcore\RenameMap;
 use Catlyn\Migration\Pimcore\StorageRewriter;
+use Catlyn\Tool\Serialize;
 use Catlyn\Tool\Storage;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -119,6 +120,7 @@ HELP);
             }
         }
 
+        $classes = $migrator->classes();
         if (!$input->getOption('skip-storage')) {
             $storageRewriter = new StorageRewriter($map);
             foreach (['version' => 'versions', 'recycle_bin' => 'recycle bin'] as $name => $label) {
@@ -132,6 +134,20 @@ HELP);
                     $report->warn(sprintf('%d %s files could not be parsed and were left unchanged.', $result['unparsable'], $label));
                 }
             }
+        }
+
+        if (isset($storageRewriter)) {
+            foreach ($storageRewriter->classes() as $class => $count) {
+                $classes[$class] = ($classes[$class] ?? 0) + $count;
+            }
+        }
+        $untrusted = array_keys(array_filter($classes, static fn (int $count, string $class): bool => !Serialize::isTrustedClass($class), ARRAY_FILTER_USE_BOTH));
+        if ($untrusted !== []) {
+            sort($untrusted);
+            $report->warn(sprintf(
+                'Stored data (versions, recycle bin or field values) holds objects of classes that Catlyn does not restore by default: %s. If they are yours, list them under catlyn.security.trusted_serialized_classes, otherwise they load as incomplete objects.',
+                implode(', ', $untrusted)
+            ));
         }
 
         if (!$input->getOption('skip-files')) {
@@ -160,7 +176,7 @@ HELP);
         if ($dryRun) {
             $this->io->success('Dry run finished: nothing was changed. Run the command again without --dry-run to convert.');
         } else {
-            $this->io->success('Converted. Next: bin/console doctrine:migrations:sync-metadata-storage, bin/console doctrine:migrations:migrate, bin/console catlyn:deployment:classes-rebuild -c, bin/console cache:clear');
+            $this->io->success('Converted. Next: bin/console doctrine:migrations:sync-metadata-storage, bin/console doctrine:migrations:migrate, bin/console catlyn:deployment:classes-rebuild -c -f, bin/console cache:clear');
         }
 
         return self::SUCCESS;

@@ -14,12 +14,20 @@ There are three tools:
 - A Rector set converts the PHP code in `src/` (and `tests/`).
 - `bin/console catlyn:migrate:from-pimcore` converts the database, the stored versions and the recycle bin.
 
-Every step below was run in this order on a stock Pimcore 11.5.14.1 project made with the Pimcore skeleton's `docker-compose.yaml`. The project had MariaDB 10.11, six bundles installed, a class with links, blocks, geopoints, relations and localized fields, assets and objects with versions, an item in the recycle bin, a document, a website setting, a note, a thumbnail and a static route. Steps or cases that were **not** tested are marked **Unverified**.
+Every step below was run in this order on a stock Pimcore 11.5.14.1 project made with the Pimcore skeleton's `docker-compose.yaml`, against Catlyn 1.0.4. The project had:
+
+- MariaDB 10.11 and six bundles installed
+- two classes with these fields: links, blocks, geopoints, relations, localized fields, dates, quantity values, colours, tables, multiselects, hotspot images, a field collection and an object brick
+- assets and objects with versions, and items in the recycle bin
+- a document, a website setting, a note, a thumbnail and a static route
+- zero dates (`0000-00-00 00:00:00`), which Pimcore's empty `sql_mode` let in
+
+Catlyn ran on MariaDB 12.3 with MySQL's strict default `sql_mode` (`ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION`), stricter than MariaDB's own default. Steps or cases that were **not** tested are marked **Unverified**.
 
 ## Before you start
 
 - [ ] **Pimcore 11.5.** Check with `docker compose exec php composer show pimcore/pimcore`. It must show `versions : * v11.5.x`. Only 11.5.14.1 was tested. Older 11.x versions: update to 11.5 first. Pimcore 10 databases are refused.
-- [ ] **A Catlyn release that has the migration tools.** `catlyn/catlyn` versions after 1.0.2 include `vendor/bin/catlyn-migrate-project`. Check the [releases](https://github.com/catlynmdm/catlyn/releases).
+- [ ] **A Catlyn release that has the migration tools.** The tools ship in `catlyn/catlyn` 1.0.4 or later. Check the [releases](https://github.com/catlynmdm/catlyn/releases).
 - [ ] **PHP 8.4 or 8.5, and MySQL 8.4 / 9.7 or MariaDB 11.4 to 12.3.** See the [requirements](./requirements.md). Pimcore's Docker images have PHP 8.3 and its skeleton uses MariaDB 10.11, so both images change below. **Unverified:** MySQL. Only MariaDB 10.11 to 12.3 was tested.
 - [ ] **No commercial Pimcore bundles you cannot do without.** Catlyn does not include the Datahub, Data Importer, Portal Engine, Web2Print, Translations Provider Interface, Customer Data Framework or other Pimcore bundles outside `pimcore/pimcore`. The tools find their tables, settings, config and classes, report them, and leave them alone. They will not work with Catlyn. Check `config/bundles.php` and `composer.json` now. **Unverified:** a database that really has these bundles installed; only their detection was tested, on a test schema.
 - [ ] **A backup of the database and of the whole project** (step 1). Nothing is converted in place without one.
@@ -117,7 +125,7 @@ docker compose exec -T db sh -c 'mariadb -uroot -p"$MYSQL_ROOT_PASSWORD" pimcore
 docker compose exec -T db sh -c 'mariadb -uroot -p"$MYSQL_ROOT_PASSWORD" pimcore -e "SELECT VERSION(); SELECT COUNT(*) FROM migration_versions;"'
 ```
 
-Expected: the version starts with `12.3` and the count is the `Executed` number from step 1. The test project had 113.
+Expected: the version starts with `12.3` and the count is the `Executed` number from step 1. The test project had 114.
 
 `--wait` matters: without it the import starts before the database accepts connections and fails with `Can't connect to local server through socket`.
 
@@ -129,7 +137,7 @@ Then tell Doctrine the new server version. The Pimcore installer wrote it to `co
 docker compose up -d --wait php
 docker compose exec php php -v
 docker compose exec php composer remove --no-update pimcore/pimcore pimcore/platform-version pimcore/admin-ui-classic-bundle pimcore/quill-bundle
-docker compose exec php composer require --no-update catlyn/catlyn:^1.0 catlyn/admin-ui-classic-bundle:^1.0 catlyn/quill-bundle:^1.0 symfony/amqp-messenger:^7.4 symfony/dotenv:^7.4 symfony/runtime:^7.4
+docker compose exec php composer require --no-update catlyn/catlyn:^1.0.4 catlyn/admin-ui-classic-bundle:^1.0 catlyn/quill-bundle:^1.0 symfony/amqp-messenger:^7.4 symfony/dotenv:^7.4 symfony/runtime:^7.4
 docker compose exec php composer update --no-scripts -W --no-interaction
 ```
 
@@ -168,8 +176,11 @@ docker compose exec php vendor/bin/catlyn-migrate-project
  ...
  A  config/packages/catlyn_legacy_passwords.yaml (1)
 
-Would change: 28 files to change, 1 renamed, 192 names replaced.
-...
+Would change: 35 files to change, 1 renamed, 313 names replaced.
+
+Check these by hand:
+ - config/packages/messenger.yaml: config/packages/messenger.yaml is read-only here (a read-only Docker mount?) and was not changed. Convert the file it comes from, or this one by hand.
+
 Left unchanged, not part of Catlyn (commercial or third-party Pimcore bundles):
  - pimcore_newsletter  [config/config.yaml]
 ```
@@ -219,18 +230,21 @@ Expected, in the test project:
 
 Would change
 ------------
+  zero dates                      4
   migration_versions              113
   settings_store                  6
   users_permission_definitions    6
-  messenger_messages              13
-  data                            14
+  messenger_messages              22
+  data                            24
+    application_logs              1
+    notifications                 1
     object_query_PROD             2
     object_store_PROD             2
     tmp_store                     1
-    versions                      9
-  cache_items                     5
-  versions files (9 scanned)      9
-  recycle bin files (1 scanned)   1
+    versions                      17
+  cache_items                     2
+  versions files (17 scanned)     17
+  recycle bin files (2 scanned)   2
   var/classes files               0
   var/config files                0
 
@@ -249,6 +263,7 @@ Expected: the same table under `Changed`, then `[OK] Converted.` The database ch
 
 What it changes:
 
+- zero dates (`0000-00-00`, or a zero month or day): they become `NULL`, or the smallest valid date where the column is `NOT NULL`. Pimcore ran with an empty `sql_mode`; Catlyn uses the server's, and under MySQL's default every `ALTER TABLE` on a table with a zero date fails, including the migrations in step 9
 - the recorded Doctrine migrations
 - bundle install flags and setting scopes in `settings_store`
 - admin translation keys
@@ -256,7 +271,19 @@ What it changes:
 - queued messages
 - the class names in serialized and JSON data of every table, with the serialized string lengths corrected
 
-It also converts the stored versions and the recycle bin. Then it empties `cache_items`. Table and column names are not touched: Catlyn kept them. If it lists values under "Still mentioning Pimcore", they were left alone on purpose (for example stack traces in `versions`). Look through them if you want to.
+It also converts the stored versions and the recycle bin. Then it empties `cache_items`. Table and column names are not touched: Catlyn kept them.
+
+Catlyn restores objects from stored data (versions, recycle bin, field values) only for its own model classes and their subclasses, `Catlyn\ValueObject`, and the PHP and Carbon date classes. If the stored data holds objects of other classes, for example the value objects of your own data types, the command lists them in a warning. List yours under `catlyn.security.trusted_serialized_classes`, or they load as incomplete objects:
+
+```yaml
+catlyn:
+    security:
+        trusted_serialized_classes:
+            - App\Model\Value\Price
+            - 'App\Model\Value\'
+```
+
+The test project's data held no such classes, so no warning was shown. If it lists values under "Still mentioning Pimcore", they were left alone on purpose (for example stack traces in `versions`). Look through them if you want to.
 
 Run the dry run once more. Expected: `State: already converted to Catlyn, checking for leftovers`, and no database rows in the table.
 
@@ -268,20 +295,20 @@ docker compose exec php bin/console doctrine:migrations:migrate -n
 docker compose exec php bin/console doctrine:migrations:status
 ```
 
-Expected: `Metadata storage synchronized`, then `Successfully migrated to version: Catlyn\Bundle\CoreBundle\Migrations\Version20261206180000` (or a later one), and `New` is `0`.
+Expected: `Metadata storage synchronized`, then `Successfully migrated to version: Catlyn\Bundle\CoreBundle\Migrations\Version20261211090000` (or a later one), and `New` is `0`. The test project had 116 executed migrations afterwards.
 
 Without `sync-metadata-storage`, `migrate` and `status` can stop with "The metadata storage is not up to date". Run it and try again.
 
 ## 10. Rebuild classes, cache and assets
 
 ```bash
-docker compose exec php bin/console catlyn:deployment:classes-rebuild -c -n
+docker compose exec php bin/console catlyn:deployment:classes-rebuild -c -f -n -v
 docker compose exec php bin/console cache:clear
 docker compose exec php bin/console assets:install public
 docker compose exec php bin/console catlyn:bundle:list
 ```
 
-Expected: `cache:clear` and `assets:install` end with `[OK]`. `catlyn:bundle:list` shows the same bundles installed as `pimcore:bundle:list` did before, now named `Catlyn...Bundle`.
+Expected: the rebuild lists every class, object brick and field collection as `saved`. `-f` rebuilds all of them, so the generated classes come from Catlyn and every definition passes Catlyn's stricter name checks: field names must be plain identifiers (`[a-zA-Z_][a-zA-Z0-9_]*`), and class names, ids, parent classes, interfaces and traits plain class names. A definition that fails stops the rebuild with `Invalid name used for field definition: ...` or similar; fix the name in `var/classes/definition_*.php` (and rename the column in its tables) and run it again (**unverified**: no definition in the test failed). `cache:clear` and `assets:install` end with `[OK]`. `catlyn:bundle:list` shows the same bundles installed as `pimcore:bundle:list` did before, now named `Catlyn...Bundle`.
 
 ## 11. Start everything and check
 
@@ -300,6 +327,8 @@ Then open `/admin` and log in with your Pimcore user and password. In the test t
 - older versions of objects, assets and documents opened
 - an item was restored from the recycle bin
 - saving an object made a new version
+- dates, quantity values, field collections, object bricks and hotspot images loaded, also from old versions and from the recycle bin, without incomplete objects
+- every version of an object opened in the admin's version preview
 - the frontend page rendered
 - website settings, thumbnails, static routes and notes were all still there
 
@@ -326,6 +355,9 @@ Keep `pimcore-backup.sql`, `../pimcore-project-backup.tgz` and the `pimcore-data
 | 8 | `The database conversion failed and was rolled back` | Nothing in the database was changed. Fix the reason shown, then run the command again. |
 | 8, 10 | A `ClassNotFoundError` for a `Pimcore\...` class | Code or config still names it. Search with `grep -rn 'Pimcore\\' src config templates` and run steps 6 and 7 again. Both can be run any number of times. |
 | 9 | "The metadata storage is not up to date" | Run `doctrine:migrations:sync-metadata-storage`. |
+| 9 | `Incorrect datetime value: '0000-00-00 00:00:00'` | A zero date in a table of a bundle the command skipped. Set it to `NULL` or a valid date by hand, then run the migrations again (**unverified**). |
+| 10 | `Invalid name used for field definition: ...` | See step 10. |
+| 11 | Old versions or recycle bin items show empty fields | Their objects are of classes Catlyn does not restore by default. See "trusted_serialized_classes" in step 8 (**unverified** end to end; the warning is covered by tests). |
 | 11 | "The presented password is invalid" | `config/packages/catlyn_legacy_passwords.yaml` is missing. Add it back (see step 6), then run `cache:clear`. |
 
 Every step can be run again. Already converted names, rows and files are not changed twice.

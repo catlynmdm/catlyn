@@ -43,6 +43,9 @@ final class DataRewriter
 
     private int $unparsable = 0;
 
+    /** @var array<string, int> class => values that hold objects of it */
+    private array $classes = [];
+
     public function __construct(private readonly RenameMap $map)
     {
         $this->textReplacements = $map->assetPaths() + ['pimcore_icon_' => 'catlyn_icon_'];
@@ -108,6 +111,29 @@ final class DataRewriter
     /**
      * Number of values that looked serialized but could not be parsed, and were left unchanged.
      */
+    /**
+     * Notes the classes of the objects in a serialized value (also in nested serialized strings).
+     */
+    public function collectClasses(string $value): void
+    {
+        if (!str_contains($value, ':"') || !preg_match_all('/(?:^|[;{}"])[OC]:\\d+:"([A-Za-z_\\x80-\\xff\\\\][A-Za-z0-9_\\x80-\\xff\\\\]*)"/', $value, $m)) {
+            return;
+        }
+        foreach (array_unique($m[1]) as $class) {
+            $this->classes[$class] = ($this->classes[$class] ?? 0) + 1;
+        }
+    }
+
+    /**
+     * @return array<string, int> class => number of values with objects of it
+     */
+    public function classes(): array
+    {
+        ksort($this->classes);
+
+        return $this->classes;
+    }
+
     public function unparsableCount(): int
     {
         return $this->unparsable;
