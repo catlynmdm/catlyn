@@ -2,7 +2,7 @@
   "name": "catlynmdm/catlyn",
   "description": "Catlyn - open source PIM / MDM (application)",
   "type": "project",
-  "license": "GPL-3.0-or-later",
+  "license": "GPL-3.0-only",
   "homepage": "https://github.com/catlynmdm/catlyn",
   "repositories": [
     {

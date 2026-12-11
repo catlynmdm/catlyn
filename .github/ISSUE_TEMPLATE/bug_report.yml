@@ -1,0 +1,41 @@
+name: Bug report
+description: Something doesn't work as it should
+labels: ["type: bug", "status: needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: Security problems don't belong here. Report them privately as described in SECURITY.md.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Start from a fresh install or the demo if you can.
+      placeholder: "1. Open /app/classes/Product\n2. Filter by ...\n3. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+      description: Paste error messages and the relevant part of var/log/*.log.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Catlyn version
+      description: "From `composer show catlyn/catlyn`"
+      placeholder: "1.0.2"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: PHP version and database
+      placeholder: "PHP 8.5, MariaDB 12.3"
