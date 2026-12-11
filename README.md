@@ -241,6 +241,8 @@ Composer loads the packages from `packages/*` as path repositories and symlinks 
 
 ## Contributing
 
+New here? [CONTRIBUTING.md](CONTRIBUTING.md) walks you from a fresh clone to a merged pull request, and issues labelled [`good first issue`](https://github.com/catlynmdm/catlyn/labels/good%20first%20issue) are a good place to start.
+
 - **Bugs and ideas:** open an [issue](https://github.com/catlynmdm/catlyn/issues). For a bug, add the steps to reproduce it.
 - **Pull requests** are welcome. Small, focused changes with a test are the easiest to review.
 - **Translations** are YAML files in `packages/*/translations/` and `packages/catlyn/bundles/*Bundle/translations/`. The English source is `admin.en.yaml`; to add a language, copy it to `admin.<locale>.yaml` and translate the values.
