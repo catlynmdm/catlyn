@@ -250,7 +250,7 @@ New here? [CONTRIBUTING.md](CONTRIBUTING.md) walks you from a fresh clone to a m
 
 ## Security status
 
-Catlyn starts from the last public release of the 11.5 upstream line. Security advisories published against that line afterwards were fixed upstream without an open-source release, so this codebase is still affected by **15 of them**. They are listed with CVE numbers in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) and are being fixed in 1.x patch releases. Until then, keep the admin behind trusted access only and don't open an instance to untrusted users.
+Catlyn starts from the last public release of the 11.5 upstream line. Security advisories published against that line afterwards were fixed upstream without an open-source release, so Catlyn fixes them itself. **Since 1.0.3, no known advisory is open.** [KNOWN_ISSUES.md](KNOWN_ISSUES.md) lists each one with its CVE number and the fix, and CI checks for new upstream advisories on every change. Stay on the latest 1.x release to get fixes as they come.
 
 ## Resources
 

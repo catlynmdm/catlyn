@@ -2,31 +2,38 @@
 
 Problems we know about that are not fixed yet. Each entry says why it is still open.
 
+There are no open issues right now. Report a new bug in the [issue tracker](https://github.com/catlynmdm/catlyn/issues), and a security problem privately as described in [SECURITY.md](SECURITY.md).
+
 ## Security advisories inherited from upstream
 
-Catlyn 1.0 is based on Pimcore 11.5.14.1. These 15 advisories published against our upstream base are not fixed in Catlyn yet:
+Catlyn 1.0 is based on Pimcore 11.5.14.1. CI checks Packagist for advisories against that base (`.github/scripts/upstream_advisories.py`) and fails when one is in neither `.github/upstream-advisories.txt` (open) nor `.github/upstream-advisories-not-affected.txt` (fixed).
 
-| Advisory | CVE | Package | Issue |
+**No advisory is open.** The upstream fixes were not released as open source for the 11.x line, so Catlyn has its own fixes.
+
+### Fixed in Catlyn 1.0.3
+
+| Advisory | CVE | Issue | How Catlyn fixes it |
 | --- | --- | --- | --- |
-| PKSA-3zv5-qbmw-1nc9 | CVE-2026-134029 | `pimcore/pimcore` | Blind SSRF via email test-send CSS `<link>` fetch (CWE-918). `Helper\Mail` fetches every stylesheet `<link>` in an email over HTTP to inline it. |
-| PKSA-6dhb-gq75-qpgr | CVE-2026-11407 | `pimcore/pimcore` | Pimcore CMS Twig Sandbox Bypass via SecurityPolicy checkMethodAllowed |
-| PKSA-7vhb-mgbj-cjq3 | CVE-2026-58401 | `pimcore/pimcore` | (Incomplete patch) Unsafe PHP deserialization in `lib/Tool/Authentication.php`, left over after the CVE-2026-45162 fix: the session token is unserialized without `allowed_classes`. |
-| PKSA-882j-k212-wjbf | CVE-2026-45162 | `pimcore/pimcore` | Pimcore has Unsafe PHP Deserialization in Multiple Locations Without allowed_classes Restriction |
-| PKSA-8x4n-f9v2-4s1d | CVE-2026-27461 | `pimcore/pimcore` | Pimcore vulnerable to SQL injection via unsanitized filter value in Dependency Dao RLIKE clause |
-| PKSA-fpxc-s2d8-24zv | CVE-2026-55072 | `pimcore/pimcore` | Pimcore: ClassDefinition UID regex missing end anchor allows SQL injection via Block.php unquoted table name |
-| PKSA-kkjc-bw16-f3kq | CVE-2026-55220 | `pimcore/pimcore` | Pimcore Hotspotimage getDataFromResource() unrestricted Serialize::unserialize over object-store column (PHP Object Injection, CWE-502) |
-| PKSA-kp19-xmdp-rvyj | CVE-2026-44739 | `pimcore/pimcore` | Pimcore Vulnerable to SQL Injection in Custom Reports Column Configuration |
-| PKSA-pmf2-z78s-582m | CVE-2026-55416 | `pimcore/pimcore` | Pimcore: SQL Injection in Custom Reports via Malicious Report Configuration |
-| PKSA-v29g-sqpm-mznn | CVE-2026-44741 | `pimcore/admin-ui-classic-bundle` | Pimcore Admin Classic Bundle Vulnerable to SQL Injection in Translation Grid Date Filter via Unsanitized Property Parameter |
-| PKSA-v5bg-33q7-q8zj | CVE-2026-45703 | `pimcore/pimcore` | Pimcore has a WordExport Authorization Bypass for Unauthorized Document Export |
-| PKSA-vd5r-2gyh-m6cc | CVE-2026-45704 | `pimcore/pimcore` | Pimcore has a CustomReports Share Bypass |
-| PKSA-vgg9-cbdg-s4xt | CVE-2026-55634 | `pimcore/pimcore` | Pimcore Vulnerable to Remote Code Execution via DataObject Class-Definition Field Name |
-| PKSA-vp19-ydt7-tws9 | CVE-2026-5394 | `pimcore/pimcore` | Pimcore Platform - SQL Injection in DataObject composite index handling during class definition import/save |
-| PKSA-y4yc-6g1b-qfqz | CVE-2026-45260 | `pimcore/pimcore` | Pimcore: Missing Authorization in WebDAV MOVE via unchecked asset move handling |
+| PKSA-8x4n-f9v2-4s1d | CVE-2026-27461 | SQL injection via the filter value in the dependency DAO | Filter value, element type and id are bound parameters (`models/Dependency/Dao.php`) |
+| PKSA-fpxc-s2d8-24zv | CVE-2026-55072 | Class definition ID regex without end anchor, unquoted table name in Block | Anchored ID, name and inheritance checks; Block quotes table names and casts ids |
+| PKSA-vp19-ydt7-tws9 | CVE-2026-5394 | SQL injection in composite index handling | Index keys and columns are validated on save and import and quoted in the DDL |
+| PKSA-kp19-xmdp-rvyj | CVE-2026-44739 | SQL injection in custom report column configuration | Report columns are quoted one by one; limit and offset are integers |
+| PKSA-pmf2-z78s-582m | CVE-2026-55416 | SQL injection via a malicious custom report configuration | Report SQL fragments are rejected if they contain comments, `;`, data changes or file access outside quoted strings |
+| PKSA-v29g-sqpm-mznn | CVE-2026-44741 | SQL injection in the translation grid date filter | Filters only apply to a whitelist of columns, which are quoted |
+| PKSA-882j-k212-wjbf | CVE-2026-45162 | `unserialize()` without `allowed_classes` in several places | Every call restricts its classes; `Serialize::unserialize()` restores no objects by default and element data uses `Serialize::unserializeTrusted()` |
+| PKSA-7vhb-mgbj-cjq3 | CVE-2026-58401 | `unserialize()` of the session token in `Authentication` | Explicit list of token, user and model classes |
+| PKSA-kkjc-bw16-f3kq | CVE-2026-55220 | Hotspotimage unserializes stored data without restriction | Trusted classes only; the sibling field types are fixed too |
+| PKSA-vgg9-cbdg-s4xt | CVE-2026-55634 | Code execution via a class-definition field name | Field, class, brick and collection names must be plain identifiers; titles and descriptions are escaped in generated code |
+| PKSA-3zv5-qbmw-1nc9 | CVE-2026-134029 | Blind SSRF when inlining email stylesheets | Only local stylesheets under the web root are inlined; nothing is fetched over HTTP |
+| PKSA-6dhb-gq75-qpgr | CVE-2026-11407 | Twig sandbox bypass | Emails and Text layouts render in their own `Twig\Sandbox\Sandbox` with an allow-list policy |
+| PKSA-wppt-37hm-82b9 | CVE-2026-115898 | Twig injection in the password-reset email | Password-reset and invitation mails are not rendered as Twig; links come from the configured main domain |
+| PKSA-v5bg-33q7-q8zj | CVE-2026-45703 | WordExport authorization bypass | Export skips elements the user cannot view; XLIFF import needs save/publish |
+| PKSA-vd5r-2gyh-m6cc | CVE-2026-45704 | Custom reports share bypass | Every report endpoint checks sharing; CSV exports belong to the user who made them |
+| PKSA-y4yc-6g1b-qfqz | CVE-2026-45260 | Missing authorization in WebDAV MOVE | Move, rename, overwrite and delete check the user's permissions first |
 
-CI checks Packagist for new advisories against our upstream base (`.github/scripts/upstream_advisories.py`) and fails when one is in neither `.github/upstream-advisories.txt` (open, listed above) nor `.github/upstream-advisories-not-affected.txt` (fixed, listed below).
+Several fixes change behaviour, for example what Twig in emails can call. See the 1.0.x section of [UPGRADE.md](UPGRADE.md).
 
-### Advisories that match our base by version but are fixed in our code
+### Advisories that match our base by version but were already fixed
 
 Packagist lists these as affecting 11.5.14.1, because their version ranges are written without separators (for example `<=12.3<=11.5.13`). The GitHub advisories give the real fixed versions, and we checked each fix in our code on 2026-12-10:
 
@@ -38,26 +45,8 @@ Packagist lists these as affecting 11.5.14.1, because their version ranges are w
 | PKSA-jxkv-3v6v-4yn3 | CVE-2024-29197 | 11.1.6.1 and 11.2.2 ([3ae43fb](https://github.com/pimcore/pimcore/commit/3ae43fb1065f9eb62ad2f542b883858d36d57e53)) | `CoreBundle/src/EventListener/Frontend/ElementListener.php` denies unpublished documents without a user |
 | PKSA-nx96-fm8s-mdqg | CVE-2026-23495 | admin-ui-classic-bundle 1.7.16 ([9809594](https://github.com/pimcore/admin-ui-classic-bundle/commit/98095949fbeaf11cdf4cadb2989d7454e1b88909)) | `admin-ui-classic-bundle/src/Controller/Admin/SettingsController.php`: `checkPermission('predefined_properties')` runs before the listing |
 
-**Why open:** the fixes were not released as open source for the 11.x line. They will be fixed in a separate security track and released as 1.x patch releases. Catlyn 1.x is a long-term support line until 31 December 2030 (see [SECURITY.md](SECURITY.md)).
+## Fixed in Catlyn 1.0.3
 
-## Workflow transitions without `options` break the container build
-
-A workflow transition configured without an `options` key stops the container from compiling, with `Undefined array key "options"` in `CoreBundle/src/DependencyInjection/Compiler/WorkflowPass.php`. As a workaround, give every transition an `options` block, for example `options: { label: 'Submit' }`.
-
-**Why open:** this is an upstream bug, found while writing the workflow tests in Step 1 of the upgrade. It needs a fix in the config tree (a default for `options`), which is a behaviour change. It will get its own commit, not one mixed into the upgrade steps.
-
-## Twig sandbox uses the deprecated `enableSandbox()` / `disableSandbox()`
-
-`Catlyn\Mail` and the class-definition `Text` layout render user-supplied Twig templates by switching the sandbox on and off on the main Twig environment. Twig 3.29 deprecated this in favour of `Twig\Sandbox\Sandbox`, which needs its own Twig environment with only the allowed extensions loaded.
-
-**Why open:** moving to `Twig\Sandbox\Sandbox` changes what those templates can call, and it is linked to the upstream Twig sandbox bypass advisory (CVE-2026-11407) listed above. It will be done in the security track. The deprecation does not block Symfony 7.4. It only becomes a break with Twig 4.
-
-## Database connections run with an empty `sql_mode`
-
-`CoreBundle/config/catlyn/default.yaml` runs `SET sql_mode = ''` on every connection, as upstream did. This turns off strict mode and `ONLY_FULL_GROUP_BY`. With MySQL 9.7's default modes, 187 of the 607 core tests fail. There are three causes:
-
-- the `Consent` field writes `''` into an integer column (117 of the errors, because the test class has a consent field)
-- `ONLY_FULL_GROUP_BY` violations in `DataObject/Concrete/Dao/InheritanceHelper.php`, `DataObject/Concrete/Dao.php`, `DataObject/Objectbrick/Data/Dao.php`, `Element/Service.php` and the simple backend search controller
-- a NULL `parentId` insert in three tests
-
-**Why open:** turning strict mode on changes behaviour: values that are silently truncated or converted today would become errors. It needs those fixes first, then a release note, so it is not part of the DBAL upgrade.
+- **Workflow transitions without `options`** no longer break the container build; they get default options.
+- **Database connections now use the server's strict `sql_mode`** instead of an empty one. The causes found with strict mode are fixed. See UPGRADE.md for the change and how to opt out for a while.
+- **The Twig sandbox** no longer uses the deprecated `enableSandbox()` / `disableSandbox()`.

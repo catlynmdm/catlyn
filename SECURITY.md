@@ -45,6 +45,7 @@ steps:
 
 ## Known Issues
 
-Catlyn 1.0 carries security advisories published against its upstream base
-that have not yet been fixed. See the "Security Status" section of
-[README.md](README.md#security-status) before exposing an instance to the internet.
+Since Catlyn 1.0.3, no known security advisory against its upstream base is open.
+[KNOWN_ISSUES.md](KNOWN_ISSUES.md) lists each advisory with its CVE number and the fix.
+CI checks for new upstream advisories on every change; a new one is fixed in a 1.x
+patch release.
