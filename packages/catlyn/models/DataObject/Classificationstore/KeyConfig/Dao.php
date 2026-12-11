@@ -127,6 +127,11 @@ class Dao extends Model\Dao\AbstractDao
             }
         }
 
+        // the title is optional, but the column is NOT NULL
+        if (array_key_exists('title', $data) && $data['title'] === null) {
+            $data['title'] = '';
+        }
+
         $this->db->update(self::TABLE_NAME_KEYS, $data, ['id' => $this->model->getId()]);
     }
 

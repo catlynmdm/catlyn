@@ -122,6 +122,11 @@ class Dao extends Model\Dao\AbstractDao
             }
         }
 
+        // groups are not nested unless a parent is set; the column is NOT NULL
+        if (array_key_exists('parentId', $data) && $data['parentId'] === null) {
+            $data['parentId'] = 0;
+        }
+
         $this->db->update(self::TABLE_NAME_GROUPS, $data, ['id' => $this->model->getId()]);
     }
 
