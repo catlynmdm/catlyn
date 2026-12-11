@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://github.com/catlynmdm/catlyn/releases/latest"><img src="https://img.shields.io/github/v/release/catlynmdm/catlyn?label=release&color=2ea44f" alt="Latest release" /></a>
-  <img src="https://img.shields.io/badge/LTS-until%2031%20Dec%202030-2ea44f" alt="LTS until 31 December 2030" />
+  <a href="https://docs.catlyn.io/docs/support/"><img src="https://img.shields.io/badge/1.x-LTS-2ea44f" alt="1.x LTS" /></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-GPLv3-2ea44f" alt="GPLv3" /></a>
   <img src="https://img.shields.io/badge/PHP-8.5%20%7C%208.4-777BB4?logo=php&logoColor=white" alt="PHP 8.5 and 8.4" />
   <img src="https://img.shields.io/badge/Symfony-7.4%20LTS-000000?logo=symfony" alt="Symfony 7.4 LTS" />
@@ -36,7 +36,7 @@ Catlyn keeps product data, master data, digital assets and web content in one sy
 
 | | | |
 | --- | --- | --- |
-| ✅ | **Long-term support** | Catlyn 1.x gets bug fixes and security fixes until **31 December 2030** |
+| ✅ | **Long-term support** | Catlyn 1.x is LTS: it gets bug fixes and security fixes ([dates](https://docs.catlyn.io/docs/support/)) |
 | ✅ | **Latest PHP** | PHP 8.5 (recommended) and 8.4 |
 | ✅ | **Symfony 7.4 LTS** | with Doctrine DBAL 4 and utf8mb4 everywhere |
 | ✅ | **Current databases** | MySQL 9.7 and 8.4 LTS, MariaDB 12.3, 11.8 and 11.4 LTS |
@@ -164,7 +164,7 @@ Catlyn is maintained by [Vezo Labs](https://vezolabs.com/), which also offers pa
 | `catlyn/skeleton` | Empty project to start from |
 | `catlyn/demo` | Project with the demo computer store |
 
-Every package is supported until 31 December 2030. See [Security and support](https://docs.catlyn.io/docs/support/).
+Every package is part of the 1.x LTS line. For the support dates, see [Security and support](https://docs.catlyn.io/docs/support/).
 
 ## Work on Catlyn itself
 
