@@ -78,6 +78,8 @@ jobs:
 
             - name: Install system tools used by asset tests
               run: |
+                  # the runner's Microsoft package repository is not needed and intermittently answers 403
+                  sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
                   sudo apt-get update -q
                   sudo apt-get install -y -q --no-install-recommends ghostscript poppler-utils librsvg2-bin libimage-exiftool-perl ffmpeg
 
