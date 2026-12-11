@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace Catlyn\Model\Asset\WebDAV;
 
 use Exception;
+use Catlyn\Db\Helper;
 use Catlyn\Logger;
 use Catlyn\Model\Asset;
 use Catlyn\Model\Element;
@@ -77,6 +78,11 @@ class Folder extends DAV\Collection
             }
 
             $asset = Asset::getByPath($parentPath . '/' . $name);
+
+            // assets the user may not list do not exist for the user (getChildren() filters them too)
+            if ($asset instanceof Asset && !$asset->isAllowed('list')) {
+                $asset = null;
+            }
         } elseif ($name instanceof Asset) {
             $asset = $name;
         }
@@ -160,11 +166,20 @@ class Folder extends DAV\Collection
      */
     public function delete(): void
     {
-        if ($this->asset->isAllowed('delete')) {
-            $this->asset->delete();
-        } else {
+        if (!$this->asset->isAllowed('delete') || $this->asset->getId() === 1) {
             throw new DAV\Exception\Forbidden('Missing "delete" permission');
         }
+
+        // deleting a folder deletes everything below it, so every descendant must be deletable too
+        $descendants = new Asset\Listing();
+        $descendants->setCondition('`path` LIKE ?', [Helper::escapeLike($this->asset->getRealFullPath()) . '/%']);
+        foreach ($descendants as $descendant) {
+            if (!$descendant->isAllowed('delete') || $descendant->isLocked()) {
+                throw new DAV\Exception\Forbidden('Missing "delete" permission on ' . $descendant->getRealFullPath());
+            }
+        }
+
+        $this->asset->delete();
     }
 
     /**

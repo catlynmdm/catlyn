@@ -77,7 +77,12 @@ services:
             $allowedTags: '%catlyn.templating.twig.sandbox_security_policy.tags%'
             $allowedFilters: '%catlyn.templating.twig.sandbox_security_policy.filters%'
             $allowedFunctions: '%catlyn.templating.twig.sandbox_security_policy.functions%'
+            $allowedTests: '%catlyn.templating.twig.sandbox_security_policy.tests%'
+            $allowedMethods: '%catlyn.templating.twig.sandbox_security_policy.methods%'
+            $allowedProperties: '%catlyn.templating.twig.sandbox_security_policy.properties%'
 
-    Twig\Extension\SandboxExtension:
+    # renders user-written Twig (email subject/body, Text layout) in its own sandboxed environment
+    Catlyn\Twig\Sandbox\SandboxRenderer:
+        public: true
         arguments:
-            $policy: '@Catlyn\Twig\Sandbox\SecurityPolicy'
+            $twig: '@twig'

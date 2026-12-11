@@ -19,7 +19,8 @@ use Catlyn;
 use Catlyn\Logger;
 use Catlyn\Model;
 use Catlyn\Model\DataObject\Concrete;
-use Twig\Sandbox\SecurityError;
+use Catlyn\Twig\Sandbox\SandboxRenderer;
+use Twig\Error\Error as TwigError;
 
 class Text extends Model\DataObject\ClassDefinition\Layout implements Model\DataObject\ClassDefinition\Data\LayoutDefinitionEnrichmentInterface
 {
@@ -118,24 +119,22 @@ class Text extends Model\DataObject\ClassDefinition\Layout implements Model\Data
             $this->html = $result;
         }
 
-        $templatingEngine = Catlyn::getContainer()->get('catlyn.templating.engine.delegating');
+        /** @var SandboxRenderer $sandbox */
+        $sandbox = Catlyn::getContainer()->get(SandboxRenderer::class);
 
         try {
-            $twig = $templatingEngine->getTwigEnvironment(true);
-            $template = $twig->createTemplate($this->html);
-            $this->html = $template->render(array_merge($context,
+            $this->html = $sandbox->render($this->html, array_merge($context,
                 [
                     'object' => $object,
                 ]
             ));
-        } catch (SecurityError $e) {
+        } catch (TwigError $e) {
+            // sandbox violations, and functions or filters that are not allowed (unknown in the sandbox)
             Logger::err((string) $e);
 
             $this->html = sprintf('<h2>Error</h2>Failed rendering the template: <b>%s</b>.
                 Please check your twig sandbox security policy or contact the administrator.',
-                substr($e->getMessage(), 0, strpos($e->getMessage(), ' in "__string')));
-        } finally {
-            $templatingEngine->disableSandboxExtensionFromTwigEnvironment();
+                htmlspecialchars($e->getRawMessage(), ENT_QUOTES));
         }
 
         return $this;

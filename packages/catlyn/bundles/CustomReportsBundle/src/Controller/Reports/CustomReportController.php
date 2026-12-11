@@ -22,6 +22,7 @@ use Catlyn\Controller\UserAwareController;
 use Catlyn\Extension\Bundle\Exception\AdminClassicBundleNotFoundException;
 use Catlyn\Model\Element\Service;
 use Catlyn\Model\Exception\ConfigWriteException;
+use Catlyn\Model\User;
 use stdClass;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -142,10 +143,7 @@ class CustomReportController extends UserAwareController
     {
         $this->checkPermissionsHasOneOf(['reports_config', 'reports']);
 
-        $report = Tool\Config::getByName($request->query->getString('name'));
-        if (!$report) {
-            throw $this->createNotFoundException();
-        }
+        $report = $this->getReportForCurrentUser($request->query->getString('name'));
         $data = $report->getObjectVars();
         $data['writeable'] = $report->isWriteable();
 
@@ -269,10 +267,7 @@ class CustomReportController extends UserAwareController
         }
         $offset = $request->request->getInt('start', 0);
         $limit = $request->request->getInt('limit', 40);
-        $config = Tool\Config::getByName($request->request->getString('name'));
-        if (!$config) {
-            throw $this->createNotFoundException();
-        }
+        $config = $this->getReportForCurrentUser($request->request->getString('name'));
         $configuration = $config->getDataSourceConfig();
         $adapter = Tool\Config::getAdapter($configuration, $config);
         $sortFilters = $this->getSortAndFilters($request, $configuration);
@@ -294,10 +289,7 @@ class CustomReportController extends UserAwareController
         $filters = ($request->request->getString('filter') ? json_decode($request->request->getString('filter'), true) : null);
         $drillDownFilters = $request->request->all('drillDownFilters');
 
-        $config = Tool\Config::getByName($request->request->getString('name'));
-        if (!$config) {
-            throw $this->createNotFoundException();
-        }
+        $config = $this->getReportForCurrentUser($request->request->getString('name'));
         $configuration = $config->getDataSourceConfig();
 
         $adapter = Tool\Config::getAdapter($configuration, $config);
@@ -313,10 +305,7 @@ class CustomReportController extends UserAwareController
     public function chartAction(Request $request): JsonResponse
     {
         $this->checkPermission('reports');
-        $config = Tool\Config::getByName($request->request->getString('name'));
-        if (!$config) {
-            throw $this->createNotFoundException();
-        }
+        $config = $this->getReportForCurrentUser($request->request->getString('name'));
         $configuration = $config->getDataSourceConfig();
         $adapter = Tool\Config::getAdapter($configuration, $config);
         $sortFilters = $this->getSortAndFilters($request, $configuration);
@@ -334,6 +323,11 @@ class CustomReportController extends UserAwareController
         $exportFileName = basename($exportFileName);
         if (!str_ends_with($exportFileName, '.csv')) {
             throw new InvalidArgumentException($exportFileName . ' is not a valid csv file.');
+        }
+
+        // an export file belongs to the user who created it
+        if (!str_starts_with($exportFileName, $this->getExportFilePrefix())) {
+            throw $this->createAccessDeniedHttpException();
         }
 
         return CATLYN_SYSTEM_TEMP_DIRECTORY . '/' . $exportFileName;
@@ -355,10 +349,7 @@ class CustomReportController extends UserAwareController
         }
         $includeHeaders = $request->query->getBoolean('headers');
 
-        $config = Tool\Config::getByName($request->query->getString('name'));
-        if (!$config) {
-            throw $this->createNotFoundException();
-        }
+        $config = $this->getReportForCurrentUser($request->query->getString('name'));
 
         $columns = $config->getColumnConfiguration();
         $fields = [];
@@ -378,7 +369,7 @@ class CustomReportController extends UserAwareController
         ++$offset;
 
         if (!($exportFile = $request->query->getString('exportFile'))) {
-            $exportFile = CATLYN_SYSTEM_TEMP_DIRECTORY . '/report-export-' . uniqid() . '.csv';
+            $exportFile = CATLYN_SYSTEM_TEMP_DIRECTORY . '/' . $this->getExportFilePrefix() . uniqid() . '.csv';
             @unlink($exportFile);
         } else {
             $exportFile = $this->getTemporaryFileFromFileName($exportFile);
@@ -456,5 +447,29 @@ class CustomReportController extends UserAwareController
         }
 
         return ['sort' => $sort, 'dir' => $dir, 'filters' => $filters, 'drillDownFilters' => $drillDownFilters];
+    }
+
+    /**
+     * Loads a report and checks that the current user may use it: the report has to be shared
+     * with the user (or one of the user's roles), or the user manages reports (reports_config).
+     */
+    private function getReportForCurrentUser(string $name): Tool\Config
+    {
+        $report = Tool\Config::getByName($name);
+        if (!$report) {
+            throw $this->createNotFoundException();
+        }
+
+        $user = $this->getCatlynUser();
+        if (!$user instanceof User || (!$user->isAllowed('reports_config') && !$report->isSharedWithUser($user))) {
+            throw $this->createAccessDeniedHttpException();
+        }
+
+        return $report;
+    }
+
+    private function getExportFilePrefix(): string
+    {
+        return 'report-export-' . (int) $this->getCatlynUser()?->getId() . '-';
     }
 }

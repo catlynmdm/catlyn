@@ -51,18 +51,10 @@ class Dao extends \Catlyn\Bundle\CustomReportsBundle\Tool\Config\Dao
             return $allConfigs;
         }
 
-        $filteredConfigs = [];
-        foreach ($allConfigs as $config) {
-            if ($config->getShareGlobally()) {
-                $filteredConfigs[] = $config;
-            } elseif ($config->getSharedUserIds() && in_array($user->getId(), $config->getSharedUserIds())) {
-                $filteredConfigs[] = $config;
-            } elseif ($config->getSharedRoleIds() && array_intersect($user->getRoles(), $config->getSharedRoleIds())) {
-                $filteredConfigs[] = $config;
-            }
-        }
-
-        return $filteredConfigs;
+        return array_values(array_filter(
+            $allConfigs,
+            static fn (Config $config) => $config->isSharedWithUser($user)
+        ));
     }
 
     public function getTotalCount(): int

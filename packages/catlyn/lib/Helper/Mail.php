@@ -272,6 +272,11 @@ CSS;
     }
 
     /**
+     * Inlines the stylesheets of all <link> tags into style attributes.
+     *
+     * Only stylesheets that are files inside the web root are inlined. Links to other hosts
+     * (or any other scheme) are never fetched and stay in the HTML as they are.
+     *
      * @throws Exception
      */
     public static function embedAndModifyCss(string $string, ?Model\Document $document = null): string
@@ -285,21 +290,14 @@ CSS;
 
             foreach ($matches[0] as $key => $value) {
                 $fullMatch = $matches[0][$key];
-                $path = $matches[1][$key];
+                $path = html_entity_decode($matches[1][$key], ENT_QUOTES | ENT_HTML5);
 
-                $fileContent = '';
-                $fileInfo = [];
-                if (stream_is_local($path)) {
-                    $fileInfo = self::getNormalizedFileInfo($path, $document);
-                    if ($fileInfo['fileExtension'] === 'css' && is_readable($fileInfo['filePathNormalized'])) {
-                        $fileContent = file_get_contents($fileInfo['filePathNormalized']);
-                    }
-                } elseif (str_starts_with($path, 'http')) {
-                    $fileContent = \Catlyn\Tool::getHttpData($path);
-                    $fileInfo = [
-                        'fileUrlNormalized' => $path,
-                    ];
+                $fileInfo = self::getLocalStylesheetInfo($path, $document);
+                if ($fileInfo === null) {
+                    continue;
                 }
+
+                $fileContent = file_get_contents($fileInfo['filePathNormalized']);
 
                 if ($fileContent) {
                     $fileContent = self::normalizeCssContent($fileContent, $fileInfo);
@@ -320,6 +318,93 @@ CSS;
     }
 
     /**
+     * Resolves the href of a stylesheet <link> to a readable .css file inside the web root.
+     *
+     * Relative and root-relative paths are resolved against the web root. Absolute http(s) URLs
+     * are only accepted when they point to this installation's own host, and are then read from
+     * disk as well. Nothing is ever fetched over the network.
+     *
+     * @return array<string, string>|null the file info (see getNormalizedFileInfo()) or null if the link must not be inlined
+     *
+     * @internal
+     *
+     * @throws Exception
+     */
+    public static function getLocalStylesheetInfo(string $href, ?Model\Document $document = null): ?array
+    {
+        $href = trim($href);
+        if ($href === '' || str_contains($href, "\0") || str_contains($href, '\\')) {
+            return null;
+        }
+
+        if (str_starts_with($href, '//') || preg_match('@^[a-z][a-z0-9+.\-]*:@i', $href)) {
+            $parts = parse_url(str_starts_with($href, '//') ? 'http:' . $href : $href);
+            if (!is_array($parts)
+                || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
+                || isset($parts['user']) || isset($parts['pass'])
+                || !isset($parts['host'])
+                || !in_array(strtolower($parts['host']), self::getOwnHostnames($document), true)
+            ) {
+                return null;
+            }
+
+            $path = $parts['path'] ?? '';
+            if (!str_starts_with($path, '/')) {
+                return null;
+            }
+        } else {
+            $path = preg_replace('@[?#].*$@s', '', $href);
+        }
+
+        if ($path === '' || $path === null) {
+            return null;
+        }
+
+        $fileInfo = self::getNormalizedFileInfo($path, $document);
+        $file = $fileInfo['filePathNormalized'];
+        $webRoot = rtrim(CATLYN_WEB_ROOT, '/');
+
+        if (!str_starts_with($file, $webRoot . '/')
+            || preg_match('@(^|/)\.\.?(/|$)@', substr($file, strlen($webRoot)))
+            || strtolower(pathinfo($file, PATHINFO_EXTENSION)) !== 'css'
+            || !is_file($file)
+            || !is_readable($file)
+        ) {
+            return null;
+        }
+
+        return $fileInfo;
+    }
+
+    /**
+     * @return string[] lower-case host names that belong to this installation
+     */
+    private static function getOwnHostnames(?Model\Document $document): array
+    {
+        $hosts = [];
+
+        $hostUrl = Tool::getHostUrl();
+        if ($hostUrl && ($host = parse_url($hostUrl, PHP_URL_HOST))) {
+            $hosts[] = $host;
+        }
+
+        if ($document) {
+            $site = \Catlyn\Tool\Frontend::getSiteForDocument($document);
+            if ($site) {
+                $hosts[] = $site->getMainDomain();
+                foreach ($site->getDomains() as $domain) {
+                    $hosts[] = $domain;
+                }
+            }
+        }
+
+        return array_values(array_unique(array_filter(array_map(
+            static fn ($host) => strtolower(trim((string) $host)),
+            $hosts
+        ))));
+    }
+
+    /**
      * Normalizes the css content (replaces images with the full path including the host)
      */
     public static function normalizeCssContent(string $content, array $fileInfo): string
@@ -330,6 +415,10 @@ CSS;
         foreach ($matches[0] as $key => $value) {
             $fullMatch = $matches[0][$key];
             $path = $matches[1][$key];
+
+            if ($path === '' || str_starts_with($path, 'data:')) {
+                continue;
+            }
 
             if ($path[0] == '/') {
                 $imageUrl = $hostUrl . $path;

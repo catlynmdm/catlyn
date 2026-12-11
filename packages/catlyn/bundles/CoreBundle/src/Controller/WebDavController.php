@@ -19,6 +19,8 @@ use PDO;
 use Catlyn\Controller\Controller;
 use Catlyn\Logger;
 use Catlyn\Model\Asset;
+use Catlyn\Tool\Admin;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
  * @internal
@@ -27,6 +29,11 @@ class WebDavController extends Controller
 {
     public function webdavAction(): void
     {
+        // the catlyn_webdav firewall authenticates the user, refuse to run without one
+        if (!Admin::getCurrentUser()) {
+            throw new AccessDeniedHttpException('WebDAV requires an authenticated Catlyn user.');
+        }
+
         $homeDir = Asset::getById(1);
 
         try {

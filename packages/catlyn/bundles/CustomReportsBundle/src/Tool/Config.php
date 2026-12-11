@@ -337,6 +337,25 @@ class Config extends Model\AbstractModel implements JsonSerializable
     }
 
     /**
+     * Whether the report is shared with the user: globally, with the user or with one of the
+     * user's roles. Admins see every report.
+     */
+    public function isSharedWithUser(Model\User $user): bool
+    {
+        if ($user->isAdmin() || $this->getShareGlobally()) {
+            return true;
+        }
+
+        if (in_array($user->getId(), $this->getSharedUserIds())) {
+            return true;
+        }
+
+        $sharedRoleIds = $this->getSharedRoleIds();
+
+        return $sharedRoleIds && array_intersect($user->getRoles(), $sharedRoleIds);
+    }
+
+    /**
      * @return int[]
      */
     public function getSharedUserIds(): array
