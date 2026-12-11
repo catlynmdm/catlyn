@@ -1,7 +1,7 @@
 {
   "name": "catlyn/admin-ui-classic-bundle",
   "description": "Catlyn classic admin UI bundle (fork of the Pimcore Admin UI Classic Bundle 1.7)",
-  "license": "GPL-3.0-or-later",
+  "license": "GPL-3.0-only",
   "homepage": "https://github.com/catlynmdm/catlyn",
   "authors": [
     {

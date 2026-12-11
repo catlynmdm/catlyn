@@ -143,7 +143,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/admin-ui-classic-bundle",
-                "reference": "625b633a670419189335e25292eda1b4de26e1aa"
+                "reference": "304b6c2e93dfe1e5c10486c82694b23309f6bfaa"
             },
             "require": {
                 "catlyn/catlyn": "^1.0",
@@ -182,7 +182,7 @@
                 ]
             },
             "license": [
-                "GPL-3.0-or-later"
+                "GPL-3.0-only"
             ],
             "authors": [
                 {
@@ -207,7 +207,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/catlyn",
-                "reference": "b4b56246d642d5717466968a1237ac43ff6995b4"
+                "reference": "9c381afeb75b9d5cbf6fd536b6bbade429cc73a1"
             },
             "require": {
                 "composer-runtime-api": "^2.0",
@@ -409,7 +409,7 @@
                 ]
             },
             "license": [
-                "GPL-3.0-or-later"
+                "GPL-3.0-only"
             ],
             "authors": [
                 {
@@ -442,7 +442,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/quill-bundle",
-                "reference": "1b1f6c6bb37e6d9c40049fdbaa699ccc5ea3e9aa"
+                "reference": "25a37ec3611a3e8a53d0f70640372244b06a2986"
             },
             "require": {
                 "catlyn/catlyn": "^1.0",
@@ -469,7 +469,7 @@
                 }
             },
             "license": [
-                "GPL-3.0-or-later"
+                "GPL-3.0-only"
             ],
             "authors": [
                 {
@@ -494,7 +494,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/workspace-bundle",
-                "reference": "4c8bb48b20ef05ad0e41cc56ead0c82466d90bf6"
+                "reference": "db21364558d1927d902760b36c45497cb96d83d8"
             },
             "require": {
                 "catlyn/admin-ui-classic-bundle": "^1.0",
@@ -516,7 +516,7 @@
                 }
             },
             "license": [
-                "GPL-3.0-or-later"
+                "GPL-3.0-only"
             ],
             "description": "Modern, configurable product workspace for Catlyn",
             "homepage": "https://github.com/catlynmdm/catlyn",
