@@ -44,6 +44,7 @@ tags:
     description: Workspace settings and moving the whole workspace configuration between installations as YAML. Needs the `catlyn_workspace_manage_settings` permission; channels, class configuration and completeness rules also need `catlyn_workspace_configure_classes`.
   - name: Asset library
     description: Digital asset management. Needs the `assets` permission; each action also needs the asset workspace right (list, view, create, rename, settings, publish, delete).
+  - name: Apps
 
 paths:
   /auth/login:
@@ -212,7 +213,7 @@ paths:
                     items:
                       type: object
                       properties:
-                        id: { type: string, examples: [overview, products, integrations, administration, configuration] }
+                        id: { type: string, examples: [overview, products, apps, integrations, administration, configuration] }
                         items:
                           type: array
                           items:
@@ -225,6 +226,7 @@ paths:
                               href: { type: string, description: Any other URL }
                               icon: { type: string, description: Built-in icon name or image URL }
                               count: { type: integer }
+                              tag: { type: string, description: '"demo" for an app a demo shows but does not switch on' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
@@ -2555,6 +2557,115 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '422': { $ref: '#/components/responses/Invalid' }
 
+  /apps:
+    get:
+      tags: [Apps]
+      summary: The app marketplace, with the state of every app
+      description: Needs `catlyn_workspace_manage_settings`.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  apps: { type: array, items: { $ref: '#/components/schemas/App' } }
+                  canInstall: { type: boolean, description: Administrators only }
+                  contactUrl: { type: [string, 'null'], description: Where a demo sends people who ask for an app it only shows }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /apps/{id}:
+    put:
+      tags: [Apps]
+      summary: Switch an installed app on or off
+      description: Needs `catlyn_workspace_manage_settings`. An app a demo only shows answers 409.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { $ref: '#/components/parameters/csrf' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enabled]
+              properties:
+                enabled: { type: boolean }
+      responses:
+        '200': { description: The app in its new state }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: 'The app is not installed, or not switched on in this demo' }
+
+  /apps/{id}/about:
+    get:
+      tags: [Apps]
+      summary: What the page of one app shows
+      description: For every user with the app's permission. `frame` is the app's page when it is on and lives on this server.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string }
+                  name: { type: string }
+                  vendor: { type: string }
+                  description: { type: string }
+                  tags: { type: array, items: { type: string } }
+                  icon: { type: [string, 'null'] }
+                  color: { type: [string, 'null'] }
+                  enabled: { type: boolean }
+                  restricted: { type: boolean, description: Shown in this demo but not usable }
+                  frame: { type: [string, 'null'] }
+                  contactUrl: { type: [string, 'null'] }
+                  canManage: { type: boolean }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /apps/{id}/install:
+    post:
+      tags: [Apps]
+      summary: Create the tables of a registered app and switch it on
+      description: Administrators only.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { $ref: '#/components/parameters/csrf' }
+      responses:
+        '200': { description: The app in its new state }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: 'The package is not registered, or the app is not switched on in this demo' }
+
+  /apps/{id}/uninstall:
+    post:
+      tags: [Apps]
+      summary: Remove the tables and data of an app
+      description: Administrators only. The body repeats the app id as a safeguard.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { $ref: '#/components/parameters/csrf' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirm]
+              properties:
+                confirm: { type: string, description: The app id }
+      responses:
+        '200': { description: The app in its new state }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
 components:
   securitySchemes:
     session:
@@ -2755,6 +2866,23 @@ components:
                   - { type: object, properties: { state: { $ref: '#/components/schemas/AccessState' } } }
 
   schemas:
+    App:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        vendor: { type: string }
+        description: { type: string }
+        tags: { type: array, items: { type: string } }
+        icon: { type: [string, 'null'] }
+        color: { type: [string, 'null'] }
+        package: { type: [string, 'null'], description: Composer package }
+        version: { type: [string, 'null'] }
+        status: { type: string, enum: [available, downloaded, registered, installed] }
+        enabled: { type: boolean }
+        restricted: { type: boolean }
+        href: { type: [string, 'null'] }
+        docs: { type: [string, 'null'] }
     Choices:
       type: array
       items: { type: object, properties: { id: { type: string }, label: { type: string } } }

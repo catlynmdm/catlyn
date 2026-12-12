@@ -32,7 +32,29 @@ After five wrong passwords for the same user from the same address, signing in i
 
 If the page says your account has **no access to the workspace**, an administrator needs to give you the *Product Workspace* permission. See [Users and permissions](../administration/users-and-permissions.mdx).
 
-Single sign-on bundles can add their own buttons to this page.
+## Continue with Google or Microsoft
+
+With the **Single sign-on** app (`catlyn/sso-bundle`) switched on, every provider you set up gets a button under the form, for example **Continue with Google** or **Continue with Microsoft**. The app uses OpenID Connect with the authorization code flow and PKCE; no password reaches Catlyn.
+
+An administrator sets a provider up under **Apps › Single sign-on**. The wizard shows the redirect URI to copy.
+
+| | Google | Microsoft |
+| --- | --- | --- |
+| Provider type | OpenID Connect | Microsoft Entra ID |
+| Where to register | Google Cloud console › *APIs & Services › Credentials › OAuth client ID*, type *Web application* | Microsoft Entra admin center › *App registrations › New registration* |
+| Issuer | `https://accounts.google.com` | filled in from your tenant ID |
+| Redirect URI | `https://<your-host>/auth/sso/<provider>/callback` | the same |
+| You paste into the wizard | Client ID and client secret | Tenant ID, client ID and client secret value |
+| Who may sign in | Allowed e-mail domains and a default role | Groups mapped to roles |
+
+Keep the secrets out of the code and the database dump:
+
+- Set `CATLYN_SSO_ENCRYPTION_KEY` in `.env.local` or your secret store. Client secrets typed into the wizard are encrypted with it.
+- Or name an environment variable in the wizard, for example `GOOGLE_CLIENT_SECRET`, and the secret is read from there and never stored.
+
+Identity providers need HTTPS for the redirect URI, except on `localhost`.
+
+On a public demo the buttons can be shown as examples that start no sign-in; see `demo` in [Configuration](../configuration.md).
 
 ## Demo installs
 

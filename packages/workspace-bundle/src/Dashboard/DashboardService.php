@@ -142,7 +142,7 @@ class DashboardService
         ) ?: null;
 
         $widgets = [];
-        foreach (['totals', 'new_per_day', 'quality', 'recent', 'workflow', 'source'] as $type) {
+        foreach (['totals', 'new_per_day', 'workflow', 'recent', 'channels', 'quality', 'source'] as $type) {
             $widgets[] = ['id' => $type, 'type' => $type, 'class' => $class, 'range' => '30d'];
         }
 

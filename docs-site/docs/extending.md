@@ -83,7 +83,7 @@ A bundle becomes an app by describing itself in its `composer.json`:
 A project can add apps, change one, or hide one with `hidden: true`, under `catlyn_workspace.apps` in its configuration, keyed by app id.
 
 - **Icon:** `iconoir:<name>` takes any icon of the [Iconoir](https://iconoir.com/) set, which ships with the bundle. An image URL works too.
-- **Open link:** `href` for a page outside the workspace, `path` for one inside.
+- **Open link:** `href` for the app's own page, `path` for a page built into the workspace. An `href` on the same server opens inside the workspace, under `/apps/open/<id>`, so people keep the sidebar and are not sent to the classic admin. For that the page must allow being framed by its own site (`frame-ancestors 'self'`). A full URL to another site opens as a link.
 - **Switch:** inject `Vezo\CatlynWorkspaceBundle\Apps\AppManager` and ask `isEnabled('shop-sync')` before adding buttons, widgets or background work outside your own controllers and menu provider.
 
 Installing from the page runs the bundle's installer; uninstalling runs its uninstaller and is for administrators. Downloading the code stays a Composer step: the page shows the `composer require` line to copy.

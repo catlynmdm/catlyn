@@ -66,6 +66,13 @@ catlyn_workspace:
         - { id: dam, label: DAM, items: [assets] }
     sso_buttons:                              # extra buttons on the sign-in page
         - { label: 'Sign in with Microsoft', url: '/sso/entra/start', icon: '/bundles/mysso/entra.svg' }
+    firewall_context: catlyn_admin           # one sign-in for the workspace and the classic admin
+    demo:                                     # public demo installs only
+        restricted_apps: [sso, ai-assistant]  # shown, with "Request a demo", but not usable
+        contact_url: 'https://example.com/contact'
+        login_buttons:                        # example buttons while single sign-on is restricted
+            - { label: 'Continue with Google', icon: 'iconoir:google' }
+            - { label: 'Continue with Microsoft', icon: 'iconoir:windows' }
     dashboard:                                # default for users who haven't arranged their own
         widgets:
             - { type: totals, class: Product, size: 3 }
@@ -80,7 +87,9 @@ catlyn_workspace:
 | `theme` | The defaults. A change under *Settings → Appearance* is stored over them, and *Use default* goes back. Logos are URLs, for example files in your `public/` folder. |
 | `demo_login` | Shows the account on the sign-in page with a one-click sign-in button. Use it only on public demo installs, never on a real one. |
 | `menu_sections` | Sidebar sections shown after *Overview*, in this order. `items` lists menu entries by id: `class:<ClassName>` for a class, `assets`, `reports`, `users`, `settings` and so on. An entry not listed stays in its usual section; a section with no entries the user may open is not shown. Hide a class from the menu in its class settings instead. |
-| `sso_buttons` | Only adds buttons. The SSO flow itself comes from another bundle. |
+| `sso_buttons` | Only adds buttons. The SSO flow itself comes from another bundle. The single sign-on app adds its own buttons, one per provider, without this key. |
+| `firewall_context` | A parameter, not a key under `catlyn_workspace`: set `catlyn_workspace.firewall_context` under `parameters`. With the default, signing in to the workspace also signs you in to the classic admin, so pages of apps open inside the workspace. Give it another name to keep the two sign-ins apart. |
+| `demo` | For a public demo. An app listed in `restricted_apps` stays visible in the marketplace and the sidebar with a **Demo** label; its page explains that it is not switched on and offers **Request a demo**, which opens `contact_url` (a page or a `mailto:` address). It cannot be switched on from the marketplace. While `sso` is restricted, `login_buttons` are shown on the sign-in page; selecting one shows the same note and starts no sign-in. Leave `demo` out on a real install. |
 
 ## Classic admin demo account
 

@@ -21,6 +21,7 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Vezo\CatlynWorkspaceBundle\Asset\AssetStorage;
 use Vezo\CatlynWorkspaceBundle\Preference\PreferenceRepository;
+use Vezo\CatlynWorkspaceBundle\Apps\AppManager;
 use Vezo\CatlynWorkspaceBundle\Security\LoginAuthenticator;
 use Vezo\CatlynWorkspaceBundle\Security\LoginTarget;
 use Vezo\CatlynWorkspaceBundle\Security\PasswordPolicy;
@@ -50,6 +51,7 @@ class WorkspaceController extends AbstractController
         private array $frontendExtensions,
         private array $ssoButtons,
         private ?array $demoLogin = null,
+        private ?AppManager $apps = null,
     ) {
     }
 
@@ -137,9 +139,28 @@ class WorkspaceController extends AbstractController
             'user' => null,
             'loginCsrfToken' => $this->csrfTokens->getToken(LoginAuthenticator::CSRF_ID)->getValue(),
             'twoFactorCsrfToken' => $twoFactor ? $this->csrfTokens->getToken('catlyn_workspace_2fa')->getValue() : null,
-            'ssoButtons' => $this->ssoButtons,
+            'ssoButtons' => $this->signInButtons(),
             'demoLogin' => $this->demoLogin,
         ]);
+    }
+
+    /**
+     * The buttons under the password form. While single sign-on is only shown in this demo, they
+     * are the configured examples, and selecting one explains how to get it.
+     */
+    private function signInButtons(): array
+    {
+        $examples = $this->apps?->demoLoginButtons() ?? [];
+        if (!$examples) {
+            return $this->ssoButtons;
+        }
+
+        return array_map(fn (array $b) => [
+            'label' => $b['label'],
+            'icon' => $b['icon'] ?? null,
+            'url' => $this->apps->contactUrl() ?? '',
+            'demo' => true,
+        ], $examples);
     }
 
     /**

@@ -33,6 +33,10 @@ export function Sidebar({ collapsed, mobile, open, suffix, onToggle, onNavigate 
   const label = useLabel();
   const menu = useMenu();
 
+  // a link whose path is the start of another one (/apps and /apps/open/…) only lights up on its own page
+  const paths = (menu.data ?? []).flatMap((section) => section.items.map((item) => item.path ?? ''));
+  const exact = (path: string) => path === '/' || paths.some((other) => other.startsWith(`${path}/`));
+
   const link = (item: MenuItemData) => {
     const text = label(item.label);
     const body = (
@@ -42,12 +46,13 @@ export function Sidebar({ collapsed, mobile, open, suffix, onToggle, onNavigate 
         </span>
         <span className="nav-label">{text}</span>
         {!collapsed && item.count !== undefined && <span className="nav-count">{number(item.count)}</span>}
+        {!collapsed && item.tag === 'demo' && <span className="nav-tag">{t('demo.tag')}</span>}
       </>
     );
     const el = item.path ? (
       <NavLink
         to={`${item.path}${suffix}`}
-        end={item.path === '/'}
+        end={exact(item.path)}
         className="nav-item"
         onClick={onNavigate}
       >

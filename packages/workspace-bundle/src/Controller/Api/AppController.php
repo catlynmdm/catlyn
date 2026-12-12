@@ -27,14 +27,43 @@ class AppController extends AbstractApiController
     {
         $user = $this->manager($request);
 
-        return $this->ok(['apps' => $this->apps->all(), 'canInstall' => $user->isAdmin()]);
+        return $this->ok(['apps' => $this->apps->all(), 'canInstall' => $user->isAdmin(), 'contactUrl' => $this->apps->contactUrl()]);
+    }
+
+    /** What the page that opens an app needs; for everyone who may use the app. */
+    #[Route('/apps/{id}/about', name: 'catlyn_workspace_api_app_about', methods: ['GET'], requirements: ['id' => '[a-z0-9][a-z0-9_-]*'])]
+    public function about(string $id, Request $request): JsonResponse
+    {
+        $user = $this->account($request);
+        $app = $this->app($id);
+        if ($app['permission'] !== null && !$user->isAllowed($app['permission'])) {
+            throw new AccessDeniedHttpException(sprintf('Missing permission "%s".', $app['permission']));
+        }
+        $href = $app['href'];
+        $local = $href !== null && str_starts_with($href, '/') && !str_starts_with($href, '//');
+
+        return $this->ok([
+            'id' => $app['id'],
+            'name' => $app['name'],
+            'vendor' => $app['vendor'],
+            'description' => $app['description'],
+            'tags' => $app['tags'],
+            'icon' => $app['icon'],
+            'color' => $app['color'],
+            'restricted' => $app['restricted'],
+            'enabled' => $app['enabled'],
+            // shown inside the workspace layout; only pages of this site
+            'frame' => $app['enabled'] && $local ? $href : null,
+            'contactUrl' => $this->apps->contactUrl(),
+            'canManage' => $user->isAllowed(Permissions::MANAGE_SETTINGS),
+        ]);
     }
 
     #[Route('/apps/{id}', name: 'catlyn_workspace_api_app_switch', methods: ['PUT'], requirements: ['id' => '[a-z0-9][a-z0-9_-]*'])]
     public function switch(string $id, Request $request): JsonResponse
     {
         $user = $this->manager($request);
-        $app = $this->app($id);
+        $app = $this->changeable($id);
         $enabled = $this->body($request)['enabled'] ?? null;
         if (!is_bool($enabled)) {
             throw new BadRequestHttpException('"enabled" must be true or false.');
@@ -51,7 +80,7 @@ class AppController extends AbstractApiController
     public function install(string $id, Request $request): JsonResponse
     {
         $user = $this->admin($request);
-        if (!$this->app($id)['canInstall']) {
+        if (!$this->changeable($id)['canInstall']) {
             throw new ConflictHttpException('This app cannot be installed from here.');
         }
         $this->run(fn () => $this->apps->install($id));
@@ -64,7 +93,7 @@ class AppController extends AbstractApiController
     public function uninstall(string $id, Request $request): JsonResponse
     {
         $this->admin($request);
-        $app = $this->app($id);
+        $app = $this->changeable($id);
         if (!$app['canUninstall']) {
             throw new ConflictHttpException('This app cannot be uninstalled from here.');
         }
@@ -101,6 +130,17 @@ class AppController extends AbstractApiController
     private function app(string $id): array
     {
         return $this->apps->get($id) ?? throw new NotFoundHttpException(sprintf('Unknown app "%s".', $id));
+    }
+
+    /** An app this demo only shows cannot be switched, installed or removed from the page. */
+    private function changeable(string $id): array
+    {
+        $app = $this->app($id);
+        if ($app['restricted']) {
+            throw new ConflictHttpException('This app is not switched on in this demo.');
+        }
+
+        return $app;
     }
 
     private function run(callable $action): void

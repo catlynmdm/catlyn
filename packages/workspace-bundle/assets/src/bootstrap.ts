@@ -21,6 +21,8 @@ export interface SsoButton {
   label: string;
   url: string;
   icon: string | null;
+  /** an example in a public demo: selecting it explains how to get single sign-on */
+  demo?: boolean;
 }
 
 /** The look from the bundle config or Settings; null logos mean the built-in ones. */

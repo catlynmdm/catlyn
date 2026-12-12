@@ -169,3 +169,45 @@
   font-size: var(--fs-sm);
   line-height: 1.5;
 }
+.app-status.is-demo {
+  border-color: color-mix(in srgb, var(--c-accent) 40%, #fff);
+  background: color-mix(in srgb, var(--c-accent) 8%, #fff);
+  color: #5b21b6;
+}
+.app-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--surface);
+}
+.app-showcase {
+  display: flex;
+  gap: 20px;
+  max-width: 720px;
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.app-showcase > div {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.app-showcase-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.app-showcase h1 {
+  margin: 0;
+  font-size: var(--fs-xl);
+}
+.app-showcase p {
+  margin: 0;
+}
+.app-showcase a.btn {
+  text-decoration: none;
+}

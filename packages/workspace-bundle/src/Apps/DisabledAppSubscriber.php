@@ -11,7 +11,7 @@ use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\KernelEvents;
 
-/** Closes the pages and API of an app that is switched off in the marketplace. */
+/** Closes the pages and API of an app that is switched off in the marketplace, or only shown in a demo. */
 class DisabledAppSubscriber implements EventSubscriberInterface
 {
     public function __construct(
@@ -41,7 +41,8 @@ class DisabledAppSubscriber implements EventSubscriberInterface
         if (!$page) {
             throw new NotFoundHttpException(sprintf('The app "%s" is switched off.', $app['name']));
         }
-        $target = $this->routePrefix . '/apps?off=' . rawurlencode($app['id']);
+        // a demo-only app has a page that says so; an app that is off leads back to the marketplace
+        $target = $this->routePrefix . ($this->apps->isRestricted($app['id']) ? '/apps/open/' : '/apps?off=') . rawurlencode($app['id']);
         $event->setController(static fn () => new RedirectResponse($target));
     }
 }

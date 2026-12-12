@@ -39,6 +39,8 @@ class AppManager
         private KernelInterface $kernel,
         private CatlynBundleManager $bundles,
         private Connection $db,
+        #[Autowire('%catlyn_workspace.demo%')]
+        private array $demo = [],
     ) {
     }
 
@@ -54,10 +56,28 @@ class AppManager
         return isset($this->apps[$id]) ? $this->describe($this->apps[$id]) : null;
     }
 
-    /** True unless an admin switched the app off. An unknown id counts as enabled. */
+    /** True unless an admin switched the app off or this demo only shows it. An unknown id counts as enabled. */
     public function isEnabled(string $id): bool
     {
-        return $this->switches()[$id] ?? true;
+        return !$this->isRestricted($id) && ($this->switches()[$id] ?? true);
+    }
+
+    /** Shown in this installation, but not switched on: a public demo names such apps in its configuration. */
+    public function isRestricted(string $id): bool
+    {
+        return in_array($id, $this->demo['restricted_apps'] ?? [], true);
+    }
+
+    /** Where "Request a demo" leads; null when the installation names no address. */
+    public function contactUrl(): ?string
+    {
+        return ($this->demo['contact_url'] ?? null) ?: null;
+    }
+
+    /** @return list<array{label: string, icon: ?string}> */
+    public function demoLoginButtons(): array
+    {
+        return $this->isRestricted('sso') ? array_values($this->demo['login_buttons'] ?? []) : [];
     }
 
     /** The app whose bundle a class belongs to, by namespace. */
@@ -115,6 +135,7 @@ class AppManager
 
         return $app + [
             'status' => $status,
+            'restricted' => $this->isRestricted($app['id']),
             'enabled' => $status === self::INSTALLED && $this->isEnabled($app['id']),
             'version' => $version,
             'canInstall' => $status === self::REGISTERED && $catlyn && $this->bundles->canBeInstalled($bundle),

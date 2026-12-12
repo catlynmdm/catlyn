@@ -39,6 +39,7 @@ const SelectOptionsEditorPage = page(() => import('./classes/SelectOptionsPage')
 const ClassEditorPage = page(() => import('./classes/ClassEditorPage'), 'ClassEditorPage');
 const ReportsPage = page(() => import('./reports/ReportsPage'), 'ReportsPage');
 const AppsPage = page(() => import('./apps/AppsPage'), 'AppsPage');
+const AppOpenPage = page(() => import('./apps/AppOpenPage'), 'AppOpenPage');
 const AssetsPage = page(() => import('./dam/AssetsPage'), 'AssetsPage');
 
 const queryClient = new QueryClient({
@@ -80,6 +81,7 @@ export async function renderApp(root: Root) {
                 <Route path="reports/:id" element={<ReportsPage />} />
                 <Route path="assets" element={<AssetsPage />} />
                 <Route path="apps" element={<AppsPage />} />
+                <Route path="apps/open/:id" element={<AppOpenPage />} />
                 <Route path="*" element={<DashboardPage />} />
               </Route>
             </Routes>

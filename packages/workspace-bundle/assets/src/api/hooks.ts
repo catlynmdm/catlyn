@@ -435,6 +435,8 @@ export interface MenuItemData {
   href?: string;
   icon?: string;
   count?: number;
+  /** "demo": shown in this demo but not usable */
+  tag?: string;
 }
 
 export interface MenuSection {

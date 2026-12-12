@@ -19,6 +19,8 @@ export interface AppInfo {
   permission: string | null;
   docs: string | null;
   status: AppStatus;
+  /** shown in this demo, not switched on */
+  restricted: boolean;
   enabled: boolean;
   version: string | null;
   canInstall: boolean;
@@ -29,6 +31,8 @@ interface AppList {
   apps: AppInfo[];
   /** installing and uninstalling is for administrators */
   canInstall: boolean;
+  /** where "Request a demo" leads */
+  contactUrl: string | null;
 }
 
 const json = (body: unknown) => JSON.stringify(body);

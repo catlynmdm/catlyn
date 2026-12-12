@@ -47,17 +47,32 @@ function CopyLine({ text }: { text: string }) {
   );
 }
 
+/** Marks an app that a public demo shows without switching it on. */
+export function DemoBadge() {
+  const { t } = useI18n();
+  return <span className="app-status is-demo">{t('demo.badge')}</span>;
+}
+
+/** The way to ask for a demo; without an address in the configuration there is nothing to link to. */
+export function RequestDemo({ url, small }: { url: string | null; small?: boolean }) {
+  const { t } = useI18n();
+  if (!url) return null;
+  return <a className={`btn btn-primary${small ? ' btn-sm' : ''}`} href={url} target="_blank" rel="noreferrer">{t('demo.request')}</a>;
+}
+
 function Status({ app }: { app: AppInfo }) {
   const { t } = useI18n();
+  if (app.restricted) return <DemoBadge />;
   if (app.status === 'installed') {
     return <span className={`app-status ${app.enabled ? 'is-on' : 'is-off'}`}>{t(app.enabled ? 'apps.status.on' : 'apps.status.off')}</span>;
   }
   return <span className="app-status">{t(app.status === 'available' ? 'apps.status.available' : 'apps.status.setup')}</span>;
 }
 
-function AppCard({ app, admin, highlight, onUninstall, notify }: {
+function AppCard({ app, admin, contactUrl, highlight, onUninstall, notify }: {
   app: AppInfo;
   admin: boolean;
+  contactUrl: string | null;
   highlight: boolean;
   onUninstall: (app: AppInfo) => void;
   notify: (text: string, warn?: boolean) => void;
@@ -68,11 +83,39 @@ function AppCard({ app, admin, highlight, onUninstall, notify }: {
   const install = useInstallApp();
   const failed = (e: unknown) => notify(e instanceof Error ? e.message : String(e), true);
 
-  const open = app.enabled && (app.path ? (
-    <Link className="btn btn-sm" to={app.path}>{t('apps.open')}</Link>
+  // a page of this site opens inside the workspace; only an address elsewhere leaves it
+  const local = !!app.href && app.href.startsWith('/') && !app.href.startsWith('//');
+  const open = app.enabled && (app.path || local ? (
+    <Link className="btn btn-sm" to={app.path ?? `/apps/open/${app.id}`}>{t('apps.open')}</Link>
   ) : app.href ? (
     <a className="btn btn-sm" href={app.href}>{t('apps.open')}</a>
   ) : null);
+
+  if (app.restricted) {
+    return (
+      <article className="app-card" id={`app-${app.id}`}>
+        <header className="app-head">
+          <AppTile app={app} />
+          <div className="app-name">
+            <h2>{app.name}</h2>
+            <div className="muted">{app.vendor}</div>
+          </div>
+          <Status app={app} />
+        </header>
+        <p className="app-text">{app.description}</p>
+        {app.tags.length > 0 && (
+          <ul className="app-tags">
+            {app.tags.map((tag) => <li key={tag}>{tag}</li>)}
+          </ul>
+        )}
+        <footer className="app-foot">
+          <span className="muted">{t('demo.card')}</span>
+          <span className="app-foot-gap" />
+          <RequestDemo url={contactUrl} small />
+        </footer>
+      </article>
+    );
+  }
 
   return (
     <article className={`app-card${highlight ? ' is-highlight' : ''}`} id={`app-${app.id}`}>
@@ -215,7 +258,7 @@ export function AppsPage() {
   const toast = useToast();
 
   const all = apps.data?.apps ?? [];
-  const installed = all.filter((app) => app.status === 'installed');
+  const installed = all.filter((app) => app.status === 'installed' && !app.restricted);
   const asked = params.get('tab');
   const tab: Tab = asked === 'installed' || asked === 'build' ? asked : 'all';
   const off = all.find((app) => app.id === params.get('off') && !app.enabled);
@@ -256,7 +299,7 @@ export function AppsPage() {
           {apps.data && shown.length === 0 && <EmptyState text={t(query ? 'apps.noMatch' : 'apps.none')} />}
           <div className="app-grid">
             {shown.map((app) => (
-              <AppCard key={app.id} app={app} admin={!!apps.data?.canInstall} highlight={app.id === off?.id}
+              <AppCard key={app.id} app={app} admin={!!apps.data?.canInstall} contactUrl={apps.data?.contactUrl ?? null} highlight={app.id === off?.id}
                 onUninstall={setRemoving} notify={toast.show} />
             ))}
           </div>

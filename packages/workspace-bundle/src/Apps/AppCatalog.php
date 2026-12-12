@@ -55,9 +55,7 @@ final class AppCatalog
                 'package' => isset($app['package']) ? (string) $app['package'] : null,
                 'bundle' => $bundle ?: null,
                 'namespace' => $bundle ? substr($bundle, 0, (int) strrpos($bundle, '\\') + 1) : null,
-                'icon' => $icon !== null && str_starts_with($icon, self::ICON_SET)
-                    ? self::ICON_PATH . preg_replace('/[^a-z0-9-]/', '', substr($icon, strlen(self::ICON_SET))) . '.svg'
-                    : $icon,
+                'icon' => self::iconUrl($icon),
                 'color' => isset($app['color']) && preg_match('/^#[0-9a-fA-F]{6}$/', (string) $app['color']) ? (string) $app['color'] : null,
                 'tags' => array_values(array_map('strval', (array) ($app['tags'] ?? []))),
                 'href' => isset($app['href']) ? (string) $app['href'] : null,
@@ -69,6 +67,14 @@ final class AppCatalog
         uasort($out, static fn (array $a, array $b) => strcasecmp($a['name'], $b['name']));
 
         return $out;
+    }
+
+    /** `iconoir:<name>` becomes the address of that icon; anything else is taken as an address. */
+    public static function iconUrl(?string $icon): ?string
+    {
+        return $icon !== null && str_starts_with($icon, self::ICON_SET)
+            ? self::ICON_PATH . preg_replace('/[^a-z0-9-]/', '', substr($icon, strlen(self::ICON_SET))) . '.svg'
+            : $icon;
     }
 
     private static function readJson(string $file): array

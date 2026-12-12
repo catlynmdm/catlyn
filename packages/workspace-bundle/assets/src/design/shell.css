@@ -434,6 +434,33 @@
     white-space: nowrap;
   }
 }
+/* tablets: the bar keeps every control but the search and jobs shrink to their icons */
+@media (max-width: 1100px) {
+  .topbar {
+    gap: 12px;
+    padding: 0 16px;
+  }
+  .topbar-actions {
+    gap: 8px;
+  }
+  .quicksearch {
+    flex: none;
+    min-width: 0;
+    width: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+  .quicksearch-text,
+  .quicksearch kbd,
+  .jobs-btn .jobs-label {
+    display: none;
+  }
+  .breadcrumb {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+}
 @media (max-width: 767px) {
   .topbar {
     gap: 8px;
@@ -469,4 +496,17 @@
   .topbar .user-btn::before {
     content: none;
   }
+}
+.nav-tag {
+  padding: 1px 7px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: var(--sidebar-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.nav-item.active .nav-tag {
+  color: rgba(255, 255, 255, 0.85);
 }

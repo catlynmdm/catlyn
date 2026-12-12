@@ -50,6 +50,11 @@ class CatlynWorkspaceExtension extends ConfigurableExtension implements PrependE
         $container->setParameter('catlyn_workspace.password_policy', $mergedConfig['password_policy']);
         $container->setParameter('catlyn_workspace.sso_buttons', $mergedConfig['sso_buttons']);
         $container->setParameter('catlyn_workspace.menu_sections', $mergedConfig['menu_sections']);
+        $showcase = $mergedConfig['demo'];
+        foreach ($showcase['login_buttons'] as $i => $button) {
+            $showcase['login_buttons'][$i]['icon'] = AppCatalog::iconUrl($button['icon']);
+        }
+        $container->setParameter('catlyn_workspace.demo', $showcase);
         $projectDir = (string) $container->getParameter('kernel.project_dir');
         $container->setParameter('catlyn_workspace.apps', AppCatalog::build(dirname(__DIR__, 2), $projectDir, $mergedConfig['apps']));
         // a package added or removed with Composer changes the list
@@ -83,6 +88,10 @@ class CatlynWorkspaceExtension extends ConfigurableExtension implements PrependE
             : '/';
         $prefix = rtrim('/' . trim($base, '/'), '/');
 
+        // the admin firewall has no context of its own, so Symfony uses its name
+        if (!$container->hasParameter('catlyn_workspace.firewall_context')) {
+            $container->setParameter('catlyn_workspace.firewall_context', 'catlyn_admin');
+        }
         $container->setParameter('catlyn_workspace.route_prefix', $prefix);
         $container->setParameter('catlyn_workspace.cookie_path', $prefix ?: '/');
         // at the root the workspace takes everything the admin and static files don't
