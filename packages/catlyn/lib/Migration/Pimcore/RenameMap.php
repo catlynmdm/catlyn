@@ -107,6 +107,10 @@ final class RenameMap
         if (isset($this->data['classes'][$name])) {
             return $this->data['classes'][$name];
         }
+        if (isset($this->data['legacy_classes'][$name])) {
+            // a Pimcore 10 name that Pimcore 11 only kept as an alias (pimcore/compatibility-bridge-v10)
+            return $this->data['legacy_classes'][$name];
+        }
         if ($name === 'Pimcore') {
             return 'Catlyn';
         }
@@ -190,6 +194,24 @@ final class RenameMap
     public function assetPaths(): array
     {
         return $this->data['asset_paths'];
+    }
+
+    /**
+     * @return array<string, string> Pimcore 10 class name that Pimcore 11 kept as an alias => Catlyn class
+     */
+    public function legacyClasses(): array
+    {
+        return $this->data['legacy_classes'] ?? [];
+    }
+
+    /**
+     * The words that follow "pimcore_" in the names of Pimcore itself: pimcore_admin, pimcore_icon_x.
+     *
+     * @return list<string>
+     */
+    public function nameWords(): array
+    {
+        return $this->data['name_words'] ?? [];
     }
 
     /**

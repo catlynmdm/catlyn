@@ -37,7 +37,8 @@ final class PimcoreNamesInStringsRector extends AbstractRector
 
     public function __construct()
     {
-        $this->rewriter = new TextRewriter(RenameMap::default());
+        // strings in code hold column names and names of other systems too: only known names change
+        $this->rewriter = new TextRewriter(RenameMap::default(), true);
     }
 
     public function getRuleDefinition(): RuleDefinition

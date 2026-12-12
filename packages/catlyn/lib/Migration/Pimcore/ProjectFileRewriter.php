@@ -219,7 +219,7 @@ final class ProjectFileRewriter
     {
         $content = (string) file_get_contents($root . '/' . $relative);
         $newPath = $this->renamePath($relative);
-        $needsSymfony7 = (bool) preg_match('/^[ \t]*(enable_authenticator_manager:|type:[ \t]*annotation\b|url:[ \t]*\S[^\n]*\n[ \t]+(host|port|dbname|user|password):[ \t]*~)/m', $content);
+        $needsSymfony7 = (bool) preg_match('/^[ \t]*(enable_authenticator_manager:|type:[ \t]*annotation\b|enum:[ \t]*string\b|url:[ \t]*\S[^\n]*\n[ \t]+(host|port|dbname|user|password):[ \t]*~)/m', $content);
         if (!mb_check_encoding($content, 'UTF-8') || (stripos($content, 'pimcore') === false && $newPath === $relative && !$needsSymfony7)) {
             return null;
         }
@@ -230,7 +230,7 @@ final class ProjectFileRewriter
             $content2 = $content;
             $count = 0;
         }
-        if (in_array(pathinfo($relative, PATHINFO_EXTENSION), ['yaml', 'yml'], true) && str_starts_with($relative, 'config/')) {
+        if (in_array(pathinfo($relative, PATHINFO_EXTENSION), ['yaml', 'yml'], true) && (str_starts_with($relative, 'config/') || str_starts_with($relative, 'src/'))) {
             [$content2, $fixes, $fixWarnings] = $this->symfony7($content2);
             $count += $fixes;
             $warnings = array_merge($warnings, $fixWarnings);
@@ -306,7 +306,15 @@ final class ProjectFileRewriter
             -1,
             $nulls
         );
-        $count += $removed + $attributes + $nulls;
+        // DBAL 4 knows MySQL's ENUM itself: the old "enum: string" mapping makes every table with an
+        // ENUM column fail with: Column "..." has invalid type
+        $enums = 0;
+        if (preg_match('/^[ \t]*mapping_types:/m', $content)) {
+            $content = (string) preg_replace('/^[ \t]+enum:[ \t]*string[ \t]*(?:#[^\n]*)?\n/m', '', $content, -1, $enums);
+            // an empty "mapping_types:" is not valid
+            $content = (string) preg_replace('/^([ \t]*)mapping_types:[ \t]*\n(?!\1[ \t]+\S)/m', '', $content);
+        }
+        $count += $removed + $attributes + $nulls + $enums;
         if (preg_match('/^[ \t]+url:[ \t]*\S/m', $content) && preg_match('/^[ \t]+(?:host|dbname):[ \t]*[^~\s]/m', $content)) {
             $warnings[] = 'doctrine-bundle 3 does not allow "url" together with host/port/dbname/user/password in one connection: keep one of the two.';
         }
@@ -321,12 +329,25 @@ final class ProjectFileRewriter
     {
         $segments = explode('/', $relative);
         foreach ($segments as $i => $segment) {
-            if (preg_match('/pimcore/', $segment) && !preg_match('/data_?hub|portal_?engine|data_?importer|web_?to_?print|ecommerce|customer_?management/i', $segment)) {
-                $segments[$i] = RenameMap::replace($segment);
+            if (stripos($segment, 'pimcore') === false || preg_match('/data_?hub|portal_?engine|data_?importer|web_?to_?print|ecommerce|customer_?management/i', $segment)) {
+                continue;
             }
+            // A name changes only when a reference to it in a file changes the same way. So
+            // PimcoreAdminBundle/ and pimcore_admin.yaml are renamed, and saml/pimcore-dev.xml or
+            // PimcoreAssetListener.php, which the project named itself, stay.
+            $segments[$i] = $segment === 'pimcore' ? 'catlyn' : $this->text->rewrite($segment)->text();
         }
 
         return implode('/', $segments);
+    }
+
+    /**
+     * Packages named symfony/* that are not released with Symfony and have version numbers of
+     * their own: symfony/webpack-encore-bundle is at 2.x, there is no ^7.4 of it.
+     */
+    private function hasOwnVersions(string $package): bool
+    {
+        return (bool) preg_match('~^symfony/(?:.*-contracts|contracts|polyfill.*|flex|.*-pack|maker-bundle|monolog-bundle|webpack-encore-bundle|stimulus-bundle|ux-.*|panther|security-acl|acl-bundle|thanks|proxy-manager-bridge|templating|swiftmailer-bundle|debug|inflector)$~', $package);
     }
 
     /**
@@ -363,7 +384,7 @@ final class ProjectFileRewriter
 
                     continue;
                 }
-                if (str_starts_with($name, 'symfony/') && is_string($constraint) && !preg_match('/(^|[^0-9.])(7\.4|7\.\*|\*$)|\^7(\.[0-4])?$|>=\s*[67]/', $constraint)) {
+                if (str_starts_with($name, 'symfony/') && !$this->hasOwnVersions($name) && is_string($constraint) && !preg_match('/(^|[^0-9.])(7\.4|7\.\*|\*$)|\^7(\.[0-4])?$|>=\s*[67]/', $constraint)) {
                     $new->{$name} = '^7.4';
                     $count++;
 

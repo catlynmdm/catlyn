@@ -15,7 +15,7 @@ Move a Pimcore 11.5 project to Catlyn with your data, users and history. This gu
 
 <Facts items={[
   ['From', 'Pimcore 11.5'],
-  ['To', 'Catlyn 1.0.4 or later'],
+  ['To', 'Catlyn 1.0.6 or later'],
   ['Editors offline', 'Steps 3 to 12'],
   ['Way back', 'Full rollback at any step'],
 ]} />
@@ -52,7 +52,7 @@ Check each point before step 1.
 | Requirement | How to check |
 | --- | --- |
 | **Pimcore 11.5** | `docker compose exec php composer show pimcore/pimcore` must show `versions : * v11.5.x`. Update older 11.x versions to 11.5 first. Pimcore 10 databases are refused. |
-| **Catlyn 1.0.4 or later** | The tools ship in `catlyn/catlyn` 1.0.4. See the [releases](https://github.com/catlynmdm/catlyn/releases). |
+| **Catlyn 1.0.6 or later** | The tools ship in `catlyn/catlyn`; this guide uses the second Rector set and the code check that came with 1.0.6. See the [releases](https://github.com/catlynmdm/catlyn/releases). |
 | **PHP and database versions** | PHP 8.4 or 8.5, and MySQL 8.4 / 9.7 or MariaDB 11.4 to 12.3 ([requirements](./requirements.md)). Pimcore's images have PHP 8.3 and MariaDB 10.11, so step 3 changes both. |
 | **No commercial bundles you need** | Look in `config/bundles.php` and `composer.json`. Catlyn does not include the Datahub, Data Importer, Portal Engine, Web2Print, Translations Provider Interface, Customer Data Framework or other bundles outside `pimcore/pimcore`. The tools report their tables, settings, config and classes and leave them alone. They will not work with Catlyn. |
 | **Version storage on the local disk** | Versions and the recycle bin are converted wherever Flysystem stores them. |
@@ -189,7 +189,7 @@ The version starts with `12.3`, and the count is the `Executed` number from step
 docker compose up -d --wait php
 docker compose exec php php -v
 docker compose exec php composer remove --no-update pimcore/pimcore pimcore/platform-version pimcore/admin-ui-classic-bundle pimcore/quill-bundle
-docker compose exec php composer require --no-update catlyn/catlyn:^1.0.4 catlyn/admin-ui-classic-bundle:^1.0 catlyn/quill-bundle:^1.0 symfony/amqp-messenger:^7.4 symfony/dotenv:^7.4 symfony/runtime:^7.4
+docker compose exec php composer require --no-update catlyn/catlyn:^1.0.6 catlyn/admin-ui-classic-bundle:^1.0 catlyn/quill-bundle:^1.0 symfony/amqp-messenger:^7.4 symfony/dotenv:^7.4 symfony/runtime:^7.4
 docker compose exec php composer update --no-scripts -W --no-interaction
 ```
 
@@ -199,7 +199,9 @@ docker compose exec php composer update --no-scripts -W --no-interaction
 
 </Expected>
 
-- **Other Symfony packages:** add any other `symfony/*` packages your `composer.json` requires to the `require` line, with `^7.4`.
+- **Other Symfony packages:** add any other `symfony/*` packages your `composer.json` requires to the `require` line, with `^7.4`. Leave out the ones that are not released with Symfony and have version numbers of their own, such as `symfony/webpack-encore-bundle`, `symfony/monolog-bundle`, `symfony/flex` and the `symfony/ux-*` packages.
+- **Packages that came with Pimcore:** some packages were installed only because Pimcore required them. If your code uses them, require them yourself. The usual one is `symfony/http-client` (`composer require symfony/http-client:^7.4`). Step 6 tells you when it is missing.
+- **Guzzle 8:** Catlyn requires Guzzle 8. A package that only allows Guzzle 7 blocks the update, for example `league/flysystem-azure-blob-storage`; `azure-oss/storage-blob-flysystem` replaces that one.
 - **Why `--no-scripts`:** `composer.json` still calls `Pimcore\Composer` scripts, which no longer exist. The next step renames them.
 - **Conflicts:** usually a package that only supports Symfony 6 or requires `pimcore/pimcore`. Remove it with `composer remove --no-update <package>` and run the update again.
 
@@ -250,7 +252,43 @@ Left unchanged, not part of Catlyn (commercial or third-party Pimcore bundles):
 
 **What it keeps:** web addresses, Docker image names, database names, users, passwords and connection URLs (`mysql://`, `redis://`, `amqp://`...). Your database is still called `pimcore`, and the RabbitMQ queues keep their names.
 
-**Symfony 7 fixes in `config/`:** it removes `enable_authenticator_manager`, changes routes with `type: annotation` to `type: attribute`, and removes `host: ~` and similar keys that sit next to a Doctrine `url`.
+**Your own names stay too.** The tool cannot see your database or the systems you connect to, so it only renames what Pimcore itself named:
+
+| In your project | What happens |
+| --- | --- |
+| A class of yours, such as `App\Security\PimcoreUserProvider` | Stays, in code and in `config/` |
+| A word inside a name, such as `isActiveInPimcore` or `PimcoreAssetListener` | Stays |
+| `pimcore_path`, `pimcore_local` and other `pimcore_*` names Pimcore does not have | Stay, and are listed under "Check these by hand" |
+| `pimcore_id`, `pimcore_type`, `pimcore_status`, `pimcore_parent` | Stay. Pimcore has these names, but they are just as often a column or a parameter of yours |
+| A file you named, such as `public/saml/pimcore-dev.xml` | Stays. A file or folder is only renamed when the references to it change the same way (`config/pimcore/`, `views/bundles/PimcoreAdminBundle/`) |
+
+**Symfony 7 and Doctrine fixes** in `config/` and in the configuration of your own bundles in `src/`: it removes `enable_authenticator_manager`, changes routes with `type: annotation` to `type: attribute`, removes `host: ~` and similar keys that sit next to a Doctrine `url`, and removes `enum: string` from `mapping_types`. With that mapping, Doctrine DBAL 4 fails on every table that has an `ENUM` column (`Column "..." has invalid type`).
+
+**In `composer.json`** it sets the `symfony/*` packages to `^7.4`, except those with version numbers of their own (see [step 5](#5-swap-the-composer-packages)).
+
+### What the tool finds in your PHP code
+
+The tool also reads the PHP code in `src/` and `tests/`. It changes nothing there, but lists what worked on Pimcore 11 and fails on Catlyn:
+
+```text
+In your PHP code, change these by hand. They fail only when that line runs:
+ - Guzzle 8: RequestException has no hasResponse() or getResponse() any more. Check "$e instanceof \GuzzleHttp\Exception\ResponseException" before reading the response.
+     src/Service/ShopClient.php:143,144
+ - Strict SQL mode: setProperty() with a type that is not one of text, document, asset, object, bool, select. ...
+     src/Command/SyncFoldersCommand.php:48,61
+ - symfony/http-client is used but not required. ...
+     src/Command/ImportCommand.php
+```
+
+| Finding | Why it fails on Catlyn | What to do |
+| --- | --- | --- |
+| Guzzle 8 | `RequestException` has no `hasResponse()` and `getResponse()` any more. Only `ResponseException` carries a response. The code fails the first time an HTTP call returns an error. | Replace `$e->hasResponse()` with `$e instanceof \GuzzleHttp\Exception\ResponseException`. In tests, build a `BadResponseException` instead of a `RequestException` with a response. |
+| Strict SQL mode | Pimcore opened every connection with `SET sql_mode = ''`, so MySQL cut or emptied values that did not fit. Catlyn keeps the server's mode, which is strict by default. A property saved with a type other than the six above was stored with an empty type and now fails with `Data truncated for column 'type'`. | Use `text`. |
+| Symfony 7 commands and message handlers | `static $defaultName`, `static $defaultDescription` and `MessageHandlerInterface` are gone. | [Step 7](#7-convert-the-php-code-with-rector) changes them. |
+| `symfony/http-client` | It came with Pimcore. | `composer require symfony/http-client:^7.4` |
+| Application logger | It is a bundle of its own. | Add `Catlyn\Bundle\ApplicationLoggerBundle\CatlynApplicationLoggerBundle::class => ['all' => true],` to `config/bundles.php`. |
+
+Run the tool again after step 7: the Symfony 7 findings should be gone. `--no-code-check` switches this list off.
 
 :::warning[Keep the password file]
 The tool adds `config/packages/catlyn_legacy_passwords.yaml`, which sets the password salt to `pimcore`. Pimcore hashed passwords with that salt; Catlyn uses `catlyn` by default. **Keep this file**, or no user created in Pimcore can log in.
@@ -268,29 +306,57 @@ Run the dry run again afterwards.
 
 ## 7. Convert the PHP code with Rector
 
+Two Rector runs: the first renames Pimcore to Catlyn, the second makes your code fit Symfony 7.
+
 ```bash
 docker compose exec php composer require --dev rector/rector:^2.0 --no-scripts
-docker compose exec php vendor/bin/rector process src --config vendor/catlyn/catlyn/rector/pimcore-to-catlyn.php --dry-run
-docker compose exec php vendor/bin/rector process src --config vendor/catlyn/catlyn/rector/pimcore-to-catlyn.php
-docker compose exec php vendor/bin/rector process tests --config vendor/catlyn/catlyn/rector/pimcore-to-catlyn.php
+docker compose exec php vendor/bin/rector process src tests --config vendor/catlyn/catlyn/rector/pimcore-to-catlyn.php --dry-run
+docker compose exec php vendor/bin/rector process src tests --config vendor/catlyn/catlyn/rector/pimcore-to-catlyn.php
+docker compose exec php vendor/bin/rector process src tests --config vendor/catlyn/catlyn/rector/symfony-7.php
 docker compose exec php composer dump-autoload
 ```
 
 <Expected>
 
-`[OK] 5 files have been changed by Rector` for the skeleton's `src/`, and `[OK] 3 files have been changed by Rector` for its `tests/`. Your numbers will differ. The `composer require` took several minutes in the test.
+Each run ends with `[OK] ... files have been changed by Rector`. For the skeleton the first run changed 5 files in `src/` and 3 in `tests/`. Your numbers will differ. The `composer require` took several minutes in the test.
 
 </Expected>
 
-**What it renames:**
+**What the first run renames:**
 
 - `use` statements, keeping your aliases
 - class names in code, attributes and docblocks
 - methods, properties and constants whose names contain "Pimcore", for example `getPimcoreUser()` → `getCatlynUser()`
 - constants like `PIMCORE_PROJECT_ROOT`
-- Pimcore names in strings: service ids, Twig paths, command names
+- Pimcore names in strings: service ids, routes, configuration roots, parameters, Twig paths, command names, icon classes
+- class names that Pimcore 11 only kept as aliases of Pimcore 10 names (through `pimcore/compatibility-bridge-v10`). `Pimcore\Log\ApplicationLogger` becomes `Catlyn\Bundle\ApplicationLoggerBundle\ApplicationLogger`
 
-Names of bundles that Catlyn does not include stay as they are. Run the set on every other folder with PHP code too, such as your own bundles. You can remove Rector afterwards with `composer remove --dev rector/rector`.
+**What it keeps in strings:** everything that is not a known name of Pimcore. `'pimcore_id'`, `'isActiveInPimcore'` or `'pimcore_local'` in your code is a column, an array key or a name in another system, and renaming it would break the code silently. If one of your strings is a Pimcore name the set does not know, the error in step 10 or 11 names it.
+
+**What the second run changes** (`symfony-7.php`):
+
+- adds the return types Symfony 7 requires, such as `execute(): int` in commands. Without them the console does not start: `Declaration of ...::execute() must be compatible with ...: int`
+- turns annotations into attributes
+- moves `static $defaultName` and `static $defaultDescription` of commands into `#[AsCommand]`, and replaces what still reads them
+- replaces `implements MessageHandlerInterface` with `#[AsMessageHandler]`
+
+It does not turn Twig extensions into attribute classes: that fails while `config/services.yaml` still tags them `twig.extension`. The Symfony and Doctrine rules are chosen from the versions Composer has installed, so run it after step 5. For a folder with code that cannot be loaded, copy the file into your project and add `->withSkip([__DIR__ . '/src/ThatFolder'])`.
+
+Names of bundles that Catlyn does not include stay as they are. Run both sets on every other folder with PHP code too, such as your own bundles. You can remove Rector afterwards with `composer remove --dev rector/rector`.
+
+Then check that every file still loads and every command starts. Both find mistakes that otherwise show only when that code runs:
+
+```bash
+docker compose exec php sh -c 'find src tests -name "*.php" | xargs -n 50 php -l | grep -E "(Parse|Fatal) error"; echo lint done'
+docker compose exec php php bin/console about
+docker compose exec php sh -c 'for c in $(php bin/console list --raw 2>/dev/null | cut -d" " -f1 | grep "^app:"); do php bin/console "$c" --help >/dev/null 2>&1 || echo "FAILS: $c"; done; echo commands checked'
+```
+
+<Expected>
+
+`lint done`, the Symfony table of `about` with no warning above it, and `commands checked`, with no line before them. Change `^app:` to the prefix of your own commands.
+
+</Expected>
 
 :::caution[Unverified]
 The converted `tests/` were not run.
@@ -357,6 +423,7 @@ The database changes run in one transaction. If one fails, the command prints `T
 
 **What it changes:**
 
+- **Links and images in WYSIWYG content** carry the id and type of their asset, document or object as attributes. `pimcore_id` and `pimcore_type` become `catlyn_id` and `catlyn_type`, in `<a>` and `<img>` tags only. Without that, the content would lose its dependencies and stop following an element that is moved.
 - **Zero dates** (`0000-00-00`, or a zero month or day) become `NULL`, or the smallest valid date where the column is `NOT NULL`. Pimcore ran with an empty `sql_mode`. Catlyn uses the server's, and under MySQL's default every `ALTER TABLE` on a table with a zero date fails, including the migrations in step 9.
 - **Recorded Doctrine migrations.**
 - **Bundle install flags and setting scopes** in `settings_store`.
@@ -475,7 +542,15 @@ Keep `pimcore-backup.sql`, `../pimcore-project-backup.tgz` and the `pimcore-data
 | 4 | The `db` service never becomes healthy | The health check still calls `mysql`. Use `healthcheck.sh` as in [step 3](#3-change-the-docker-images). |
 | 5 | Conflicts in `composer update` | Remove packages that need Symfony 6 or `pimcore/pimcore`, then run it again. |
 | 6 | A file is reported read-only | Change the file it is mounted from, or this one by hand. |
+| 5 | `symfony/webpack-encore-bundle ^7.4 ... does not match` | The package has version numbers of its own. Put back the constraint it had. |
 | 7 | `Cannot redeclare ...` in Rector | The old `pimcore/*` packages are still in `vendor/`. Check that step 5 ran, then run Rector again. |
+| 7 | `Declaration of ...::execute(...) must be compatible with ...: int` | The second Rector run (`symfony-7.php`) did not run on that folder. |
+| 7 | `The command defined in "..." cannot have an empty name` | A command still has `static $defaultName`. Run `symfony-7.php` on it, or add `#[AsCommand(name: '...')]`. |
+| 7 | `Twig\Environment::addExtension(): Argument #1 ($extension) must be of type Twig\Extension\ExtensionInterface` | A Rector run with the Twig rules turned an extension into an attribute class. In `config/services.yaml`, replace its `tags: ["twig.extension"]` with `autoconfigure: true`. |
+| 7, 11 | `Attempted to load class "..." from namespace "Catlyn\..."` | An old alias name the set does not know, or a class of a bundle Catlyn does not include. The message usually suggests the right `use` statement. |
+| 9 | `Column "..." has invalid type` | `enum: string` is still under `mapping_types` in your Doctrine configuration. Remove it (see [step 6](#6-convert-the-project-files)). |
+| 11 | `SQLSTATE[01000]: Warning: 1265 Data truncated for column ...` | Strict SQL mode: the value never fitted, and Pimcore let MySQL cut it. Fix the value your code writes (see [step 6](#what-the-tool-finds-in-your-php-code)). |
+| 11 | `Unknown column '...Catlyn'` or `'catlyn_...'` in a query of yours | A column name of your own table was renamed in code by an older version of the Rector set. Put the old name back. |
 | 8 | `Not converted: ... does not look like a Pimcore 11 database` | The wrong database is configured, or the import in step 4 did not run. |
 | 8 | `The database conversion failed and was rolled back` | Nothing in the database was changed. Fix the reason shown, then run the command again. |
 | 8, 10 | A `ClassNotFoundError` for a `Pimcore\...` class | Code or config still names it. Search with `grep -rn 'Pimcore\\' src config templates` and run steps 6 and 7 again. |
@@ -523,6 +598,8 @@ Every step was run in this order against Catlyn 1.0.4, on a stock Pimcore 11.5.1
 - assets and objects with versions, and items in the recycle bin
 - a document, a website setting, a note, a thumbnail and a static route
 - zero dates (`0000-00-00 00:00:00`), which Pimcore's empty `sql_mode` let in
+
+The project tool, the two Rector sets and the checks in steps 6 and 7 were also run on a production Pimcore 11.5 project with about 200 PHP files of its own: console commands, HTTP integrations with a shop and an ERP, an SSO bundle, and MySQL 8.4. What that run found and the skeleton could not show is in steps 5 to 7 and in [If a step fails](#if-a-step-fails).
 
 Catlyn ran on MariaDB 12.3 with MySQL's strict default `sql_mode`, which is stricter than MariaDB's own default:
 

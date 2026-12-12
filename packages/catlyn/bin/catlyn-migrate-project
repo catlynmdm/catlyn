@@ -18,20 +18,23 @@
 //
 // It needs no autoloader and no kernel, so it also runs while the project cannot boot yet.
 
+use Catlyn\Migration\Pimcore\ProjectCodeChecker;
 use Catlyn\Migration\Pimcore\ProjectFileRewriter;
 use Catlyn\Migration\Pimcore\RenameMap;
 
-foreach (['RenameMap', 'TextRewriteResult', 'TextRewriter', 'FileChange', 'ProjectFileRewriter'] as $class) {
+foreach (['RenameMap', 'TextRewriteResult', 'TextRewriter', 'FileChange', 'ProjectFileRewriter', 'ProjectCodeChecker'] as $class) {
     require_once __DIR__ . '/../lib/Migration/Pimcore/' . $class . '.php';
 }
 
-$options = ['dry-run' => false, 'diff' => false, 'only' => null];
+$options = ['dry-run' => false, 'diff' => false, 'only' => null, 'code-check' => true];
 $root = null;
 foreach (array_slice($argv, 1) as $arg) {
     if ($arg === '--dry-run' || $arg === '-n') {
         $options['dry-run'] = true;
     } elseif ($arg === '--diff') {
         $options['diff'] = true;
+    } elseif ($arg === '--no-code-check') {
+        $options['code-check'] = false;
     } elseif (str_starts_with($arg, '--only=')) {
         $options['only'] = substr($arg, 7);
     } elseif ($arg === '--help' || $arg === '-h') {
@@ -42,11 +45,15 @@ Renames Pimcore names to Catlyn names in a project's composer.json, .env files, 
 config/, templates/, translations/, public/, bin/, the non-PHP files in src/ and in
 var/classes and var/config. Run Rector for the PHP code in src/ (see the Catlyn docs).
 
+It also reads the PHP code and lists what will fail on Catlyn and needs a change by hand
+(Guzzle 8, Symfony 7, strict SQL mode, packages that came with Pimcore).
+
 Options:
   --dry-run, -n     Show what would change, change nothing
   --diff            Show the changed lines of each file
   --only=project    Only project code and configuration
   --only=var        Only var/classes and var/config
+  --no-code-check   Do not read the PHP code for things to change by hand
   -h, --help        This help
 
 HELP;
@@ -117,6 +124,21 @@ if ($warnings !== []) {
         echo " - $warning\n";
     }
 }
+if ($options['code-check'] && $options['only'] !== 'var') {
+    $code = (new ProjectCodeChecker())->check($root);
+    if ($code !== []) {
+        echo "\nIn your PHP code, change these by hand. They fail only when that line runs:\n";
+        foreach ($code as $item) {
+            printf(" - %s\n", $item['message']);
+            foreach (array_slice($item['where'], 0, 40) as $where) {
+                echo "     $where\n";
+            }
+            if (count($item['where']) > 40) {
+                printf("     and %d more files\n", count($item['where']) - 40);
+            }
+        }
+    }
+}
 if ($unsupported !== []) {
     ksort($unsupported);
     echo "\nLeft unchanged, not part of Catlyn (commercial or third-party Pimcore bundles):\n";
@@ -127,6 +149,6 @@ if ($unsupported !== []) {
 if ($options['dry-run']) {
     echo "\nNothing was written. Run again without --dry-run to apply.\n";
 } else {
-    echo "\nNext: run Rector on src/ (and tests/) with vendor/catlyn/catlyn/rector/pimcore-to-catlyn.php, then composer dump-autoload.\n";
+    echo "\nNext: run Rector on src/ (and tests/) with vendor/catlyn/catlyn/rector/pimcore-to-catlyn.php, then with\nvendor/catlyn/catlyn/rector/symfony-7.php, then composer dump-autoload.\n";
 }
 exit(0);
