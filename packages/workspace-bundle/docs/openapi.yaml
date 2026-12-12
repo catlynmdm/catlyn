@@ -2349,7 +2349,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { type: object, required: [name, size, folderId], properties: { name: { type: string }, size: { type: integer }, folderId: { type: integer } } }
+            schema: { type: object, required: [name, size, folderId], properties: { name: { type: string }, size: { type: integer }, folderId: { type: integer }, path: { type: string, description: 'Sub folders below folderId, made as needed, e.g. "Shoot/Day 1"' } } }
       responses:
         '201': { description: Started, content: { application/json: { schema: { type: object, properties: { id: { type: string }, chunkSize: { type: integer } } } } } }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -2426,6 +2426,71 @@ paths:
       parameters: [{ name: id, in: path, required: true, schema: { type: integer } }, { name: versionId, in: path, required: true, schema: { type: integer } }, { $ref: '#/components/parameters/csrf' }]
       responses:
         '200': { description: The asset, content: { application/json: { schema: { type: object, properties: { asset: { $ref: '#/components/schemas/AssetDetail' } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /asset-library/{id}/shares:
+    get:
+      tags: [Asset library]
+      summary: Public links to the asset, with their expiry and how often they were opened
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses:
+        '200': { description: Links, content: { application/json: { schema: { type: object, properties: { links: { type: array, items: { $ref: '#/components/schemas/ShareLink' } }, expiry: { type: array, items: { type: integer, nullable: true } } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Asset library]
+      summary: Make a public link; anyone with it opens the file at /s/{token} without signing in. Needs the right to publish the asset
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }, { $ref: '#/components/parameters/csrf' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { days: { type: integer, nullable: true, enum: [1, 7, 30, 90, 365, null] } } } } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { type: object, properties: { link: { $ref: '#/components/schemas/ShareLink' } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /asset-library/{id}/shares/{shareId}:
+    delete:
+      tags: [Asset library]
+      summary: Delete a public link; it stops working at once
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }, { name: shareId, in: path, required: true, schema: { type: integer } }, { $ref: '#/components/parameters/csrf' }]
+      responses:
+        '200': { description: Deleted, content: { application/json: { schema: { type: object, properties: { deleted: { type: boolean } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /asset-library/fields:
+    get:
+      tags: [Asset library]
+      summary: The custom metadata fields (predefined asset metadata) and whether the user may change them
+      responses:
+        '200': { description: Fields, content: { application/json: { schema: { type: object, properties: { fields: { type: array, items: { $ref: '#/components/schemas/MetadataField' } }, types: { type: array, items: { type: string } }, assetTypes: { type: array, items: { type: string } }, canEdit: { type: boolean } } } } } }
+    post:
+      tags: [Asset library]
+      summary: Add a metadata field; needs the asset_metadata permission
+      parameters: [{ $ref: '#/components/parameters/csrf' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/MetadataFieldInput' } } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { type: object, properties: { field: { $ref: '#/components/schemas/MetadataField' } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /asset-library/fields/{fieldId}:
+    put:
+      tags: [Asset library]
+      summary: Change a metadata field
+      parameters: [{ name: fieldId, in: path, required: true, schema: { type: string } }, { $ref: '#/components/parameters/csrf' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/MetadataFieldInput' } } } }
+      responses:
+        '200': { description: Saved, content: { application/json: { schema: { type: object, properties: { field: { $ref: '#/components/schemas/MetadataField' } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+    delete:
+      tags: [Asset library]
+      summary: Delete a metadata field; values already on assets stay as plain metadata
+      parameters: [{ name: fieldId, in: path, required: true, schema: { type: string } }, { $ref: '#/components/parameters/csrf' }]
+      responses:
+        '200': { description: Deleted, content: { application/json: { schema: { type: object, properties: { deleted: { type: boolean } } } } } }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
@@ -2866,6 +2931,39 @@ components:
                   - { type: object, properties: { state: { $ref: '#/components/schemas/AccessState' } } }
 
   schemas:
+    ShareLink:
+      type: object
+      properties:
+        id: { type: integer }
+        url: { type: string, description: 'Opens the file without signing in' }
+        expires: { type: integer, nullable: true, description: 'Unix time; null for no expiry' }
+        created: { type: integer }
+        createdBy: { type: string, nullable: true }
+        hits: { type: integer }
+        lastAccess: { type: integer, nullable: true }
+        expired: { type: boolean }
+    MetadataField:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        type: { type: string, enum: [input, textarea, select, date, checkbox] }
+        group: { type: string, nullable: true }
+        description: { type: string, nullable: true }
+        options: { type: array, items: { type: string } }
+        assetType: { type: string, nullable: true }
+        required: { type: boolean }
+    MetadataFieldInput:
+      type: object
+      required: [name, type]
+      properties:
+        name: { type: string, pattern: '^[a-z][a-z0-9_]{0,59}$' }
+        type: { type: string, enum: [input, textarea, select, date, checkbox] }
+        group: { type: string, nullable: true }
+        description: { type: string, nullable: true }
+        options: { type: array, items: { type: string } }
+        assetType: { type: string, nullable: true }
+        required: { type: boolean }
     App:
       type: object
       properties:

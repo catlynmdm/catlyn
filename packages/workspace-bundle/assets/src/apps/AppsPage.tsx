@@ -11,9 +11,15 @@ import './apps.css';
 
 type Tab = 'all' | 'installed' | 'build';
 
-/** The app's icon in white on its colour; an app without an icon shows its initials. */
+/**
+ * A full-colour icon file as it is; an Iconoir outline in white on the app's colour; an app
+ * without an icon shows its initials.
+ */
 export function AppTile({ app, size = 44 }: { app: Pick<AppInfo, 'name' | 'icon' | 'color'>; size?: number }) {
   const style = { width: size, height: size, background: app.color ?? undefined };
+  if (app.icon && !app.icon.includes('/iconoir/')) {
+    return <img className="app-tile app-tile-img" src={app.icon} alt="" width={size} height={size} />;
+  }
   if (!app.icon) {
     const letters = app.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
     return <span className="app-tile" style={{ ...style, fontSize: size * 0.36 }} aria-hidden>{letters}</span>;
@@ -23,6 +29,25 @@ export function AppTile({ app, size = 44 }: { app: Pick<AppInfo, 'name' | 'icon'
     <span className="app-tile" style={style} aria-hidden>
       <span className="app-tile-icon" style={{ maskImage: mask, WebkitMaskImage: mask }} />
     </span>
+  );
+}
+
+/** Logos (or names) of the services an app connects to. */
+export function WorksWith({ app }: { app: Pick<AppInfo, 'worksWith'> }) {
+  const { t } = useI18n();
+  if (!app.worksWith?.length) return null;
+  return (
+    <div className="app-with">
+      <span className="app-with-label">{t('apps.worksWith')}</span>
+      <ul>
+        {app.worksWith.map((w) => (
+          <li key={w.name} title={w.name}>
+            {w.logo && <img src={w.logo} alt="" width={16} height={16} />}
+            {w.name}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -108,6 +133,7 @@ function AppCard({ app, admin, contactUrl, highlight, onUninstall, notify }: {
             {app.tags.map((tag) => <li key={tag}>{tag}</li>)}
           </ul>
         )}
+        <WorksWith app={app} />
         <footer className="app-foot">
           <span className="muted">{t('demo.card')}</span>
           <span className="app-foot-gap" />
@@ -133,6 +159,7 @@ function AppCard({ app, admin, contactUrl, highlight, onUninstall, notify }: {
           {app.tags.map((tag) => <li key={tag}>{tag}</li>)}
         </ul>
       )}
+      <WorksWith app={app} />
 
       {steps && app.status !== 'installed' && (
         <ol className="app-steps">

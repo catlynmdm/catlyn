@@ -1,6 +1,6 @@
 ---
 title: Assets
-description: "The Catlyn media library: folders, drag-and-drop upload, previews, search, grid and list views, and bulk ZIP downloads."
+description: "The Catlyn media library: folders, filters, an upload page for files and whole folders, custom metadata fields, required metadata, public links and bulk ZIP downloads."
 sidebar_position: 6.5
 ---
 
@@ -18,16 +18,47 @@ The folder panel on the left shows the folder tree. **All assets** shows every f
 
 ## Finding files
 
-- **Search** matches file names.
-- **Any type** narrows the list to images, videos, documents or other files.
-- The sort menu orders by name or date.
-- The two buttons on the right switch between the card grid and a list.
+- **Search within** matches file names.
+- The filters below it narrow the list: **Asset status** (active or expired usage rights), **File type**, **Format**, **Used in products** and **Missing metadata**. Each choice shows how many files it matches; required fields come first under *Missing metadata*.
+- The sort menu orders by name or date, and the two buttons beside it switch between cards and a list.
 
-Each card shows a preview, the file name, its type and size, and an icon for where the file is stored: local disk, Amazon S3 or Azure Blob Storage (see [Asset storage](../operations/asset-storage.md)). Click a card to open its details.
+Each card shows a preview, the file name, **Download** and **Share**, the format, size and dimensions, and an icon for where the file is stored: local disk, Amazon S3 or Azure Blob Storage (see [Asset storage](../operations/asset-storage.md)). An **Expired** badge marks files whose usage rights have ended.
+
+## The asset page
+
+Click a card to open the asset on its own page: the preview and file actions on the left, tabs on the right.
+
+- **Details** shows how complete the metadata is (for example *77% complete, 5 of 5 required fields filled*), the usage rights date and every metadata field by group. **Edit all** switches to the form.
+- **Embedded** lists EXIF, IPTC and other data read from the file. **Thumbnails**, **History** and **Usage** show renditions, versions and the products that use the file.
+- **Share** makes public links, see below.
 
 ## Uploading
 
-Drop files on the dashed area, or click it, or use **Upload** at the top. Files go into the open folder, or into the upload folder from the [settings](../administration/settings.mdx) when **All assets** is open. Large files are uploaded in the background; the **Jobs** menu shows their progress.
+**Upload** at the top of the library opens the upload page:
+
+1. **Files**: choose one or many files, choose a whole folder, or drag files and folders onto the page. With *Keep the folder structure* on, the sub folders are created in the library.
+2. **Describe**: pick the destination folder and fill in metadata and tags once for the whole batch. A field meant for one kind of asset, such as images, is only written to files of that kind.
+3. **Upload**: files go up one after another in parts. A file that is already in the library asks whether to upload it anyway. Large files are stored in the background, and the **Jobs** menu shows their progress.
+
+You can also drop files on the dashed area of the library to upload them into the open folder straight away.
+
+## Public links
+
+The **Share** tab of an asset makes a link that opens the file without signing in. Choose how long it works (1 day to a year, or no expiry); the link is created and copied. The tab lists every link with its expiry, how often it was opened and who made it. The **×** button deletes a link, and it stops working at once.
+
+Making and deleting links needs the right to publish the asset. Links are long random tokens. The file is sent with headers that keep search engines away and stop an uploaded SVG or HTML file from running scripts.
+
+## Metadata fields
+
+**Metadata fields** at the top of the library lists the custom fields assets carry, by group. With the *asset metadata* permission you can add, change and delete them:
+
+- **Key**: lower-case letters, digits and underscores, for example `campaign_name`.
+- **Type**: text, long text, list (with options), date, or yes / no.
+- **Applies to**: all assets, or one kind such as images or documents.
+- **Group** and **Help text**: how the field is shown on the asset page.
+- **Required**: the field counts toward completeness and shows first under *Missing metadata*.
+
+Deleting a field leaves the values already stored on assets; they show as plain metadata. Which fields are required starts from `dam.required_metadata` in the [configuration](../configuration.md#asset-library) until someone changes it here.
 
 ## Downloading many files
 

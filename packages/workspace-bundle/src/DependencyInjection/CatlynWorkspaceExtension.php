@@ -55,6 +55,7 @@ class CatlynWorkspaceExtension extends ConfigurableExtension implements PrependE
             $showcase['login_buttons'][$i]['icon'] = AppCatalog::iconUrl($button['icon']);
         }
         $container->setParameter('catlyn_workspace.demo', $showcase);
+        $container->setParameter('catlyn_workspace.dam', $mergedConfig['dam']);
         $projectDir = (string) $container->getParameter('kernel.project_dir');
         $container->setParameter('catlyn_workspace.apps', AppCatalog::build(dirname(__DIR__, 2), $projectDir, $mergedConfig['apps']));
         // a package added or removed with Composer changes the list

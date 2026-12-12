@@ -41,6 +41,9 @@ const ReportsPage = page(() => import('./reports/ReportsPage'), 'ReportsPage');
 const AppsPage = page(() => import('./apps/AppsPage'), 'AppsPage');
 const AppOpenPage = page(() => import('./apps/AppOpenPage'), 'AppOpenPage');
 const AssetsPage = page(() => import('./dam/AssetsPage'), 'AssetsPage');
+const AssetDetailPage = page(() => import('./dam/AssetDetailPage'), 'AssetDetailPage');
+const UploadPage = page(() => import('./dam/UploadPage'), 'UploadPage');
+const MetadataFieldsPage = page(() => import('./dam/MetadataFieldsPage'), 'MetadataFieldsPage');
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
@@ -80,6 +83,9 @@ export async function renderApp(root: Root) {
                 <Route path="reports" element={<ReportsPage />} />
                 <Route path="reports/:id" element={<ReportsPage />} />
                 <Route path="assets" element={<AssetsPage />} />
+                <Route path="assets/upload" element={<UploadPage />} />
+                <Route path="assets/fields" element={<MetadataFieldsPage />} />
+                <Route path="assets/:id" element={<AssetDetailPage />} />
                 <Route path="apps" element={<AppsPage />} />
                 <Route path="apps/open/:id" element={<AppOpenPage />} />
                 <Route path="*" element={<DashboardPage />} />

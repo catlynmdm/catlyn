@@ -71,8 +71,11 @@ catlyn_workspace:
         restricted_apps: [sso, ai-assistant]  # shown, with "Request a demo", but not usable
         contact_url: 'https://example.com/contact'
         login_buttons:                        # example buttons while single sign-on is restricted
-            - { label: 'Continue with Google', icon: 'iconoir:google' }
-            - { label: 'Continue with Microsoft', icon: 'iconoir:windows' }
+            - { label: 'Continue with Google', icon: 'brand:google-g' }
+            - { label: 'Continue with Microsoft', icon: 'brand:microsoft' }
+    dam:                                      # asset library
+        required_metadata: [title, alt]       # metadata keys every asset should have
+        expiry_field: rights_expire           # date field that ends the usage rights
     dashboard:                                # default for users who haven't arranged their own
         widgets:
             - { type: totals, class: Product, size: 3 }
@@ -89,7 +92,18 @@ catlyn_workspace:
 | `menu_sections` | Sidebar sections shown after *Overview*, in this order. `items` lists menu entries by id: `class:<ClassName>` for a class, `assets`, `reports`, `users`, `settings` and so on. An entry not listed stays in its usual section; a section with no entries the user may open is not shown. Hide a class from the menu in its class settings instead. |
 | `sso_buttons` | Only adds buttons. The SSO flow itself comes from another bundle. The single sign-on app adds its own buttons, one per provider, without this key. |
 | `firewall_context` | A parameter, not a key under `catlyn_workspace`: set `catlyn_workspace.firewall_context` under `parameters`. With the default, signing in to the workspace also signs you in to the classic admin, so pages of apps open inside the workspace. Give it another name to keep the two sign-ins apart. |
+| `dam` | See [Asset library](#asset-library) below. |
 | `demo` | For a public demo. An app listed in `restricted_apps` stays visible in the marketplace and the sidebar with a **Demo** label; its page explains that it is not switched on and offers **Request a demo**, which opens `contact_url` (a page or a `mailto:` address). It cannot be switched on from the marketplace. While `sso` is restricted, `login_buttons` are shown on the sign-in page; selecting one shows the same note and starts no sign-in. Leave `demo` out on a real install. |
+
+## Asset library
+
+`dam.required_metadata` lists the metadata keys every asset is expected to have. They are marked *Required* on the asset page, count toward its completeness and come first under the *Missing metadata* filter. It is a starting point: once someone changes the *Required* switch under **Assets → Metadata fields**, the list stored there applies instead.
+
+`dam.expiry_field` names a date field. Once that date has passed, the asset counts as *Expired*: it gets a badge on its card and falls under the *Expired* status filter. Leave it out to hide the status filter.
+
+The fields themselves are Catlyn's predefined asset metadata. Add them under **Assets → Metadata fields** in the workspace, or under *Settings → Predefined asset metadata* in the classic admin.
+
+Public links to assets are served at `<workspace path>/s/<token>`, for example `/app/s/…`. They need no extra configuration. If a proxy or CDN sits in front of the workspace, let that path through without a sign-in.
 
 ## Classic admin demo account
 

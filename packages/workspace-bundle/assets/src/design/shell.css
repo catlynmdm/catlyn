@@ -111,6 +111,7 @@
 .nav-img {
   width: 18px;
   height: 18px;
+  border-radius: 5px;
 }
 /* an Iconoir outline as a mask, so it takes the colour of the entry */
 .nav-mask {

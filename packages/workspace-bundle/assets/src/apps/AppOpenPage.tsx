@@ -3,10 +3,11 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '../api/client';
 import { useI18n } from '../i18n';
 import { ErrorState } from '../components/States';
-import { AppTile, DemoBadge, RequestDemo } from './AppsPage';
+import { AppTile, WorksWith, DemoBadge, RequestDemo } from './AppsPage';
 import './apps.css';
 
 interface AppAbout {
+  worksWith?: { name: string; logo: string | null }[];
   id: string;
   name: string;
   vendor: string | null;
@@ -51,6 +52,7 @@ export function AppOpenPage() {
               {app.tags.map((tag) => <li key={tag}>{tag}</li>)}
             </ul>
           )}
+          <WorksWith app={app} />
           {app.restricted ? (
             <>
               <p className="muted">{t('demo.app.text', { name: app.name })}</p>

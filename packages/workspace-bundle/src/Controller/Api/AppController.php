@@ -48,6 +48,7 @@ class AppController extends AbstractApiController
             'vendor' => $app['vendor'],
             'description' => $app['description'],
             'tags' => $app['tags'],
+            'worksWith' => $app['worksWith'] ?? [],
             'icon' => $app['icon'],
             'color' => $app['color'],
             'restricted' => $app['restricted'],

@@ -89,7 +89,7 @@ class WorkspaceController extends AbstractController
 
     // low priority, so at the root it doesn't shadow other routes
     #[Route('', name: 'catlyn_workspace', methods: ['GET'], priority: -100)]
-    #[Route('/{path}', name: 'catlyn_workspace_path', requirements: ['path' => '(?!api/|login(/|$)|admin(/|$)|bundles/|_).*'], methods: ['GET'], priority: -100)]
+    #[Route('/{path}', name: 'catlyn_workspace_path', requirements: ['path' => '(?!api/|s/|login(/|$)|admin(/|$)|bundles/|_).*'], methods: ['GET'], priority: -100)]
     public function app(Request $request, CsrfProtectionHandler $csrf): Response
     {
         $user = $this->currentUser();

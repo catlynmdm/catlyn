@@ -13,6 +13,8 @@ final class AppCatalog
 {
     public const ICON_SET = 'iconoir:';
     public const ICON_PATH = '/bundles/catlynworkspace/iconoir/';
+    /** shipped files: `app-icon:<name>` full-colour app icons, `brand:<name>` provider logos */
+    private const SHIPPED = ['app-icon:' => '/bundles/catlynworkspace/app-icons/', 'brand:' => '/bundles/catlynworkspace/brands/'];
 
     /**
      * @param array<string, array<string, mixed>> $configured from catlyn_workspace.apps
@@ -62,6 +64,13 @@ final class AppCatalog
                 'path' => isset($app['path']) ? (string) $app['path'] : null,
                 'permission' => isset($app['permission']) ? (string) $app['permission'] : null,
                 'docs' => isset($app['docs']) ? (string) $app['docs'] : null,
+                // services the app connects to; a logo is optional, the name is always shown
+                'worksWith' => array_values(array_filter(array_map(
+                    static fn ($w) => is_array($w) && !empty($w['name'])
+                        ? ['name' => (string) $w['name'], 'logo' => isset($w['logo']) ? self::iconUrl((string) $w['logo']) : null]
+                        : null,
+                    (array) ($app['works_with'] ?? [])
+                ))),
             ];
         }
         uasort($out, static fn (array $a, array $b) => strcasecmp($a['name'], $b['name']));
@@ -69,9 +78,15 @@ final class AppCatalog
         return $out;
     }
 
-    /** `iconoir:<name>` becomes the address of that icon; anything else is taken as an address. */
+    /** `iconoir:<name>`, `app-icon:<name>` and `brand:<name>` become the address of that file; anything else is taken as an address. */
     public static function iconUrl(?string $icon): ?string
     {
+        foreach (self::SHIPPED as $prefix => $path) {
+            if ($icon !== null && str_starts_with($icon, $prefix)) {
+                return $path . preg_replace('/[^a-z0-9-]/', '', substr($icon, strlen($prefix))) . '.svg';
+            }
+        }
+
         return $icon !== null && str_starts_with($icon, self::ICON_SET)
             ? self::ICON_PATH . preg_replace('/[^a-z0-9-]/', '', substr($icon, strlen(self::ICON_SET))) . '.svg'
             : $icon;

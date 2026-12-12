@@ -135,7 +135,12 @@ export function LoginPage() {
           </div>
           {bootstrap.ssoButtons.map((b) => b.demo ? (
             <button key={b.label} type="button" className="btn btn-block" aria-expanded={demoNote} onClick={() => setDemoNote(true)}>
-              {b.icon && <span className="auth-sso-icon" style={{ maskImage: `url("${b.icon}")`, WebkitMaskImage: `url("${b.icon}")` }} />}
+              {b.icon &&
+                (b.icon.includes('/iconoir/') ? (
+                  <span className="auth-sso-icon" style={{ maskImage: `url("${b.icon}")`, WebkitMaskImage: `url("${b.icon}")` }} />
+                ) : (
+                  <img src={b.icon} alt="" width={18} height={18} />
+                ))}
               {b.label}
             </button>
           ) : (

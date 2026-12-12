@@ -14,6 +14,8 @@ export interface AppInfo {
   icon: string | null;
   color: string | null;
   tags: string[];
+  /** services the app connects to, with a logo where one ships */
+  worksWith?: { name: string; logo: string | null }[];
   href: string | null;
   path: string | null;
   permission: string | null;

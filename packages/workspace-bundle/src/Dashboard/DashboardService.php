@@ -143,7 +143,9 @@ class DashboardService
 
         $widgets = [];
         foreach (['totals', 'new_per_day', 'workflow', 'recent', 'channels', 'quality', 'source'] as $type) {
-            $widgets[] = ['id' => $type, 'type' => $type, 'class' => $class, 'range' => '30d'];
+            // states (workflow, quality, readiness) count every object, flows (new, recent) the last 30 days
+            $range = in_array($type, ['workflow', 'quality', 'channels'], true) ? 'all' : '30d';
+            $widgets[] = ['id' => $type, 'type' => $type, 'class' => $class, 'range' => $range];
         }
 
         return $widgets;
