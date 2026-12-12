@@ -51,6 +51,8 @@ export interface Bootstrap {
   /** where asset files live, for the storage icon */
   assetStorage?: 'local' | 's3' | 'azure' | 'other';
   defaultPageSize?: number;
+  /** Set in a public demo: where "Book a demo" in the top bar leads. */
+  demoContactUrl?: string | null;
   /** ES module URLs loaded before the app starts. */
   extensions?: string[];
   passwordPolicy: PasswordPolicy;

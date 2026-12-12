@@ -198,6 +198,8 @@ class WorkspaceController extends AbstractController
                 'flags' => $this->flags(),
                 'assetStorage' => $this->assetStorage->kind(),
                 'defaultPageSize' => (int) $this->settings->get('default_page_size'),
+                // a public demo links "Book a demo" in the top bar to this page
+                'demoContactUrl' => $this->apps?->contactUrl(),
                 'extensions' => array_values($this->frontendExtensions),
                 'passwordPolicy' => $this->policy->rules(),
                 'csrfToken' => '',
