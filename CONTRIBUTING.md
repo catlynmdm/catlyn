@@ -21,18 +21,14 @@ Thanks for helping. This guide takes you from a fresh clone to a merged pull req
 ```bash
 git clone https://github.com/catlynmdm/catlyn.git
 cd catlyn
-docker compose up -d --build                         # build images and start the stack
-docker compose exec php composer install             # install PHP dependencies
-docker compose exec php vendor/bin/catlyn-install    # create the database and an admin user
+bin/dev-setup
 ```
 
-Open the product workspace at <http://localhost:8090/app> and the classic admin at <http://localhost:8090/admin>. To fill the workspace with sample products:
+`bin/dev-setup` builds and starts the Docker stack, installs the PHP dependencies, installs Catlyn with an admin user and loads 200 sample products. Running it again is safe: an installed database is kept.
 
-```bash
-docker compose exec php bin/console catlyn:workspace:demo
-```
+Open the product workspace at <http://localhost:8090/app> and the classic admin at <http://localhost:8090/admin>, and sign in as `admin` / `catlyn-admin`. The admin opens in the classic theme. `bin/dev-setup --help` lists the options (another port, your own admin login, no sample products), and the [Developer quickstart](https://docs.catlyn.io/docs/getting-started/developer-quickstart/) has the day-to-day commands.
 
-On Linux, run the containers as your own user so that files they create stay owned by you. Set this before `docker compose up`:
+On Linux, `bin/dev-setup` runs the containers as your own user so that files they create stay owned by you. For later `docker compose` commands, set the same once per shell:
 
 ```bash
 export CATLYN_UID=$(id -u) CATLYN_GID=$(id -g)
