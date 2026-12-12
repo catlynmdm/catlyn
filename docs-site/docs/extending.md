@@ -104,7 +104,7 @@ Installing from the page runs the bundle's installer; uninstalling runs its unin
 
 ## Tests
 
-The workspace bundle has three test suites:
+To work on the bundle itself, set up the monorepo with `bin/dev-setup`, see the [Developer quickstart](./getting-started/developer-quickstart.md). The workspace bundle has three test suites:
 
 ```bash
 # PHP, from the project root; the integration suite needs a database with the demo data
