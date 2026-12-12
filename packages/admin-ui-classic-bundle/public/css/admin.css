@@ -159,14 +159,14 @@
 }
 
 #catlyn_loading.loaded .spinner {
-    width: 44px;
-    margin:0;
+    width: 20px;
+    height: 20px;
+    margin: 2px auto 0;
+    --catlyn-loader-color: #fff;
 }
 
-#catlyn_loading.loaded .spinner > div {
-    background-color: #fff;
-    width: 10px;
-    height: 10px;
+#catlyn_loading.loaded .spinner::before {
+    border-width: 3px;
 }
 
 #catlyn_signet {
