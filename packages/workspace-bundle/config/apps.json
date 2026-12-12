@@ -1,0 +1,54 @@
+{
+    "sso": {
+        "name": "Single sign-on",
+        "vendor": "Catlyn",
+        "description": "Sign in with Microsoft Entra ID or any OpenID Connect provider. Includes a login log.",
+        "package": "catlyn/sso-bundle",
+        "bundle": "Catlyn\\SsoBundle\\CatlynSsoBundle",
+        "icon": "iconoir:fingerprint",
+        "color": "#2563EB",
+        "tags": ["Login", "Microsoft Entra ID", "OpenID Connect"],
+        "href": "/catlyn/settings/sso",
+        "permission": "catlyn_sso_settings",
+        "docs": "https://github.com/catlynmdm/sso-bundle#readme"
+    },
+    "cloud-storage": {
+        "name": "Cloud Storage",
+        "vendor": "Catlyn",
+        "description": "Keep assets, thumbnails and versions in Amazon S3, Azure Blob Storage or Google Cloud Storage, set up from a screen instead of YAML.",
+        "package": "catlyn/cloud-storage-bundle",
+        "bundle": "Catlyn\\CloudStorageBundle\\CatlynCloudStorageBundle",
+        "icon": "iconoir:cloud-sync",
+        "color": "#0891B2",
+        "tags": ["Assets", "Amazon S3", "Azure Blob Storage", "Google Cloud Storage"],
+        "href": "/admin/catlyn/cloud-storage",
+        "permission": "catlyn_cloud_storage",
+        "docs": "https://github.com/catlynmdm/cloud-storage-bundle#readme"
+    },
+    "ai-assistant": {
+        "name": "AI Assistant",
+        "vendor": "Catlyn",
+        "description": "Find, create, update and export data by asking in plain language, inside the limits an admin sets.",
+        "package": "catlyn/ai-assistant-bundle",
+        "bundle": "Catlyn\\AiAssistantBundle\\CatlynAiAssistantBundle",
+        "icon": "iconoir:sparks",
+        "color": "#7C3AED",
+        "tags": ["Chat", "Reports", "Activity log"],
+        "href": "/admin/catlyn/ai-assistant",
+        "permission": "catlyn_ai_assistant",
+        "docs": "https://github.com/catlynmdm/ai-assistant-bundle#readme"
+    },
+    "data-quality": {
+        "name": "Data Quality",
+        "vendor": "Catlyn",
+        "description": "Weighted quality rules and scores for products and master data, with profiles per class and language.",
+        "package": "catlyn/data-quality-bundle",
+        "bundle": "Catlyn\\DataQualityBundle\\CatlynDataQualityBundle",
+        "icon": "iconoir:clipboard-check",
+        "color": "#059669",
+        "tags": ["Rules", "Scores", "Object tab"],
+        "href": "/admin/catlyn/data-quality",
+        "permission": "catlyn_dq_view",
+        "docs": "https://github.com/catlynmdm/data-quality-bundle#readme"
+    }
+}

@@ -112,6 +112,14 @@
   width: 18px;
   height: 18px;
 }
+/* an Iconoir outline as a mask, so it takes the colour of the entry */
+.nav-mask {
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  mask: center / contain no-repeat;
+  -webkit-mask: center / contain no-repeat;
+}
 .nav-label {
   flex: 1;
   overflow: hidden;

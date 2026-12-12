@@ -7,11 +7,13 @@ namespace Vezo\CatlynWorkspaceBundle\Menu;
 use Catlyn\Model\User;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Vezo\CatlynWorkspaceBundle\Apps\AppManager;
+use Vezo\CatlynWorkspaceBundle\Security\Permissions;
 
 /** Collects the entries of all providers and drops what the user may not open. */
 class MenuBuilder
 {
-    public const SECTIONS = ['overview', 'products', 'reports', 'integrations', 'administration', 'configuration'];
+    public const SECTIONS = ['overview', 'products', 'reports', 'integrations', 'apps', 'administration', 'configuration'];
 
     /**
      * @param iterable<MenuProviderInterface> $providers
@@ -22,6 +24,7 @@ class MenuBuilder
         private iterable $providers,
         #[Autowire('%catlyn_workspace.menu_sections%')]
         private array $customSections = [],
+        private ?AppManager $apps = null,
     ) {
     }
 
@@ -39,13 +42,36 @@ class MenuBuilder
         }
 
         $bySection = [];
+        $shown = [];
         foreach ($this->providers as $provider) {
+            // entries of a marketplace app go under Apps, with the app's icon, and vanish when it is off
+            $app = $this->apps?->ownerOf($provider::class);
+            if ($app && !$this->apps->isEnabled($app['id'])) {
+                continue;
+            }
             foreach ($provider->items($user) as $item) {
                 if ($item->permission !== null && !$user->isAllowed($item->permission)) {
                     continue;
                 }
+                if ($app) {
+                    $shown[$app['id']] = true;
+                    $item = new MenuItem($item->id, 'apps', $item->label, $item->path, $item->href, $app['icon'] ?? $item->icon, null, 100, $item->count);
+                }
                 $bySection[$moveTo[$item->id] ?? $item->section][$item->id] = $item;
             }
+        }
+        foreach ($this->apps?->all() ?? [] as $app) {
+            // an installed app that brings no entry of its own gets one from the catalogue
+            $open = $app['path'] || $app['href'];
+            $allowed = $app['permission'] === null || $user->isAllowed($app['permission']);
+            if ($app['enabled'] && $open && $allowed && !isset($shown[$app['id']])) {
+                $item = new MenuItem('app:' . $app['id'], 'apps', $app['name'], $app['path'], $app['path'] ? null : $app['href'], $app['icon']);
+                $bySection[$moveTo[$item->id] ?? 'apps'][$item->id] = $item;
+            }
+        }
+        if ($this->apps && $user->isAllowed(Permissions::MANAGE_SETTINGS)) {
+            $item = new MenuItem('marketplace', 'apps', 'nav.marketplace', path: '/apps', icon: 'marketplace', order: 1000);
+            $bySection[$moveTo[$item->id] ?? 'apps'][$item->id] = $item;
         }
 
         // overview, the configured sections, the other known ones, then any a bundle made up

@@ -54,7 +54,39 @@ final class ShopifyMenu implements MenuProviderInterface
 }
 ```
 
-The sections are `overview`, `products`, `integrations`, `administration` and `configuration`. A new section id adds a section after these.
+The sections are `overview`, `products`, `reports`, `integrations`, `apps`, `administration` and `configuration`. A new section id adds a section after these.
+
+## Apps for the marketplace
+
+The workspace lists apps under **Apps › App marketplace**. An installed app can be switched off there: its pages answer "not found" and its sidebar entries disappear. Its sidebar entries always sit in the **Apps** section.
+
+A bundle becomes an app by describing itself in its `composer.json`:
+
+```json
+"extra": {
+    "catlyn": {
+        "bundles": ["Acme\\ShopSyncBundle\\AcmeShopSyncBundle"],
+        "app": {
+            "name": "Shop Sync",
+            "vendor": "Acme",
+            "description": "Sends products to the shop when they are published.",
+            "icon": "iconoir:shop",
+            "color": "#0E7490",
+            "tags": ["Bulk action", "Channel"],
+            "href": "/admin/acme/shop-sync",
+            "permission": "acme_shop_sync"
+        }
+    }
+}
+```
+
+A project can add apps, change one, or hide one with `hidden: true`, under `catlyn_workspace.apps` in its configuration, keyed by app id.
+
+- **Icon:** `iconoir:<name>` takes any icon of the [Iconoir](https://iconoir.com/) set, which ships with the bundle. An image URL works too.
+- **Open link:** `href` for a page outside the workspace, `path` for one inside.
+- **Switch:** inject `Vezo\CatlynWorkspaceBundle\Apps\AppManager` and ask `isEnabled('shop-sync')` before adding buttons, widgets or background work outside your own controllers and menu provider.
+
+Installing from the page runs the bundle's installer; uninstalling runs its uninstaller and is for administrators. Downloading the code stays a Composer step: the page shows the `composer require` line to copy.
 
 ## More extension points
 
