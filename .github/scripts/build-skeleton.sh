@@ -74,8 +74,8 @@ awk '
 ' "$out/docker-compose.yaml" > "$out/docker-compose.yaml.tmp"
 mv "$out/docker-compose.yaml.tmp" "$out/docker-compose.yaml"
 # a project opens at http://localhost; CATLYN_HTTP_PORT picks another port (the monorepo uses 8090)
-grep -q '"127.0.0.1:8090:80"' "$out/docker-compose.yaml"
-sed -i.bak 's#"127.0.0.1:8090:80"#"127.0.0.1:${CATLYN_HTTP_PORT:-80}:80"#' "$out/docker-compose.yaml"
+grep -qF '"127.0.0.1:${CATLYN_HTTP_PORT:-8090}:80"' "$out/docker-compose.yaml"
+sed -i.bak 's#"127.0.0.1:${CATLYN_HTTP_PORT:-8090}:80"#"127.0.0.1:${CATLYN_HTTP_PORT:-80}:80"#' "$out/docker-compose.yaml"
 rm "$out/docker-compose.yaml.bak"
 
 cat > "$out/README.md" <<'EOF'
