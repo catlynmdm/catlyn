@@ -25,6 +25,8 @@ use Catlyn\Model\DataObject\Concrete as ConcreteObject;
 use Catlyn\Model\Document;
 use Catlyn\Model\Element\ValidationException;
 use Catlyn\Tool\Console;
+use Catlyn\Model\User;
+use Catlyn\Model\Workflow\TransitionLog;
 use Catlyn\Workflow\Manager;
 use Catlyn\Workflow\Notes\CustomHtmlServiceInterface;
 use Catlyn\Workflow\Place\StatusInfo;
@@ -248,6 +250,77 @@ class WorkflowController extends AdminAbstractController implements KernelContro
             'data' => $data,
             'success' => true,
             'total' => count($data),
+        ]);
+    }
+
+    /**
+     * Returns the chronological lifecycle (transition log) for the current element.
+     * One row per completed transition, oldest first.
+     */
+    #[Route(path: '/transition-log', name: 'catlyn_admin_workflow_transition_log', methods: ['GET'])]
+    public function transitionLogAction(Request $request, Manager $workflowManager): JsonResponse
+    {
+        $elementType = (string) RequestParams::get($request, 'ctype');
+        $elementId = (int) RequestParams::get($request, 'cid');
+
+        $listing = new TransitionLog\Listing();
+        $listing->forElement($elementType, $elementId);
+        $listing->setOrderKey('createdAt');
+        $listing->setOrder('ASC');
+
+        $workflowLabels = [];
+        $placeLabels = [];
+        $rows = [];
+        foreach ($listing->load() as $entry) {
+            $workflowName = $entry->getWorkflowName();
+
+            if (!array_key_exists($workflowName, $workflowLabels)) {
+                try {
+                    $cfg = $workflowManager->getWorkflowConfig($workflowName);
+                    $workflowLabels[$workflowName] = $this->translator->trans($cfg->getLabel(), [], 'admin');
+                    $placeLabels[$workflowName] = [];
+                    foreach ($cfg->getWorkflowConfigArray()['places'] ?? [] as $placeName => $placeConfig) {
+                        $placeLabels[$workflowName][$placeName] = $this->translator->trans($placeConfig['label'] ?? $placeName, [], 'admin');
+                    }
+                } catch (\Throwable) {
+                    $workflowLabels[$workflowName] = $workflowName;
+                    $placeLabels[$workflowName] = [];
+                }
+            }
+
+            $userLabel = null;
+            if ($entry->getUserId()) {
+                $u = User::getById($entry->getUserId());
+                $userLabel = $u instanceof User ? $u->getName() : null;
+            }
+            $assigneeLabel = null;
+            if ($entry->getAssigneeId()) {
+                $u = User::getById($entry->getAssigneeId());
+                $assigneeLabel = $u instanceof User ? $u->getName() : null;
+            }
+
+            $rows[] = [
+                'id' => $entry->getId(),
+                'createdAt' => $entry->getCreatedAt(),
+                'workflowName' => $workflowName,
+                'workflowLabel' => $workflowLabels[$workflowName],
+                'transitionName' => $entry->getTransitionName(),
+                'fromPlace' => $entry->getFromPlace(),
+                'fromPlaceLabel' => $placeLabels[$workflowName][$entry->getFromPlace()] ?? $entry->getFromPlace(),
+                'toPlace' => $entry->getToPlace(),
+                'toPlaceLabel' => $placeLabels[$workflowName][$entry->getToPlace()] ?? $entry->getToPlace(),
+                'userId' => $entry->getUserId(),
+                'userLabel' => $userLabel,
+                'assigneeId' => $entry->getAssigneeId(),
+                'assigneeLabel' => $assigneeLabel,
+                'note' => $entry->getNote(),
+            ];
+        }
+
+        return $this->adminJson([
+            'success' => true,
+            'data' => $rows,
+            'total' => count($rows),
         ]);
     }
 
