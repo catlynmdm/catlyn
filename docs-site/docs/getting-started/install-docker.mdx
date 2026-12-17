@@ -91,14 +91,14 @@ docker compose logs -f php supervisord           # follow the logs
 <details>
 <summary>Working on Catlyn itself (contributors)</summary>
 
-Clone the monorepo instead. `bin/dev-setup` starts its stack on port **8090**, installs the packages from the working tree, creates the admin user `admin` / `catlyn-admin` and loads sample products:
+Clone the monorepo instead. `bin/dev-setup` starts its stack on port **80**, installs the packages from the working tree, creates the admin user `admin` / `catlyn-admin` and loads sample products:
 
 ```bash
 git clone https://github.com/catlynmdm/catlyn.git && cd catlyn
 bin/dev-setup
 ```
 
-Then open [localhost:8090/app](http://localhost:8090/app). More in the [Developer quickstart](./developer-quickstart.md).
+Then open [localhost/app](http://localhost/app). More in the [Developer quickstart](./developer-quickstart.md).
 
 **MySQL instead of MariaDB:** `docker compose -f docker-compose.yaml -f docker-compose.mysql.yaml up -d` switches to MySQL 9.7, with its own volume.
 

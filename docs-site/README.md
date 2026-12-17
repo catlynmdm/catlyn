@@ -31,7 +31,7 @@ The screenshots come from a real workspace with the demo data (`bin/console catl
 
 ```bash
 (cd ../packages/workspace-bundle/assets && npm ci)    # Playwright comes from here
-WORKSPACE_URL=http://127.0.0.1:8090/app node scripts/screenshots.mjs
+WORKSPACE_URL=http://127.0.0.1/app node scripts/screenshots.mjs
 ```
 
 `WORKSPACE_USER` and `WORKSPACE_PASSWORD` default to admin/admin. Set `CHROME` to a browser binary if Playwright's own Chromium isn't installed, or `PLAYWRIGHT_DIR` to another folder that has Playwright. The script needs `cwebp` to write the WebP files.
