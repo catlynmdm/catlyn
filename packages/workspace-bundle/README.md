@@ -199,7 +199,8 @@ two-factor sign-in off needs the password; when an admin requires it for the use
 turned off.
 
 The workspace speaks English, German, French and Italian. Each user picks the language with the
-language button in the top bar or on the Account page; the login page has the same choice and
+flag picker in the top bar (it sets the data language too, where the data has that language) or
+on the Account page; the login page has the same choice and
 otherwise follows the browser. API messages come back in
 the same language (catalogs in `translations/catlyn_workspace.*.yaml`). Marketplace apps can
 give their name, description and tags per language under `translations` in their app entry. With

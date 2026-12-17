@@ -57,11 +57,16 @@ export function TopBar({ suffix, onMenu, mobile }: { suffix: string; onMenu: () 
     .slice(0, 2)
     .toUpperCase();
 
+  /** One flag picker: the interface language, and the data language too where the data has it. */
   const chooseLanguage = async (language: string) => {
     if (language === user.language) return;
     await savePreference('uiLanguage', language).catch(() => undefined);
-    window.location.reload();
+    const url = new URL(window.location.href);
+    if (bootstrap.locales.includes(language)) url.searchParams.set('locale', language);
+    else url.searchParams.delete('locale');
+    window.location.replace(url.toString());
   };
+  const languageSwitch = !bootstrap.languageLocked && bootstrap.uiLanguages.length > 1;
 
   return (
     <header className="topbar">
@@ -98,31 +103,22 @@ export function TopBar({ suffix, onMenu, mobile }: { suffix: string; onMenu: () 
             <Icon name="calendar" size={15} /> {t('top.bookDemo')}
           </a>
         )}
-        {!bootstrap.languageLocked && bootstrap.uiLanguages.length > 1 && (
-          <Dropdown.Root>
-            <Dropdown.Trigger className="btn ui-lang-btn" aria-label={`${t('top.uiLanguage')}: ${LANGUAGE_NAMES[user.language] ?? user.language}`} title={t('top.uiLanguage')}>
-              <Icon name="language" size={16} />
-              <span>{user.language.toUpperCase()}</span>
-            </Dropdown.Trigger>
-            <Dropdown.Portal>
-              <Dropdown.Content className="menu locale-menu" align="end" sideOffset={6}>
-                <Dropdown.Label className="menu-label">{t('top.uiLanguage')}</Dropdown.Label>
-                <Dropdown.RadioGroup value={user.language} onValueChange={(l) => void chooseLanguage(l)}>
-                  {bootstrap.uiLanguages.map((l) => (
-                    <Dropdown.RadioItem key={l} value={l} className={`menu-item locale-item${user.language === l ? ' is-current' : ''}`}>
-                      <span className="grow">{LANGUAGE_NAMES[l] ?? l}</span>
-                      <span className="muted small">{l.toUpperCase()}</span>
-                    </Dropdown.RadioItem>
-                  ))}
-                </Dropdown.RadioGroup>
-              </Dropdown.Content>
-            </Dropdown.Portal>
-          </Dropdown.Root>
+        {languageSwitch ? (
+          <div className="locale" title={t('top.uiLanguage')}>
+            <LocaleSelect
+              label={t('top.uiLanguage')}
+              locales={bootstrap.uiLanguages}
+              names={LANGUAGE_NAMES}
+              value={user.language}
+              onChange={(l) => void chooseLanguage(l)}
+            />
+          </div>
+        ) : (
+          <div className="locale" title={t('app.dataLocale')}>
+            <span className="locale-caption">{t('app.dataLocale')}</span>
+            <LocaleSelect label={t('app.dataLocale')} value={locale} onChange={setLocale} />
+          </div>
         )}
-        <div className="locale" title={t('app.dataLocale')}>
-          <span className="locale-caption">{t('app.dataLocale')}</span>
-          <LocaleSelect label={t('app.dataLocale')} value={locale} onChange={setLocale} />
-        </div>
         <Popover.Root>
           <Popover.Trigger className="icon-btn" aria-label={t('top.notifications')}>
             <Icon name="bell" />
