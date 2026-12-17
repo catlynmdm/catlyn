@@ -176,7 +176,7 @@ cd catlyn
 bin/dev-setup
 ```
 
-Then open the workspace at <http://localhost:8090/app> and the admin UI at <http://localhost:8090/admin>, and sign in
+Then open the workspace at <http://localhost/app> and the admin UI at <http://localhost/admin>, and sign in
 as `admin` / `catlyn-admin`. The admin UI opens in the classic theme. Running `bin/dev-setup` again is safe: an installed
 database is kept. The packages in `packages/` are installed from the working tree. Options, the frontend build and
 day-to-day commands: [Developer quickstart](https://docs.catlyn.io/docs/getting-started/developer-quickstart/).
@@ -192,7 +192,7 @@ export CATLYN_UID=$(id -u) CATLYN_GID=$(id -g)
 
 | Service | Purpose |
 | --- | --- |
-| `nginx` | Web server, bound to `127.0.0.1:8090` (`CATLYN_HTTP_PORT` changes the port) |
+| `nginx` | Web server, bound to `127.0.0.1:80` (`CATLYN_HTTP_PORT` changes the port) |
 | `php` | PHP-FPM 8.5 on Debian 13 (`catlynmdm/php:8.5`, built from `.docker/php/Dockerfile`). Set `CATLYN_PHP_VERSION=8.4` to build and run on PHP 8.4. |
 | `supervisord` | Queue consumers and maintenance |
 | `db` | MariaDB 12.3. For MySQL 9.7, add `-f docker-compose.yaml -f docker-compose.mysql.yaml` to the compose commands. |

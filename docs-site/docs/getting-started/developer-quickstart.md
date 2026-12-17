@@ -20,8 +20,8 @@ bin/dev-setup
 
 | | URL | Sign in |
 | --- | --- | --- |
-| Workspace | <http://localhost:8090/app> | `admin` / `catlyn-admin` |
-| Admin UI | <http://localhost:8090/admin> | the same |
+| Workspace | <http://localhost/app> | `admin` / `catlyn-admin` |
+| Admin UI | <http://localhost/admin> | the same |
 
 The admin UI opens in the classic theme. For the light look, add the `catlyn/light-theme-bundle` package.
 
@@ -34,7 +34,7 @@ Running `bin/dev-setup` again is safe. It keeps an installed database and only u
 | `bin/dev-setup --no-demo` | No sample products |
 | `bin/dev-setup --products=1000` | More sample products |
 | `CATLYN_ADMIN_USER=me CATLYN_ADMIN_PASSWORD=secret bin/dev-setup` | Your own admin login |
-| `CATLYN_HTTP_PORT=8080 bin/dev-setup` | Another port, when 8090 is taken. Set it again for later `docker compose up` |
+| `CATLYN_HTTP_PORT=8080 bin/dev-setup` | Another port, when port 80 is taken. Set it again for later `docker compose up` |
 
 ## Day to day
 

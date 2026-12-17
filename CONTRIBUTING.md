@@ -26,7 +26,7 @@ bin/dev-setup
 
 `bin/dev-setup` builds and starts the Docker stack, installs the PHP dependencies, installs Catlyn with an admin user and loads 200 sample products. Running it again is safe: an installed database is kept.
 
-Open the product workspace at <http://localhost:8090/app> and the classic admin at <http://localhost:8090/admin>, and sign in as `admin` / `catlyn-admin`. The admin opens in the classic theme. `bin/dev-setup --help` lists the options (another port, your own admin login, no sample products), and the [Developer quickstart](https://docs.catlyn.io/docs/getting-started/developer-quickstart/) has the day-to-day commands.
+Open the product workspace at <http://localhost/app> and the classic admin at <http://localhost/admin>, and sign in as `admin` / `catlyn-admin`. The admin opens in the classic theme. `bin/dev-setup --help` lists the options (another port, your own admin login, no sample products), and the [Developer quickstart](https://docs.catlyn.io/docs/getting-started/developer-quickstart/) has the day-to-day commands.
 
 On Linux, `bin/dev-setup` runs the containers as your own user so that files they create stay owned by you. For later `docker compose` commands, set the same once per shell:
 
@@ -43,7 +43,7 @@ export CATLYN_UID=$(id -u) CATLYN_GID=$(id -g)
 | `packages/workspace-bundle` | The product workspace at `/app`: Symfony API plus a React app in `assets/` | `catlyn/workspace-bundle` |
 | `packages/quill-bundle` | The Quill WYSIWYG editor | `catlyn/quill-bundle` |
 | `demo/` | The demo computer store | `catlyn/demo` |
-| `src/`, `config/`, `templates/`, `tests/` | The application that runs the stack on port 8090 | |
+| `src/`, `config/`, `templates/`, `tests/` | The application that runs the stack on port 80 | |
 | `docs-site/` | docs.catlyn.io (Docusaurus) | |
 | `.docker/` | Docker images and runtime config | |
 

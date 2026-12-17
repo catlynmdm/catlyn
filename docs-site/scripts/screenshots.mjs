@@ -1,7 +1,7 @@
 // Captures the workspace screenshots used on the site, from a running install of the demo store
 // (composer create-project catlyn/demo), for example https://demo.catlyn.io/app.
 //
-//   WORKSPACE_URL=http://127.0.0.1:8090/app node scripts/screenshots.mjs
+//   WORKSPACE_URL=http://127.0.0.1/app node scripts/screenshots.mjs
 //
 // Playwright comes from the workspace bundle (npm ci in packages/workspace-bundle/assets). Set
 // PLAYWRIGHT_DIR to another folder with it installed, and CHROME to a browser binary if
@@ -18,7 +18,7 @@ const site = fileURLToPath(new URL('..', import.meta.url));
 const from = process.env.PLAYWRIGHT_DIR || join(site, '../packages/workspace-bundle/assets');
 const { chromium } = createRequire(join(from, 'package.json'))('playwright');
 
-const base = (process.env.WORKSPACE_URL || 'http://127.0.0.1:8090/app').replace(/\/$/, '');
+const base = (process.env.WORKSPACE_URL || 'http://127.0.0.1/app').replace(/\/$/, '');
 const user = process.env.WORKSPACE_USER || 'admin';
 const password = process.env.WORKSPACE_PASSWORD || 'admin';
 const out = join(site, 'static/img/screenshots');
