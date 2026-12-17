@@ -32,6 +32,9 @@ jq --arg workspace "$workspace" '
 mv "$tmp/composer.json" "$out/composer.json"
 git -C "$root" show HEAD:config/bundles.php > "$out/config/bundles.php"
 git -C "$root" show HEAD:config/packages/security.yaml > "$out/config/packages/security.yaml"
+# German, French and Italian names for the demo data model, in the admin translations
+mkdir -p "$out/translations"
+cp "$tmp/demo/translations/"admin.*.yaml "$out/translations/"
 # the review workflow the demo products go through
 cp "$tmp/demo/config/product_workflow.yaml" "$out/config/packages/product_workflow.yaml"
 # the demo store's data model; catlyn-install creates the classes from these

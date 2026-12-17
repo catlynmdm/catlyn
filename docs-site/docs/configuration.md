@@ -67,8 +67,16 @@ catlyn_workspace:
     sso_buttons:                              # extra buttons on the sign-in page
         - { label: 'Sign in with Microsoft', url: '/sso/entra/start', icon: '/bundles/mysso/entra.svg' }
     firewall_context: catlyn_admin           # one sign-in for the workspace and the classic admin
+    object_actions:                           # "Send to …" buttons on the object page
+        - id: shopify
+          target: Shopify                     # the button reads "Send to Shopify" in the user's language
+          icon: 'brand:shopify'               # brand:<name>, iconoir:<name> or an image URL
+          classes: [Product]                  # leave empty for every class
+          url: '/my-connector/shopify/send'   # receives POST {"className", "id"}, answers {"message"}
     demo:                                     # public demo installs only
         restricted_apps: [sso, ai-assistant]  # shown, with "Request a demo", but not usable
+        restricted_actions: [shopify]         # object_actions that only say they are off in the demo
+        lock_language: true                   # no language switcher; the browser's language is used
         contact_url: 'https://example.com/contact'
         login_buttons:                        # example buttons while single sign-on is restricted
             - { label: 'Continue with Google', icon: 'brand:google-g' }
@@ -93,7 +101,8 @@ catlyn_workspace:
 | `sso_buttons` | Only adds buttons. The SSO flow itself comes from another bundle. The single sign-on app adds its own buttons, one per provider, without this key. |
 | `firewall_context` | A parameter, not a key under `catlyn_workspace`: set `catlyn_workspace.firewall_context` under `parameters`. With the default, signing in to the workspace also signs you in to the classic admin, so pages of apps open inside the workspace. Give it another name to keep the two sign-ins apart. |
 | `dam` | See [Asset library](#asset-library) below. |
-| `demo` | For a public demo. An app listed in `restricted_apps` stays visible in the marketplace and the sidebar with a **Demo** label; its page explains that it is not switched on and offers **Request a demo**, which opens `contact_url` (a page or a `mailto:` address). It cannot be switched on from the marketplace. While `sso` is restricted, `login_buttons` are shown on the sign-in page; selecting one shows the same note and starts no sign-in. Leave `demo` out on a real install. |
+| `demo` | For a public demo. An app listed in `restricted_apps` stays visible in the marketplace and the sidebar with a **Demo** label; its page explains that it is not switched on and offers **Request a demo**, which opens `contact_url` (a page or a `mailto:` address). It cannot be switched on from the marketplace. While `sso` is restricted, `login_buttons` are shown on the sign-in page; selecting one shows the same note and starts no sign-in. An action in `restricted_actions` keeps its button, which only explains that sending is off in the demo. `lock_language` hides the language switcher everywhere in the workspace; everyone sees the workspace in their browser's language. Leave `demo` out on a real install. |
+| `object_actions` | Buttons on the object page that send the object to another system, such as a shop. The workspace posts `{"className": …, "id": …}` to `url` and shows the `message` of the answer. `classes` limits the button to some classes. An action without `url` only appears when the demo lists it in `restricted_actions`. |
 
 ## Asset library
 
