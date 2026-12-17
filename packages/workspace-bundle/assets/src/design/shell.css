@@ -430,9 +430,14 @@
 }
 
 @media (max-width: 1500px) {
-  .locale span {
+  .locale .locale-caption {
     display: none;
   }
+}
+/* interface language: a globe and the code, apart from the data-language flags */
+.topbar .ui-lang-btn {
+  gap: 6px;
+  font-weight: 600;
 }
 /* hidden but still read out: the name of buttons that show only an icon */
 .sr-only,

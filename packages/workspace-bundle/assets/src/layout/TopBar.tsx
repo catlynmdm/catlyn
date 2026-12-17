@@ -5,13 +5,13 @@ import * as Popover from '@radix-ui/react-popover';
 import { appUrl, bootstrap } from '../bootstrap';
 import { savePreference, useMenu } from '../api/hooks';
 import { ApiError, refreshTokens } from '../api/client';
-import { useI18n } from '../i18n';
+import { useI18n, LANGUAGE_NAMES } from '../i18n';
 import { useDataLocale } from '../useDataLocale';
 import { JobsMenu } from '../jobs/JobsMenu';
 import { Icon } from './icons';
 import { useLabel } from './Sidebar';
 import { PasswordDialog } from './AccountDialogs';
-import { Flag, LocaleSelect } from '../components/Flag';
+import { LocaleSelect } from '../components/Flag';
 
 /** Signs out with a fresh token: one from page load is stale once the classic admin was signed in to. */
 async function logout() {
@@ -98,8 +98,29 @@ export function TopBar({ suffix, onMenu, mobile }: { suffix: string; onMenu: () 
             <Icon name="calendar" size={15} /> {t('top.bookDemo')}
           </a>
         )}
-        <div className="locale">
-          <span>{t('app.dataLocale')}</span>
+        {!bootstrap.languageLocked && bootstrap.uiLanguages.length > 1 && (
+          <Dropdown.Root>
+            <Dropdown.Trigger className="btn ui-lang-btn" aria-label={`${t('top.uiLanguage')}: ${LANGUAGE_NAMES[user.language] ?? user.language}`} title={t('top.uiLanguage')}>
+              <Icon name="language" size={16} />
+              <span>{user.language.toUpperCase()}</span>
+            </Dropdown.Trigger>
+            <Dropdown.Portal>
+              <Dropdown.Content className="menu locale-menu" align="end" sideOffset={6}>
+                <Dropdown.Label className="menu-label">{t('top.uiLanguage')}</Dropdown.Label>
+                <Dropdown.RadioGroup value={user.language} onValueChange={(l) => void chooseLanguage(l)}>
+                  {bootstrap.uiLanguages.map((l) => (
+                    <Dropdown.RadioItem key={l} value={l} className={`menu-item locale-item${user.language === l ? ' is-current' : ''}`}>
+                      <span className="grow">{LANGUAGE_NAMES[l] ?? l}</span>
+                      <span className="muted small">{l.toUpperCase()}</span>
+                    </Dropdown.RadioItem>
+                  ))}
+                </Dropdown.RadioGroup>
+              </Dropdown.Content>
+            </Dropdown.Portal>
+          </Dropdown.Root>
+        )}
+        <div className="locale" title={t('app.dataLocale')}>
+          <span className="locale-caption">{t('app.dataLocale')}</span>
           <LocaleSelect label={t('app.dataLocale')} value={locale} onChange={setLocale} />
         </div>
         <Popover.Root>
@@ -142,18 +163,6 @@ export function TopBar({ suffix, onMenu, mobile }: { suffix: string; onMenu: () 
                 <Icon name="key" size={16} />
                 {t('user.password')}
               </Dropdown.Item>
-              <Dropdown.Separator className="menu-sep" />
-              <Dropdown.Label className="menu-label">{t('top.uiLanguage')}</Dropdown.Label>
-              {bootstrap.uiLanguages.map((l) => (
-                <Dropdown.Item
-                  key={l}
-                  className={`menu-item menu-icon-item${user.language === l ? ' is-current' : ''}`}
-                  onSelect={() => chooseLanguage(l)}
-                >
-                  <Flag locale={l} />
-                  {l === 'de' ? 'Deutsch' : 'English'}
-                </Dropdown.Item>
-              ))}
               <Dropdown.Separator className="menu-sep" />
               <Dropdown.Item
                 className="menu-item menu-icon-item"

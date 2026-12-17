@@ -35,6 +35,20 @@ export interface Theme {
   favicon: string | null;
 }
 
+/** A configured button on the object page that sends the object to another system. */
+export interface ObjectAction {
+  id: string;
+  /** name of the system, shown as "Send to …" */
+  target: string;
+  label: string | null;
+  icon: string | null;
+  /** class names that get the button; empty means all */
+  classes: string[];
+  url: string | null;
+  /** in a public demo the button only says it is not available */
+  demo: boolean;
+}
+
 export interface Bootstrap {
   /** flag image of each language, as the classic admin shows it */
   flags?: Record<string, string>;
@@ -48,6 +62,9 @@ export interface Bootstrap {
   logoutToken?: string;
   language: string;
   uiLanguages: string[];
+  /** a public demo follows the browser language and shows no switcher */
+  languageLocked?: boolean;
+  objectActions?: ObjectAction[];
   locales: string[];
   /** where asset files live, for the storage icon */
   assetStorage?: 'local' | 's3' | 'azure' | 'other';
@@ -106,6 +123,11 @@ function readBootstrap(): Bootstrap {
     data.ssoButtons = data.ssoButtons
       .map((b) => ({ ...b, url: safeUrl(b.url) ?? '', icon: safeUrl(b.icon, true) }))
       .filter((b) => b.url !== '');
+  }
+  if (data.objectActions) {
+    data.objectActions = data.objectActions
+      .map((a) => ({ ...a, url: a.url ? safePath(a.url) || null : null, icon: safeUrl(a.icon, true) }))
+      .filter((a) => a.demo || a.url !== null);
   }
   if (data.extensions) data.extensions = data.extensions.filter((e) => safeUrl(e) !== null);
   if (data.flags) {
