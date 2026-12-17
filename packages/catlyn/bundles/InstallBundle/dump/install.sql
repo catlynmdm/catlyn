@@ -823,6 +823,26 @@ CREATE TABLE `notifications` (
 ) DEFAULT CHARSET=utf8mb4;
 
 
+DROP TABLE IF EXISTS `catlyn_workflow_transition_log`;
+CREATE TABLE `catlyn_workflow_transition_log` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `elementType` VARCHAR(20) NOT NULL,
+  `elementId` INT UNSIGNED NOT NULL,
+  `workflowName` VARCHAR(190) NOT NULL,
+  `transitionName` VARCHAR(190) DEFAULT NULL,
+  `fromPlace` VARCHAR(190) DEFAULT NULL,
+  `toPlace` VARCHAR(190) DEFAULT NULL,
+  `userId` INT UNSIGNED DEFAULT NULL,
+  `assigneeId` INT UNSIGNED DEFAULT NULL,
+  `note` TEXT DEFAULT NULL,
+  `createdAt` DATETIME NOT NULL,
+  PRIMARY KEY (`id`),
+  INDEX `idx_element` (`elementType`, `elementId`),
+  INDEX `idx_workflow` (`workflowName`),
+  INDEX `idx_assignee` (`assigneeId`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
 DROP TABLE IF EXISTS `object_url_slugs`;
 CREATE TABLE `object_url_slugs` (
       `objectId` INT(11) UNSIGNED NOT NULL DEFAULT '0',
