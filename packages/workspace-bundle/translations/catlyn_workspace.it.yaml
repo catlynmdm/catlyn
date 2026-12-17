@@ -293,3 +293,6 @@
 "Owner": "Proprietario"
 "Status": "Stato"
 "Completeness": "Completezza"
+# demo sign-in examples (catlyn_workspace.demo.login_buttons)
+"Continue with Google": "Continua con Google"
+"Continue with Microsoft": "Continua con Microsoft"

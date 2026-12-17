@@ -19,8 +19,10 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Vezo\CatlynWorkspaceBundle\UiLanguages;
 use Vezo\CatlynWorkspaceBundle\Asset\AssetStorage;
+use Vezo\CatlynWorkspaceBundle\I18n\UiTranslator;
 use Vezo\CatlynWorkspaceBundle\Preference\PreferenceRepository;
 use Vezo\CatlynWorkspaceBundle\Apps\AppManager;
 use Vezo\CatlynWorkspaceBundle\Security\LoginAuthenticator;
@@ -54,6 +56,7 @@ class WorkspaceController extends AbstractController
         private ?array $demoLogin = null,
         private ?AppManager $apps = null,
         private array $objectActions = [],
+        private ?TranslatorInterface $translator = null,
     ) {
     }
 
@@ -173,6 +176,11 @@ class WorkspaceController extends AbstractController
 
         return array_map(fn (array $b) => [
             'label' => $b['label'],
+            // the login page switches language without a reload, so it gets every one
+            'labels' => $this->translator ? array_combine(UiLanguages::SUPPORTED, array_map(
+                fn (string $language) => $this->translator->trans($b['label'], [], UiTranslator::DOMAIN, $language),
+                UiLanguages::SUPPORTED,
+            )) : null,
             'icon' => $b['icon'] ?? null,
             'url' => $this->apps->contactUrl() ?? '',
             'demo' => true,

@@ -1,14 +1,14 @@
 {
-  "_AssetDrawer-DT5r2aD8.js": {
-    "file": "assets/AssetDrawer-DT5r2aD8.js",
+  "_AssetDrawer-CGpt5jv-.js": {
+    "file": "assets/AssetDrawer-CGpt5jv-.js",
     "name": "AssetDrawer",
     "imports": [
       "_rolldown-runtime-Dl_DZoUm.js",
       "_vendor-react-CFhkbfMP.js",
-      "_client-DakComRZ.js",
+      "_client-DcEMChbf.js",
       "src/main.tsx",
-      "_dam-ClxuvLLF.js",
-      "_controls-B_PCb_dT.js",
+      "_dam-b3v1XPRz.js",
+      "_controls-CzkLBRgz.js",
       "src/App.tsx"
     ]
   },
@@ -16,8 +16,8 @@
     "file": "assets/access-CFUJ5qI8.css",
     "src": "_access-CFUJ5qI8.css"
   },
-  "_classes-Dmra_Y2E.js": {
-    "file": "assets/classes-Dmra_Y2E.js",
+  "_classes-BsYy7gWX.js": {
+    "file": "assets/classes-BsYy7gWX.js",
     "name": "classes",
     "imports": [
       "_rolldown-runtime-Dl_DZoUm.js",
@@ -25,7 +25,7 @@
       "src/main.tsx",
       "_vendor-radix-PnmMaaXg.js",
       "_vendor-tanstack-Z-TM0abU.js",
-      "_client-DakComRZ.js",
+      "_client-DcEMChbf.js",
       "src/App.tsx"
     ],
     "css": [
@@ -36,30 +36,30 @@
     "file": "assets/classes-nEgGqMuX.css",
     "src": "_classes-nEgGqMuX.css"
   },
-  "_client-DakComRZ.js": {
-    "file": "assets/client-DakComRZ.js",
+  "_client-DcEMChbf.js": {
+    "file": "assets/client-DcEMChbf.js",
     "name": "client",
     "imports": [
       "src/main.tsx"
     ]
   },
-  "_controls-B_PCb_dT.js": {
-    "file": "assets/controls-B_PCb_dT.js",
+  "_controls-CzkLBRgz.js": {
+    "file": "assets/controls-CzkLBRgz.js",
     "name": "controls",
     "imports": [
       "_rolldown-runtime-Dl_DZoUm.js",
       "_vendor-react-CFhkbfMP.js",
-      "_dam-ClxuvLLF.js"
+      "_dam-b3v1XPRz.js"
     ]
   },
-  "_dam-ClxuvLLF.js": {
-    "file": "assets/dam-ClxuvLLF.js",
+  "_dam-b3v1XPRz.js": {
+    "file": "assets/dam-b3v1XPRz.js",
     "name": "dam",
     "imports": [
       "_vendor-react-CFhkbfMP.js",
       "src/main.tsx",
       "_vendor-tanstack-Z-TM0abU.js",
-      "_client-DakComRZ.js"
+      "_client-DcEMChbf.js"
     ],
     "css": [
       "assets/dam-xZJoXhuq.css"
@@ -69,8 +69,8 @@
     "file": "assets/dam-xZJoXhuq.css",
     "src": "_dam-xZJoXhuq.css"
   },
-  "_editors-Gr4nr1Mw.js": {
-    "file": "assets/editors-Gr4nr1Mw.js",
+  "_editors-CFbQ5Tuh.js": {
+    "file": "assets/editors-CFbQ5Tuh.js",
     "name": "editors",
     "imports": [
       "_rolldown-runtime-Dl_DZoUm.js",
@@ -78,7 +78,7 @@
       "_vendor-radix-PnmMaaXg.js",
       "src/main.tsx",
       "_vendor-tanstack-Z-TM0abU.js",
-      "_client-DakComRZ.js",
+      "_client-DcEMChbf.js",
       "src/App.tsx"
     ]
   },
@@ -86,12 +86,12 @@
     "file": "assets/rolldown-runtime-Dl_DZoUm.js",
     "name": "rolldown-runtime"
   },
-  "_settings-BZKX3ZVN.js": {
-    "file": "assets/settings-BZKX3ZVN.js",
+  "_settings-B4BN8Ep5.js": {
+    "file": "assets/settings-B4BN8Ep5.js",
     "name": "settings",
     "imports": [
       "_vendor-tanstack-Z-TM0abU.js",
-      "_client-DakComRZ.js"
+      "_client-DcEMChbf.js"
     ],
     "css": [
       "assets/settings-LT1naQgs.css"
@@ -125,7 +125,7 @@
     ]
   },
   "src/App.tsx": {
-    "file": "assets/App-Ceq2-YD7.js",
+    "file": "assets/App-vJ7JtNfe.js",
     "name": "App",
     "src": "src/App.tsx",
     "isDynamicEntry": true,
@@ -135,8 +135,8 @@
       "_vendor-tanstack-Z-TM0abU.js",
       "_vendor-radix-PnmMaaXg.js",
       "src/main.tsx",
-      "_client-DakComRZ.js",
-      "_dam-ClxuvLLF.js"
+      "_client-DcEMChbf.js",
+      "_dam-b3v1XPRz.js"
     ],
     "dynamicImports": [
       "src/settings/SettingsPage.tsx",
@@ -162,7 +162,7 @@
     ]
   },
   "src/access/RolesPage.tsx": {
-    "file": "assets/RolesPage-DtkKXThs.js",
+    "file": "assets/RolesPage-Cx8-1vlC.js",
     "name": "RolesPage",
     "src": "src/access/RolesPage.tsx",
     "isDynamicEntry": true,
@@ -171,17 +171,17 @@
       "_vendor-react-CFhkbfMP.js",
       "_vendor-radix-PnmMaaXg.js",
       "_vendor-tanstack-Z-TM0abU.js",
-      "_client-DakComRZ.js",
+      "_client-DcEMChbf.js",
       "src/main.tsx",
       "src/App.tsx",
-      "_editors-Gr4nr1Mw.js"
+      "_editors-CFbQ5Tuh.js"
     ],
     "css": [
       "assets/access-CFUJ5qI8.css"
     ]
   },
   "src/access/UsersPage.tsx": {
-    "file": "assets/UsersPage-DrKExgK6.js",
+    "file": "assets/UsersPage-TonfR35a.js",
     "name": "UsersPage",
     "src": "src/access/UsersPage.tsx",
     "isDynamicEntry": true,
@@ -190,7 +190,7 @@
       "_vendor-react-CFhkbfMP.js",
       "src/main.tsx",
       "src/App.tsx",
-      "_editors-Gr4nr1Mw.js",
+      "_editors-CFbQ5Tuh.js",
       "_vendor-radix-PnmMaaXg.js"
     ],
     "css": [
@@ -198,21 +198,21 @@
     ]
   },
   "src/apps/AppOpenPage.tsx": {
-    "file": "assets/AppOpenPage-DfdDDr7i.js",
+    "file": "assets/AppOpenPage-Ci_xoQtj.js",
     "name": "AppOpenPage",
     "src": "src/apps/AppOpenPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-CFhkbfMP.js",
       "_vendor-tanstack-Z-TM0abU.js",
-      "_client-DakComRZ.js",
+      "_client-DcEMChbf.js",
       "src/main.tsx",
       "src/App.tsx",
       "src/apps/AppsPage.tsx"
     ]
   },
   "src/apps/AppsPage.tsx": {
-    "file": "assets/AppsPage-BnVsyjPn.js",
+    "file": "assets/AppsPage-BLKIGfjk.js",
     "name": "AppsPage",
     "src": "src/apps/AppsPage.tsx",
     "isDynamicEntry": true,
@@ -222,7 +222,7 @@
       "src/main.tsx",
       "src/App.tsx",
       "_vendor-tanstack-Z-TM0abU.js",
-      "_client-DakComRZ.js"
+      "_client-DcEMChbf.js"
     ],
     "css": [
       "assets/AppsPage-DOGa0V-D.css",
@@ -230,7 +230,7 @@
     ]
   },
   "src/classes/ClassEditorPage.tsx": {
-    "file": "assets/ClassEditorPage-dEEKw1h6.js",
+    "file": "assets/ClassEditorPage-BkVd5Mrl.js",
     "name": "ClassEditorPage",
     "src": "src/classes/ClassEditorPage.tsx",
     "isDynamicEntry": true,
@@ -238,14 +238,14 @@
       "_rolldown-runtime-Dl_DZoUm.js",
       "_vendor-react-CFhkbfMP.js",
       "_vendor-radix-PnmMaaXg.js",
-      "_client-DakComRZ.js",
+      "_client-DcEMChbf.js",
       "src/main.tsx",
       "src/App.tsx",
-      "_classes-Dmra_Y2E.js"
+      "_classes-BsYy7gWX.js"
     ]
   },
   "src/classes/ClassListPage.tsx": {
-    "file": "assets/ClassListPage-zBD4MsGv.js",
+    "file": "assets/ClassListPage-Do5_WOPi.js",
     "name": "ClassListPage",
     "src": "src/classes/ClassListPage.tsx",
     "isDynamicEntry": true,
@@ -255,12 +255,12 @@
       "_vendor-radix-PnmMaaXg.js",
       "src/main.tsx",
       "src/App.tsx",
-      "_classes-Dmra_Y2E.js",
+      "_classes-BsYy7gWX.js",
       "src/classes/DefinitionPages.tsx"
     ]
   },
   "src/classes/DefinitionPages.tsx": {
-    "file": "assets/DefinitionPages-Ga5cdtKw.js",
+    "file": "assets/DefinitionPages-BmtZxGod.js",
     "name": "DefinitionPages",
     "src": "src/classes/DefinitionPages.tsx",
     "isDynamicEntry": true,
@@ -268,15 +268,15 @@
       "_rolldown-runtime-Dl_DZoUm.js",
       "_vendor-react-CFhkbfMP.js",
       "_vendor-radix-PnmMaaXg.js",
-      "_client-DakComRZ.js",
+      "_client-DcEMChbf.js",
       "src/main.tsx",
       "src/App.tsx",
-      "_classes-Dmra_Y2E.js",
+      "_classes-BsYy7gWX.js",
       "_vendor-tanstack-Z-TM0abU.js"
     ]
   },
   "src/classes/SelectOptionsPage.tsx": {
-    "file": "assets/SelectOptionsPage-CJfu5eUa.js",
+    "file": "assets/SelectOptionsPage-DhlzDPkf.js",
     "name": "SelectOptionsPage",
     "src": "src/classes/SelectOptionsPage.tsx",
     "isDynamicEntry": true,
@@ -284,15 +284,15 @@
       "_rolldown-runtime-Dl_DZoUm.js",
       "_vendor-react-CFhkbfMP.js",
       "_vendor-radix-PnmMaaXg.js",
-      "_client-DakComRZ.js",
+      "_client-DcEMChbf.js",
       "src/App.tsx",
       "src/main.tsx",
       "src/classes/DefinitionPages.tsx",
-      "_classes-Dmra_Y2E.js"
+      "_classes-BsYy7gWX.js"
     ]
   },
   "src/classes/StoresPage.tsx": {
-    "file": "assets/StoresPage-CSWEz4I-.js",
+    "file": "assets/StoresPage-CfIo_jSM.js",
     "name": "StoresPage",
     "src": "src/classes/StoresPage.tsx",
     "isDynamicEntry": true,
@@ -303,29 +303,29 @@
       "_vendor-tanstack-Z-TM0abU.js",
       "src/App.tsx",
       "src/main.tsx",
-      "_classes-Dmra_Y2E.js",
+      "_classes-BsYy7gWX.js",
       "src/classes/DefinitionPages.tsx",
-      "_client-DakComRZ.js"
+      "_client-DcEMChbf.js"
     ]
   },
   "src/dam/AssetDetailPage.tsx": {
-    "file": "assets/AssetDetailPage-B2i7Qaej.js",
+    "file": "assets/AssetDetailPage-C5TDy3-B.js",
     "name": "AssetDetailPage",
     "src": "src/dam/AssetDetailPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-Dl_DZoUm.js",
       "_vendor-react-CFhkbfMP.js",
-      "_client-DakComRZ.js",
+      "_client-DcEMChbf.js",
       "src/App.tsx",
       "src/main.tsx",
-      "_dam-ClxuvLLF.js",
-      "_AssetDrawer-DT5r2aD8.js",
-      "_controls-B_PCb_dT.js"
+      "_dam-b3v1XPRz.js",
+      "_AssetDrawer-CGpt5jv-.js",
+      "_controls-CzkLBRgz.js"
     ]
   },
   "src/dam/AssetsPage.tsx": {
-    "file": "assets/AssetsPage-BdEM5DQX.js",
+    "file": "assets/AssetsPage-vnQRxdH9.js",
     "name": "AssetsPage",
     "src": "src/dam/AssetsPage.tsx",
     "isDynamicEntry": true,
@@ -333,16 +333,16 @@
       "_rolldown-runtime-Dl_DZoUm.js",
       "_vendor-react-CFhkbfMP.js",
       "_vendor-radix-PnmMaaXg.js",
-      "_client-DakComRZ.js",
+      "_client-DcEMChbf.js",
       "src/App.tsx",
       "src/main.tsx",
-      "_dam-ClxuvLLF.js",
-      "_AssetDrawer-DT5r2aD8.js",
-      "_controls-B_PCb_dT.js"
+      "_dam-b3v1XPRz.js",
+      "_AssetDrawer-CGpt5jv-.js",
+      "_controls-CzkLBRgz.js"
     ]
   },
   "src/dam/MetadataFieldsPage.tsx": {
-    "file": "assets/MetadataFieldsPage-BM3xBc_F.js",
+    "file": "assets/MetadataFieldsPage-B0MNXtKy.js",
     "name": "MetadataFieldsPage",
     "src": "src/dam/MetadataFieldsPage.tsx",
     "isDynamicEntry": true,
@@ -350,13 +350,13 @@
       "_rolldown-runtime-Dl_DZoUm.js",
       "_vendor-react-CFhkbfMP.js",
       "_vendor-radix-PnmMaaXg.js",
-      "_client-DakComRZ.js",
+      "_client-DcEMChbf.js",
       "src/App.tsx",
-      "_dam-ClxuvLLF.js"
+      "_dam-b3v1XPRz.js"
     ]
   },
   "src/dam/UploadPage.tsx": {
-    "file": "assets/UploadPage-B8JLB664.js",
+    "file": "assets/UploadPage-syAinTUb.js",
     "name": "UploadPage",
     "src": "src/dam/UploadPage.tsx",
     "isDynamicEntry": true,
@@ -366,8 +366,8 @@
       "_vendor-radix-PnmMaaXg.js",
       "src/App.tsx",
       "src/main.tsx",
-      "_dam-ClxuvLLF.js",
-      "_controls-B_PCb_dT.js"
+      "_dam-b3v1XPRz.js",
+      "_controls-CzkLBRgz.js"
     ]
   },
   "src/design/login-background.jpg": {
@@ -379,7 +379,7 @@
     "src": "src/design/logo-light.svg"
   },
   "src/main.tsx": {
-    "file": "assets/main-eoL3xwy6.js",
+    "file": "assets/main-D6JlpG8J.js",
     "name": "main",
     "src": "src/main.tsx",
     "isEntry": true,
@@ -400,7 +400,7 @@
     ]
   },
   "src/reports/ReportsPage.tsx": {
-    "file": "assets/ReportsPage-BW7hDWve.js",
+    "file": "assets/ReportsPage-Bhk9xp3b.js",
     "name": "ReportsPage",
     "src": "src/reports/ReportsPage.tsx",
     "isDynamicEntry": true,
@@ -410,7 +410,7 @@
       "src/main.tsx",
       "src/App.tsx",
       "_vendor-radix-PnmMaaXg.js",
-      "_client-DakComRZ.js",
+      "_client-DcEMChbf.js",
       "_vendor-tanstack-Z-TM0abU.js"
     ],
     "css": [
@@ -418,7 +418,7 @@
     ]
   },
   "src/settings/AccountPage.tsx": {
-    "file": "assets/AccountPage-B-izIEwP.js",
+    "file": "assets/AccountPage-COM6s4Ls.js",
     "name": "AccountPage",
     "src": "src/settings/AccountPage.tsx",
     "isDynamicEntry": true,
@@ -427,11 +427,11 @@
       "_vendor-react-CFhkbfMP.js",
       "src/main.tsx",
       "src/App.tsx",
-      "_settings-BZKX3ZVN.js"
+      "_settings-B4BN8Ep5.js"
     ]
   },
   "src/settings/ClassSettingsPage.tsx": {
-    "file": "assets/ClassSettingsPage-Btm9qJ6a.js",
+    "file": "assets/ClassSettingsPage-9s1OsaNn.js",
     "name": "ClassSettingsPage",
     "src": "src/settings/ClassSettingsPage.tsx",
     "isDynamicEntry": true,
@@ -444,7 +444,7 @@
     ]
   },
   "src/settings/SettingsPage.tsx": {
-    "file": "assets/SettingsPage-DS_ZIeTT.js",
+    "file": "assets/SettingsPage-CJkhNM-K.js",
     "name": "SettingsPage",
     "src": "src/settings/SettingsPage.tsx",
     "isDynamicEntry": true,
@@ -454,8 +454,8 @@
       "src/App.tsx",
       "src/main.tsx",
       "_vendor-tanstack-Z-TM0abU.js",
-      "_client-DakComRZ.js",
-      "_settings-BZKX3ZVN.js"
+      "_client-DcEMChbf.js",
+      "_settings-B4BN8Ep5.js"
     ]
   }
 }

@@ -21,6 +21,8 @@ export interface SsoButton {
   label: string;
   url: string;
   icon: string | null;
+  /** The label per interface language, when the server has translations for it. */
+  labels?: Record<string, string>;
   /** an example in a public demo: selecting it explains how to get single sign-on */
   demo?: boolean;
 }
