@@ -5,6 +5,8 @@
 #   catlynmdm/php:8.5-supervisord   the same with supervisord, for the queue consumers
 #   catlynmdm/php:8.5-v1.0.0        the same, frozen at a release tag (also -supervisord)
 #
+# Run it by hand with "release" set to rebuild a release's images from main.
+#
 # Needs the secrets DOCKERHUB_USERNAME and DOCKERHUB_TOKEN (an access token with
 # read and write rights on the catlynmdm account).
 name: Docker image
@@ -15,6 +17,11 @@ on:
         tags: [ 'v*' ]
         paths: [ '.docker/php/**', '.github/workflows/docker.yaml' ]
     workflow_dispatch:
+        inputs:
+            release:
+                description: 'Also tag the images for this release (e.g. v1.0.11), to rebuild them from main'
+                required: false
+                default: ''
 
 permissions:
     contents: read
@@ -42,12 +49,18 @@ jobs:
 
             - name: Tags
               id: tags
+              env:
+                  RELEASE: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release }}
               run: |
                   suffix=""
                   [ "${{ matrix.target }}" = supervisord ] && suffix="-supervisord"
                   tags="catlynmdm/php:${{ matrix.php }}${suffix}"
-                  if [ "${{ github.ref_type }}" = tag ]; then
-                      tags="$tags,catlynmdm/php:${{ matrix.php }}-${{ github.ref_name }}${suffix}"
+                  if [ -n "$RELEASE" ]; then
+                      if ! echo "$RELEASE" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$'; then
+                          echo "invalid release: $RELEASE"
+                          exit 1
+                      fi
+                      tags="$tags,catlynmdm/php:${{ matrix.php }}-${RELEASE}${suffix}"
                   fi
                   echo "tags=$tags" >> "$GITHUB_OUTPUT"
 
