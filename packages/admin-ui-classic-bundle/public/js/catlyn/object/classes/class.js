@@ -1008,8 +1008,9 @@ catlyn.object.classes.klass = Class.create({
             width: 250,
             value: data.index_key,
             validator: function (value) {
-                if(value !== value.replace(/[^a-za-z0-9_\-+]/g,'')){
-                    this.setvalue(value.replace(/[^a-za-z0-9_\-+]/g,''));
+                var clean = value.replace(/[^a-zA-Z0-9_-]/g, '');
+                if (value !== clean) {
+                    this.setValue(clean);
                 }
 
                 return true;
