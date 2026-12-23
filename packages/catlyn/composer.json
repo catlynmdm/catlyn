@@ -118,7 +118,7 @@
     "tijsverkoyen/css-to-inline-styles": "^2.2.3",
     "twig/extra-bundle": "^3.4.0",
     "twig/string-extra": "^3.3.5",
-    "twig/twig": "^3.21.1"
+    "twig/twig": "^3.32.1"
   },
   "conflict": {
     "sabre/dav": "4.2.2",
