@@ -23,6 +23,9 @@ env:
     SPLIT_USER: github-actions[bot]
     SPLIT_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
 
+permissions:
+    contents: read
+
 jobs:
     packages:
         name: Split ${{ matrix.package.path }}
