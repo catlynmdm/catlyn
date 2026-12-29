@@ -207,7 +207,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/catlyn",
-                "reference": "1f9ff56f9ad900587c4e80d666d881f15177a09a"
+                "reference": "754116163e81e24e3ad336c8ff1b0bb7ed9ec444"
             },
             "require": {
                 "composer-runtime-api": "^2.0",
@@ -241,7 +241,7 @@
                 "league/csv": "^9.11",
                 "league/flysystem": "^3.12.0",
                 "league/flysystem-bundle": "^3.3.0",
-                "league/html-to-markdown": "^5.2.8",
+                "league/html-to-markdown": "^5.2.9",
                 "masterminds/html5": "^2.15.1",
                 "matthiasmullie/minify": "^1.3",
                 "monolog/monolog": "^3.2.0",
@@ -3014,16 +3014,16 @@
         },
         {
             "name": "league/html-to-markdown",
-            "version": "5.2.8",
+            "version": "5.2.9",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/html-to-markdown.git",
-                "reference": "41e24cb40841a5c432b78537120e83be6952b366"
+                "reference": "fea348debd67abd17e4359d124b19f3abf14739c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/html-to-markdown/zipball/41e24cb40841a5c432b78537120e83be6952b366",
-                "reference": "41e24cb40841a5c432b78537120e83be6952b366",
+                "url": "https://api.github.com/repos/thephpleague/html-to-markdown/zipball/fea348debd67abd17e4359d124b19f3abf14739c",
+                "reference": "fea348debd67abd17e4359d124b19f3abf14739c",
                 "shasum": ""
             },
             "require": {
@@ -3080,7 +3080,7 @@
             ],
             "support": {
                 "issues": "https://github.com/thephpleague/html-to-markdown/issues",
-                "source": "https://github.com/thephpleague/html-to-markdown/tree/5.2.8"
+                "source": "https://github.com/thephpleague/html-to-markdown/tree/5.2.9"
             },
             "funding": [
                 {
@@ -3096,8 +3096,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-28T03:32:28+00:00",
-            "published-time": "2026-12-28T11:10:25+00:00"
+            "time": "2026-12-29T12:33:54+00:00",
+            "published-time": "2026-12-29T12:37:39+00:00"
         },
         {
             "name": "league/mime-type-detection",
