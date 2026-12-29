@@ -63,7 +63,8 @@ class TransitionLogSubscriber implements EventSubscriberInterface
             }
 
             $context = $event->getContext();
-            $assigneeRef = $context['additional']['assignee'] ?? null;
+            $assigneeField = $transition->getOptions()['assignmentNotification']['assigneeField'] ?? 'assignee';
+            $assigneeRef = $context['additional'][$assigneeField] ?? null;
             if (!empty($assigneeRef)) {
                 $assignee = is_numeric($assigneeRef)
                     ? User::getById((int) $assigneeRef)
